@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.erp.dal.mysql.sale;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
@@ -72,6 +73,18 @@ public interface ErpSaleOrderMapper extends BaseMapperX<ErpSaleOrderDO> {
 
     default ErpSaleOrderDO selectByNo(String no) {
         return selectOne(ErpSaleOrderDO::getNo, no);
+    }
+
+    /**
+     * 按编号查询销售订单，并对订单行加 FOR UPDATE 行锁
+     *
+     * 用于下推生成下游单据（如 MES 生产工单）前的加锁校验：并发下推同一订单时在此串行化，
+     * 避免各事务"先查后写"读到相同的已下推数量导致超推。锁随调用方事务提交/回滚释放。
+     */
+    default ErpSaleOrderDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<ErpSaleOrderDO>()
+                .eq(ErpSaleOrderDO::getId, id)
+                .last("FOR UPDATE"));
     }
 
 }

@@ -270,6 +270,10 @@ public interface ErrorCodeConstants {
     ErrorCode PRO_WORK_ORDER_ERP_ITEM_NOT_MATCH = new ErrorCode(1_040_502_101,
             "ERP 销售订单 [{}] 产品 [{}] 未找到相同编码的 MES 物料，请先同步物料主数据");
     ErrorCode PRO_WORK_ORDER_ERP_ORDER_NO_ITEMS = new ErrorCode(1_040_502_102, "ERP 销售订单没有可生产的行项目");
+    ErrorCode PRO_WORK_ORDER_ERP_ORDER_CLOSE_HAS_UNFINISHED = new ErrorCode(1_040_502_103,
+            "销售订单 [{}] 存在未完工的下推生产工单 [{}]，请先完成或取消工单后再关闭");
+    ErrorCode PRO_WORK_ORDER_ERP_ORDER_UNAPPROVE_HAS_NOT_CANCELED = new ErrorCode(1_040_502_104,
+            "销售订单 [{}] 存在未取消的下推生产工单 [{}]，请先处理工单后再反审核");
 
     // ========== MES 生产管理-生产任务（1-040-503-000） ==========
     ErrorCode PRO_TASK_NOT_EXISTS = new ErrorCode(1_040_503_000, "生产任务不存在");

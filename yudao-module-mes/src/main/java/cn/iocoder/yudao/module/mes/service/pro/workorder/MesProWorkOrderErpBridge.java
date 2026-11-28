@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.mes.service.pro.workorder;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.module.erp.api.event.ErpSaleOrderFlowCheckEvent;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpCustomerDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
@@ -22,8 +23,10 @@ import cn.iocoder.yudao.module.mes.enums.pro.MesProWorkOrderTypeEnum;
 import cn.iocoder.yudao.module.mes.service.md.autocode.MesMdAutoCodeRecordService;
 import cn.iocoder.yudao.module.mes.service.md.client.MesMdClientService;
 import cn.iocoder.yudao.module.mes.service.md.item.MesMdItemService;
+import cn.iocoder.yudao.module.mes.service.md.item.MesMdProductBomService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -35,7 +38,9 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ITEM_NOT_MATCH;
+import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ORDER_CLOSE_HAS_UNFINISHED;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ORDER_NO_ITEMS;
+import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ORDER_UNAPPROVE_HAS_NOT_CANCELED;
 
 /**
  * ERP 销售订单 → MES 生产工单桥接
@@ -63,6 +68,8 @@ public class MesProWorkOrderErpBridge {
     @Resource
     private MesMdItemService itemService;
     @Resource
+    private MesMdProductBomService productBomService;
+    @Resource
     private MesMdClientService clientService;
     @Resource
     private MesMdAutoCodeRecordService autoCodeRecordService;
@@ -80,7 +87,9 @@ public class MesProWorkOrderErpBridge {
     @Transactional(rollbackFor = Exception.class)
     public MesProWorkOrderErpBridgeRespVO createWorkOrdersFromSaleOrder(Long orderId) {
         // 1. 校验订单已审核（流转铁律 R1：未审核订单不允许生成工单）
-        ErpSaleOrderDO order = saleOrderService.validateSaleOrder(orderId);
+        // 加 FOR UPDATE 行锁串行化同一订单的并发下推：防超推不能靠"先查后写"（两个事务会读到相同的已下推数量），
+        // 必须让后到事务等先到事务提交后再计算剩余量
+        ErpSaleOrderDO order = saleOrderService.validateSaleOrderForUpdate(orderId);
         // 2. 校验订单行
         List<ErpSaleOrderItemDO> orderItems = saleOrderService.getSaleOrderItemListByOrderId(orderId);
         if (CollUtil.isEmpty(orderItems)) {
@@ -109,6 +118,7 @@ public class MesProWorkOrderErpBridge {
 
         // 5. 按订单行生成工单
         List<String> workOrderCodes = new ArrayList<>();
+        List<String> noBomProducts = new ArrayList<>();
         int skippedCount = 0;
         for (ErpSaleOrderItemDO orderItem : orderItems) {
             MesMdItemDO mesItem = matchMesItem(order, orderItem);
@@ -136,11 +146,53 @@ public class MesProWorkOrderErpBridge {
                     .setRemark("由 ERP 销售订单 " + order.getNo() + " 下推生成");
             workOrderService.createWorkOrder(createReqVO);
             workOrderCodes.add(createReqVO.getCode());
+            // 5.3 无产品 BOM 提示：createWorkOrder 内部对无 BOM 的产品会静默生成空 BOM，这里透出便于补录主数据
+            if (CollUtil.isEmpty(productBomService.getProductBomListByItemId(mesItem.getId()))) {
+                noBomProducts.add("[" + mesItem.getCode() + "] " + mesItem.getName());
+            }
         }
         return new MesProWorkOrderErpBridgeRespVO()
                 .setCreatedCount(workOrderCodes.size())
                 .setSkippedCount(skippedCount)
-                .setWorkOrderCodes(workOrderCodes);
+                .setWorkOrderCodes(workOrderCodes)
+                .setNoBomProducts(noBomProducts);
+    }
+
+    /**
+     * ERP 销售订单关闭/反审核前的否决校验（同步事件、同事务，抛异常即阻断本次流转）
+     *
+     * 关闭：存在未完工（草稿/已确认）的下推工单 → 阻断
+     * 反审核：存在未取消的下推工单 → 阻断
+     */
+    @EventListener
+    public void validateSaleOrderFlow(ErpSaleOrderFlowCheckEvent event) {
+        List<MesProWorkOrderDO> workOrders = workOrderMapper.selectListByOrderSourceCode(event.getOrderNo()).stream()
+                .filter(workOrder -> MesProWorkOrderSourceTypeEnum.ERP_SALE_ORDER.getType()
+                        .equals(workOrder.getOrderSourceType()))
+                .toList();
+        if (CollUtil.isEmpty(workOrders)) {
+            return;
+        }
+        if (event.getType() == ErpSaleOrderFlowCheckEvent.Type.CLOSE) {
+            List<String> unfinishedCodes = workOrders.stream()
+                    .filter(workOrder -> !MesProWorkOrderStatusEnum.FINISHED.getStatus().equals(workOrder.getStatus())
+                            && !MesProWorkOrderStatusEnum.CANCELED.getStatus().equals(workOrder.getStatus()))
+                    .map(MesProWorkOrderDO::getCode)
+                    .toList();
+            if (CollUtil.isNotEmpty(unfinishedCodes)) {
+                throw exception(PRO_WORK_ORDER_ERP_ORDER_CLOSE_HAS_UNFINISHED,
+                        event.getOrderNo(), String.join("、", unfinishedCodes));
+            }
+        } else {
+            List<String> notCanceledCodes = workOrders.stream()
+                    .filter(workOrder -> !MesProWorkOrderStatusEnum.CANCELED.getStatus().equals(workOrder.getStatus()))
+                    .map(MesProWorkOrderDO::getCode)
+                    .toList();
+            if (CollUtil.isNotEmpty(notCanceledCodes)) {
+                throw exception(PRO_WORK_ORDER_ERP_ORDER_UNAPPROVE_HAS_NOT_CANCELED,
+                        event.getOrderNo(), String.join("、", notCanceledCodes));
+            }
+        }
     }
 
     private MesMdItemDO matchMesItem(ErpSaleOrderDO order, ErpSaleOrderItemDO orderItem) {

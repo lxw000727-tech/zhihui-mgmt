@@ -103,6 +103,17 @@ public interface ErpSaleOrderService {
     ErpSaleOrderDO validateSaleOrder(Long id);
 
     /**
+     * 校验销售订单可下推，并对订单行加 FOR UPDATE 行锁
+     *
+     * 校验规则与 {@link #validateSaleOrder(Long)} 一致，但会对订单行加行锁并持有到调用方事务提交：
+     * 并发下推同一订单时在此串行化，防止各事务读到相同的已下推数量导致超推
+     *
+     * @param id 编号
+     * @return 销售订单
+     */
+    ErpSaleOrderDO validateSaleOrderForUpdate(Long id);
+
+    /**
      * 获得销售订单分页
      *
      * @param pageReqVO 分页查询

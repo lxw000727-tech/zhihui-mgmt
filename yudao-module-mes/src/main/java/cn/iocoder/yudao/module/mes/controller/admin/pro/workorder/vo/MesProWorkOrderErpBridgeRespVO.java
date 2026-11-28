@@ -18,4 +18,8 @@ public class MesProWorkOrderErpBridgeRespVO {
     @Schema(description = "生成的工单编码列表", example = "[\"WO20261128001\"]")
     private List<String> workOrderCodes;
 
+    @Schema(description = "未配置产品 BOM 的产品列表（对应生成的工单 BOM 为空，需在 MES 产品 BOM 补录）",
+            example = "[\"[CP-001] 成品A\"]")
+    private List<String> noBomProducts;
+
 }

@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.erp.api.event.ErpSaleOrderFlowCheckEvent;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
@@ -21,6 +22,7 @@ import cn.iocoder.yudao.module.erp.service.finance.ErpAccountService;
 import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import jakarta.annotation.Resource;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -71,6 +73,9 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
 
     @Resource
     private AdminUserApi adminUserApi;
+
+    @Resource
+    private ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -165,6 +170,12 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         if (!approve && saleOrder.getReturnCount().compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_RETURN);
         }
+        // 1.5 反审核前发布流转校验事件：MES 存在未取消的下推工单时投否决票（同步事件，异常即阻断）
+        if (!approve) {
+            eventPublisher.publishEvent(new ErpSaleOrderFlowCheckEvent(this)
+                    .setType(ErpSaleOrderFlowCheckEvent.Type.UNAPPROVE)
+                    .setOrderId(id).setOrderNo(saleOrder.getNo()));
+        }
 
         // 2. 更新状态
         int updateCount = saleOrderMapper.updateByIdAndStatus(id, saleOrder.getStatus(),
@@ -213,6 +224,12 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         // 1.3 状态相同无需操作
         if (Boolean.TRUE.equals(saleOrder.getClosed()) == closed) {
             return;
+        }
+        // 1.4 关闭前发布流转校验事件：MES 存在未完工的下推工单时投否决票（同步事件，异常即阻断）
+        if (closed) {
+            eventPublisher.publishEvent(new ErpSaleOrderFlowCheckEvent(this)
+                    .setType(ErpSaleOrderFlowCheckEvent.Type.CLOSE)
+                    .setOrderId(id).setOrderNo(saleOrder.getNo()));
         }
         // 2. 更新关闭状态
         saleOrderMapper.updateById(new ErpSaleOrderDO()
@@ -341,7 +358,23 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
 
     @Override
     public ErpSaleOrderDO validateSaleOrder(Long id) {
-        ErpSaleOrderDO saleOrder = validateSaleOrderExists(id);
+        return validateSaleOrderPushable(saleOrderMapper.selectById(id));
+    }
+
+    @Override
+    public ErpSaleOrderDO validateSaleOrderForUpdate(Long id) {
+        return validateSaleOrderPushable(saleOrderMapper.selectByIdForUpdate(id));
+    }
+
+    /**
+     * 校验订单可下推生产工单：存在、已审核、未关闭
+     *
+     * @param saleOrder 订单（可为 null，由调用方决定是否加锁查出）
+     */
+    private ErpSaleOrderDO validateSaleOrderPushable(ErpSaleOrderDO saleOrder) {
+        if (saleOrder == null) {
+            throw exception(SALE_ORDER_NOT_EXISTS);
+        }
         if (ObjectUtil.notEqual(saleOrder.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
             throw exception(SALE_ORDER_NOT_APPROVE);
         }
