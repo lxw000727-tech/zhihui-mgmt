@@ -25,6 +25,7 @@ import jakarta.annotation.Resource;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
@@ -170,8 +171,10 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         if (!approve && saleOrder.getReturnCount().compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_RETURN);
         }
-        // 1.5 反审核前发布流转校验事件：MES 存在未取消的下推工单时投否决票（同步事件，异常即阻断）
+        // 1.5 反审核前先锁订单行（与下推生成工单共用同一把行锁，保证 MES 校验与下推串行）
+        // 1.6 发布流转校验事件：MES 存在未取消的下推工单时投否决票（同步事件，异常即阻断）
         if (!approve) {
+            saleOrderMapper.selectByIdForUpdate(id);
             eventPublisher.publishEvent(new ErpSaleOrderFlowCheckEvent(this)
                     .setType(ErpSaleOrderFlowCheckEvent.Type.UNAPPROVE)
                     .setOrderId(id).setOrderNo(saleOrder.getNo()));
@@ -225,8 +228,10 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         if (Boolean.TRUE.equals(saleOrder.getClosed()) == closed) {
             return;
         }
-        // 1.4 关闭前发布流转校验事件：MES 存在未完工的下推工单时投否决票（同步事件，异常即阻断）
+        // 1.4 关闭前先锁订单行（与下推生成工单共用同一把行锁，保证 MES 校验与下推串行）
+        // 1.5 发布流转校验事件：MES 存在未完工的下推工单时投否决票（同步事件，异常即阻断）
         if (closed) {
+            saleOrderMapper.selectByIdForUpdate(id);
             eventPublisher.publishEvent(new ErpSaleOrderFlowCheckEvent(this)
                     .setType(ErpSaleOrderFlowCheckEvent.Type.CLOSE)
                     .setOrderId(id).setOrderNo(saleOrder.getNo()));
@@ -361,7 +366,11 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         return validateSaleOrderPushable(saleOrderMapper.selectById(id));
     }
 
+    /**
+     * MANDATORY：必须在事务内调用（FOR UPDATE 行锁随调用方事务提交/回滚释放），无事务调用直接报错，避免锁立即失效
+     */
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public ErpSaleOrderDO validateSaleOrderForUpdate(Long id) {
         return validateSaleOrderPushable(saleOrderMapper.selectByIdForUpdate(id));
     }

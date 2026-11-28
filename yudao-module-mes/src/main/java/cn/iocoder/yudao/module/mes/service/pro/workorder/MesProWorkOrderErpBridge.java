@@ -14,6 +14,7 @@ import cn.iocoder.yudao.module.mes.controller.admin.pro.workorder.vo.MesProWorkO
 import cn.iocoder.yudao.module.mes.controller.admin.pro.workorder.vo.MesProWorkOrderSaveReqVO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.md.client.MesMdClientDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.md.item.MesMdItemDO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.md.item.MesMdProductBomDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.pro.workorder.MesProWorkOrderDO;
 import cn.iocoder.yudao.module.mes.dal.mysql.pro.workorder.MesProWorkOrderMapper;
 import cn.iocoder.yudao.module.mes.enums.md.autocode.MesMdAutoCodeRuleCodeEnum;
@@ -34,9 +35,15 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ITEM_NOT_MATCH;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ORDER_CLOSE_HAS_UNFINISHED;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ORDER_NO_ITEMS;
@@ -118,21 +125,30 @@ public class MesProWorkOrderErpBridge {
 
         // 5. 按订单行生成工单
         List<String> workOrderCodes = new ArrayList<>();
-        List<String> noBomProducts = new ArrayList<>();
         int skippedCount = 0;
+        // 5.1 创建工单前，判定本次会生成工单的物料 BOM 是否为空（无 BOM 的产品，生成的工单 BOM 会静默为空，清单透出便于补录主数据）：
+        //     预扫描订单行按剩余量过滤，再按产品去重（LinkedHashMap 保留订单行首次出现顺序）
+        Map<Long, MesMdItemDO> createItems = new LinkedHashMap<>();
         for (ErpSaleOrderItemDO orderItem : orderItems) {
             MesMdItemDO mesItem = matchMesItem(order, orderItem);
-            // 5.1 计算剩余可生成数量 = 订单行数量 - 该产品已生成工单数量合计
-            BigDecimal existQuantity = existWorkOrders.stream()
-                    .filter(workOrder -> mesItem.getId().equals(workOrder.getProductId()))
-                    .map(MesProWorkOrderDO::getQuantity)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal remaining = orderItem.getCount().subtract(existQuantity);
+            if (calcRemainingQuantity(orderItem, mesItem, existWorkOrders).compareTo(BigDecimal.ZERO) > 0) {
+                createItems.putIfAbsent(mesItem.getId(), mesItem);
+            }
+        }
+        Set<Long> hasBomItemIds = createItems.isEmpty() ? Collections.emptySet() : convertSet(
+                productBomService.getProductBomListByItemIds(createItems.keySet()), MesMdProductBomDO::getItemId);
+        List<String> noBomProducts = convertList(createItems.values(),
+                item -> "[" + item.getCode() + "] " + item.getName(),
+                item -> !hasBomItemIds.contains(item.getId()));
+
+        // 5.2 按订单行创建工单（编号走自动编码规则，来源可追溯）
+        for (ErpSaleOrderItemDO orderItem : orderItems) {
+            MesMdItemDO mesItem = matchMesItem(order, orderItem);
+            BigDecimal remaining = calcRemainingQuantity(orderItem, mesItem, existWorkOrders);
             if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
                 skippedCount++;
                 continue;
             }
-            // 5.2 生成工单（编号走自动编码规则，来源可追溯）
             MesProWorkOrderSaveReqVO createReqVO = new MesProWorkOrderSaveReqVO()
                     .setCode(autoCodeRecordService.generateAutoCode(MesMdAutoCodeRuleCodeEnum.PRO_WORK_ORDER_CODE.getCode()))
                     .setName("【销售订单】" + order.getNo() + " " + mesItem.getName())
@@ -146,10 +162,6 @@ public class MesProWorkOrderErpBridge {
                     .setRemark("由 ERP 销售订单 " + order.getNo() + " 下推生成");
             workOrderService.createWorkOrder(createReqVO);
             workOrderCodes.add(createReqVO.getCode());
-            // 5.3 无产品 BOM 提示：createWorkOrder 内部对无 BOM 的产品会静默生成空 BOM，这里透出便于补录主数据
-            if (CollUtil.isEmpty(productBomService.getProductBomListByItemId(mesItem.getId()))) {
-                noBomProducts.add("[" + mesItem.getCode() + "] " + mesItem.getName());
-            }
         }
         return new MesProWorkOrderErpBridgeRespVO()
                 .setCreatedCount(workOrderCodes.size())
@@ -201,6 +213,18 @@ public class MesProWorkOrderErpBridge {
             return null;
         }
         return itemService.getItemByCode(product.getBarCode());
+    }
+
+    /**
+     * 计算订单行剩余可生成数量 = 订单行数量 - 该产品已生成未取消工单数量合计
+     */
+    private BigDecimal calcRemainingQuantity(ErpSaleOrderItemDO orderItem, MesMdItemDO mesItem,
+                                             List<MesProWorkOrderDO> existWorkOrders) {
+        BigDecimal existQuantity = existWorkOrders.stream()
+                .filter(workOrder -> mesItem.getId().equals(workOrder.getProductId()))
+                .map(MesProWorkOrderDO::getQuantity)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return orderItem.getCount().subtract(existQuantity);
     }
 
     private String getProductBarCode(ErpSaleOrderItemDO orderItem) {

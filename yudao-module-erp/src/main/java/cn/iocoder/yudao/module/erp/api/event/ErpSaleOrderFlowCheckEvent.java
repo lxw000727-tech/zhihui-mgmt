@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.erp.api.event;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.springframework.context.ApplicationEvent;
 
 /**
@@ -13,6 +14,7 @@ import org.springframework.context.ApplicationEvent;
  * @author 拓普定制
  */
 @Data
+@Accessors(chain = true)
 public class ErpSaleOrderFlowCheckEvent extends ApplicationEvent {
 
     /**
