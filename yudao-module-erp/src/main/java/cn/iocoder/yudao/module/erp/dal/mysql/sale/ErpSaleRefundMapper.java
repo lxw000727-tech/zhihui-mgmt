@@ -55,12 +55,15 @@ public interface ErpSaleRefundMapper extends BaseMapperX<ErpSaleRefundDO> {
      * 汇总该退货单下未取消（0待退款/1成功/2失败可重试）退款单的金额合计
      *
      * 待退款/失败可重试的记录同样占用退款额度（可能继续执行），取消后额度释放
+     *
+     * @param excludeRefundId 需排除的退款单编号（执行校验时排除自身，避免自己占用自己），可为 null
      */
-    default BigDecimal selectRefundPriceSumByReturnId(Long returnId) {
+    default BigDecimal selectRefundPriceSumByReturnId(Long returnId, Long excludeRefundId) {
         List<Map<String, Object>> result = selectMaps(new QueryWrapper<ErpSaleRefundDO>()
                 .select("SUM(refund_price) AS refund_price_sum")
                 .eq("return_id", returnId)
-                .ne("status", ErpSaleRefundDO.STATUS_CANCELED));
+                .ne("status", ErpSaleRefundDO.STATUS_CANCELED)
+                .ne(excludeRefundId != null, "id", excludeRefundId));
         if (CollUtil.isEmpty(result) || result.get(0) == null) {
             return BigDecimal.ZERO;
         }

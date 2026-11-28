@@ -96,7 +96,7 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         validateSaleReturnRefundable(saleReturn);
         // 1.3 应退上限校验
         BigDecimal capAmount = calculateCapAmount(saleReturn);
-        BigDecimal occupied = calculateOccupiedAmount(saleReturn);
+        BigDecimal occupied = calculateOccupiedAmount(saleReturn, null);
         BigDecimal available = capAmount.subtract(occupied);
         if (createReqVO.getRefundPrice().compareTo(available) > 0) {
             throw exception(SALE_REFUND_EXCEED_CAP, createReqVO.getRefundPrice(), capAmount, occupied);
@@ -172,13 +172,15 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         }
         validateSaleReturnRefundable(saleReturn);
         BigDecimal capAmount = calculateCapAmount(saleReturn);
-        BigDecimal occupied = calculateOccupiedAmount(saleReturn);
+        // 排除自身：待执行/失败重试的退款单已预先占用额度，执行时不能自己占用自己
+        BigDecimal occupied = calculateOccupiedAmount(saleReturn, refund.getId());
         if (refund.getRefundPrice().compareTo(capAmount.subtract(occupied)) > 0) {
             throw exception(SALE_REFUND_EXCEED_CAP, refund.getRefundPrice(), capAmount, occupied);
         }
 
         // 3. 生成负数冲抵收款单并立即审核（createFinanceReceipt 内部会回写退货单 refundPrice）
-        Long receiptId = createOffsetReceipt(refund, saleReturn);
+        BigDecimal refundedBefore = saleReturn.getRefundPrice() != null ? saleReturn.getRefundPrice() : BigDecimal.ZERO;
+        Long receiptId = createOffsetReceipt(refund, refundedBefore);
 
         // 4. 回填收款单编号 + 退款成功时间
         saleRefundMapper.updateById(new ErpSaleRefundDO().setId(id)
@@ -195,11 +197,12 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
     /**
      * 创建负数冲抵收款单并审核生效
      *
-     * 收款项业务类型 = SALE_RETURN、金额为负数，复用既有"收款单 → 回写退货单已退款"链路
+     * 收款项业务类型 = SALE_RETURN、金额为负数，复用既有"收款单 → 回写退货单已退款"链路；
+     * receiptedPrice 记录本次冲抵前的累计已退款金额
      */
-    private Long createOffsetReceipt(ErpSaleRefundDO refund, ErpSaleReturnDO saleReturn) {
+    private Long createOffsetReceipt(ErpSaleRefundDO refund, BigDecimal refundedBefore) {
         ErpFinanceReceiptSaveReqVO createReqVO = new ErpFinanceReceiptSaveReqVO();
-        createReqVO.setCustomerId(saleReturn.getCustomerId());
+        createReqVO.setCustomerId(refund.getCustomerId());
         createReqVO.setAccountId(refund.getAccountId());
         createReqVO.setReceiptTime(LocalDateTime.now());
         createReqVO.setDiscountPrice(BigDecimal.ZERO);
@@ -207,6 +210,7 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         ErpFinanceReceiptSaveReqVO.Item item = new ErpFinanceReceiptSaveReqVO.Item();
         item.setBizType(ErpBizTypeEnum.SALE_RETURN.getType());
         item.setBizId(refund.getReturnId());
+        item.setReceiptedPrice(refundedBefore);
         item.setReceiptPrice(refund.getRefundPrice().negate());
         createReqVO.setItems(ListUtil.toList(item));
         Long receiptId = financeReceiptService.createFinanceReceipt(createReqVO);
@@ -329,11 +333,14 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
      *
      * 已退款金额来自收款单聚合（含历史手工收款单），退款单金额含待退款/失败可重试（占用额度，取消后释放），
      * 取两者较大值避免两条链路各算各的导致超退
+     *
+     * @param excludeRefundId 需排除的退款单编号（执行校验排除自身），可为 null
      */
-    private BigDecimal calculateOccupiedAmount(ErpSaleReturnDO saleReturn) {
+    private BigDecimal calculateOccupiedAmount(ErpSaleReturnDO saleReturn, Long excludeRefundId) {
         BigDecimal refundedByReceipt = saleReturn.getRefundPrice() != null
                 ? saleReturn.getRefundPrice() : BigDecimal.ZERO;
-        BigDecimal refundedByRefundOrder = saleRefundMapper.selectRefundPriceSumByReturnId(saleReturn.getId());
+        BigDecimal refundedByRefundOrder = saleRefundMapper.selectRefundPriceSumByReturnId(
+                saleReturn.getId(), excludeRefundId);
         return refundedByReceipt.max(refundedByRefundOrder);
     }
 
