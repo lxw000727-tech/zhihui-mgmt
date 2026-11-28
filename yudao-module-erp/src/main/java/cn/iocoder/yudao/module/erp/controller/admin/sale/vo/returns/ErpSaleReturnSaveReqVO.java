@@ -35,6 +35,9 @@ public class ErpSaleReturnSaveReqVO {
     @Schema(description = "其它金额，单位：元", example = "7127")
     private BigDecimal otherPrice;
 
+    @Schema(description = "售后类型：1退货退款、2仅退款", example = "1")
+    private Integer afterSaleType;
+
     @Schema(description = "附件地址", example = "https://www.iocoder.cn")
     private String fileUrl;
 

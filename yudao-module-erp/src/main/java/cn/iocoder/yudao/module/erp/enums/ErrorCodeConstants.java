@@ -97,6 +97,22 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_RETURN_NOT_APPROVE = new ErrorCode(1_020_203_006, "销售退货单未审核，无法操作");
     ErrorCode SALE_RETURN_FAIL_REFUND_PRICE_EXCEED = new ErrorCode(1_020_203_007, "退款金额({})超过销售退货单总金额({})");
     ErrorCode SALE_RETURN_PROCESS_FAIL_EXISTS_REFUND = new ErrorCode(1_020_203_008, "反审核失败，已存在对应的退款单");
+    ErrorCode SALE_RETURN_CLOSED_NOT_ALLOW = new ErrorCode(1_020_203_009, "售后({})已关闭，无法操作，请先开启");
+    ErrorCode SALE_RETURN_CLOSED_FAIL_NOT_APPROVE = new ErrorCode(1_020_203_011, "只有已审核的退货单才能关闭售后");
+    ErrorCode SALE_RETURN_CLOSE_FAIL_UNFINISHED = new ErrorCode(1_020_203_012, "售后({})存在未完成环节：{}，不能关闭");
+    ErrorCode SALE_RETURN_AFTER_SALE_TYPE_INVALID = new ErrorCode(1_020_203_013, "售后类型不合法：{}");
+
+    // ========== ERP 售后退款单 1-020-204-000 ==========
+    ErrorCode SALE_REFUND_NOT_EXISTS = new ErrorCode(1_020_204_000, "售后退款单不存在");
+    ErrorCode SALE_REFUND_NO_EXISTS = new ErrorCode(1_020_204_001, "生成退款单号失败，请重新提交");
+    ErrorCode SALE_REFUND_EXCEED_CAP = new ErrorCode(1_020_204_002, "退款金额({})超过应退上限({})，已占用额度({})");
+    ErrorCode SALE_REFUND_ALREADY_SUCCESS = new ErrorCode(1_020_204_003, "退款单({})已执行成功，请勿重复执行");
+    ErrorCode SALE_REFUND_ALREADY_CANCELED = new ErrorCode(1_020_204_004, "退款单({})已取消");
+    ErrorCode SALE_REFUND_EXECUTE_STATUS_FAIL = new ErrorCode(1_020_204_005, "退款单({})当前状态不允许执行退款");
+    ErrorCode SALE_REFUND_EXECUTE_FAIL = new ErrorCode(1_020_204_006, "执行退款失败：{}，退款单已标记为失败可重试");
+    ErrorCode SALE_REFUND_INVOICE_FLAG_INVALID = new ErrorCode(1_020_204_007, "红冲标记不合法：{}，仅允许 0/1/2");
+    ErrorCode SALE_REFUND_NOT_SUCCESS = new ErrorCode(1_020_204_008, "只有退款成功的退款单才能设置红冲标记");
+    ErrorCode SALE_REFUND_RETURN_CLOSED = new ErrorCode(1_020_204_009, "售后({})已关闭，不能再发起退款");
 
     // ========== ERP 仓库 1-030-400-000 ==========
     ErrorCode WAREHOUSE_NOT_EXISTS = new ErrorCode(1_030_400_000, "仓库不存在");

@@ -3,10 +3,12 @@ package cn.iocoder.yudao.module.mes.service.wm.returnsales;
 import cn.hutool.core.collection.CollUtil;
 
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
+import cn.iocoder.yudao.module.erp.service.sale.ErpSaleReturnService;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.returnsales.vo.MesWmReturnSalesPageReqVO;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.returnsales.vo.MesWmReturnSalesSaveReqVO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.md.item.MesMdItemDO;
@@ -58,6 +60,9 @@ public class MesWmReturnSalesServiceImpl implements MesWmReturnSalesService {
     private MesMdItemService itemService;
     @Resource
     private MesWmTransactionService wmTransactionService;
+    @Resource
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection") // mes 依赖 erp，方向正确
+    private ErpSaleReturnService saleReturnService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -183,6 +188,11 @@ public class MesWmReturnSalesServiceImpl implements MesWmReturnSalesService {
         // 3. 更新退货单状态
         returnSalesMapper.updateById(new MesWmReturnSalesDO()
                 .setId(id).setStatus(MesWmReturnSalesStatusEnum.FINISHED.getStatus()));
+
+        // 4. 拓普定制：收货上架完成 → 按 ERP 退货单号回写售后 goods_finished 标记（只读打通字段，不改既有状态流）
+        if (StrUtil.isNotBlank(returnSales.getErpReturnNo())) {
+            saleReturnService.updateSaleReturnGoodsFinished(returnSales.getErpReturnNo());
+        }
     }
 
     private void createTransactionList(MesWmReturnSalesDO returnSales) {

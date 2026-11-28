@@ -84,6 +84,26 @@ public class ErpSaleReturnController {
         return success(true);
     }
 
+    // ==================== 拓普定制：售后关闭/开启 ====================
+
+    @PutMapping("/close")
+    @Operation(summary = "关闭售后（货物环节与退款环节均完成才允许）")
+    @Parameter(name = "id", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('erp:sale-return:update-status')")
+    public CommonResult<Boolean> closeSaleReturn(@RequestParam("id") Long id) {
+        saleReturnService.closeSaleReturn(id);
+        return success(true);
+    }
+
+    @PutMapping("/open")
+    @Operation(summary = "开启售后")
+    @Parameter(name = "id", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('erp:sale-return:update-status')")
+    public CommonResult<Boolean> openSaleReturn(@RequestParam("id") Long id) {
+        saleReturnService.openSaleReturn(id);
+        return success(true);
+    }
+
     @DeleteMapping("/delete")
     @Operation(summary = "删除销售退货")
     @Parameter(name = "ids", description = "编号数组", required = true)

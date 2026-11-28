@@ -28,10 +28,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
@@ -89,9 +93,17 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         }
 
         // 2.1 插入退货
+        Integer afterSaleType = ObjectUtil.defaultIfNull(createReqVO.getAfterSaleType(), 1);
+        if (!ObjectUtil.equals(afterSaleType, 1) && !ObjectUtil.equals(afterSaleType, 2)) {
+            throw exception(SALE_RETURN_AFTER_SALE_TYPE_INVALID, afterSaleType);
+        }
         ErpSaleReturnDO saleReturn = BeanUtils.toBean(createReqVO, ErpSaleReturnDO.class, in -> in
                 .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()))
-                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId());
+                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId())
+                // 售后字段只许服务层回写：类型创建时确定；仅退款无货物环节，货物标记直接置完成
+                .setAfterSaleType(afterSaleType)
+                .setGoodsFinished(ObjectUtil.equals(afterSaleType, 2))
+                .setRefundFinished(false).setClosed(false);
         calculateTotalPrice(saleReturn, saleReturnItems);
         saleReturnMapper.insert(saleReturn);
         // 2.2 插入退货项
@@ -208,6 +220,81 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
             throw exception(SALE_RETURN_FAIL_REFUND_PRICE_EXCEED, refundPrice, saleReturn.getTotalPrice());
         }
         saleReturnMapper.updateById(new ErpSaleReturnDO().setId(id).setRefundPrice(refundPrice));
+    }
+
+    // ==================== 拓普定制：售后关闭与环节完成回写 ====================
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void closeSaleReturn(Long id) {
+        // 1.1 校验存在
+        ErpSaleReturnDO saleReturn = validateSaleReturnExists(id);
+        // 1.2 只有已审核的退货单才能关闭售后
+        if (ObjectUtil.notEqual(saleReturn.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+            throw exception(SALE_RETURN_CLOSED_FAIL_NOT_APPROVE);
+        }
+        // 1.3 已关闭无需操作
+        if (Boolean.TRUE.equals(saleReturn.getClosed())) {
+            return;
+        }
+        // 1.4 售后关闭双条件校验：货物环节与退款环节均完成，否则报错指明缺哪一环
+        List<String> unfinished = new ArrayList<>(2);
+        if (!Boolean.TRUE.equals(saleReturn.getGoodsFinished())) {
+            unfinished.add("货物收退（MES 退货收货上架未完成）");
+        }
+        if (!Boolean.TRUE.equals(saleReturn.getRefundFinished())) {
+            unfinished.add("退款（累计退款未达应退上限）");
+        }
+        if (CollUtil.isNotEmpty(unfinished)) {
+            throw exception(SALE_RETURN_CLOSE_FAIL_UNFINISHED, saleReturn.getNo(), String.join("、", unfinished));
+        }
+        // 2. 状态条件更新兜底，防并发重复关闭
+        int updateCount = saleReturnMapper.updateByIdAndStatus(id, saleReturn.getStatus(),
+                new ErpSaleReturnDO().setClosed(true).setClosedTime(LocalDateTime.now()));
+        if (updateCount == 0) {
+            throw exception(SALE_RETURN_CLOSED_FAIL_NOT_APPROVE);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void openSaleReturn(Long id) {
+        // 1. 校验存在 + 已关闭
+        ErpSaleReturnDO saleReturn = validateSaleReturnExists(id);
+        if (!Boolean.TRUE.equals(saleReturn.getClosed())) {
+            return;
+        }
+        // 2. 开启（LambdaUpdateWrapper 置空 closedTime，updateById 会忽略 null 字段）
+        saleReturnMapper.update(null, new LambdaUpdateWrapper<ErpSaleReturnDO>()
+                .eq(ErpSaleReturnDO::getId, id)
+                .set(ErpSaleReturnDO::getClosed, false)
+                .set(ErpSaleReturnDO::getClosedTime, null));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSaleReturnGoodsFinished(String erpReturnNo) {
+        // MES 侧未关联 ERP 退货单号时忽略
+        if (erpReturnNo == null || erpReturnNo.isEmpty()) {
+            return;
+        }
+        ErpSaleReturnDO saleReturn = saleReturnMapper.selectByNo(erpReturnNo);
+        if (saleReturn == null) {
+            return;
+        }
+        // 仅退款类型的售后无货物环节（创建时已置完成），只回写退货退款
+        if (!Integer.valueOf(1).equals(saleReturn.getAfterSaleType())
+                || Boolean.TRUE.equals(saleReturn.getGoodsFinished())) {
+            return;
+        }
+        saleReturnMapper.updateById(new ErpSaleReturnDO().setId(saleReturn.getId()).setGoodsFinished(true));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSaleReturnRefundFinished(Long id) {
+        validateSaleReturnExists(id);
+        saleReturnMapper.updateById(new ErpSaleReturnDO().setId(id).setRefundFinished(true));
     }
 
     private List<ErpSaleReturnItemDO> validateSaleReturnItems(List<ErpSaleReturnSaveReqVO.Item> list) {

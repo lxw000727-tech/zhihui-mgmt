@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.erp.dal.mysql.sale;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnPageReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutDO;
@@ -66,6 +67,18 @@ public interface ErpSaleReturnMapper extends BaseMapperX<ErpSaleReturnDO> {
 
     default List<ErpSaleReturnDO> selectListByOrderId(Long orderId) {
         return selectList(ErpSaleReturnDO::getOrderId, orderId);
+    }
+
+    /**
+     * 按编号查询退货单，并对订单行加 FOR UPDATE 行锁
+     *
+     * 用于售后退款创建/执行前的加锁校验：并发退款/关闭同一退货单时在此串行化，
+     * 保证额度校验与状态推进不被并发穿透。锁随调用方事务提交/回滚释放。
+     */
+    default ErpSaleReturnDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<ErpSaleReturnDO>()
+                .eq(ErpSaleReturnDO::getId, id)
+                .last("FOR UPDATE"));
     }
 
 }

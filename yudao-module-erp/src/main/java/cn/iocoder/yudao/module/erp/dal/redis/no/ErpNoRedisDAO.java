@@ -50,6 +50,10 @@ public class ErpNoRedisDAO {
      * 销售退货 {@link cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnDO}
      */
     public static final String SALE_RETURN_NO_PREFIX = "XSTH";
+    /**
+     * 售后退款单 {@link cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleRefundDO}
+     */
+    public static final String SALE_REFUND_NO_PREFIX = "TKD";
 
     /**
      * 采购订单 {@link cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO}

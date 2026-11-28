@@ -1,0 +1,365 @@
+package cn.iocoder.yudao.module.erp.service.sale;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.erp.api.mes.ErpSaleReturnReceivedCapProvider;
+import cn.iocoder.yudao.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptSaveReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.refund.ErpSaleRefundPageReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.refund.ErpSaleRefundSaveReqVO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleRefundDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnItemDO;
+import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleOutMapper;
+import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleRefundMapper;
+import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleReturnMapper;
+import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
+import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
+import cn.iocoder.yudao.module.erp.enums.common.ErpBizTypeEnum;
+import cn.iocoder.yudao.module.erp.service.finance.ErpFinanceReceiptService;
+import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
+
+/**
+ * ERP 售后退款单 Service 实现类
+ *
+ * 关键设计（拓普）：
+ * 1. 防并发重复退款：执行退款先做状态条件更新抢占（0待退款/2失败可重试 → 1成功），
+ *    依赖数据库行锁串行化，抢占 0 行即视为已被其它事务处理，绝不重复生成冲抵收款单
+ * 2. 额度串行化：创建/执行退款均对退货单行加 FOR UPDATE 行锁，与关闭售后互斥
+ * 3. 应退上限：退货退款按 MES 实收合格数量汇总（{@link ErpSaleReturnReceivedCapProvider}）；
+ *    仅退款 ≤ 订单已收 − 已退
+ * 4. 冲抵收款单：复用 {@link ErpFinanceReceiptService#createFinanceReceipt} 的 SALE_RETURN 负数链路
+ *    （创建即回写退货单 refundPrice），创建后立即审核生效
+ *
+ * @author 拓普定制
+ */
+@Service
+@Validated
+@Slf4j
+public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
+
+    @Resource
+    private ErpSaleRefundMapper saleRefundMapper;
+    @Resource
+    private ErpSaleReturnMapper saleReturnMapper;
+    @Resource
+    private ErpSaleOutMapper saleOutMapper;
+
+    @Resource
+    private ErpNoRedisDAO noRedisDAO;
+
+    @Resource
+    private ErpProductService productService;
+    @Resource
+    private ErpSaleReturnService saleReturnService;
+    @Resource
+    private ErpFinanceReceiptService financeReceiptService;
+
+    @Resource
+    private ErpSaleReturnReceivedCapProvider receivedCapProvider;
+
+    @Resource
+    @Lazy // 延迟加载自身，用于开启新事务标记失败状态（失败标记不能与执行事务同生共死）
+    private ErpSaleRefundServiceImpl self;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long createSaleRefund(ErpSaleRefundSaveReqVO createReqVO) {
+        // 1.1 锁定退货单行，串行化同退货单的退款创建/执行/关闭
+        ErpSaleReturnDO saleReturn = saleReturnMapper.selectByIdForUpdate(createReqVO.getReturnId());
+        if (saleReturn == null) {
+            throw exception(SALE_RETURN_NOT_EXISTS);
+        }
+        // 1.2 校验退货单已审核且未关闭
+        validateSaleReturnRefundable(saleReturn);
+        // 1.3 应退上限校验
+        BigDecimal capAmount = calculateCapAmount(saleReturn);
+        BigDecimal occupied = calculateOccupiedAmount(saleReturn);
+        BigDecimal available = capAmount.subtract(occupied);
+        if (createReqVO.getRefundPrice().compareTo(available) > 0) {
+            throw exception(SALE_REFUND_EXCEED_CAP, createReqVO.getRefundPrice(), capAmount, occupied);
+        }
+        // 1.4 生成退款单号，并校验唯一性
+        String no = noRedisDAO.generate(ErpNoRedisDAO.SALE_REFUND_NO_PREFIX);
+        if (saleRefundMapper.selectByNo(no) != null) {
+            throw exception(SALE_REFUND_NO_EXISTS);
+        }
+        // 2. 插入退款单（待退款，红冲标记默认无需红冲）
+        ErpSaleRefundDO refund = BeanUtils.toBean(createReqVO, ErpSaleRefundDO.class, in -> in
+                .setNo(no).setStatus(ErpSaleRefundDO.STATUS_WAIT)
+                .setReturnNo(saleReturn.getNo()).setOrderId(saleReturn.getOrderId())
+                .setOrderNo(saleReturn.getOrderNo()).setCustomerId(saleReturn.getCustomerId())
+                .setInvoiceRedFlag(ErpSaleRefundDO.INVOICE_RED_NONE));
+        saleRefundMapper.insert(refund);
+        return refund.getId();
+    }
+
+    @Override
+    public void executeSaleRefund(Long id) {
+        try {
+            self.doExecuteSaleRefund(id);
+        } catch (ServiceException ex) {
+            // 抢占失败的语义（已成功/已取消/状态不允许/不存在）不标记失败，直接透出
+            if (SALE_REFUND_ALREADY_SUCCESS.getCode().equals(ex.getCode())
+                    || SALE_REFUND_ALREADY_CANCELED.getCode().equals(ex.getCode())
+                    || SALE_REFUND_EXECUTE_STATUS_FAIL.getCode().equals(ex.getCode())
+                    || SALE_REFUND_NOT_EXISTS.getCode().equals(ex.getCode())) {
+                throw ex;
+            }
+            // 其余执行失败：回滚后标记失败可重试（独立事务），再透出原始异常
+            self.markSaleRefundFail(id, ex.getMessage());
+            throw ex;
+        } catch (Exception ex) {
+            self.markSaleRefundFail(id, ex.getMessage());
+            throw exception(SALE_REFUND_EXECUTE_FAIL, ex.getMessage());
+        }
+    }
+
+    /**
+     * 执行退款事务体：抢占状态 → 校验额度 → 生成并审核负数冲抵收款单 → 回填收款单号 → 判定退款环节完成
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void doExecuteSaleRefund(Long id) {
+        // 1. 校验存在 + 状态条件更新抢占（0待退款/2失败可重试 → 1），防并发重复执行
+        ErpSaleRefundDO refund = saleRefundMapper.selectById(id);
+        if (refund == null) {
+            throw exception(SALE_REFUND_NOT_EXISTS);
+        }
+        int updateCount = saleRefundMapper.updateStatusByStatusIn(id,
+                Arrays.asList(ErpSaleRefundDO.STATUS_WAIT, ErpSaleRefundDO.STATUS_FAIL_RETRYABLE),
+                new ErpSaleRefundDO().setStatus(ErpSaleRefundDO.STATUS_SUCCESS));
+        if (updateCount == 0) {
+            // 并发下已被其它事务抢占/处理，按当前真实状态给出明确错误
+            ErpSaleRefundDO current = saleRefundMapper.selectById(id);
+            if (current == null) {
+                throw exception(SALE_REFUND_NOT_EXISTS);
+            }
+            if (ErpSaleRefundDO.STATUS_SUCCESS == current.getStatus()) {
+                throw exception(SALE_REFUND_ALREADY_SUCCESS, current.getNo());
+            }
+            if (ErpSaleRefundDO.STATUS_CANCELED == current.getStatus()) {
+                throw exception(SALE_REFUND_ALREADY_CANCELED, current.getNo());
+            }
+            throw exception(SALE_REFUND_EXECUTE_STATUS_FAIL, current.getNo());
+        }
+
+        // 2. 锁定退货单行并校验（抢占成功后再校验，任何失败都会回滚抢占并标记失败可重试）
+        ErpSaleReturnDO saleReturn = saleReturnMapper.selectByIdForUpdate(refund.getReturnId());
+        if (saleReturn == null) {
+            throw exception(SALE_RETURN_NOT_EXISTS);
+        }
+        validateSaleReturnRefundable(saleReturn);
+        BigDecimal capAmount = calculateCapAmount(saleReturn);
+        BigDecimal occupied = calculateOccupiedAmount(saleReturn);
+        if (refund.getRefundPrice().compareTo(capAmount.subtract(occupied)) > 0) {
+            throw exception(SALE_REFUND_EXCEED_CAP, refund.getRefundPrice(), capAmount, occupied);
+        }
+
+        // 3. 生成负数冲抵收款单并立即审核（createFinanceReceipt 内部会回写退货单 refundPrice）
+        Long receiptId = createOffsetReceipt(refund, saleReturn);
+
+        // 4. 回填收款单编号 + 退款成功时间
+        saleRefundMapper.updateById(new ErpSaleRefundDO().setId(id)
+                .setReceiptId(receiptId).setRefundTime(LocalDateTime.now()));
+
+        // 5. 退款环节完成判定：累计退款达到应退上限则回写 refund_finished
+        ErpSaleReturnDO latestReturn = saleReturnMapper.selectById(saleReturn.getId());
+        BigDecimal refundPrice = latestReturn.getRefundPrice() != null ? latestReturn.getRefundPrice() : BigDecimal.ZERO;
+        if (refundPrice.compareTo(capAmount) >= 0) {
+            saleReturnService.updateSaleReturnRefundFinished(saleReturn.getId());
+        }
+    }
+
+    /**
+     * 创建负数冲抵收款单并审核生效
+     *
+     * 收款项业务类型 = SALE_RETURN、金额为负数，复用既有"收款单 → 回写退货单已退款"链路
+     */
+    private Long createOffsetReceipt(ErpSaleRefundDO refund, ErpSaleReturnDO saleReturn) {
+        ErpFinanceReceiptSaveReqVO createReqVO = new ErpFinanceReceiptSaveReqVO();
+        createReqVO.setCustomerId(saleReturn.getCustomerId());
+        createReqVO.setAccountId(refund.getAccountId());
+        createReqVO.setReceiptTime(LocalDateTime.now());
+        createReqVO.setDiscountPrice(BigDecimal.ZERO);
+        createReqVO.setRemark("售后退款单 " + refund.getNo() + " 自动冲抵（退货单 " + refund.getReturnNo() + "）");
+        ErpFinanceReceiptSaveReqVO.Item item = new ErpFinanceReceiptSaveReqVO.Item();
+        item.setBizType(ErpBizTypeEnum.SALE_RETURN.getType());
+        item.setBizId(refund.getReturnId());
+        item.setReceiptPrice(refund.getRefundPrice().negate());
+        createReqVO.setItems(ListUtil.toList(item));
+        Long receiptId = financeReceiptService.createFinanceReceipt(createReqVO);
+        // 审核生效：冲抵收款单随退款执行自动闭环，不进入人工审核队列
+        financeReceiptService.updateFinanceReceiptStatus(receiptId, ErpAuditStatus.APPROVE.getStatus());
+        return receiptId;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelSaleRefund(Long id) {
+        // 1. 校验存在
+        ErpSaleRefundDO refund = saleRefundMapper.selectById(id);
+        if (refund == null) {
+            throw exception(SALE_REFUND_NOT_EXISTS);
+        }
+        // 2. 状态条件更新：仅待退款/失败可重试可取消（取消后释放退款额度）
+        int updateCount = saleRefundMapper.updateStatusByStatusIn(id,
+                Arrays.asList(ErpSaleRefundDO.STATUS_WAIT, ErpSaleRefundDO.STATUS_FAIL_RETRYABLE),
+                new ErpSaleRefundDO().setStatus(ErpSaleRefundDO.STATUS_CANCELED));
+        if (updateCount == 0) {
+            if (ErpSaleRefundDO.STATUS_SUCCESS == refund.getStatus()) {
+                throw exception(SALE_REFUND_ALREADY_SUCCESS, refund.getNo());
+            }
+            if (ErpSaleRefundDO.STATUS_CANCELED == refund.getStatus()) {
+                throw exception(SALE_REFUND_ALREADY_CANCELED, refund.getNo());
+            }
+            throw exception(SALE_REFUND_EXECUTE_STATUS_FAIL, refund.getNo());
+        }
+    }
+
+    /**
+     * 标记退款失败可重试（独立事务：执行事务已回滚，此处把最终状态落为 2 并记录原因）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void markSaleRefundFail(Long id, String failReason) {
+        saleRefundMapper.updateStatusByStatusIn(id,
+                Arrays.asList(ErpSaleRefundDO.STATUS_WAIT, ErpSaleRefundDO.STATUS_FAIL_RETRYABLE),
+                new ErpSaleRefundDO().setStatus(ErpSaleRefundDO.STATUS_FAIL_RETRYABLE)
+                        .setFailReason(StrUtil.maxLength(failReason, 500)));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSaleRefundInvoiceRedFlag(Long id, Integer invoiceRedFlag) {
+        // 1. 校验标记合法 + 退款单存在且成功
+        if (!Arrays.asList(ErpSaleRefundDO.INVOICE_RED_NONE, ErpSaleRefundDO.INVOICE_RED_WAITING,
+                ErpSaleRefundDO.INVOICE_RED_DONE).contains(invoiceRedFlag)) {
+            throw exception(SALE_REFUND_INVOICE_FLAG_INVALID, invoiceRedFlag);
+        }
+        ErpSaleRefundDO refund = saleRefundMapper.selectById(id);
+        if (refund == null) {
+            throw exception(SALE_REFUND_NOT_EXISTS);
+        }
+        if (ErpSaleRefundDO.STATUS_SUCCESS != refund.getStatus()) {
+            throw exception(SALE_REFUND_NOT_SUCCESS);
+        }
+        // 2. 更新红冲标记（本期只置标记，不生成红字发票）
+        saleRefundMapper.updateById(new ErpSaleRefundDO().setId(id).setInvoiceRedFlag(invoiceRedFlag));
+    }
+
+    @Override
+    public ErpSaleRefundDO getSaleRefund(Long id) {
+        return saleRefundMapper.selectById(id);
+    }
+
+    @Override
+    public PageResult<ErpSaleRefundDO> getSaleRefundPage(ErpSaleRefundPageReqVO pageReqVO) {
+        return saleRefundMapper.selectPage(pageReqVO);
+    }
+
+    // ==================== 内部校验与额度计算 ====================
+
+    /**
+     * 校验退货单可退款：已审核、未关闭
+     */
+    private void validateSaleReturnRefundable(ErpSaleReturnDO saleReturn) {
+        if (ObjectUtil.notEqual(saleReturn.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+            throw exception(SALE_RETURN_NOT_APPROVE);
+        }
+        if (Boolean.TRUE.equals(saleReturn.getClosed())) {
+            throw exception(SALE_REFUND_RETURN_CLOSED, saleReturn.getNo());
+        }
+    }
+
+    /**
+     * 计算应退上限
+     *
+     * 退货退款（afterSaleType=1）：按 MES 实收合格数量汇总 × 退货单价（多行同产品按顺序占用额度）；
+     * 仅退款（afterSaleType=2）：min(退货单总价, 订单已收 − 订单已退)
+     */
+    private BigDecimal calculateCapAmount(ErpSaleReturnDO saleReturn) {
+        Integer afterSaleType = ObjectUtil.defaultIfNull(saleReturn.getAfterSaleType(), 1);
+        if (Integer.valueOf(2).equals(afterSaleType)) {
+            BigDecimal received = calculateOrderReceivedAmount(saleReturn.getOrderId());
+            BigDecimal refunded = calculateOrderRefundedAmount(saleReturn.getOrderId());
+            BigDecimal cap = received.subtract(refunded).max(BigDecimal.ZERO);
+            return cap.min(saleReturn.getTotalPrice() != null ? saleReturn.getTotalPrice() : BigDecimal.ZERO);
+        }
+        // 退货退款：MES 实收合格数量为额度基数
+        Map<String, BigDecimal> receivedQuantityMap =
+                receivedCapProvider.getReceivedQualifiedQuantityMap(saleReturn.getNo());
+        List<ErpSaleReturnItemDO> returnItems = saleReturnService.getSaleReturnItemListByReturnId(saleReturn.getId());
+        Map<String, BigDecimal> remainingQuantityMap = new HashMap<>(receivedQuantityMap);
+        BigDecimal capAmount = BigDecimal.ZERO;
+        for (ErpSaleReturnItemDO returnItem : returnItems) {
+            String barCode = getProductBarCode(returnItem.getProductId());
+            BigDecimal remainingQuantity = remainingQuantityMap.getOrDefault(barCode, BigDecimal.ZERO);
+            // 本行可退数量 = min(行数量, 该产品剩余实收合格额度)
+            BigDecimal usableQuantity = returnItem.getCount().min(remainingQuantity).max(BigDecimal.ZERO);
+            BigDecimal unitPrice = returnItem.getProductPrice() != null ? returnItem.getProductPrice() : BigDecimal.ZERO;
+            capAmount = capAmount.add(unitPrice.multiply(usableQuantity));
+            remainingQuantityMap.put(barCode, remainingQuantity.subtract(usableQuantity));
+        }
+        return capAmount;
+    }
+
+    /**
+     * 计算已占用退款额度 = max(退货单已退款金额, 未取消退款单金额合计)
+     *
+     * 已退款金额来自收款单聚合（含历史手工收款单），退款单金额含待退款/失败可重试（占用额度，取消后释放），
+     * 取两者较大值避免两条链路各算各的导致超退
+     */
+    private BigDecimal calculateOccupiedAmount(ErpSaleReturnDO saleReturn) {
+        BigDecimal refundedByReceipt = saleReturn.getRefundPrice() != null
+                ? saleReturn.getRefundPrice() : BigDecimal.ZERO;
+        BigDecimal refundedByRefundOrder = saleRefundMapper.selectRefundPriceSumByReturnId(saleReturn.getId());
+        return refundedByReceipt.max(refundedByRefundOrder);
+    }
+
+    /**
+     * 订单已收金额 = 订单下全部销售出库单的已收款合计（与收款单聚合口径一致）
+     */
+    private BigDecimal calculateOrderReceivedAmount(Long orderId) {
+        List<ErpSaleOutDO> saleOuts = saleOutMapper.selectListByOrderId(orderId);
+        return saleOuts.stream()
+                .map(out -> ObjectUtil.defaultIfNull(out.getReceiptPrice(), BigDecimal.ZERO))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /**
+     * 订单已退金额 = 订单下全部退货单的已退款合计
+     */
+    private BigDecimal calculateOrderRefundedAmount(Long orderId) {
+        List<ErpSaleReturnDO> saleReturns = saleReturnMapper.selectListByOrderId(orderId);
+        return saleReturns.stream()
+                .map(ret -> ObjectUtil.defaultIfNull(ret.getRefundPrice(), BigDecimal.ZERO))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private String getProductBarCode(Long productId) {
+        ErpProductDO product = productService.getProduct(productId);
+        return product != null && product.getBarCode() != null ? product.getBarCode() : "未知产品#" + productId;
+    }
+
+}

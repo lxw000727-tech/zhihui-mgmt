@@ -94,6 +94,29 @@ public class ErpSaleReturnDO extends BaseDO {
     private BigDecimal refundPrice;
 
     /**
+     * 售后类型：1退货退款、2仅退款
+     *
+     * 创建时确定；goodsFinished/refundFinished/closed 只许服务层回写，不走 SaveReqVO
+     */
+    private Integer afterSaleType;
+    /**
+     * 货物环节完成标记：MES 退货收货上架完成后回写（仅退款类型创建时即置 1）
+     */
+    private Boolean goodsFinished;
+    /**
+     * 退款环节完成标记：累计退款达到应退上限后由退款服务回写
+     */
+    private Boolean refundFinished;
+    /**
+     * 售后是否关闭（关闭需 goods_finished=1 且 refund_finished=1）
+     */
+    private Boolean closed;
+    /**
+     * 售后关闭时间
+     */
+    private LocalDateTime closedTime;
+
+    /**
      * 合计产品价格，单位：元
      */
     private BigDecimal totalProductPrice;
