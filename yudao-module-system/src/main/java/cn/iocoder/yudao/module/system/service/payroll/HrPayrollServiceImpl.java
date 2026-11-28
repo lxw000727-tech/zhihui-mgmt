@@ -1,0 +1,253 @@
+package cn.iocoder.yudao.module.system.service.payroll;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.system.controller.admin.payroll.vo.HrPayrollPageRespVO;
+import cn.iocoder.yudao.module.system.controller.admin.payroll.vo.HrPayrollUpdateReqVO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.DeptDO;
+import cn.iocoder.yudao.module.system.dal.dataobject.payroll.HrPayrollDO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.PostDO;
+import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
+import cn.iocoder.yudao.module.system.dal.mysql.dept.DeptMapper;
+import cn.iocoder.yudao.module.system.dal.mysql.payroll.HrPayrollMapper;
+import cn.iocoder.yudao.module.system.dal.mysql.dept.PostMapper;
+import cn.iocoder.yudao.module.system.dal.mysql.user.AdminUserMapper;
+import cn.iocoder.yudao.module.system.enums.payroll.HrPayrollStatusEnum;
+import cn.iocoder.yudao.module.system.service.user.AdminUserService;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.*;
+
+import cn.iocoder.yudao.framework.common.exception.ServiceException;
+
+/**
+ * 员工薪酬 Service 实现
+ *
+ * 业务规则：人力资源部核算（考勤/绩效依据 → 工资表）→ 财务部复核 → 财务部发放。
+ * 权限：薪酬数据仅人事管理员、财务管理员、总经理可见。
+ */
+@Service
+@Validated
+public class HrPayrollServiceImpl implements HrPayrollService {
+
+    /** 职务 → [基本工资下限, 上限, 岗位津贴]（生成草稿时的默认标准） */
+    private static final Map<String, double[]> SALARY_BANDS = new LinkedHashMap<>();
+    static {
+        SALARY_BANDS.put("总经理", new double[]{26000, 29000, 6000});
+        SALARY_BANDS.put("部门经理", new double[]{15000, 17500, 3200});
+        SALARY_BANDS.put("车间主任", new double[]{13500, 15500, 3000});
+        SALARY_BANDS.put("班组长", new double[]{6800, 7800, 1200});
+    }
+
+    @Resource
+    private HrPayrollMapper payrollMapper;
+    @Resource
+    private AdminUserMapper userMapper;
+    @Resource
+    private DeptMapper deptMapper;
+    @Resource
+    private PostMapper postMapper;
+    @Resource
+    private AdminUserService userService;
+
+    @Override
+    public PageResult<HrPayrollPageRespVO> getPayrollPage(PageParam pageParam, String month, Integer status) {
+        PageResult<HrPayrollDO> pageResult = payrollMapper.selectPageByMonth(pageParam, month, null, status);
+        // 补齐人员信息
+        Set<Long> userIds = new HashSet<>();
+        pageResult.getList().forEach(p -> userIds.add(p.getUserId()));
+        Map<Long, AdminUserDO> userMap = new HashMap<>();
+        Map<Long, String> deptNames = new HashMap<>();
+        Map<Long, String> postNames = new HashMap<>();
+        if (CollUtil.isNotEmpty(userIds)) {
+            for (AdminUserDO u : userMapper.selectBatchIds(userIds)) {
+                userMap.put(u.getId(), u);
+                DeptDO dept = u.getDeptId() != null ? deptMapper.selectById(u.getDeptId()) : null;
+                deptNames.put(u.getId(), dept != null ? dept.getName() : "");
+            }
+            for (PostDO post : postMapper.selectList()) {
+                postNames.put(post.getId(), post.getName());
+            }
+        }
+        List<HrPayrollPageRespVO> rows = new ArrayList<>();
+        for (HrPayrollDO p : pageResult.getList()) {
+            HrPayrollPageRespVO vo = new HrPayrollPageRespVO();
+            vo.setId(p.getId());
+            vo.setMonth(p.getMonth());
+            vo.setUserId(p.getUserId());
+            AdminUserDO u = userMap.get(p.getUserId());
+            vo.setNickname(u != null ? u.getNickname() : String.valueOf(p.getUserId()));
+            vo.setDeptName(deptNames.get(p.getUserId()));
+            if (u != null && u.getPostIds() != null && !u.getPostIds().isEmpty()) {
+                vo.setPostName(postNames.get(u.getPostIds().iterator().next()));
+            }
+            vo.setBaseSalary(p.getBaseSalary());
+            vo.setPostAllowance(p.getPostAllowance());
+            vo.setOvertimePay(p.getOvertimePay());
+            vo.setAttendanceDeduction(p.getAttendanceDeduction());
+            vo.setGrossSalary(p.getGrossSalary());
+            vo.setSocialInsurance(p.getSocialInsurance());
+            vo.setIncomeTax(p.getIncomeTax());
+            vo.setNetSalary(p.getNetSalary());
+            vo.setStatus(p.getStatus());
+            vo.setPayTime(p.getPayTime());
+            vo.setRemark(p.getRemark());
+            rows.add(vo);
+        }
+        return new PageResult<>(rows, pageResult.getTotal());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void generateMonth(String month) {
+        if (payrollMapper.selectCountByMonthAndStatus(month, null) > 0) {
+            throw new ServiceException(1_030_001_001, "该月工资表已存在，请勿重复生成");
+        }
+        // 全部在职员工
+        List<AdminUserDO> users = userService.getUserListAll();
+        for (AdminUserDO u : users) {
+            double[] band = null;
+            String postName = "";
+            if (u.getPostIds() != null && !u.getPostIds().isEmpty()) {
+                PostDO post = postMapper.selectById(u.getPostIds().iterator().next());
+                postName = post != null ? post.getName() : "";
+            }
+            for (Map.Entry<String, double[]> entry : SALARY_BANDS.entrySet()) {
+                if (postName.equals(entry.getKey())) {
+                    band = entry.getValue();
+                    break;
+                }
+            }
+            if (band == null && postName.contains("主管")) {
+                band = new double[]{8800, 10500, 1600};
+            }
+            if (band == null) {
+                band = new double[]{4600, 6200, 800}; // 普通员工默认带
+            }
+            HrPayrollDO payroll = new HrPayrollDO();
+            payroll.setMonth(month);
+            payroll.setUserId(u.getId());
+            payroll.setBaseSalary(BigDecimal.valueOf(band[0]));
+            payroll.setPostAllowance(BigDecimal.valueOf(band[2]));
+            payroll.setOvertimePay(BigDecimal.ZERO);
+            payroll.setAttendanceDeduction(BigDecimal.ZERO);
+            fillCalcFields(payroll);
+            payroll.setStatus(HrPayrollStatusEnum.DRAFT.getStatus());
+            payroll.setRemark("");
+            payrollMapper.insert(payroll);
+        }
+    }
+
+    @Override
+    public void updatePayroll(HrPayrollUpdateReqVO reqVO) {
+        HrPayrollDO payroll = payrollMapper.selectById(reqVO.getId());
+        if (payroll == null) {
+            throw new ServiceException(1_030_001_002, "薪酬记录不存在");
+        }
+        if (!HrPayrollStatusEnum.DRAFT.getStatus().equals(payroll.getStatus())) {
+            throw new ServiceException(1_030_001_003, "仅草稿状态可编辑");
+        }
+        payroll.setBaseSalary(reqVO.getBaseSalary());
+        payroll.setPostAllowance(reqVO.getPostAllowance());
+        payroll.setOvertimePay(reqVO.getOvertimePay());
+        payroll.setAttendanceDeduction(reqVO.getAttendanceDeduction());
+        payroll.setRemark(reqVO.getRemark());
+        fillCalcFields(payroll);
+        payrollMapper.updateById(payroll);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void submitMonth(String month) {
+        transitionMonth(month, HrPayrollStatusEnum.DRAFT.getStatus(), HrPayrollStatusEnum.TO_REVIEW.getStatus(),
+                "存在未核算完成的草稿记录，请先编辑完成", null, null);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void reviewMonth(String month, boolean pass) {
+        Long loginUserId = null;
+        try {
+            loginUserId = cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId();
+        } catch (Exception ignored) {
+        }
+        if (pass) {
+            transitionMonth(month, HrPayrollStatusEnum.TO_REVIEW.getStatus(), HrPayrollStatusEnum.TO_PAY.getStatus(),
+                    null, loginUserId, LocalDateTime.now());
+        } else {
+            // 驳回：回草稿
+            transitionMonth(month, HrPayrollStatusEnum.TO_REVIEW.getStatus(), HrPayrollStatusEnum.DRAFT.getStatus(),
+                    null, null, null);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void payMonth(String month) {
+        transitionMonth(month, HrPayrollStatusEnum.TO_PAY.getStatus(), HrPayrollStatusEnum.PAID.getStatus(),
+                null, null, LocalDateTime.now());
+    }
+
+    @Override
+    public Map<String, Long> getMonthStatusSummary(String month) {
+        Map<String, Long> summary = new LinkedHashMap<>();
+        for (HrPayrollStatusEnum statusEnum : HrPayrollStatusEnum.values()) {
+            summary.put(statusEnum.getName(),
+                    payrollMapper.selectCountByMonthAndStatus(month, statusEnum.getStatus()));
+        }
+        return summary;
+    }
+
+    // ========== 内部方法 ==========
+
+    /** 将整月记录从 fromStatus 批量流转到 toStatus */
+    private void transitionMonth(String month, Integer fromStatus, Integer toStatus,
+                                 String blockMessage, Long reviewerId, LocalDateTime reviewTime) {
+        List<HrPayrollDO> rows = payrollMapper.selectListByMonthAndStatus(month, fromStatus);
+        if (CollUtil.isEmpty(rows)) {
+            throw new ServiceException(1_030_001_004, blockMessage != null ? blockMessage : "该月没有此状态的记录");
+        }
+        for (HrPayrollDO row : rows) {
+            row.setStatus(toStatus);
+            if (reviewerId != null) {
+                row.setReviewerId(reviewerId);
+            }
+            if (reviewTime != null) {
+                row.setReviewTime(reviewTime);
+            }
+            if (HrPayrollStatusEnum.PAID.getStatus().equals(toStatus)) {
+                row.setPayTime(LocalDateTime.now());
+            }
+            payrollMapper.updateById(row);
+        }
+    }
+
+    /** 重算 应发 = 基本 + 津贴 + 加班 - 考勤扣款；社保 = 应发×10.5%；个税简化计算；实发 = 应发 - 社保 - 个税 */
+    private void fillCalcFields(HrPayrollDO payroll) {
+        BigDecimal gross = payroll.getBaseSalary()
+                .add(payroll.getPostAllowance())
+                .add(payroll.getOvertimePay())
+                .subtract(payroll.getAttendanceDeduction());
+        BigDecimal social = gross.multiply(BigDecimal.valueOf(0.105)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal taxable = gross.subtract(social).subtract(BigDecimal.valueOf(5000));
+        BigDecimal tax = BigDecimal.ZERO;
+        if (taxable.signum() > 0) {
+            tax = taxable.compareTo(BigDecimal.valueOf(3000)) <= 0
+                    ? taxable.multiply(BigDecimal.valueOf(0.03)).setScale(2, RoundingMode.HALF_UP)
+                    : taxable.multiply(BigDecimal.valueOf(0.1)).subtract(BigDecimal.valueOf(210)).setScale(2, RoundingMode.HALF_UP);
+        }
+        payroll.setGrossSalary(gross);
+        payroll.setSocialInsurance(social);
+        payroll.setIncomeTax(tax);
+        payroll.setNetSalary(gross.subtract(social).subtract(tax));
+    }
+
+}

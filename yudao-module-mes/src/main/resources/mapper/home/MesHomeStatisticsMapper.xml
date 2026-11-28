@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.mes.dal.mysql.home.MesHomeStatisticsMapper">
+
+    <!-- 按状态统计工单数量 -->
+    <select id="selectWorkOrderCountGroupByStatus" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS count
+        FROM mes_pro_work_order
+        WHERE deleted = 0
+        GROUP BY status
+    </select>
+
+    <!-- 统计报工产量合计 -->
+    <select id="selectFeedbackSummary" resultType="java.util.Map">
+        SELECT IFNULL(SUM(feedback_quantity), 0)     AS feedbackQuantity,
+               IFNULL(SUM(qualified_quantity), 0)    AS qualifiedQuantity,
+               IFNULL(SUM(unqualified_quantity), 0)  AS unqualifiedQuantity
+        FROM mes_pro_feedback
+        WHERE deleted = 0
+          AND status = ${@cn.iocoder.yudao.module.mes.enums.pro.MesProFeedbackStatusEnum@FINISHED.status}
+          AND feedback_time >= #{beginTime}
+          <if test="endTime != null">
+              AND feedback_time &lt; #{endTime}
+          </if>
+    </select>
+
+    <!-- 按设备状态统计设备台数 -->
+    <select id="selectMachineryCountGroupByStatus" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS count
+        FROM mes_dv_machinery
+        WHERE deleted = 0
+        GROUP BY status
+    </select>
+
+    <!-- 统计未处置安灯记录数 -->
+    <select id="selectAndonActiveCount" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM mes_pro_andon_record
+        WHERE deleted = 0
+          AND status = ${@cn.iocoder.yudao.module.mes.enums.pro.MesProAndonStatusEnum@ACTIVE.status}
+    </select>
+
+    <!-- 统计未完成维修工单数（草稿 0、维修中 1、待验收 2） -->
+    <select id="selectRepairActiveCount" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM mes_dv_repair
+        WHERE deleted = 0
+          AND status IN (${@cn.iocoder.yudao.module.mes.enums.dv.MesDvRepairStatusEnum@PREPARE.status},
+                        ${@cn.iocoder.yudao.module.mes.enums.dv.MesDvRepairStatusEnum@CONFIRMED.status},
+                        ${@cn.iocoder.yudao.module.mes.enums.dv.MesDvRepairStatusEnum@APPROVING.status})
+    </select>
+
+    <!-- 按天聚合报工产量 -->
+    <select id="selectDailyFeedbackTrend" resultType="java.util.Map">
+        SELECT DATE_FORMAT(feedback_time, '%Y-%m-%d')    AS date,
+               IFNULL(SUM(feedback_quantity), 0)         AS quantity,
+               IFNULL(SUM(qualified_quantity), 0)        AS qualifiedQuantity,
+               IFNULL(SUM(unqualified_quantity), 0)      AS unqualifiedQuantity
+        FROM mes_pro_feedback
+        WHERE deleted = 0
+          AND status = ${@cn.iocoder.yudao.module.mes.enums.pro.MesProFeedbackStatusEnum@FINISHED.status}
+          AND feedback_time >= #{beginTime}
+          <if test="endTime != null">
+              AND feedback_time &lt; #{endTime}
+          </if>
+        GROUP BY DATE_FORMAT(feedback_time, '%Y-%m-%d')
+        ORDER BY date
+    </select>
+
+
+    <!-- 按部门统计工单数量（全厂口径） -->
+    <select id="selectWorkOrderCountByDept" resultType="java.util.Map">
+        SELECT d.name AS deptName, COUNT(*) AS count
+        FROM mes_pro_work_order wo
+        JOIN system_dept d ON d.id = wo.dept_id AND d.deleted = 0
+        WHERE wo.deleted = 0
+        GROUP BY wo.dept_id, d.name
+        ORDER BY count DESC
+    </select>
+
+    <!-- 质量检验汇总（IQC/IPQC/OQC/RQC） -->
+    <select id="selectQualitySummary" resultType="java.util.Map">
+        SELECT '来料检验IQC' AS typeName, IFNULL(SUM(check_quantity),0) AS checkQuantity, IFNULL(SUM(qualified_quantity),0) AS qualifiedQuantity FROM mes_qc_iqc WHERE deleted = 0
+        UNION ALL
+        SELECT '过程检验IPQC', IFNULL(SUM(check_quantity),0), IFNULL(SUM(qualified_quantity),0) FROM mes_qc_ipqc WHERE deleted = 0
+        UNION ALL
+        SELECT '出货检验OQC', IFNULL(SUM(check_quantity),0), IFNULL(SUM(qualified_quantity),0) FROM mes_qc_oqc WHERE deleted = 0
+        UNION ALL
+        SELECT '退料检验RQC', IFNULL(SUM(check_quantity),0), IFNULL(SUM(qualified_quantity),0) FROM mes_qc_rqc WHERE deleted = 0
+    </select>
+
+    <!-- 库存数量 Top10 -->
+    <select id="selectStockTop10" resultType="java.util.Map">
+        SELECT i.code AS itemCode, i.name AS itemName, ROUND(SUM(s.quantity), 0) AS quantity
+        FROM mes_wm_material_stock s
+        JOIN mes_md_item i ON i.id = s.item_id AND i.deleted = 0
+        WHERE s.deleted = 0
+        GROUP BY s.item_id, i.code, i.name
+        ORDER BY quantity DESC
+        LIMIT 10
+    </select>
+
+    <!-- 按天出入库趋势（近 N 天，数量口径） -->
+    <select id="selectDailyIoTrend" resultType="java.util.Map">
+        SELECT DATE_FORMAT(transaction_time, '%Y-%m-%d') AS date,
+               IFNULL(SUM(CASE WHEN type = 1 THEN quantity ELSE 0 END), 0) AS inQuantity,
+               IFNULL(SUM(CASE WHEN type = 2 THEN -quantity ELSE 0 END), 0) AS outQuantity
+        FROM mes_wm_transaction
+        WHERE deleted = 0
+          AND transaction_time &gt;= #{beginTime}
+        GROUP BY DATE_FORMAT(transaction_time, '%Y-%m-%d')
+        ORDER BY date
+    </select>
+
+    <!-- 主数据与订单汇总数 -->
+    <select id="selectMasterDataCounts" resultType="java.util.Map">
+        SELECT (SELECT COUNT(*) FROM mes_md_item WHERE deleted = 0) AS itemCount,
+               (SELECT COUNT(*) FROM erp_supplier WHERE deleted = 0) AS supplierCount,
+               (SELECT COUNT(*) FROM erp_customer WHERE deleted = 0) AS customerCount,
+               (SELECT COUNT(*) FROM erp_purchase_order WHERE deleted = 0 AND status &lt; 20) AS purchaseOrderCount,
+               (SELECT COUNT(*) FROM erp_sale_order WHERE deleted = 0 AND status &lt; 20) AS saleOrderCount
+    </select>
+
+</mapper>

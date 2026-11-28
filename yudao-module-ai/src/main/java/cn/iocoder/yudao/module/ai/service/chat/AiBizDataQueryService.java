@@ -1,0 +1,351 @@
+package cn.iocoder.yudao.module.ai.service.chat;
+
+import cn.iocoder.yudao.module.ai.dal.mysql.biz.AiBizDataQueryMapper;
+import cn.iocoder.yudao.module.system.api.dept.DeptApi;
+import cn.iocoder.yudao.module.system.api.permission.PermissionApi;
+import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
+import cn.hutool.core.util.StrUtil;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 小普智询 · 业务数据查询服务
+ *
+ * 按「业务上下游权限矩阵」决定当前登录用户可查询的业务模块：
+ * - 命中且允许：执行只读查询，把结果格式化为 <BizData> 上下文注入 Prompt
+ * - 命中但不允许：返回定向越权提示（含留痕声明）
+ * - 未命中业务意图：返回 NONE，走原知识库问答
+ *
+ * 敏感口径（金额汇总/总账/利润/工资/单价等）由 AiSensitiveGuard 在本服务之前拦截。
+ */
+@Slf4j
+@Service
+public class AiBizDataQueryService {
+
+    @Resource
+    private AiBizDataQueryMapper bizMapper;
+    @Resource
+    private AdminUserApi adminUserApi;
+    @Resource
+    private DeptApi deptApi;
+    @Resource
+    private PermissionApi permissionApi;
+    @Resource
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    /** 业务域定义 */
+    private static final Map<String, String> DOMAIN_LABELS = new LinkedHashMap<>() {{
+        put("STOCK", "库存");
+        put("WORK_ORDER", "生产工单");
+        put("QC", "质量检验");
+        put("PURCHASE", "采购订单");
+        put("SALE", "销售订单");
+        put("EQUIPMENT", "设备");
+    }};
+
+    /** 业务域 → AI 数据查询工具名（拓普定制：工具调用与矩阵同源，防止工具绕过矩阵） */
+    private static final Map<String, String> DOMAIN_TOOLS = new LinkedHashMap<>() {{
+        put("STOCK", "erp_stock_query");
+        put("WORK_ORDER", "mes_work_order_query");
+        put("QC", "mes_iqc_query");
+        put("PURCHASE", "erp_purchase_order_query");
+        put("SALE", "erp_sale_order_query");
+    }};
+
+    /** 业务上下游矩阵：部门名 → 可查询业务域 */
+    private static final Map<String, Set<String>> DEPT_MATRIX = new LinkedHashMap<>() {{
+        put("总经办", Set.of("STOCK", "WORK_ORDER", "QC", "PURCHASE", "SALE", "EQUIPMENT"));
+        put("生产部", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
+        put("针刺车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
+        put("复合车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
+        put("模压车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
+        put("总装车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
+        put("试制车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
+        put("质检部", Set.of("WORK_ORDER", "QC", "PURCHASE", "STOCK"));
+        put("采购部", Set.of("PURCHASE", "STOCK", "QC"));
+        put("销售部", Set.of("SALE", "STOCK", "WORK_ORDER"));
+        put("仓储部", Set.of("STOCK", "WORK_ORDER", "PURCHASE", "SALE"));
+        put("计划部", Set.of("WORK_ORDER", "STOCK", "PURCHASE", "SALE"));
+        put("财务部", Set.of("PURCHASE", "SALE", "STOCK"));
+        put("设备部", Set.of("EQUIPMENT", "WORK_ORDER"));
+        put("技术部", Set.of("WORK_ORDER"));
+        put("产品部", Set.of("WORK_ORDER"));
+        put("人力资源部", Set.of());
+    }};
+
+    /** 查询结果类型 */
+    public enum Type { NONE, DENY, DATA }
+
+    public record BizQueryResult(Type type, String domain, String text) {
+    }
+
+    /**
+     * 判断问题是否为业务数据查询，并按矩阵执行
+     */
+    public BizQueryResult query(String content, Long userId) {
+        if (StrUtil.isBlank(content)) {
+            return new BizQueryResult(Type.NONE, null, null);
+        }
+        // 1. 意图识别（业务域）
+        String domain = detectDomain(content);
+        if (domain == null) {
+            return new BizQueryResult(Type.NONE, null, null);
+        }
+
+        // 2. 用户身份与部门
+        String deptName;
+        String nickname;
+        try {
+            var user = adminUserApi.getUser(userId);
+            if (user == null) {
+                return new BizQueryResult(Type.NONE, null, null);
+            }
+            nickname = StrUtil.blankToDefault(user.getNickname(), String.valueOf(userId));
+            DeptRespDTO dept = user.getDeptId() != null ? deptApi.getDept(user.getDeptId()) : null;
+            deptName = dept != null ? dept.getName() : "未知部门";
+        } catch (Exception ex) {
+            log.warn("[query][获取用户({})信息失败]", userId, ex);
+            return new BizQueryResult(Type.NONE, null, null);
+        }
+        boolean isGM = isGM(userId, deptName);
+
+        // 3. 上下游矩阵校验
+        Set<String> allowed = isGM ? DOMAIN_LABELS.keySet() : DEPT_MATRIX.getOrDefault(deptName, Set.of());
+        if (!allowed.contains(domain)) {
+            String allowDesc = allowed.isEmpty() ? "暂无" : String.join("、", allowed.stream().map(DOMAIN_LABELS::get).toList());
+            String text = "**抱歉，您当前所属部门【" + deptName + "】不在【" + DOMAIN_LABELS.get(domain)
+                    + "】数据的业务上下游范围内，本次查询未执行。**\n\n"
+                    + "依据业务上下游数据权限矩阵，您可以查询的业务范围：" + allowDesc + "。\n\n"
+                    + "📌 本次访问已记录：工号 " + userId + " · 姓名「" + nickname + "」· 部门「" + deptName
+                    + "」· 时间 " + LocalDateTime.now().format(TIME_FMT) + "\n\n"
+                    + "如确有业务需要，请联系系统管理员调整数据权限矩阵。";
+            log.info("[query][业务越权拦截] 部门({}) 域({}) 用户({})", deptName, domain, userId);
+            insertAuditInternal(userId, nickname, deptName, content, "AI_BIZ_DENY", domain);
+            return new BizQueryResult(Type.DENY, domain, text);
+        }
+
+        // 4. 执行查询并格式化
+        try {
+            String text = execute(domain);
+            log.info("[query][业务数据查询] 部门({}) 域({}) 用户({})", deptName, domain, userId);
+            insertAuditInternal(userId, nickname, deptName, content, "AI_BIZ_QUERY", domain);
+            return new BizQueryResult(Type.DATA, domain, text);
+        } catch (Exception ex) {
+            log.error("[query][业务查询执行失败] 域({})", domain, ex);
+            return new BizQueryResult(Type.NONE, null, null);
+        }
+    }
+
+    /** 意图识别：问题 → 业务域 */
+    private String detectDomain(String content) {
+        String lower = content.toLowerCase();
+        if (content.contains("库存") || content.contains("现有量") || content.contains("存货")
+                || content.contains("物料库存") || lower.contains("stock")) {
+            return "STOCK";
+        }
+        if (content.contains("工单") || content.contains("生产进度") || content.contains("生产情况")
+                || content.contains("生产任务")) {
+            return "WORK_ORDER";
+        }
+        if (content.contains("检验") || content.contains("质检") || content.contains("合格率")
+                || lower.contains("iqc") || lower.contains("ipqc") || lower.contains("oqc")) {
+            return "QC";
+        }
+        if (content.contains("采购")) {
+            return "PURCHASE";
+        }
+        if (content.contains("销售") || content.contains("发货")) {
+            return "SALE";
+        }
+        if (content.contains("设备") || content.contains("维修")) {
+            return "EQUIPMENT";
+        }
+        return null;
+    }
+
+    private boolean isGM(Long userId, String deptName) {
+        try {
+            if (permissionApi.hasAnyRoles(userId, "super_admin", "gm")) {
+                return true;
+            }
+        } catch (Exception ignore) {
+        }
+        return "总经办".equals(deptName);
+    }
+
+    /** 执行指定域的查询并格式化为文本 */
+    private String execute(String domain) {
+        StringBuilder sb = new StringBuilder();
+        String time = LocalDateTime.now().format(TIME_FMT);
+        sb.append("【").append(DOMAIN_LABELS.get(domain)).append("】业务数据 · 统计时间 ").append(time).append("\n");
+        switch (domain) {
+            case "STOCK" -> {
+                var sum = bizMapper.stockSummary();
+                if (!sum.isEmpty()) {
+                    sb.append("物料种类：").append(sum.get(0).get("物料种类"))
+                      .append("，总数量：").append(sum.get(0).get("总数量")).append("\n\n");
+                }
+                sb.append("库存数量 Top 15：\n");
+                appendRows(sb, bizMapper.stockTopItems());
+            }
+            case "WORK_ORDER" -> {
+                sb.append("工单状态分布：\n");
+                for (Map<String, Object> row : bizMapper.workOrderCountByStatus()) {
+                    sb.append("  ").append(workOrderStatusName(row.get("status"))).append("：")
+                      .append(row.get("cnt")).append(" 张\n");
+                }
+                sb.append("\n最近工单：\n");
+                appendRows(sb, bizMapper.workOrderRecent());
+            }
+            case "QC" -> {
+                var sum = bizMapper.iqcSummary();
+                if (!sum.isEmpty()) {
+                    Object total = sum.get(0).get("检验单总数");
+                    Object qualified = sum.get(0).get("合格数");
+                    Object unqualified = sum.get(0).get("不良数");
+                    sb.append("检验单总数：").append(total)
+                      .append("，合格数：").append(qualified)
+                      .append("，不良数：").append(unqualified).append("\n\n");
+                }
+                sb.append("最近检验单：\n");
+                appendRows(sb, bizMapper.iqcRecent());
+            }
+            case "PURCHASE" -> {
+                sb.append("采购单状态分布：\n");
+                for (Map<String, Object> row : bizMapper.purchaseCountByStatus()) {
+                    sb.append("  ").append(erpStatusName(row.get("status"))).append("：")
+                      .append(row.get("cnt")).append(" 单\n");
+                }
+                sb.append("\n最近采购单：\n");
+                appendRows(sb, bizMapper.purchaseRecent());
+            }
+            case "SALE" -> {
+                sb.append("销售单状态分布：\n");
+                for (Map<String, Object> row : bizMapper.saleCountByStatus()) {
+                    sb.append("  ").append(erpStatusName(row.get("status"))).append("：")
+                      .append(row.get("cnt")).append(" 单\n");
+                }
+                sb.append("\n最近销售单：\n");
+                appendRows(sb, bizMapper.saleRecent());
+            }
+            case "EQUIPMENT" -> {
+                appendRows(sb, bizMapper.equipmentSummary());
+            }
+            default -> {
+            }
+        }
+        return sb.toString();
+    }
+
+    /** MES 工单状态名 */
+    private String workOrderStatusName(Object status) {
+        if (status == null) return "未知";
+        return switch (String.valueOf(status)) {
+            case "0" -> "草稿";
+            case "1" -> "已确认";
+            case "2" -> "已完成";
+            case "3" -> "已取消";
+            default -> "状态" + status;
+        };
+    }
+
+    /** ERP 单据状态名 */
+    private String erpStatusName(Object status) {
+        if (status == null) return "未知";
+        return switch (String.valueOf(status)) {
+            case "0" -> "未审批";
+            case "10" -> "进行中";
+            case "20" -> "已完成";
+            default -> "状态" + status;
+        };
+    }
+
+    /** 追加行数据 */
+    private void appendRows(StringBuilder sb, List<Map<String, Object>> rows) {
+        if (rows == null || rows.isEmpty()) {
+            sb.append("  （暂无数据）\n");
+            return;
+        }
+        for (Map<String, Object> row : rows) {
+            List<String> parts = new ArrayList<>();
+            row.forEach((k, v) -> parts.add(k + "：" + (v == null ? "-" : v)));
+            sb.append("  ").append(String.join(" | ", parts)).append("\n");
+        }
+    }
+
+    /**
+     * 拓普定制：计算登录用户可用的 AI 业务查询工具名集合（与上下游矩阵同源）
+     * 矩阵未覆盖的部门（如专员/班组长所在无业务域岗位）只保留"本人考勤"工具
+     */
+    public Set<String> getAllowedToolNames(Long userId) {
+        Set<String> result = new java.util.HashSet<>();
+        result.add("attendance_my_query"); // 本人考勤，人人可用
+        try {
+            var user = adminUserApi.getUser(userId);
+            if (user == null) {
+                return result;
+            }
+            String deptName = "";
+            if (user.getDeptId() != null) {
+                DeptRespDTO dept = deptApi.getDept(user.getDeptId());
+                deptName = dept != null ? dept.getName() : "";
+            }
+            Set<String> allowed = isGM(userId, deptName) ? DOMAIN_LABELS.keySet() : DEPT_MATRIX.getOrDefault(deptName, Set.of());
+            for (String d : allowed) {
+                String tool = DOMAIN_TOOLS.get(d);
+                if (tool != null) {
+                    result.add(tool);
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("[getAllowedToolNames][用户({})计算失败，回退为无业务工具]", userId, ex);
+        }
+        return result;
+    }
+
+    /**
+     * 拓普定制：AI 敏感/业务查询审计（后台留痕，含越权拒绝与正常查询）
+     */
+    public void insertAudit(Long userId, String question, String auditType, String domain) {
+        String nickname = String.valueOf(userId);
+        String deptName = "未知部门";
+        try {
+            var user = adminUserApi.getUser(userId);
+            if (user != null) {
+                nickname = StrUtil.blankToDefault(user.getNickname(), nickname);
+                if (user.getDeptId() != null) {
+                    DeptRespDTO dept = deptApi.getDept(user.getDeptId());
+                    deptName = dept != null ? dept.getName() : deptName;
+                }
+            }
+        } catch (Exception ignore) {
+        }
+        insertAuditInternal(userId, nickname, deptName, question, auditType, domain);
+    }
+
+    private void insertAuditInternal(Long userId, String nickname, String deptName,
+                                     String question, String auditType, String domain) {
+        try {
+            String q = question == null ? null
+                    : question.substring(0, Math.min(question.length(), 500));
+            jdbcTemplate.update(
+                    "INSERT INTO ai_query_audit(user_id, username, dept_name, domain, audit_type, question, creator, updater, deleted, tenant_id) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, 'system', 'system', 0, 1)",
+                    userId, nickname, deptName, domain, auditType, q);
+        } catch (Exception ex) {
+            log.warn("[insertAudit][AI查询审计写入失败 userId({})]", userId, ex);
+        }
+    }
+}
