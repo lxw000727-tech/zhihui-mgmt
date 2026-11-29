@@ -1,0 +1,91 @@
+package cn.iocoder.yudao.module.erp.dal.mysql.sale;
+
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.shipment.ErpSaleShipmentPageReqVO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleShipmentDO;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import org.apache.ibatis.annotations.Mapper;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * ERP 销售发运单 Mapper（拓普定制）
+ *
+ * @author 拓普定制
+ */
+@Mapper
+public interface ErpSaleShipmentMapper extends BaseMapperX<ErpSaleShipmentDO> {
+
+    default PageResult<ErpSaleShipmentDO> selectPage(ErpSaleShipmentPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<ErpSaleShipmentDO>()
+                .likeIfPresent(ErpSaleShipmentDO::getNo, reqVO.getNo())
+                .eqIfPresent(ErpSaleShipmentDO::getOutId, reqVO.getOutId())
+                .likeIfPresent(ErpSaleShipmentDO::getOutNo, reqVO.getOutNo())
+                .likeIfPresent(ErpSaleShipmentDO::getOrderNo, reqVO.getOrderNo())
+                .eqIfPresent(ErpSaleShipmentDO::getDeliveryMethod, reqVO.getDeliveryMethod())
+                .eqIfPresent(ErpSaleShipmentDO::getStatus, reqVO.getStatus())
+                .likeIfPresent(ErpSaleShipmentDO::getWaybillNo, reqVO.getWaybillNo())
+                .orderByDesc(ErpSaleShipmentDO::getId));
+    }
+
+    default ErpSaleShipmentDO selectByNo(String no) {
+        return selectOne(ErpSaleShipmentDO::getNo, no);
+    }
+
+    /**
+     * 查询出库单下的发运单
+     *
+     * @param outId 出库单编号
+     * @param excludeStatuses 排除的status集合（可 null：查全部；如排除 4已取消 = 查未取消）
+     */
+    default List<ErpSaleShipmentDO> selectListByOutId(Long outId, Collection<Integer> excludeStatuses) {
+        return selectList(new LambdaQueryWrapperX<ErpSaleShipmentDO>()
+                .eq(ErpSaleShipmentDO::getOutId, outId)
+                .notIn(excludeStatuses != null && !excludeStatuses.isEmpty(),
+                        ErpSaleShipmentDO::getStatus, excludeStatuses));
+    }
+
+    /**
+     * 状态条件更新（拓普定制：所有状态推进的防重复与并发兜底，后到事务更新 0 行即被拒）
+     */
+    default int updateStatusByStatus(Long id, Integer fromStatus, ErpSaleShipmentDO updateObj) {
+        return update(updateObj, new LambdaUpdateWrapper<ErpSaleShipmentDO>()
+                .eq(ErpSaleShipmentDO::getId, id)
+                .eq(ErpSaleShipmentDO::getStatus, fromStatus));
+    }
+
+    /**
+     * 状态条件更新（多来源状态，如取消：仅 0待装车/1已装车 可取消）
+     */
+    default int updateStatusByStatusIn(Long id, Collection<Integer> fromStatuses, ErpSaleShipmentDO updateObj) {
+        return update(updateObj, new LambdaUpdateWrapper<ErpSaleShipmentDO>()
+                .eq(ErpSaleShipmentDO::getId, id)
+                .in(ErpSaleShipmentDO::getStatus, fromStatuses));
+    }
+
+    /**
+     * 统计出库单下指定状态的发运单数量（拓普定制：反审核拦截用，未取消 = 排除已取消）
+     */
+    default Long selectCountByOutIdExcludeStatuses(Long outId, Collection<Integer> excludeStatuses) {
+        return selectCount(new LambdaQueryWrapperX<ErpSaleShipmentDO>()
+                .eq(ErpSaleShipmentDO::getOutId, outId)
+                .notIn(excludeStatuses != null && !excludeStatuses.isEmpty(),
+                        ErpSaleShipmentDO::getStatus, excludeStatuses));
+    }
+
+    /**
+     * 待补录运单号清单：方式2 且 status ∈ {1已装车, 2在途} 且运单号为空（拓普定制）
+     */
+    default List<ErpSaleShipmentDO> selectWaybillPendingList() {
+        return selectList(new LambdaQueryWrapperX<ErpSaleShipmentDO>()
+                .eq(ErpSaleShipmentDO::getDeliveryMethod, 2)
+                .in(ErpSaleShipmentDO::getStatus,
+                        ErpSaleShipmentDO.STATUS_LOADED, ErpSaleShipmentDO.STATUS_TRANSIT)
+                .isNull(ErpSaleShipmentDO::getWaybillNo)
+                .orderByDesc(ErpSaleShipmentDO::getId));
+    }
+
+}

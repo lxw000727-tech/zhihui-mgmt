@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.erp.dal.mysql.sale;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.out.ErpSaleOutPageReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutDO;
@@ -74,6 +75,15 @@ public interface ErpSaleOutMapper extends BaseMapperX<ErpSaleOutDO> {
 
     default List<ErpSaleOutDO> selectListByOrderId(Long orderId) {
         return selectList(ErpSaleOutDO::getOrderId, orderId);
+    }
+
+    /**
+     * 按编号查询出库单，并对订单行加 FOR UPDATE 行锁（拓普定制：发运建单守恒复查串行化用）
+     */
+    default ErpSaleOutDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<ErpSaleOutDO>()
+                .eq(ErpSaleOutDO::getId, id)
+                .last("FOR UPDATE"));
     }
 
 }

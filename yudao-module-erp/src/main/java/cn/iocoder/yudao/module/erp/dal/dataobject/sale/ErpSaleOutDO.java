@@ -98,6 +98,21 @@ public class ErpSaleOutDO extends BaseDO {
     private BigDecimal receiptPrice;
 
     /**
+     * 配送方式（拓普定制）：1厂家配送自有车、2第三方物流托运、3送中转仓VMI、4客户自提
+     */
+    private Integer deliveryMethod;
+    /**
+     * 签收状态（拓普定制，发运单聚合回写）：0未签收、1已签收、2部分签收、3含拒收
+     *
+     * 与发货状态 delivery_status 平行，互不改写
+     */
+    private Integer signStatus;
+    /**
+     * 全部签收完成时间（拓普定制）
+     */
+    private LocalDateTime signedTime;
+
+    /**
      * 合计产品价格，单位：元
      */
     private BigDecimal totalProductPrice;

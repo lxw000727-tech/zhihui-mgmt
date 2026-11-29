@@ -41,4 +41,26 @@ public interface MesWmProductSalesMapper extends BaseMapperX<MesWmProductSalesDO
                 .eq(MesWmProductSalesDO::getNoticeId, noticeId));
     }
 
+    /**
+     * 按 ERP 出库单号查询产品销售单（拓普定制：发运承运回填的关联键）
+     */
+    default List<MesWmProductSalesDO> selectListByErpOutNo(String erpOutNo) {
+        return selectList(new LambdaQueryWrapperX<MesWmProductSalesDO>()
+                .eq(MesWmProductSalesDO::getErpOutNo, erpOutNo));
+    }
+
+    /**
+     * 按 ERP 出库单号单向回填承运商与运单号（拓普定制：发运事件驱动，禁止反向同步）
+     */
+    default int updateCarrierByErpOutNo(String erpOutNo, String carrier, String shippingNumber) {
+        // 两个回填值都为空时不生成 UPDATE（避免无 SET 子句的 SQL 语法错误，如方式1自有车无承运信息）
+        if ((carrier == null || carrier.isEmpty()) && (shippingNumber == null || shippingNumber.isEmpty())) {
+            return 0;
+        }
+        return update(null, new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmProductSalesDO>()
+                .eq(MesWmProductSalesDO::getErpOutNo, erpOutNo)
+                .set(carrier != null, MesWmProductSalesDO::getCarrier, carrier)
+                .set(shippingNumber != null, MesWmProductSalesDO::getShippingNumber, shippingNumber));
+    }
+
 }

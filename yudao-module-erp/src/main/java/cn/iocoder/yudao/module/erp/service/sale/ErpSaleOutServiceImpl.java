@@ -10,6 +10,8 @@ import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.out.ErpSaleOutSaveRe
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleShipmentDO;
+import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleShipmentMapper;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutItemDO;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleOutItemMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleOutMapper;
@@ -68,6 +70,8 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     private ErpStockRecordService stockRecordService;
     @Resource
     private ErpStockService stockService;
+    @Resource
+    private ErpSaleShipmentMapper saleShipmentMapper; // 拓普定制：反审核拦截校验用
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -194,6 +198,11 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         if (!approve && saleOut.getReceiptPrice() != null
                 && saleOut.getReceiptPrice().compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_OUT_PROCESS_FAIL_EXISTS_RECEIPT);
+        }
+        // 1.4 拓普定制：存在未取消发运单时禁止反审核（只加校验，不改动既有预占增减与 delivery_status 回写逻辑本体）
+        if (!approve && saleShipmentMapper.selectCountByOutIdExcludeStatuses(id,
+                java.util.List.of(ErpSaleShipmentDO.STATUS_CANCELED)) > 0) {
+            throw exception(SALE_OUT_PROCESS_FAIL_EXISTS_SHIPMENT, saleOut.getNo());
         }
 
         // 2. 更新状态

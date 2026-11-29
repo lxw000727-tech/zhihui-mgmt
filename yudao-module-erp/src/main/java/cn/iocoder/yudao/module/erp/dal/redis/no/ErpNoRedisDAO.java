@@ -54,6 +54,10 @@ public class ErpNoRedisDAO {
      * 售后退款单 {@link cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleRefundDO}
      */
     public static final String SALE_REFUND_NO_PREFIX = "TKD";
+    /**
+     * 销售发运单 {@link cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleShipmentDO}（拓普定制）
+     */
+    public static final String SALE_SHIPMENT_NO_PREFIX = "FY";
 
     /**
      * 采购订单 {@link cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO}

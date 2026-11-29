@@ -132,5 +132,11 @@ public class ErpSaleOrderDO extends BaseDO {
      * 由出库单创建/审核/反审核/删除后重算，口径 = 已审核出库单行数量聚合 vs 订单行数量
      */
     private Integer deliveryStatus;
+    /**
+     * 签收状态（拓普定制，出库单聚合回写）：0未签收/1已签收/2部分签收/3含拒收
+     *
+     * 与 delivery_status 平行、互不改写
+     */
+    private Integer signStatus;
 
 }
