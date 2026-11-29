@@ -31,6 +31,11 @@ public interface ErpSaleShipmentMapper extends BaseMapperX<ErpSaleShipmentDO> {
                 .orderByDesc(ErpSaleShipmentDO::getId));
     }
 
+    default ErpSaleShipmentDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<ErpSaleShipmentDO>()
+                .eq(ErpSaleShipmentDO::getId, id).last("FOR UPDATE"));
+    }
+
     default ErpSaleShipmentDO selectByNo(String no) {
         return selectOne(ErpSaleShipmentDO::getNo, no);
     }

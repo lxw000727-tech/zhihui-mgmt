@@ -180,3 +180,83 @@ FROM (
     SELECT 7, '拒收',           '6', 'danger'
 ) t
 WHERE NOT EXISTS (SELECT 1 FROM system_dict_data WHERE dict_type = 'erp_shipment_node_status' AND value = t.value AND deleted = 0);
+
+-- 7. ERP > 销售管理 > 发运单（本节独立幂等，可在 DDL 已执行的库单独执行）
+SET @erp_shipment_sales_id = (
+    SELECT sale.id
+    FROM system_menu sale
+    JOIN system_menu erp ON erp.id = sale.parent_id
+    WHERE erp.parent_id = 0 AND erp.path = '/erp' AND erp.type = 1 AND erp.deleted = b'0'
+      AND sale.path = 'sale' AND sale.type = 1 AND sale.deleted = b'0'
+    ORDER BY sale.id LIMIT 1
+);
+
+INSERT INTO system_menu (name, permission, type, sort, parent_id, path, icon, component, component_name,
+                         status, visible, keep_alive, always_show, creator, updater)
+SELECT '发运单', '', 2, 5, @erp_shipment_sales_id, 'shipment', 'ep:van',
+       'erp/sale/shipment/index', 'ErpSaleShipment', 0, b'1', b'1', b'1', 'admin', 'admin'
+WHERE @erp_shipment_sales_id IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM system_menu
+      WHERE parent_id = @erp_shipment_sales_id AND path = 'shipment' AND type = 2 AND deleted = b'0'
+  );
+
+SET @erp_shipment_menu_id = (
+    SELECT id FROM system_menu
+    WHERE parent_id = @erp_shipment_sales_id AND path = 'shipment' AND type = 2 AND deleted = b'0'
+    ORDER BY id LIMIT 1
+);
+
+UPDATE system_menu
+SET component = 'erp/sale/shipment/index', component_name = 'ErpSaleShipment', updater = 'admin'
+WHERE id = @erp_shipment_menu_id
+  AND NOT (component <=> 'erp/sale/shipment/index' AND component_name <=> 'ErpSaleShipment');
+
+-- 兼容手工配置：只迁移未删除的同权限按钮，保留原 ID 和已有角色授权。
+UPDATE system_menu
+SET parent_id = @erp_shipment_menu_id, updater = 'admin'
+WHERE @erp_shipment_menu_id IS NOT NULL AND parent_id <> @erp_shipment_menu_id
+  AND type = 3 AND deleted = b'0'
+  AND permission IN (
+      'erp:sale-shipment:query', 'erp:sale-shipment:create', 'erp:sale-shipment:load', 'erp:sale-shipment:ship',
+      'erp:sale-shipment:sign', 'erp:sale-shipment:cancel', 'erp:sale-shipment:update', 'erp:sale-shipment:node'
+  );
+
+INSERT INTO system_menu (name, permission, type, sort, parent_id, path, icon, component, component_name,
+                         status, visible, keep_alive, always_show, creator, updater)
+SELECT button.name, button.permission, 3, button.sort, @erp_shipment_menu_id, '', '', NULL, NULL,
+       0, b'1', b'1', b'1', 'admin', 'admin'
+FROM (
+    SELECT '发运单查询' AS name, 'erp:sale-shipment:query' AS permission, 1 AS sort UNION ALL
+    SELECT '创建发运单', 'erp:sale-shipment:create', 2 UNION ALL
+    SELECT '装车',       'erp:sale-shipment:load',   3 UNION ALL
+    SELECT '确认发运',   'erp:sale-shipment:ship',   4 UNION ALL
+    SELECT '签收登记',   'erp:sale-shipment:sign',   5 UNION ALL
+    SELECT '取消发运',   'erp:sale-shipment:cancel', 6 UNION ALL
+    SELECT '补录信息',   'erp:sale-shipment:update', 7 UNION ALL
+    SELECT '登记节点',   'erp:sale-shipment:node',   8
+) button
+WHERE @erp_shipment_menu_id IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM system_menu m
+      WHERE m.permission = button.permission AND m.type = 3 AND m.deleted = b'0'
+  );
+
+-- 仅给正式及演示超管新增本页、上述八个按钮及路由所需的两级目录授权，沿用各角色的租户编号。
+INSERT INTO system_role_menu (role_id, menu_id, creator, updater, tenant_id)
+SELECT r.id, m.id, 'admin', 'admin', r.tenant_id
+FROM system_role r
+CROSS JOIN system_menu m
+JOIN system_menu sale ON sale.id = @erp_shipment_sales_id
+WHERE CAST(r.code AS BINARY) IN ('super_admin', 'super_admin_demo') AND r.deleted = b'0'
+  AND @erp_shipment_menu_id IS NOT NULL AND m.deleted = b'0'
+  AND (m.id IN (@erp_shipment_menu_id, sale.id, sale.parent_id) OR (
+      m.parent_id = @erp_shipment_menu_id AND m.type = 3 AND m.permission IN (
+          'erp:sale-shipment:query', 'erp:sale-shipment:create', 'erp:sale-shipment:load', 'erp:sale-shipment:ship',
+          'erp:sale-shipment:sign', 'erp:sale-shipment:cancel', 'erp:sale-shipment:update', 'erp:sale-shipment:node'
+      )
+  ))
+  AND NOT EXISTS (
+      SELECT 1 FROM system_role_menu rm
+      WHERE rm.role_id = r.id AND rm.menu_id = m.id AND rm.tenant_id = r.tenant_id AND rm.deleted = b'0'
+  );

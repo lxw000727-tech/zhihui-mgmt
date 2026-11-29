@@ -7,10 +7,12 @@ import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleShipmentNodeDO;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleShipmentNodeMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -18,7 +20,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_NOT_FORWARD;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_SIGN_ITEMS_REQUIRED;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_TIME_INVALID;
-import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NOT_EXISTS;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_STATUS_INVALID;
 
 /**
  * ERP 发运运输节点 Service 实现类（拓普定制，9.9 运输节点跟踪）
@@ -35,61 +37,57 @@ public class ErpSaleShipmentNodeServiceImpl implements ErpSaleShipmentNodeServic
     private ErpSaleShipmentNodeMapper nodeMapper;
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public Long registerNode(ErpSaleShipmentNodeCreateReqVO reqVO) {
-        // 1.1 校验发运单存在；已取消禁止登记
-        ErpSaleShipmentDO shipment = shipmentService.validateShipmentExistsForNode(reqVO.getId());
+        ErpSaleShipmentDO shipment = shipmentService.lockShipmentForNode(reqVO.getId());
         if (ErpSaleShipmentDO.STATUS_CANCELED == shipment.getStatus()) {
             throw exception(SALE_SHIPMENT_NODE_CANCELED, shipment.getNo());
         }
-        // 1.2 节点只许前进不许回退：node_status 必须大于当前节点；异常节点 5/6 仅允许已到达(3)之后出现
+        int nodeStatus = reqVO.getNodeStatus();
+        boolean processNode = nodeStatus == 5 || nodeStatus == 6;
         Integer currentNode = shipment.getCurrentNode();
-        if (reqVO.getNodeStatus() == 0
-                || (currentNode != null && reqVO.getNodeStatus() <= currentNode)) {
-            throw exception(SALE_SHIPMENT_NODE_NOT_FORWARD, currentNode, reqVO.getNodeStatus());
+        // 兼容旧版已把 5/6 写入头字段的单据，以最后一个里程碑判断前进方向。
+        if (currentNode != null && currentNode > 4) {
+            ErpSaleShipmentNodeDO milestone = nodeMapper.selectLatestNode(shipment.getId(), true);
+            currentNode = milestone == null ? null : milestone.getNodeStatus();
         }
-        if ((reqVO.getNodeStatus() == 5 || reqVO.getNodeStatus() == 6)
-                && (currentNode == null || currentNode < 3)) {
-            throw exception(SALE_SHIPMENT_NODE_NOT_FORWARD, currentNode, reqVO.getNodeStatus());
+        int milestoneStatus = currentNode == null ? 0 : currentNode;
+        if (nodeStatus < 1 || nodeStatus > 6
+                || (processNode ? milestoneStatus != 3 : nodeStatus <= milestoneStatus)) {
+            throw exception(SALE_SHIPMENT_NODE_NOT_FORWARD, currentNode, nodeStatus);
         }
-        // 1.3 occur_time 不得晚于当前时间、不得早于上一节点
-        LocalDateTime now = LocalDateTime.now();
-        if (reqVO.getOccurTime().isAfter(now)) {
-            throw exception(SALE_SHIPMENT_NODE_TIME_INVALID,
-                    shipment.getCurrentNodeTime() != null ? shipment.getCurrentNodeTime() : null);
+        // 时间顺序仍以完整时间线为准，包括过程节点。
+        // occur_time 落库精度为秒，统一按秒截断后再比较，避免毫秒四舍五入造成"刚写入即超前"的误判。
+        LocalDateTime occurTime = reqVO.getOccurTime().truncatedTo(ChronoUnit.SECONDS);
+        reqVO.setOccurTime(occurTime);
+        ErpSaleShipmentNodeDO latest = nodeMapper.selectLatestNode(shipment.getId(), false);
+        LocalDateTime previousTime = latest != null ? latest.getOccurTime() : shipment.getCurrentNodeTime();
+        if (occurTime.isAfter(LocalDateTime.now())
+                || (previousTime != null && occurTime.isBefore(previousTime))) {
+            throw exception(SALE_SHIPMENT_NODE_TIME_INVALID, previousTime);
         }
-        if (shipment.getCurrentNodeTime() != null && reqVO.getOccurTime().isBefore(shipment.getCurrentNodeTime())) {
-            throw exception(SALE_SHIPMENT_NODE_TIME_INVALID, shipment.getCurrentNodeTime());
-        }
-        // 2. 分派：
-        //    签收类节点（4/5/6）禁止只写节点表，必须联动签收逻辑（含明细数量登记与两级回写），同一事务
-        if (reqVO.getNodeStatus() >= 4 && reqVO.getNodeStatus() <= 6) {
+        if (nodeStatus >= 4) {
             if (reqVO.getSignItems() == null || StrUtil.isBlank(reqVO.getSignPerson())) {
                 throw exception(SALE_SHIPMENT_NODE_SIGN_ITEMS_REQUIRED);
             }
-            shipmentService.signForNode(reqVO); // 联动失败抛异常 → 本事务回滚，节点不落库；节点由签收逻辑内落（source=2）
-            return null;
+            return shipmentService.signForNode(reqVO);
         }
-        // 2.1 已装车节点 → 驱动 status 0→1（自提联动全量签收，status 直达 3）
-        if (reqVO.getNodeStatus() == 1) {
-            shipmentService.loadForNode(reqVO.getId());
-            return null;
+        if (nodeStatus == 1) {
+            return shipmentService.loadForNode(reqVO);
         }
-        // 2.2 已发运节点 → 驱动 status 1→2（含 MES 承运回填事件）
-        if (reqVO.getNodeStatus() == 2) {
-            shipmentService.shipForNode(reqVO.getId());
-            return null;
+        if (nodeStatus == 2) {
+            return shipmentService.shipForNode(reqVO);
         }
-        // 2.3 已到达(3)只落节点，status 保持 2；手工登记 source=1
+        if (ErpSaleShipmentDO.STATUS_TRANSIT != shipment.getStatus()) {
+            throw exception(SALE_SHIPMENT_STATUS_INVALID, shipment.getId());
+        }
         ErpSaleShipmentNodeDO node = ErpSaleShipmentNodeDO.builder()
                 .shipmentId(shipment.getId()).shipmentNo(shipment.getNo())
-                .nodeStatus(reqVO.getNodeStatus()).occurTime(reqVO.getOccurTime())
+                .nodeStatus(nodeStatus).occurTime(reqVO.getOccurTime())
                 .location(reqVO.getLocation()).remark(reqVO.getRemark())
-                .source(reqVO.getSource() != null ? reqVO.getSource() : 1)
-                .build();
+                .source(1).build();
         nodeMapper.insert(node);
-        // 2.4 回写发运单头 current_node/current_node_time
-        shipmentService.updateCurrentNode(shipment.getId(), reqVO.getNodeStatus(), reqVO.getOccurTime());
+        shipmentService.updateCurrentNode(shipment.getId(), nodeStatus, reqVO.getOccurTime());
         return node.getId();
     }
 

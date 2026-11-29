@@ -11,7 +11,6 @@ import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.shipment.ErpSaleShip
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.shipment.ErpSaleShipmentPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.shipment.ErpSaleShipmentSignReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.shipment.ErpSaleVmiStatsRespVO;
-import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutItemDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
@@ -32,21 +31,21 @@ import cn.iocoder.yudao.module.erp.service.stock.ErpWarehouseService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
@@ -55,10 +54,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_DELIVERY_INFO_INVALID;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_EXCEED_OUT_COUNT;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_ITEM_NOT_MATCH;
-import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_CANCELED;
-import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_NOT_FORWARD;
-import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_SIGN_ITEMS_REQUIRED;
-import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_TIME_INVALID;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_ITEMS_EMPTY;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_ITEM_COUNT_INVALID;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_SIGN_COUNT_INVALID;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NOT_EXISTS;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NO_EXISTS;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_OUT_NOT_APPROVE;
@@ -103,9 +101,6 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
     private ErpWarehouseService warehouseService;
     @Resource
     private ApplicationEventPublisher eventPublisher;
-    @Resource
-    @Lazy // 节点服务与本服务互相调用（签收类节点联动），避免循环依赖
-    private ErpSaleShipmentNodeService shipmentNodeService;
 
     // ==================== 查询 ====================
 
@@ -140,6 +135,20 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createSaleShipment(ErpSaleShipmentCreateReqVO createReqVO) {
+        if (CollUtil.isEmpty(createReqVO.getItems())) {
+            throw exception(SALE_SHIPMENT_ITEMS_EMPTY);
+        }
+        Map<Long, BigDecimal> requestedMap = new LinkedHashMap<>();
+        for (ErpSaleShipmentCreateReqVO.Item item : createReqVO.getItems()) {
+            if (item == null || item.getOutItemId() == null) {
+                throw exception(SALE_SHIPMENT_ITEM_NOT_MATCH, (Object) null);
+            }
+            BigDecimal count = item.getCount();
+            if (count == null || count.signum() <= 0 || count.stripTrailingZeros().scale() > 2) {
+                throw exception(SALE_SHIPMENT_ITEM_COUNT_INVALID, item.getOutItemId());
+            }
+            requestedMap.merge(item.getOutItemId(), count, BigDecimal::add);
+        }
         // 1.1 锁定出库单行：串行化同一出库单的并发建单，保证守恒复查可靠
         ErpSaleOutDO saleOut = saleOutMapper.selectByIdForUpdate(createReqVO.getOutId());
         if (saleOut == null) {
@@ -162,18 +171,19 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
             shipmentItemMapper.selectListByShipmentIdIn(convertList(existShipments, ErpSaleShipmentDO::getId))
                     .forEach(item -> occupiedMap.merge(item.getOutItemId(), item.getCount(), BigDecimal::add));
         }
-        for (ErpSaleShipmentCreateReqVO.Item item : createReqVO.getItems()) {
-            ErpSaleOutItemDO outItem = outItemMap.get(item.getOutItemId());
+        requestedMap.forEach((outItemId, requested) -> {
+            ErpSaleOutItemDO outItem = outItemMap.get(outItemId);
             if (outItem == null) {
-                throw exception(SALE_SHIPMENT_ITEM_NOT_MATCH, item.getOutItemId());
+                throw exception(SALE_SHIPMENT_ITEM_NOT_MATCH, outItemId);
             }
-            BigDecimal occupied = occupiedMap.getOrDefault(item.getOutItemId(), BigDecimal.ZERO);
-            if (occupied.add(item.getCount()).compareTo(outItem.getCount()) > 0) {
-                throw exception(SALE_SHIPMENT_EXCEED_OUT_COUNT,
-                        productService.getProduct(outItem.getProductId()).getName(),
-                        outItem.getCount(), occupied, item.getCount());
+            BigDecimal occupied = occupiedMap.getOrDefault(outItemId, BigDecimal.ZERO);
+            if (requested.compareTo(outItem.getCount().subtract(occupied)) > 0) {
+                var product = productService.getProduct(outItem.getProductId());
+                throw exception(SALE_SHIPMENT_EXCEED_OUT_COUNT, outItemId,
+                        product != null ? product.getName() : outItem.getProductId(),
+                        outItem.getCount(), occupied, requested);
             }
-        }
+        });
         // 1.6 单号（沿用销售出库单编号方式，前缀 FY）
         String no = noRedisDAO.generate(ErpNoRedisDAO.SALE_SHIPMENT_NO_PREFIX);
         if (shipmentMapper.selectByNo(no) != null) {
@@ -201,7 +211,7 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
                     .setRemark(item.getRemark());
         }));
         // 4. 落建单节点（source=2 系统自动）并回写 current_node
-        insertNodeAndRefreshCurrent(shipment, 0, LocalDateTime.now(),
+        insertNodeAndRefreshCurrent(shipment, 0, systemNodeTime(),
                 "发运单创建", 2, null);
         return shipment.getId();
     }
@@ -239,8 +249,12 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
     // ==================== 装车 / 发运 / 签收 / 取消 / 补录 ====================
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public void updateLoad(Long id) {
+        doLoad(id, null);
+    }
+
+    private Long doLoad(Long id, ErpSaleShipmentNodeCreateReqVO nodeReq) {
         // 1. 状态前置校验 + 条件更新（0待装车 → 1已装车），重复点同一动作第二次必然被状态不符拒绝
         int updateCount = shipmentMapper.updateStatusByStatus(id, ErpSaleShipmentDO.STATUS_WAIT_LOAD,
                 new ErpSaleShipmentDO().setStatus(ErpSaleShipmentDO.STATUS_LOADED).setLoadTime(LocalDateTime.now()));
@@ -249,7 +263,7 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
         }
         ErpSaleShipmentDO shipment = validateShipmentExists(id);
         // 2. 节点：已装车（source=2 系统自动）
-        insertNodeAndRefreshCurrent(shipment, 1, LocalDateTime.now(), null, 2, null);
+        Long nodeId = insertActionNode(shipment, 1, nodeReq);
         // 3. 自提单（方式4）：装车即全量签收，同一动作内直达已完成，不经历在途
         if (Objects.equals(shipment.getDeliveryMethod(), 4)) {
             List<ErpSaleShipmentItemDO> items = shipmentItemMapper.selectListByShipmentId(id);
@@ -264,14 +278,19 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
             }
             shipment = validateShipmentExists(id);
             // 自提全量签收节点（source=2），并做两级聚合回写
-            insertNodeAndRefreshCurrent(shipment, 4, LocalDateTime.now(), null, 2, null);
+            insertNodeAndRefreshCurrent(shipment, 4, systemNodeTime(), null, 2, null);
             writeBackSignStatus(shipment.getOutId());
         }
+        return nodeId;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateShip(Long id) {
+        doShip(id, null);
+    }
+
+    private Long doShip(Long id, ErpSaleShipmentNodeCreateReqVO nodeReq) {
         // 1. 状态前置校验 + 条件更新（1已装车 → 2在途）
         int updateCount = shipmentMapper.updateStatusByStatus(id, ErpSaleShipmentDO.STATUS_LOADED,
                 new ErpSaleShipmentDO().setStatus(ErpSaleShipmentDO.STATUS_TRANSIT).setShipTime(LocalDateTime.now()));
@@ -284,19 +303,24 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
             throw exception(SALE_SHIPMENT_DELIVERY_INFO_INVALID, "方式2(第三方物流托运)必须填写承运商");
         }
         // 3. 节点：已发运运输中（source=2 系统自动）
-        insertNodeAndRefreshCurrent(shipment, 2, LocalDateTime.now(), null, 2, null);
+        Long nodeId = insertActionNode(shipment, 2, nodeReq);
         // 4. 按 erpOutNo 单向回填 MES mes_wm_product_sales 的 carrier/shippingNumber：
         //    事件同步发布、监听方失败只记日志不回滚发运；禁止反向同步、禁止双录入口
         eventPublisher.publishEvent(new ErpSaleShipmentCarrierEvent(this)
                 .setOutId(shipment.getOutId()).setOutNo(shipment.getOutNo())
                 .setCarrierName(shipment.getCarrierName()).setWaybillNo(shipment.getWaybillNo()));
+        return nodeId;
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public void signSaleShipment(ErpSaleShipmentSignReqVO reqVO) {
+        doSign(reqVO, null);
+    }
+
+    private Long doSign(ErpSaleShipmentSignReqVO reqVO, ErpSaleShipmentNodeCreateReqVO nodeReq) {
         // 1. 校验在途状态（在途才可签收；自提单在装车动作内完成，不经历本接口）
-        ErpSaleShipmentDO shipment = validateShipmentExists(reqVO.getId());
+        ErpSaleShipmentDO shipment = lockShipment(reqVO.getId());
         if (ErpSaleShipmentDO.STATUS_TRANSIT != shipment.getStatus()) {
             throw exception(SALE_SHIPMENT_STATUS_INVALID, reqVO.getId());
         }
@@ -311,6 +335,10 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
             }
             BigDecimal signedNow = itemReq.getSignedCount() != null ? itemReq.getSignedCount() : BigDecimal.ZERO;
             BigDecimal rejectedNow = itemReq.getRejectedCount() != null ? itemReq.getRejectedCount() : BigDecimal.ZERO;
+            if (signedNow.signum() < 0 || rejectedNow.signum() < 0
+                    || signedNow.stripTrailingZeros().scale() > 2 || rejectedNow.stripTrailingZeros().scale() > 2) {
+                throw exception(SALE_SHIPMENT_SIGN_COUNT_INVALID, item.getId());
+            }
             BigDecimal newSigned = item.getSignedCount().add(signedNow);
             BigDecimal newRejected = item.getRejectedCount().add(rejectedNow);
             if (newSigned.compareTo(BigDecimal.ZERO) < 0 || newRejected.compareTo(BigDecimal.ZERO) < 0
@@ -318,9 +346,13 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
                 throw exception(SALE_SHIPMENT_SIGN_EXCEED_COUNT, productService.getProduct(item.getProductId()).getName(),
                         item.getCount(), item.getSignedCount(), item.getRejectedCount(), signedNow, rejectedNow);
             }
+            item.setSignedCount(newSigned).setRejectedCount(newRejected);
+            if (itemReq.getRemark() != null) {
+                item.setRemark(itemReq.getRemark());
+            }
             shipmentItemMapper.updateById(new ErpSaleShipmentItemDO().setId(item.getId())
                     .setSignedCount(newSigned).setRejectedCount(newRejected)
-                    .setRemark(itemReq.getRemark() != null ? itemReq.getRemark() : item.getRemark()));
+                    .setRemark(item.getRemark()));
         }
         // 3. 完成判定：finish=true 时每行必须 signed+rejected=count（差额强制归类 rejected），拒收行必须写原因
         if (finish) {
@@ -343,11 +375,10 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
                 throw exception(SALE_SHIPMENT_STATUS_INVALID, reqVO.getId());
             }
             // 5. 节点：按签收结果落节点（source=2 系统自动），与签收逻辑同一事务
-            shipment = validateShipmentExists(reqVO.getId());
-            insertNodeAndRefreshCurrent(shipment, mapSignResultToNodeStatus(signResult),
-                    LocalDateTime.now(), null, 2, null);
+            Long nodeId = insertActionNode(shipment, mapSignResultToNodeStatus(signResult), nodeReq);
             // 6. 两级聚合回写（出库单 → 订单），同一事务
             writeBackSignStatus(shipment.getOutId());
+            return nodeId;
         } else {
             // 未点完成的部分登记：落"部分签收/拒收"过程节点（source=2），状态保持 2
             if (CollUtil.isNotEmpty(reqVO.getItems())) {
@@ -358,12 +389,11 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
                         .anyMatch(item -> item.getSignedCount() != null
                                 && item.getSignedCount().compareTo(BigDecimal.ZERO) > 0);
                 if (anySigned || anyRejected) {
-                    shipment = validateShipmentExists(reqVO.getId());
-                    insertNodeAndRefreshCurrent(shipment, anyRejected && !anySigned ? 6 : 5,
-                            LocalDateTime.now(), null, 2, null);
+                    return insertActionNode(shipment, anyRejected && !anySigned ? 6 : 5, nodeReq);
                 }
             }
         }
+        return null;
     }
 
     /**
@@ -498,6 +528,11 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
      * 严禁触碰 updateSaleOrderDeliveryStatus，delivery_status 口径一字不动
      */
     private void writeBackSignStatus(Long outId) {
+        // 与建单、反审核共用出库单行锁。锁后按 READ_COMMITTED 读取已提交的发运结果。
+        ErpSaleOutDO saleOut = saleOutMapper.selectByIdForUpdate(outId);
+        if (saleOut == null) {
+            throw exception(SALE_SHIPMENT_OUT_NOT_EXISTS);
+        }
         // ---------- 第一级：出库单 ----------
         List<ErpSaleShipmentDO> shipments = shipmentMapper.selectListByOutId(outId,
                 List.of(ErpSaleShipmentDO.STATUS_CANCELED));
@@ -533,16 +568,16 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
                     .max(LocalDateTime::compareTo).orElse(null);
         }
         ErpSaleOutDO outUpdate = new ErpSaleOutDO().setId(outId).setSignStatus(outSignStatus);
-        if (outSignStatus == 1) {
+        if (outSignStatus != 0) {
             outUpdate.setSignedTime(signedTime);
         }
         saleOutMapper.updateById(outUpdate);
 
         // ---------- 第二级：销售订单 ----------
-        ErpSaleOutDO saleOut = saleOutMapper.selectById(outId);
-        if (saleOut == null || saleOut.getOrderId() == null) {
+        if (saleOut.getOrderId() == null || saleOrderMapper.selectByIdForUpdate(saleOut.getOrderId()) == null) {
             return;
         }
+        // 各出库单持有自己的行锁，订单锁内用普通读合并结果，避免再锁兄弟出库单。
         List<ErpSaleOutDO> orderOuts = saleOutMapper.selectListByOrderId(saleOut.getOrderId());
         Integer orderSignStatus = 0;
         boolean allNonZero = CollUtil.isNotEmpty(orderOuts) && orderOuts.stream()
@@ -558,19 +593,30 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
 
     // ==================== 节点辅助 ====================
 
-    /**
-     * 插入节点并回写头 current_node/current_node_time（当前节点 = occur_time 最大、并列取 id 最大）
-     */
-    private void insertNodeAndRefreshCurrent(ErpSaleShipmentDO shipment, Integer nodeStatus,
-                                             LocalDateTime occurTime, String location, Integer source, String remark) {
-        shipmentNodeMapper.insert(new ErpSaleShipmentNodeDO()
+    private Long insertActionNode(ErpSaleShipmentDO shipment, int nodeStatus, ErpSaleShipmentNodeCreateReqVO nodeReq) {
+        if (nodeReq == null) {
+            return insertNodeAndRefreshCurrent(shipment, nodeStatus, systemNodeTime(), null, 2, null);
+        }
+        return insertNodeAndRefreshCurrent(shipment, nodeStatus, nodeReq.getOccurTime(),
+                nodeReq.getLocation(), 1, nodeReq.getRemark());
+    }
+
+    /** 节点时间落库精度为秒，系统动作时间同样按秒截断，避免四舍五入后超前于当前时间。 */
+    private static LocalDateTime systemNodeTime() {
+        return LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+    }
+
+    private Long insertNodeAndRefreshCurrent(ErpSaleShipmentDO shipment, int nodeStatus,
+                                             LocalDateTime occurTime, String location, int source, String remark) {
+        ErpSaleShipmentNodeDO node = new ErpSaleShipmentNodeDO()
                 .setShipmentId(shipment.getId()).setShipmentNo(shipment.getNo())
                 .setNodeStatus(nodeStatus).setOccurTime(occurTime)
-                .setLocation(location).setRemark(remark).setSource(source));
-        ErpSaleShipmentNodeDO latest = shipmentNodeMapper.selectLatestNode(shipment.getId());
-        shipmentMapper.updateById(new ErpSaleShipmentDO().setId(shipment.getId())
-                .setCurrentNode(latest != null ? latest.getNodeStatus() : null)
-                .setCurrentNodeTime(latest != null ? latest.getOccurTime() : null));
+                .setLocation(location).setRemark(remark).setSource(source);
+        shipmentNodeMapper.insert(node);
+        if (nodeStatus <= 4) {
+            updateCurrentNode(shipment.getId(), nodeStatus, occurTime);
+        }
+        return node.getId();
     }
 
     private ErpSaleShipmentDO validateShipmentExists(Long id) {
@@ -585,43 +631,56 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
      * 节点服务回调用：签收类节点（4/5/6）联动签收登记（同一事务，含两级回写）
      */
     @Override
-    public void signForNode(ErpSaleShipmentNodeCreateReqVO reqVO) {
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Long signForNode(ErpSaleShipmentNodeCreateReqVO reqVO) {
         ErpSaleShipmentSignReqVO signReqVO = new ErpSaleShipmentSignReqVO();
         signReqVO.setId(reqVO.getId());
         signReqVO.setSignPerson(reqVO.getSignPerson());
         signReqVO.setFinish(reqVO.getFinish());
         signReqVO.setItems(reqVO.getSignItems());
-        signSaleShipment(signReqVO);
+        return doSign(signReqVO, reqVO);
     }
 
     /**
      * 节点服务回调用：已装车节点驱动 0→1（自提联动全量签收）
      */
     @Override
-    public void loadForNode(Long id) {
-        updateLoad(id);
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Long loadForNode(ErpSaleShipmentNodeCreateReqVO reqVO) {
+        return doLoad(reqVO.getId(), reqVO);
     }
 
     /**
      * 节点服务回调用：已发运节点驱动 1→2（含 MES 回填事件）
      */
     @Override
-    public void shipForNode(Long id) {
-        updateShip(id);
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Long shipForNode(ErpSaleShipmentNodeCreateReqVO reqVO) {
+        return doShip(reqVO.getId(), reqVO);
     }
 
     @Override
-    public ErpSaleShipmentDO validateShipmentExistsForNode(Long id) {
-        return validateShipmentExists(id);
+    @Transactional(propagation = Propagation.MANDATORY)
+    public ErpSaleShipmentDO lockShipmentForNode(Long id) {
+        return lockShipment(id);
+    }
+
+    private ErpSaleShipmentDO lockShipment(Long id) {
+        ErpSaleShipmentDO shipment = shipmentMapper.selectByIdForUpdate(id);
+        if (shipment == null) {
+            throw exception(SALE_SHIPMENT_NOT_EXISTS);
+        }
+        return shipment;
     }
 
     @Override
-    public void updateCurrentNode(Long shipmentId, Integer nodeStatus, LocalDateTime occurTime) {
-        // 节点服务登记"只落节点"类节点（如已到达）后回写头当前节点
-        ErpSaleShipmentNodeDO latest = shipmentNodeMapper.selectLatestNode(shipmentId);
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void updateCurrentNode(Long shipmentId, int nodeStatus, LocalDateTime occurTime) {
+        if (nodeStatus > 4) {
+            return;
+        }
         shipmentMapper.updateById(new ErpSaleShipmentDO().setId(shipmentId)
-                .setCurrentNode(latest != null ? latest.getNodeStatus() : nodeStatus)
-                .setCurrentNodeTime(latest != null ? latest.getOccurTime() : occurTime));
+                .setCurrentNode(nodeStatus).setCurrentNodeTime(occurTime));
     }
 
 }

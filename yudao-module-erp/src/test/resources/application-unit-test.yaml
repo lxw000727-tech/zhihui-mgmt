@@ -1,0 +1,23 @@
+spring:
+  main:
+    banner-mode: off
+  datasource:
+    url: jdbc:h2:mem:erp_shipment_test;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=15000
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:/sql/shipment-test-schema.sql
+
+mybatis:
+  lazy-initialization: true
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: AUTO
+
+yudao:
+  info:
+    base-package: cn.iocoder.yudao.module.erp.dal.mysql.sale

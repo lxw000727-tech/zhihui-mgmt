@@ -93,7 +93,7 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_SHIPMENT_NO_EXISTS = new ErrorCode(1_020_205_001, "生成发运单号失败，请重新提交");
     ErrorCode SALE_SHIPMENT_OUT_NOT_APPROVE = new ErrorCode(1_020_205_002, "出库单({})未审核，不能创建发运单");
     ErrorCode SALE_SHIPMENT_OUT_NOT_EXISTS = new ErrorCode(1_020_205_003, "出库单不存在，不能创建发运单");
-    ErrorCode SALE_SHIPMENT_EXCEED_OUT_COUNT = new ErrorCode(1_020_205_004, "发运数量超过出库单行可发运数量：产品[{}] 出库{} 未取消已建{} 本次申请{}");
+    ErrorCode SALE_SHIPMENT_EXCEED_OUT_COUNT = new ErrorCode(1_020_205_004, "发运数量超过出库单行可发运数量：出库行[{}] 产品[{}] 出库{} 未取消已建{} 本次申请{}");
     ErrorCode SALE_SHIPMENT_DELIVERY_INFO_INVALID = new ErrorCode(1_020_205_005, "{}");
     ErrorCode SALE_SHIPMENT_STATUS_INVALID = new ErrorCode(1_020_205_006, "发运单({})当前状态不允许该操作");
     ErrorCode SALE_SHIPMENT_SIGN_EXCEED_COUNT = new ErrorCode(1_020_205_007, "签收登记数量超过发运数量：产品[{}] 发运{} 已登记(签收{}+拒收{}) 本次新增(签收{}+拒收{})");
@@ -106,6 +106,9 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_SHIPMENT_NODE_SIGN_ITEMS_REQUIRED = new ErrorCode(1_020_205_014, "签收类节点(4/5/6)必须携带签收明细并联动签收逻辑");
     ErrorCode SALE_SHIPMENT_RETURN_NO_NOT_ALLOWED = new ErrorCode(1_020_205_015, "只有拒收(sign_result=3)的发运单才能回填退货单号");
     ErrorCode SALE_SHIPMENT_VMI_WAREHOUSE_REQUIRED = new ErrorCode(1_020_205_016, "配送方式3(送中转仓VMI)必须填写中转仓");
+    ErrorCode SALE_SHIPMENT_ITEMS_EMPTY = new ErrorCode(1_020_205_017, "发运明细不能为空");
+    ErrorCode SALE_SHIPMENT_ITEM_COUNT_INVALID = new ErrorCode(1_020_205_018, "出库行({})的发运数量必须大于 0，且最多两位小数");
+    ErrorCode SALE_SHIPMENT_SIGN_COUNT_INVALID = new ErrorCode(1_020_205_019, "发运行({})的签收和拒收增量必须非负，且最多两位小数");
 
     // ========== ERP 销售退货（1-030-203-000） ==========
     ErrorCode SALE_RETURN_NOT_EXISTS = new ErrorCode(1_020_203_000, "销售退货单不存在");

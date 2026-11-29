@@ -25,15 +25,14 @@ public interface ErpSaleShipmentNodeMapper extends BaseMapperX<ErpSaleShipmentNo
                 .orderByAsc(ErpSaleShipmentNodeDO::getId));
     }
 
-    /**
-     * 取发运单最新节点（当前节点 = occur_time 最大、并列取 id 最大）
-     */
-    default ErpSaleShipmentNodeDO selectLatestNode(Long shipmentId) {
-        List<ErpSaleShipmentNodeDO> nodes = selectList(new LambdaQueryWrapperX<ErpSaleShipmentNodeDO>()
+    /** 按发生时间、编号取最近节点。过程节点 5/6 不参与里程碑进度。 */
+    default ErpSaleShipmentNodeDO selectLatestNode(Long shipmentId, boolean milestoneOnly) {
+        return selectOne(new LambdaQueryWrapperX<ErpSaleShipmentNodeDO>()
                 .eq(ErpSaleShipmentNodeDO::getShipmentId, shipmentId)
+                .in(milestoneOnly, ErpSaleShipmentNodeDO::getNodeStatus, 1, 2, 3, 4)
                 .orderByDesc(ErpSaleShipmentNodeDO::getOccurTime)
-                .orderByDesc(ErpSaleShipmentNodeDO::getId));
-        return nodes.isEmpty() ? null : nodes.get(0);
+                .orderByDesc(ErpSaleShipmentNodeDO::getId)
+                .last("LIMIT 1"));
     }
 
 }

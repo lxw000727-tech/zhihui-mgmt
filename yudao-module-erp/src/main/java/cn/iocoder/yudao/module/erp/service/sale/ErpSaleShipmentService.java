@@ -140,26 +140,26 @@ public interface ErpSaleShipmentService {
     /**
      * 签收类节点（4/5/6）联动签收登记（同一事务，含两级回写）
      */
-    void signForNode(ErpSaleShipmentNodeCreateReqVO reqVO);
+    Long signForNode(ErpSaleShipmentNodeCreateReqVO reqVO);
 
     /**
      * 已装车节点驱动 0→1（自提联动全量签收）
      */
-    void loadForNode(Long id);
+    Long loadForNode(ErpSaleShipmentNodeCreateReqVO reqVO);
 
     /**
      * 已发运节点驱动 1→2（含 MES 回填事件）
      */
-    void shipForNode(Long id);
+    Long shipForNode(ErpSaleShipmentNodeCreateReqVO reqVO);
 
     /**
      * 校验发运单存在（节点服务用）
      */
-    ErpSaleShipmentDO validateShipmentExistsForNode(Long id);
+    ErpSaleShipmentDO lockShipmentForNode(Long id);
 
     /**
      * 回写头当前节点/时间（节点服务登记"只落节点"类节点后调用）
      */
-    void updateCurrentNode(Long shipmentId, Integer nodeStatus, java.time.LocalDateTime occurTime);
+    void updateCurrentNode(Long shipmentId, int nodeStatus, java.time.LocalDateTime occurTime);
 
 }

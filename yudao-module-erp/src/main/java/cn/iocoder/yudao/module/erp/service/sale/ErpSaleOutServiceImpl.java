@@ -188,8 +188,11 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     @Transactional(rollbackFor = Exception.class)
     public void updateSaleOutStatus(Long id, Integer status) {
         boolean approve = ErpAuditStatus.APPROVE.getStatus().equals(status);
-        // 1.1 校验存在
-        ErpSaleOutDO saleOut = validateSaleOutExists(id);
+        // 1.1 反审核先锁出库单，与建发运单串行，锁后检查最新状态和发运占用
+        ErpSaleOutDO saleOut = approve ? validateSaleOutExists(id) : saleOutMapper.selectByIdForUpdate(id);
+        if (saleOut == null) {
+            throw exception(SALE_OUT_NOT_EXISTS);
+        }
         // 1.2 校验状态
         if (saleOut.getStatus().equals(status)) {
             throw exception(approve ? SALE_OUT_APPROVE_FAIL : SALE_OUT_PROCESS_FAIL);
