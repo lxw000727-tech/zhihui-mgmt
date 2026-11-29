@@ -20,11 +20,11 @@ public class DataPermissionBusinessConfiguration {
             // MES 质量
             "mes_qc_iqc", "mes_qc_ipqc", "mes_qc_oqc",
             // MES 仓储
-            "mes_wm_material_stock", "mes_wm_item_receipt", "mes_wm_product_issue",
+            "mes_wm_item_receipt", "mes_wm_product_issue",
             // MES 设备
             "mes_dv_repair",
             // ERP 采购/销售/库存
-            "erp_purchase_order", "erp_purchase_in", "erp_sale_order", "erp_sale_out", "erp_stock"
+            "erp_purchase_order", "erp_purchase_in", "erp_sale_order", "erp_sale_out"
     };
 
     @Bean
