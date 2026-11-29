@@ -260,3 +260,20 @@ WHERE CAST(r.code AS BINARY) IN ('super_admin', 'super_admin_demo') AND r.delete
       SELECT 1 FROM system_role_menu rm
       WHERE rm.role_id = r.id AND rm.menu_id = m.id AND rm.tenant_id = r.tenant_id AND rm.deleted = b'0'
   );
+
+-- ============================================================
+-- 8. 字典：发运单状态（本节独立幂等，可在以上各节已执行的库单独执行；可重复执行）
+-- ============================================================
+INSERT INTO system_dict_type (name, type, status, remark, creator, create_time, updater, update_time, deleted)
+SELECT '发运单状态', 'erp_sale_shipment_status', 0, '', 'admin', NOW(), 'admin', NOW(), 0
+WHERE NOT EXISTS (SELECT 1 FROM system_dict_type WHERE type = 'erp_sale_shipment_status' AND deleted = 0);
+INSERT INTO system_dict_data (sort, label, value, dict_type, status, color_type, css_class, remark, creator, create_time, updater, update_time, deleted)
+SELECT t.sort, t.label, t.value, 'erp_sale_shipment_status', 0, t.color, '', '', 'admin', NOW(), 'admin', NOW(), 0
+FROM (
+    SELECT 1 AS sort, '待装车'       AS label, '0' AS value, 'info'    AS color UNION ALL
+    SELECT 2, '已装车待发运', '1', 'primary' UNION ALL
+    SELECT 3, '在途',         '2', 'warning' UNION ALL
+    SELECT 4, '已完成',       '3', 'success' UNION ALL
+    SELECT 5, '已取消',       '4', 'danger'
+) t
+WHERE NOT EXISTS (SELECT 1 FROM system_dict_data WHERE dict_type = 'erp_sale_shipment_status' AND value = t.value AND deleted = 0);

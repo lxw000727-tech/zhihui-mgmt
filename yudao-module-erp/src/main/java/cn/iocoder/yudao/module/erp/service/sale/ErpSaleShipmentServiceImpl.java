@@ -60,6 +60,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_SIGN_DELTA_EMPTY;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NOT_EXISTS;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NO_EXISTS;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_NOT_FORWARD;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_OUT_NOT_APPROVE;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_OUT_NOT_EXISTS;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_RETURN_NO_NOT_ALLOWED;
@@ -383,6 +384,9 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
             }
             // 4. 单头定签收结果：全签=1、有签有拒=2、全拒=3；状态 → 3（条件更新防并发）
             int signResult = resolveSignResult(latestItems);
+            // 4.1 显式守卫（与节点登记 API 同口径）：里程碑 <2 不允许落签收类节点，见 assertShipmentDeparted
+            int terminalNodeStatus = mapSignResultToNodeStatus(signResult);
+            assertShipmentDeparted(shipment, terminalNodeStatus);
             int updateCount = shipmentMapper.updateStatusByStatus(reqVO.getId(), ErpSaleShipmentDO.STATUS_TRANSIT,
                     new ErpSaleShipmentDO().setStatus(ErpSaleShipmentDO.STATUS_FINISHED)
                             .setSignResult(signResult).setSignTime(LocalDateTime.now())
@@ -392,7 +396,6 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
             }
             // 5. 节点：按签收结果落节点（source=2 系统自动），与签收逻辑同一事务
             //    结果 2→5、3→6 是签收完成的终态节点，须回写单头（过程登记不回写）；本方法入口已持有发运单行锁
-            int terminalNodeStatus = mapSignResultToNodeStatus(signResult);
             Long nodeId = insertActionNode(shipment, terminalNodeStatus, nodeReq, true);
             // 6. 两级聚合回写（出库单 → 订单），同一事务
             writeBackSignStatus(shipment.getOutId());
@@ -409,7 +412,26 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
                 // 零增量不是一次登记，显式拒绝，不再静默返回成功
                 throw exception(SALE_SHIPMENT_SIGN_DELTA_EMPTY);
             }
-            return insertActionNode(shipment, anyRejected && !anySigned ? 6 : 5, nodeReq, false);
+            int processNodeStatus = anyRejected && !anySigned ? 6 : 5;
+            assertShipmentDeparted(shipment, processNodeStatus);
+            return insertActionNode(shipment, processNodeStatus, nodeReq, false);
+        }
+    }
+
+    /**
+     * 签收登记显式守卫（与节点登记 API 同口径）：里程碑 <2（尚未发运）不允许登记签收类节点。
+     * 在途只能由 doShip 的条件更新进入、且同事务必写节点 2，正常数据不会命中；
+     * 这里防的是迁移/补录等绕过状态机写入造成的"在途但未发运"脏数据。自提单（方式4）装车即完成，不经签收登记。
+     */
+    private void assertShipmentDeparted(ErpSaleShipmentDO shipment, int nodeStatus) {
+        Integer currentNode = shipment.getCurrentNode();
+        // 兼容旧版已把 5/6 写入单头的数据：以时间线最后一个里程碑判断
+        if (currentNode != null && currentNode > 4) {
+            ErpSaleShipmentNodeDO milestone = shipmentNodeMapper.selectLatestNode(shipment.getId(), true);
+            currentNode = milestone == null ? null : milestone.getNodeStatus();
+        }
+        if (currentNode == null || currentNode < 2) {
+            throw exception(SALE_SHIPMENT_NODE_NOT_FORWARD, currentNode, nodeStatus);
         }
     }
 

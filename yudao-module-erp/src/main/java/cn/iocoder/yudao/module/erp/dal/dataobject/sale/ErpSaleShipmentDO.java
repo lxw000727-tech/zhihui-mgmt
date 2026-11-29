@@ -212,7 +212,9 @@ public class ErpSaleShipmentDO extends BaseDO {
      */
     private String remark;
     /**
-     * 当前运输节点（节点登记后回写，取 occur_time 最大、并列取 id 最大）
+     * 当前运输节点，只进不退：0待发运/1已装车/2已发运运输中/3已到达为里程碑，登记后即回写；
+     * 4已签收、5部分签收、6拒收为签收完成的终态（对应 sign_result=1/2/3），完成时回写；
+     * 未完成的过程登记（5/6）只进时间线，不回写
      */
     private Integer currentNode;
     /**

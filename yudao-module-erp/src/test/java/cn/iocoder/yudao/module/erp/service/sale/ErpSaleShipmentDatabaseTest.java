@@ -373,6 +373,101 @@ class ErpSaleShipmentDatabaseTest extends BaseDbUnitTest {
         assertQuantity("10.00", shipmentService.getSaleShipment(shipmentId).getTotalCount());
     }
 
+    @Test
+    void testLegacyHeadProcessNode_arrivalThenFinishOverwritesHeadByFinalResult() {
+        // 旧版数据：在途单的单头被旧代码写成过程节点 6
+        long shipmentId = transit(out(order(), "10"), "10");
+        LocalDateTime time = shipmentService.getSaleShipment(shipmentId).getCurrentNodeTime();
+        shipmentMapper.updateById(new ErpSaleShipmentDO().setId(shipmentId).setCurrentNode(6).setCurrentNodeTime(time));
+        // 再登记到达节点：以时间线最后一个里程碑(2)判断前进，单头改为 3
+        nodeService.registerNode(node(shipmentId, 3, time));
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_TRANSIT, shipment.getStatus());
+        assertEquals(3, shipment.getCurrentNode());
+        assertEquals(List.of(0, 1, 2, 3), timelineStatuses(shipmentId));
+        // 再全签完成：按最终结果覆盖单头为 4
+        finish(shipmentId, "10", "0");
+        shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_FINISHED, shipment.getStatus());
+        assertEquals(ErpSaleShipmentDO.SIGN_RESULT_ALL_SIGNED, shipment.getSignResult());
+        assertEquals(4, shipment.getCurrentNode());
+        assertEquals(List.of(0, 1, 2, 3, 4), timelineStatuses(shipmentId));
+    }
+
+    @Test
+    void testLegacyHeadProcessNode_directFinishKeepsWorkingAndWritesTerminal() {
+        // 旧版数据：单头为过程节点 5，不登记到达、直接以部分签收完成
+        long shipmentId = transit(out(order(), "10"), "10");
+        LocalDateTime time = shipmentService.getSaleShipment(shipmentId).getCurrentNodeTime();
+        shipmentMapper.updateById(new ErpSaleShipmentDO().setId(shipmentId).setCurrentNode(5).setCurrentNodeTime(time));
+        finish(shipmentId, "6", "4");
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_FINISHED, shipment.getStatus());
+        assertEquals(ErpSaleShipmentDO.SIGN_RESULT_PART_SIGNED, shipment.getSignResult());
+        assertEquals(5, shipment.getCurrentNode());
+        assertEquals(List.of(0, 1, 2, 5), timelineStatuses(shipmentId));
+    }
+
+    @Test
+    void testRegisterNode_finishPartialSignViaNodeApiWritesTerminalNode5() {
+        long shipmentId = transit(out(order(), "10"), "10");
+        LocalDateTime time = shipmentService.getSaleShipment(shipmentId).getCurrentNodeTime();
+        nodeService.registerNode(signNode(shipmentId, 5, time, true, signItem(item(shipmentId).getId(), "6", "4")));
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_FINISHED, shipment.getStatus());
+        assertEquals(ErpSaleShipmentDO.SIGN_RESULT_PART_SIGNED, shipment.getSignResult());
+        assertEquals(5, shipment.getCurrentNode());
+        assertEquals(time, shipment.getCurrentNodeTime());
+        assertEquals(List.of(0, 1, 2, 5), timelineStatuses(shipmentId));
+        var node = shipmentService.getShipmentTimeline(shipmentId).get(3);
+        assertEquals(1, node.getSource()); // 手工登记入口 source=1
+        assertEquals("Fixture signer", shipment.getSignPerson());
+        assertQuantity("4", item(shipmentId).getRejectedCount());
+    }
+
+    @Test
+    void testRegisterProcessNode_rejectedAtMilestone0() {
+        Out out = out(order(), "10");
+        long shipmentId = create(out, "10"); // 里程碑 0，尚未装车
+        long itemId = item(shipmentId).getId();
+        LocalDateTime time = shipmentService.getSaleShipment(shipmentId).getCurrentNodeTime();
+        assertServiceException(() -> nodeService.registerNode(
+                signNode(shipmentId, 5, time, false, signItem(itemId, "4", "0"))), SALE_SHIPMENT_NODE_NOT_FORWARD, 0, 5);
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_WAIT_LOAD, shipment.getStatus());
+        assertEquals(0, shipment.getCurrentNode());
+        assertQuantity("0", item(shipmentId).getSignedCount());
+        assertEquals(List.of(0), timelineStatuses(shipmentId));
+    }
+
+    @Test
+    void testSignSaleShipment_explicitGuardRejectsTransitShipmentNeverShipped() {
+        // 脏数据：已装车(里程碑 1)的单被迁移/补录直接置为在途，未经 doShip
+        Out out = out(order(), "10");
+        long shipmentId = create(out, "10");
+        shipmentService.updateLoad(shipmentId);
+        shipmentMapper.updateById(new ErpSaleShipmentDO().setId(shipmentId).setStatus(ErpSaleShipmentDO.STATUS_TRANSIT));
+        long itemId = item(shipmentId).getId();
+        // 完成签收：被显式守卫拒绝，登记节点为映射的终态 4
+        assertServiceException(() -> shipmentService.signSaleShipment(
+                sign(shipmentId, true, signItem(itemId, "10", "0"))), SALE_SHIPMENT_NODE_NOT_FORWARD, 1, 4);
+        // 过程登记：同样被拒
+        assertServiceException(() -> shipmentService.signSaleShipment(
+                sign(shipmentId, false, signItem(itemId, "4", "0"))), SALE_SHIPMENT_NODE_NOT_FORWARD, 1, 5);
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_TRANSIT, shipment.getStatus());
+        assertEquals(1, shipment.getCurrentNode());
+        assertQuantity("0", item(shipmentId).getSignedCount());
+        assertEquals(List.of(0, 1), timelineStatuses(shipmentId));
+        // 自提单（方式4）装车即完成，不经签收登记，不受该守卫影响
+        long pickupId = createPickup(out(order(), "10"), "10");
+        shipmentService.updateLoad(pickupId);
+        var pickup = shipmentService.getSaleShipment(pickupId);
+        assertEquals(ErpSaleShipmentDO.STATUS_FINISHED, pickup.getStatus());
+        assertEquals(4, pickup.getCurrentNode());
+        assertEquals(List.of(0, 1, 4), timelineStatuses(pickupId));
+    }
+
     private long order() {
         var order = new ErpSaleOrderDO().setNo(uniqueNo("ORDER"))
                 .setStatus(ErpAuditStatus.APPROVE.getStatus()).setDeliveryStatus(DELIVERY_STATUS).setSignStatus(0);
@@ -397,6 +492,19 @@ class ErpSaleShipmentDatabaseTest extends BaseDbUnitTest {
         request.setOutId(out.id());
         request.setDeliveryMethod(2);
         request.setCarrierName("Fixture carrier");
+        var detail = new ErpSaleShipmentCreateReqVO.Item();
+        detail.setOutItemId(out.itemId());
+        detail.setCount(new BigDecimal(count));
+        request.setItems(List.of(detail));
+        return shipmentService.createSaleShipment(request);
+    }
+
+    private long createPickup(Out out, String count) {
+        var request = new ErpSaleShipmentCreateReqVO();
+        request.setOutId(out.id());
+        request.setDeliveryMethod(4);
+        request.setPickupPerson("Fixture picker");
+        request.setPickupPhone("13800000000");
         var detail = new ErpSaleShipmentCreateReqVO.Item();
         detail.setOutItemId(out.itemId());
         detail.setCount(new BigDecimal(count));
