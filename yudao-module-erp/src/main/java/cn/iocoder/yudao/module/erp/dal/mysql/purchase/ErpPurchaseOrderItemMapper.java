@@ -1,11 +1,17 @@
 package cn.iocoder.yudao.module.erp.dal.mysql.purchase;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemDO;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * ERP 采购订单明项目 Mapper
@@ -25,6 +31,47 @@ public interface ErpPurchaseOrderItemMapper extends BaseMapperX<ErpPurchaseOrder
 
     default int deleteByOrderId(Long orderId) {
         return delete(ErpPurchaseOrderItemDO::getOrderId, orderId);
+    }
+
+    /**
+     * 按产品聚合"采购在途"未到数量：SUM(count - IFNULL(in_count, 0))
+     *
+     * 拓普定制：采购在途统计口径 = 已审核采购订单行的 (count - in_count) 按产品聚合；
+     * IFNULL 兜底新建订单行 in_count 为 NULL 的场景（与 MesProWorkOrderMapper 的 IFNULL 先例一致）；
+     * 负数（超收异常）不在此处截断，由上层 Service 统一截断 0
+     *
+     * 注意：使用标准 QueryWrapper，多租户条件由 MyBatis-Plus 租户插件自动追加，禁止手写 SQL 绕过
+     *
+     * @param orderIds 已审核采购订单编号集合（须非空）
+     * @return key = 产品编号，value = SUM(count - in_count)，无匹配产品时不出现在 Map 中
+     */
+    default Map<Long, BigDecimal> selectTransitCountMapByOrderIdIn(Collection<Long> orderIds) {
+        List<Map<String, Object>> rows = selectMaps(new QueryWrapper<ErpPurchaseOrderItemDO>()
+                .select("product_id", "SUM(count - IFNULL(in_count, 0)) AS transit_count")
+                .in("order_id", orderIds)
+                .groupBy("product_id"));
+        return rows.stream().collect(Collectors.toMap(
+                row -> Long.valueOf(row.get("product_id").toString()),
+                row -> row.get("transit_count") != null ? new BigDecimal(row.get("transit_count").toString())
+                        : BigDecimal.ZERO,
+                (a, b) -> b));
+    }
+
+    /**
+     * 查询已审核采购订单下指定产品（可缺省为全部产品）的订单行，用于在途明细
+     *
+     * 未到数量的正数过滤（count - IFNULL(in_count,0) > 0）由上层 Service 在 Java 端完成，
+     * 避免与 NULL 比较导致新建订单行被漏掉
+     *
+     * 注意：使用标准查询构造器，多租户条件由租户插件自动追加
+     *
+     * @param orderIds  已审核采购订单编号集合（须非空）
+     * @param productId 产品编号，可为 null（不过滤）
+     */
+    default List<ErpPurchaseOrderItemDO> selectTransitItemListByOrderIdIn(Collection<Long> orderIds, Long productId) {
+        return selectList(new LambdaQueryWrapperX<ErpPurchaseOrderItemDO>()
+                .in(ErpPurchaseOrderItemDO::getOrderId, orderIds)
+                .eq(productId != null, ErpPurchaseOrderItemDO::getProductId, productId));
     }
 
 }

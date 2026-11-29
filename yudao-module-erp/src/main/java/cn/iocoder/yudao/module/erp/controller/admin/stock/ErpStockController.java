@@ -9,11 +9,13 @@ import cn.iocoder.yudao.framework.common.util.collection.MapUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
+import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseTransitDetailRespVO;
 import cn.iocoder.yudao.module.erp.controller.admin.stock.vo.stock.ErpStockPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.stock.vo.stock.ErpStockRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.stock.ErpStockDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.stock.ErpWarehouseDO;
 import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
+import cn.iocoder.yudao.module.erp.service.purchase.ErpPurchaseOrderService;
 import cn.iocoder.yudao.module.erp.service.stock.ErpStockService;
 import cn.iocoder.yudao.module.erp.service.stock.ErpWarehouseService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,6 +53,8 @@ public class ErpStockController {
     private ErpProductService productService;
     @Resource
     private ErpWarehouseService warehouseService;
+    @Resource
+    private ErpPurchaseOrderService purchaseOrderService;
 
     @GetMapping("/get")
     @Operation(summary = "获得产品库存")
@@ -102,14 +106,27 @@ public class ErpStockController {
                 convertSet(pageResult.getList(), ErpStockDO::getProductId));
         Map<Long, ErpWarehouseDO> warehouseMap = warehouseService.getWarehouseMap(
                 convertSet(pageResult.getList(), ErpStockDO::getWarehouseId));
+        // 拓普定制：批量计算采购在途（仅统计，不参与可用量计算）
+        Map<Long, BigDecimal> transitCountMap = purchaseOrderService.getPurchaseTransitCountMap(
+                convertSet(pageResult.getList(), ErpStockDO::getProductId));
         return BeanUtils.toBean(pageResult, ErpStockRespVO.class, stock -> {
             // 拓普定制：可用数量 = 账面库存 - 预占数量
             stock.setAvailableCount(stock.getCount().subtract(
                     stock.getReservedCount() != null ? stock.getReservedCount() : java.math.BigDecimal.ZERO));
+            stock.setTransitCount(transitCountMap.getOrDefault(stock.getProductId(), java.math.BigDecimal.ZERO));
             MapUtils.findAndThen(productMap, stock.getProductId(), product -> stock.setProductName(product.getName())
                     .setCategoryName(product.getCategoryName()).setUnitName(product.getUnitName()));
             MapUtils.findAndThen(warehouseMap, stock.getWarehouseId(), warehouse -> stock.setWarehouseName(warehouse.getName()));
         });
+    }
+
+    @GetMapping("/transit-detail")
+    @Operation(summary = "获得采购在途明细", description = "拓普定制：返回指定产品仍为未到数量 > 0 的已审核采购订单行")
+    @Parameter(name = "productId", description = "产品编号", required = true, example = "10")
+    @PreAuthorize("@ss.hasPermission('erp:stock:query')")
+    public CommonResult<List<ErpPurchaseTransitDetailRespVO>> getPurchaseTransitDetailList(
+            @RequestParam("productId") Long productId) {
+        return success(purchaseOrderService.getPurchaseTransitDetailList(productId));
     }
 
 }

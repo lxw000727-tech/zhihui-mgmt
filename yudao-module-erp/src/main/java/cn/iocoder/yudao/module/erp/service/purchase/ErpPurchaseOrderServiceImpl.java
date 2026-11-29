@@ -7,9 +7,11 @@ import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderSaveReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseTransitDetailRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpSupplierDO;
 import cn.iocoder.yudao.module.erp.dal.mysql.purchase.ErpPurchaseOrderItemMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.purchase.ErpPurchaseOrderMapper;
 import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
@@ -302,6 +304,66 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     @Override
     public Long getPurchaseOrderItemCountByProductId(Long productId) {
         return purchaseOrderItemMapper.selectCount(ErpPurchaseOrderItemDO::getProductId, productId);
+    }
+
+    // ==================== 拓普定制：采购在途 ====================
+
+    @Override
+    public Map<Long, BigDecimal> getPurchaseTransitCountMap(Collection<Long> productIds) {
+        // 1. 已审核采购订单编号
+        List<Long> orderIds = convertList(purchaseOrderMapper.selectListByStatus(
+                ErpAuditStatus.APPROVE.getStatus()), ErpPurchaseOrderDO::getId);
+        if (CollUtil.isEmpty(orderIds)) {
+            return Collections.emptyMap();
+        }
+        // 2. 按产品聚合 SUM(count - in_count)
+        Map<Long, BigDecimal> transitMap = purchaseOrderItemMapper.selectTransitCountMapByOrderIdIn(orderIds);
+        // 3. 负数截断 0（超收异常场景），并仅保留入参产品（productIds 为空时全量返回）
+        return transitMap.entrySet().stream()
+                .filter(entry -> CollUtil.isEmpty(productIds) || productIds.contains(entry.getKey()))
+                .collect(java.util.stream.Collectors.toMap(Map.Entry::getKey,
+                        entry -> entry.getValue().max(BigDecimal.ZERO)));
+    }
+
+    @Override
+    public List<ErpPurchaseTransitDetailRespVO> getPurchaseTransitDetailList(Long productId) {
+        // 1. 已审核采购订单编号
+        List<Long> orderIds = convertList(purchaseOrderMapper.selectListByStatus(
+                ErpAuditStatus.APPROVE.getStatus()), ErpPurchaseOrderDO::getId);
+        if (CollUtil.isEmpty(orderIds)) {
+            return Collections.emptyList();
+        }
+        // 2. 订单行，Java 端过滤未到数量 > 0（容忍新建行 in_count 为 NULL）
+        List<ErpPurchaseOrderItemDO> transitItems = purchaseOrderItemMapper
+                .selectTransitItemListByOrderIdIn(orderIds, productId).stream()
+                .filter(item -> calculateNotInCount(item).compareTo(BigDecimal.ZERO) > 0)
+                .toList();
+        if (CollUtil.isEmpty(transitItems)) {
+            return Collections.emptyList();
+        }
+        // 3. 拼接订单号与供应商名称
+        Map<Long, ErpPurchaseOrderDO> orderMap = convertMap(purchaseOrderMapper.selectByIds(
+                convertSet(transitItems, ErpPurchaseOrderItemDO::getOrderId)), ErpPurchaseOrderDO::getId);
+        Map<Long, ErpSupplierDO> supplierMap = supplierService.getSupplierMap(
+                convertSet(orderMap.values(), ErpPurchaseOrderDO::getSupplierId));
+        return convertList(transitItems, item -> {
+            ErpPurchaseOrderDO order = orderMap.get(item.getOrderId());
+            ErpSupplierDO supplier = order != null ? supplierMap.get(order.getSupplierId()) : null;
+            return new ErpPurchaseTransitDetailRespVO()
+                    .setOrderId(item.getOrderId())
+                    .setOrderNo(order != null ? order.getNo() : null)
+                    .setSupplierId(supplier != null ? supplier.getId() : null)
+                    .setSupplierName(supplier != null ? supplier.getName() : null)
+                    .setNotInCount(calculateNotInCount(item));
+        });
+    }
+
+    /**
+     * 计算订单行未到数量 = count - in_count（in_count 为 NULL 按 0，可为负数，由调用方截断/过滤）
+     */
+    private BigDecimal calculateNotInCount(ErpPurchaseOrderItemDO item) {
+        BigDecimal inCount = item.getInCount() != null ? item.getInCount() : BigDecimal.ZERO;
+        return item.getCount().subtract(inCount);
     }
 
 }

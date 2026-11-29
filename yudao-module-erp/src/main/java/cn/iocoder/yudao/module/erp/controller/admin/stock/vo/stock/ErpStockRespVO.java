@@ -34,6 +34,11 @@ public class ErpStockRespVO {
     @ExcelProperty("可用数量")
     private BigDecimal availableCount;
 
+    @Schema(description = "采购在途数量 = Σ 已审核采购订单行(count - in_count)，负数截断 0，不参与可用量计算",
+            example = "10")
+    @ExcelProperty("采购在途数量")
+    private BigDecimal transitCount;
+
     // ========== 产品信息 ==========
 
     @Schema(description = "产品名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "苹果")

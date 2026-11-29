@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.erp.service.purchase;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderSaveReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseTransitDetailRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemDO;
 import jakarta.validation.Valid;
@@ -114,5 +115,28 @@ public interface ErpPurchaseOrderService {
      * @return 数量
      */
     Long getPurchaseOrderItemCountByProductId(Long productId);
+
+    // ==================== 拓普定制：采购在途 ====================
+
+    /**
+     * 按产品批量计算"采购在途"未到数量
+     *
+     * 口径（拓普，写死）：在途 = Σ 已审核采购订单行的 (count - in_count)，按产品聚合，负数截断 0；
+     * 仅统计，不落库、不参与可用量计算
+     *
+     * @param productIds 产品编号集合，为空时返回全部产品的在途
+     * @return key = 产品编号，value = 在途未到数量
+     */
+    Map<Long, BigDecimal> getPurchaseTransitCountMap(Collection<Long> productIds);
+
+    /**
+     * 获得采购在途明细（订单号 / 供应商 / 未到数量）
+     *
+     * 仅返回未到数量 > 0 的已审核采购订单行
+     *
+     * @param productId 产品编号，可为 null（返回全部产品）
+     * @return 在途明细列表
+     */
+    List<ErpPurchaseTransitDetailRespVO> getPurchaseTransitDetailList(Long productId);
 
 }
