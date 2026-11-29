@@ -49,7 +49,7 @@ CREATE TABLE `erp_sale_shipment` (
     `return_no`          varchar(32)   DEFAULT NULL COMMENT '拒收后人工回填的退货单号（仅追溯，发运单不自动生成退货单）',
     `file_url`           varchar(512)  DEFAULT NULL COMMENT '附件地址',
     `remark`             varchar(255)  DEFAULT NULL COMMENT '备注',
-    `current_node`       tinyint       DEFAULT NULL COMMENT '当前运输节点（节点登记后回写，取occur_time最大、并列取id最大）',
+    `current_node`       tinyint       DEFAULT NULL COMMENT '当前运输节点，只进不退：0待发运/1已装车/2已发运运输中/3已到达为里程碑，登记后即回写；4已签收、5部分签收、6拒收为签收完成的终态（对应sign_result=1/2/3），完成时回写；未完成的过程登记(5/6)不回写',
     `current_node_time`  datetime      DEFAULT NULL COMMENT '当前运输节点时间',
     `creator`            varchar(64)   DEFAULT '' COMMENT '创建者',
     `create_time`        datetime      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',

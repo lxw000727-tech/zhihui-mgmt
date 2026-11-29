@@ -51,7 +51,10 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_OUT_NOT_APPROVE;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_TIME_INVALID;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_SIGN_COUNT_INVALID;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_SIGN_DELTA_EMPTY;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_SIGN_NOT_FULL;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_NODE_NOT_FORWARD;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_STATUS_INVALID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -260,6 +263,114 @@ class ErpSaleShipmentDatabaseTest extends BaseDbUnitTest {
         assertQuantity("5", item(secondShipment).getSignedCount());
         assertQuantity("1", item(secondShipment).getRejectedCount());
         assertOrderRollup(orderId, 3);
+    }
+
+    @Test
+    void testFinishPartialSign_writesTerminalNode5AndBlocksFurtherNodes() {
+        long shipmentId = transit(out(order(), "10"), "10");
+        long itemId = item(shipmentId).getId();
+        shipmentService.signSaleShipment(sign(shipmentId, true, signItem(itemId, "6", "4")));
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_FINISHED, shipment.getStatus());
+        assertEquals(ErpSaleShipmentDO.SIGN_RESULT_PART_SIGNED, shipment.getSignResult());
+        assertEquals(5, shipment.getCurrentNode());
+        assertEquals(List.of(0, 1, 2, 5), timelineStatuses(shipmentId));
+        assertEquals(shipment.getCurrentNodeTime(), shipmentService.getShipmentTimeline(shipmentId).get(3).getOccurTime());
+        // 完成后登记任何节点都按状态拒绝，单头与时间线不变
+        assertServiceException(() -> nodeService.registerNode(
+                node(shipmentId, 3, shipment.getCurrentNodeTime())), SALE_SHIPMENT_STATUS_INVALID, shipmentId);
+        assertEquals(5, shipmentService.getSaleShipment(shipmentId).getCurrentNode());
+        assertEquals(List.of(0, 1, 2, 5), timelineStatuses(shipmentId));
+    }
+
+    @Test
+    void testFinishRejectedSign_writesTerminalNode6() {
+        long shipmentId = transit(out(order(), "10"), "10");
+        long itemId = item(shipmentId).getId();
+        shipmentService.signSaleShipment(sign(shipmentId, true, signItem(itemId, "0", "10")));
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_FINISHED, shipment.getStatus());
+        assertEquals(ErpSaleShipmentDO.SIGN_RESULT_REJECTED, shipment.getSignResult());
+        assertEquals(6, shipment.getCurrentNode());
+        assertEquals(List.of(0, 1, 2, 6), timelineStatuses(shipmentId));
+        assertServiceException(() -> nodeService.registerNode(
+                node(shipmentId, 3, shipment.getCurrentNodeTime())), SALE_SHIPMENT_STATUS_INVALID, shipmentId);
+        assertEquals(6, shipmentService.getSaleShipment(shipmentId).getCurrentNode());
+    }
+
+    @Test
+    void testFinishAllSigned_writesTerminalNode4() {
+        long shipmentId = transit(out(order(), "10"), "10");
+        shipmentService.signSaleShipment(sign(shipmentId, true, signItem(item(shipmentId).getId(), "10", "0")));
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.SIGN_RESULT_ALL_SIGNED, shipment.getSignResult());
+        assertEquals(4, shipment.getCurrentNode());
+        assertEquals(List.of(0, 1, 2, 4), timelineStatuses(shipmentId));
+    }
+
+    @Test
+    void testRegisterProcessNode_allowedFromMilestone2AndKeepsHeadUnchanged() {
+        long shipmentId = transit(out(order(), "10"), "10"); // 里程碑停在 2，未登记到达
+        long itemId = item(shipmentId).getId();
+        LocalDateTime time = shipmentService.getSaleShipment(shipmentId).getCurrentNodeTime();
+        nodeService.registerNode(signNode(shipmentId, 5, time, false, signItem(itemId, "4", "0")));
+        var shipment = shipmentService.getSaleShipment(shipmentId);
+        assertEquals(ErpSaleShipmentDO.STATUS_TRANSIT, shipment.getStatus());
+        assertEquals(2, shipment.getCurrentNode()); // 过程登记不回写单头
+        assertEquals(time, shipment.getCurrentNodeTime());
+        assertQuantity("4", item(shipmentId).getSignedCount());
+        assertEquals(List.of(0, 1, 2, 5), timelineStatuses(shipmentId));
+    }
+
+    @Test
+    void testRegisterProcessNode_rejectedBeforeMilestone2() {
+        Out out = out(order(), "10");
+        long shipmentId = create(out, "10");
+        shipmentService.updateLoad(shipmentId); // 里程碑 1
+        long itemId = item(shipmentId).getId();
+        LocalDateTime time = shipmentService.getSaleShipment(shipmentId).getCurrentNodeTime();
+        assertServiceException(() -> nodeService.registerNode(
+                signNode(shipmentId, 5, time, false, signItem(itemId, "4", "0"))), SALE_SHIPMENT_NODE_NOT_FORWARD, 1, 5);
+        assertEquals(1, shipmentService.getSaleShipment(shipmentId).getCurrentNode());
+        assertQuantity("0", item(shipmentId).getSignedCount());
+        assertEquals(List.of(0, 1), timelineStatuses(shipmentId));
+    }
+
+    @Test
+    void testSignSaleShipment_zeroDeltaWithoutFinishIsRejectedOnBothEntries() {
+        long shipmentId = transit(out(order(), "10"), "10");
+        long itemId = item(shipmentId).getId();
+        LocalDateTime time = shipmentService.getSaleShipment(shipmentId).getCurrentNodeTime();
+        assertServiceException(() -> shipmentService.signSaleShipment(
+                sign(shipmentId, false, signItem(itemId, "0", "0"))), SALE_SHIPMENT_SIGN_DELTA_EMPTY);
+        assertServiceException(() -> nodeService.registerNode(
+                signNode(shipmentId, 5, time, false, signItem(itemId, "0", "0"))), SALE_SHIPMENT_SIGN_DELTA_EMPTY);
+        assertEquals(2, shipmentService.getSaleShipment(shipmentId).getCurrentNode());
+        assertQuantity("0", item(shipmentId).getSignedCount());
+        assertEquals(List.of(0, 1, 2), timelineStatuses(shipmentId));
+    }
+
+    @Test
+    void testCreateSaleShipment_mergesSameOutItemIntoSingleLine() {
+        Out out = out(order(), "10");
+        var request = new ErpSaleShipmentCreateReqVO();
+        request.setOutId(out.id());
+        request.setDeliveryMethod(2);
+        request.setCarrierName("Fixture carrier");
+        var first = new ErpSaleShipmentCreateReqVO.Item();
+        first.setOutItemId(out.itemId());
+        first.setCount(new BigDecimal("4.00"));
+        var second = new ErpSaleShipmentCreateReqVO.Item();
+        second.setOutItemId(out.itemId());
+        second.setCount(new BigDecimal("6.00"));
+        request.setItems(List.of(first, second));
+        long shipmentId = shipmentService.createSaleShipment(request);
+        var items = shipmentService.getShipmentItemListByShipmentId(shipmentId);
+        assertEquals(1, items.size());
+        assertEquals(out.itemId(), items.get(0).getOutItemId());
+        assertEquals(shipmentId, items.get(0).getShipmentId());
+        assertQuantity("10.00", items.get(0).getCount());
+        assertQuantity("10.00", shipmentService.getSaleShipment(shipmentId).getTotalCount());
     }
 
     private long order() {

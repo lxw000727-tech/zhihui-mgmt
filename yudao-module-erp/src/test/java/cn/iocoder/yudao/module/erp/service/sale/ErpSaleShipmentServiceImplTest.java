@@ -107,7 +107,7 @@ class ErpSaleShipmentServiceImplTest extends BaseMockitoUnitTest {
     }
 
     @Test
-    void testCreateSaleShipment_duplicateOutItemExactlyFits() {
+    void testCreateSaleShipment_duplicateOutItemMergedIntoSingleLine() {
         stubOut();
         when(shipmentMapper.selectListByOutId(OUT_ID, EXCLUDED_STATUSES)).thenReturn(List.of());
         when(noRedisDAO.generate(ErpNoRedisDAO.SALE_SHIPMENT_NO_PREFIX)).thenReturn("FY-TEST");
@@ -123,14 +123,14 @@ class ErpSaleShipmentServiceImplTest extends BaseMockitoUnitTest {
         assertEquals(0, new BigDecimal("10.00").compareTo(shipmentCaptor.getValue().getTotalCount()));
         verify(shipmentItemMapper).insertBatch(shipmentItemsCaptor.capture());
         List<ErpSaleShipmentItemDO> items = shipmentItemsCaptor.getValue();
-        assertEquals(0, new BigDecimal("10.00").compareTo(items.stream()
-                .map(ErpSaleShipmentItemDO::getCount).reduce(BigDecimal.ZERO, BigDecimal::add)));
-        for (ErpSaleShipmentItemDO item : items) {
-            assertEquals(OUT_ITEM_ID, item.getOutItemId());
-            assertEquals(SHIPMENT_ID, item.getShipmentId());
-            assertEquals(0, item.getSignedCount().signum());
-            assertEquals(0, item.getRejectedCount().signum());
-        }
+        // 同一出库行只落一行，数量为合并值
+        assertEquals(1, items.size());
+        ErpSaleShipmentItemDO item = items.get(0);
+        assertEquals(OUT_ITEM_ID, item.getOutItemId());
+        assertEquals(SHIPMENT_ID, item.getShipmentId());
+        assertEquals(0, new BigDecimal("10.00").compareTo(item.getCount()));
+        assertEquals(0, item.getSignedCount().signum());
+        assertEquals(0, item.getRejectedCount().signum());
         verify(shipmentNodeMapper).insert(any(ErpSaleShipmentNodeDO.class));
     }
 

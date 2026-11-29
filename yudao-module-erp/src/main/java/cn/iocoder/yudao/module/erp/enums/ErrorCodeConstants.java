@@ -109,6 +109,7 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_SHIPMENT_ITEMS_EMPTY = new ErrorCode(1_020_205_017, "发运明细不能为空");
     ErrorCode SALE_SHIPMENT_ITEM_COUNT_INVALID = new ErrorCode(1_020_205_018, "出库行({})的发运数量必须大于 0，且最多两位小数");
     ErrorCode SALE_SHIPMENT_SIGN_COUNT_INVALID = new ErrorCode(1_020_205_019, "发运行({})的签收和拒收增量必须非负，且最多两位小数");
+    ErrorCode SALE_SHIPMENT_SIGN_DELTA_EMPTY = new ErrorCode(1_020_205_020, "签收登记失败：未点完成时，签收/拒收增量不能全部为 0");
 
     // ========== ERP 销售退货（1-030-203-000） ==========
     ErrorCode SALE_RETURN_NOT_EXISTS = new ErrorCode(1_020_203_000, "销售退货单不存在");

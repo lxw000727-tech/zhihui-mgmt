@@ -43,6 +43,10 @@ public class ErpSaleShipmentNodeServiceImpl implements ErpSaleShipmentNodeServic
         if (ErpSaleShipmentDO.STATUS_CANCELED == shipment.getStatus()) {
             throw exception(SALE_SHIPMENT_NODE_CANCELED, shipment.getNo());
         }
+        // 已完成的发运单不再接受任何节点登记（此前只靠下游状态校验间接拒绝，这里按状态显式拒绝）
+        if (ErpSaleShipmentDO.STATUS_FINISHED == shipment.getStatus()) {
+            throw exception(SALE_SHIPMENT_STATUS_INVALID, shipment.getId());
+        }
         int nodeStatus = reqVO.getNodeStatus();
         boolean processNode = nodeStatus == 5 || nodeStatus == 6;
         Integer currentNode = shipment.getCurrentNode();
@@ -52,8 +56,9 @@ public class ErpSaleShipmentNodeServiceImpl implements ErpSaleShipmentNodeServic
             currentNode = milestone == null ? null : milestone.getNodeStatus();
         }
         int milestoneStatus = currentNode == null ? 0 : currentNode;
+        // 过程节点 5/6 与直接签收路径同口径：里程碑 ≥2（已发运/已到达）即可登记；里程碑 <2 拒绝
         if (nodeStatus < 1 || nodeStatus > 6
-                || (processNode ? milestoneStatus != 3 : nodeStatus <= milestoneStatus)) {
+                || (processNode ? milestoneStatus < 2 : nodeStatus <= milestoneStatus)) {
             throw exception(SALE_SHIPMENT_NODE_NOT_FORWARD, currentNode, nodeStatus);
         }
         // 时间顺序仍以完整时间线为准，包括过程节点。
