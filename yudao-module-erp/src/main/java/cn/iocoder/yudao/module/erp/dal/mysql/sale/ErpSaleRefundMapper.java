@@ -29,6 +29,7 @@ public interface ErpSaleRefundMapper extends BaseMapperX<ErpSaleRefundDO> {
                 .likeIfPresent(ErpSaleRefundDO::getReturnNo, reqVO.getReturnNo())
                 .eqIfPresent(ErpSaleRefundDO::getCustomerId, reqVO.getCustomerId())
                 .eqIfPresent(ErpSaleRefundDO::getStatus, reqVO.getStatus())
+                .eqIfPresent(ErpSaleRefundDO::getInvoiceRedFlag, reqVO.getInvoiceRedFlag())
                 .orderByDesc(ErpSaleRefundDO::getId));
     }
 

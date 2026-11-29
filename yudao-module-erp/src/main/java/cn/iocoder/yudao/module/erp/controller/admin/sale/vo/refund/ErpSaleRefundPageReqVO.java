@@ -24,4 +24,7 @@ public class ErpSaleRefundPageReqVO extends PageParam {
     @Schema(description = "退款状态：0待退款、1成功、2失败可重试、3取消", example = "0")
     private Integer status;
 
+    @Schema(description = "红冲标记：0无需红冲、1待红冲、2已红冲", example = "0")
+    private Integer invoiceRedFlag;
+
 }
