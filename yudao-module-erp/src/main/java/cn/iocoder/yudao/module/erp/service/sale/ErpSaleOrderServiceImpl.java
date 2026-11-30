@@ -172,16 +172,31 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_RETURN);
         }
         // 1.5 反审核前先锁订单行（与下推生成工单共用同一把行锁，保证 MES 校验与下推串行）
-        // 1.6 发布流转校验事件：MES 存在未取消的下推工单时投否决票（同步事件，异常即阻断）
+        // 1.6 锁后以锁定读结果复检，并据此发布流转校验事件：锁前校验（1.2~1.4）只作快速失败，
+        //     锁后读到的是最新已提交数据，才是权威口径（否则快照读到旧状态会误放行）
+        ErpSaleOrderDO lockedOrder = null;
         if (!approve) {
-            saleOrderMapper.selectByIdForUpdate(id);
+            lockedOrder = saleOrderMapper.selectByIdForUpdate(id);
+            if (lockedOrder == null) {
+                throw exception(SALE_ORDER_NOT_EXISTS);
+            }
+            if (lockedOrder.getStatus().equals(status)) {
+                throw exception(SALE_ORDER_PROCESS_FAIL);
+            }
+            if (lockedOrder.getOutCount().compareTo(BigDecimal.ZERO) > 0) {
+                throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_OUT);
+            }
+            if (lockedOrder.getReturnCount().compareTo(BigDecimal.ZERO) > 0) {
+                throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_RETURN);
+            }
             eventPublisher.publishEvent(new ErpSaleOrderFlowCheckEvent(this)
                     .setType(ErpSaleOrderFlowCheckEvent.Type.UNAPPROVE)
-                    .setOrderId(id).setOrderNo(saleOrder.getNo()));
+                    .setOrderId(id).setOrderNo(lockedOrder.getNo()));
         }
 
-        // 2. 更新状态
-        int updateCount = saleOrderMapper.updateByIdAndStatus(id, saleOrder.getStatus(),
+        // 2. 更新状态（反审核期望状态取锁后值；审核分支不锁，沿用已校验的 saleOrder 值）
+        int updateCount = saleOrderMapper.updateByIdAndStatus(id,
+                approve ? saleOrder.getStatus() : lockedOrder.getStatus(),
                 new ErpSaleOrderDO().setStatus(status));
         if (updateCount == 0) {
             throw exception(approve ? SALE_ORDER_APPROVE_FAIL : SALE_ORDER_PROCESS_FAIL);
@@ -229,12 +244,21 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             return;
         }
         // 1.4 关闭前先锁订单行（与下推生成工单共用同一把行锁，保证 MES 校验与下推串行）
-        // 1.5 发布流转校验事件：MES 存在未完工的下推工单时投否决票（同步事件，异常即阻断）
+        // 1.5 锁后以锁定读结果复检，并据此发布流转校验事件：锁前校验（1.2~1.3）只作快速失败，锁后为权威口径
         if (closed) {
-            saleOrderMapper.selectByIdForUpdate(id);
+            ErpSaleOrderDO lockedOrder = saleOrderMapper.selectByIdForUpdate(id);
+            if (lockedOrder == null) {
+                throw exception(SALE_ORDER_NOT_EXISTS);
+            }
+            if (ObjectUtil.notEqual(lockedOrder.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+                throw exception(SALE_ORDER_CLOSED_FAIL_NOT_APPROVE);
+            }
+            if (Boolean.TRUE.equals(lockedOrder.getClosed())) {
+                return;
+            }
             eventPublisher.publishEvent(new ErpSaleOrderFlowCheckEvent(this)
                     .setType(ErpSaleOrderFlowCheckEvent.Type.CLOSE)
-                    .setOrderId(id).setOrderNo(saleOrder.getNo()));
+                    .setOrderId(id).setOrderNo(lockedOrder.getNo()));
         }
         // 2. 更新关闭状态
         saleOrderMapper.updateById(new ErpSaleOrderDO()

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.mes.service.pro.workorder;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.module.erp.api.event.ErpSaleOrderFlowCheckEvent;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpCustomerDO;
@@ -36,6 +37,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -93,6 +95,7 @@ public class MesProWorkOrderErpBridge {
      */
     @Transactional(rollbackFor = Exception.class)
     public MesProWorkOrderErpBridgeRespVO createWorkOrdersFromSaleOrder(Long orderId) {
+        log.info("[createWorkOrdersFromSaleOrder][开始下推工单，orderId={}]", orderId);
         // 1. 校验订单已审核（流转铁律 R1：未审核订单不允许生成工单）
         // 加 FOR UPDATE 行锁串行化同一订单的并发下推：防超推不能靠"先查后写"（两个事务会读到相同的已下推数量），
         // 必须让后到事务等先到事务提交后再计算剩余量
@@ -102,14 +105,25 @@ public class MesProWorkOrderErpBridge {
         if (CollUtil.isEmpty(orderItems)) {
             throw exception(PRO_WORK_ORDER_ERP_ORDER_NO_ITEMS);
         }
+        log.info("[createWorkOrdersFromSaleOrder][orderId={} orderNo={} 订单行数={}]",
+                orderId, order.getNo(), orderItems.size());
+
+        // 2.1 逐行取产品、匹配 MES 物料：每行只查一次并按下标缓存，步骤 3 与 5.1/5.2 全部复用（避免重复查库）
+        List<ErpProductDO> lineProducts = new ArrayList<>(orderItems.size());
+        List<MesMdItemDO> matchedItems = new ArrayList<>(orderItems.size());
+        for (ErpSaleOrderItemDO orderItem : orderItems) {
+            ErpProductDO product = productService.getProduct(orderItem.getProductId());
+            lineProducts.add(product);
+            matchedItems.add(matchMesItem(product));
+        }
 
         // 3. 物料匹配（erp_product.bar_code = mes_md_item.code），任一行匹配不到则整体失败
         String customerName = getCustomerName(order.getCustomerId());
         Long clientId = matchClientId(customerName);
         List<String> unmatchedProducts = new ArrayList<>();
-        for (ErpSaleOrderItemDO orderItem : orderItems) {
-            if (matchMesItem(order, orderItem) == null) {
-                unmatchedProducts.add(getProductBarCode(orderItem));
+        for (int i = 0; i < orderItems.size(); i++) {
+            if (matchedItems.get(i) == null) {
+                unmatchedProducts.add(getProductBarCode(lineProducts.get(i), orderItems.get(i)));
             }
         }
         if (CollUtil.isNotEmpty(unmatchedProducts)) {
@@ -122,6 +136,8 @@ public class MesProWorkOrderErpBridge {
                 .filter(workOrder -> MesProWorkOrderSourceTypeEnum.ERP_SALE_ORDER.getType().equals(workOrder.getOrderSourceType()))
                 .filter(workOrder -> !MesProWorkOrderStatusEnum.CANCELED.getStatus().equals(workOrder.getStatus()))
                 .toList();
+        // 4.1 逐行剩余量：先按产品汇总已推量，再按订单行顺序分配；同产品多行共用一份已推池，不会被反复扣减（L43）
+        List<BigDecimal> lineRemaining = calcRemainingQuantityList(orderItems, existWorkOrders);
 
         // 5. 按订单行生成工单
         List<String> workOrderCodes = new ArrayList<>();
@@ -129,10 +145,9 @@ public class MesProWorkOrderErpBridge {
         // 5.1 创建工单前，判定本次会生成工单的物料 BOM 是否为空（无 BOM 的产品，生成的工单 BOM 会静默为空，清单透出便于补录主数据）：
         //     预扫描订单行按剩余量过滤，再按产品去重（LinkedHashMap 保留订单行首次出现顺序）
         Map<Long, MesMdItemDO> createItems = new LinkedHashMap<>();
-        for (ErpSaleOrderItemDO orderItem : orderItems) {
-            MesMdItemDO mesItem = matchMesItem(order, orderItem);
-            if (calcRemainingQuantity(orderItem, mesItem, existWorkOrders).compareTo(BigDecimal.ZERO) > 0) {
-                createItems.putIfAbsent(mesItem.getId(), mesItem);
+        for (int i = 0; i < orderItems.size(); i++) {
+            if (lineRemaining.get(i).compareTo(BigDecimal.ZERO) > 0) {
+                createItems.putIfAbsent(matchedItems.get(i).getId(), matchedItems.get(i));
             }
         }
         Set<Long> hasBomItemIds = createItems.isEmpty() ? Collections.emptySet() : convertSet(
@@ -142,9 +157,9 @@ public class MesProWorkOrderErpBridge {
                 item -> !hasBomItemIds.contains(item.getId()));
 
         // 5.2 按订单行创建工单（编号走自动编码规则，来源可追溯）
-        for (ErpSaleOrderItemDO orderItem : orderItems) {
-            MesMdItemDO mesItem = matchMesItem(order, orderItem);
-            BigDecimal remaining = calcRemainingQuantity(orderItem, mesItem, existWorkOrders);
+        for (int i = 0; i < orderItems.size(); i++) {
+            MesMdItemDO mesItem = matchedItems.get(i);
+            BigDecimal remaining = lineRemaining.get(i);
             if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
                 skippedCount++;
                 continue;
@@ -163,6 +178,8 @@ public class MesProWorkOrderErpBridge {
             workOrderService.createWorkOrder(createReqVO);
             workOrderCodes.add(createReqVO.getCode());
         }
+        log.info("[createWorkOrdersFromSaleOrder][下推完成，orderNo={} 生成工单={} skippedCount={} 无BOM产品={}]",
+                order.getNo(), workOrderCodes, skippedCount, noBomProducts);
         return new MesProWorkOrderErpBridgeRespVO()
                 .setCreatedCount(workOrderCodes.size())
                 .setSkippedCount(skippedCount)
@@ -175,13 +192,26 @@ public class MesProWorkOrderErpBridge {
      *
      * 关闭：存在未完工（草稿/已确认）的下推工单 → 阻断
      * 反审核：存在未取消的下推工单 → 阻断
+     *
+     * 工单必须用当前读（FOR UPDATE）查询：发布方已持有订单行锁，监听器同事务运行，
+     * 普通 SELECT 读事务快照会漏掉并发下推事务在锁等待期间已提交的工单，导致阻断失效；
+     * 锁顺序固定为「订单行 → 工单」，与下推路径一致，不得反转，也不得在监听器内另开事务。
      */
     @EventListener
     public void validateSaleOrderFlow(ErpSaleOrderFlowCheckEvent event) {
-        List<MesProWorkOrderDO> workOrders = workOrderMapper.selectListByOrderSourceCode(event.getOrderNo()).stream()
-                .filter(workOrder -> MesProWorkOrderSourceTypeEnum.ERP_SALE_ORDER.getType()
-                        .equals(workOrder.getOrderSourceType()))
-                .toList();
+        // 0. 契约守卫（fail-closed）：发布方未设置 type / orderNo 属程序错误，不是业务错误，必须立即失败
+        //    不允许降级为业务错误码，不允许吞异常；绝不允许 type 异常时落入反审核分支、orderNo 异常时空查放行
+        if (event.getType() == null || StrUtil.isBlank(event.getOrderNo())) {
+            log.error("[validateSaleOrderFlow][流转校验事件契约破坏，type={} orderId={} orderNo={}]",
+                    event.getType(), event.getOrderId(), event.getOrderNo());
+            throw new IllegalStateException("销售订单流转校验事件缺失必要字段："
+                    + (event.getType() == null ? "type " : "")
+                    + (StrUtil.isBlank(event.getOrderNo()) ? "orderNo" : ""));
+        }
+        // 1. 当前读查工单（FOR UPDATE）：监听器与发布方同事务，普通 SELECT 读的是事务快照，
+        //    看不到并发下推事务在锁等待期间已提交的工单，校验会失效；此处必须当前读
+        List<MesProWorkOrderDO> workOrders = workOrderMapper.selectListByOrderSourceCodeForUpdate(
+                event.getOrderNo(), MesProWorkOrderSourceTypeEnum.ERP_SALE_ORDER.getType());
         if (CollUtil.isEmpty(workOrders)) {
             return;
         }
@@ -192,23 +222,29 @@ public class MesProWorkOrderErpBridge {
                     .map(MesProWorkOrderDO::getCode)
                     .toList();
             if (CollUtil.isNotEmpty(unfinishedCodes)) {
+                log.warn("[validateSaleOrderFlow][阻断订单关闭，orderNo={} type={} 未完工工单={}]",
+                        event.getOrderNo(), event.getType(), unfinishedCodes);
                 throw exception(PRO_WORK_ORDER_ERP_ORDER_CLOSE_HAS_UNFINISHED,
                         event.getOrderNo(), String.join("、", unfinishedCodes));
             }
-        } else {
+        } else if (event.getType() == ErpSaleOrderFlowCheckEvent.Type.UNAPPROVE) {
             List<String> notCanceledCodes = workOrders.stream()
                     .filter(workOrder -> !MesProWorkOrderStatusEnum.CANCELED.getStatus().equals(workOrder.getStatus()))
                     .map(MesProWorkOrderDO::getCode)
                     .toList();
             if (CollUtil.isNotEmpty(notCanceledCodes)) {
+                log.warn("[validateSaleOrderFlow][阻断订单反审核，orderNo={} type={} 未取消工单={}]",
+                        event.getOrderNo(), event.getType(), notCanceledCodes);
                 throw exception(PRO_WORK_ORDER_ERP_ORDER_UNAPPROVE_HAS_NOT_CANCELED,
                         event.getOrderNo(), String.join("、", notCanceledCodes));
             }
+        } else {
+            // 枚举新增了类型但监听器未同步处理：同属程序错误，fail-closed
+            throw new IllegalStateException("未知的销售订单流转类型：" + event.getType());
         }
     }
 
-    private MesMdItemDO matchMesItem(ErpSaleOrderDO order, ErpSaleOrderItemDO orderItem) {
-        ErpProductDO product = productService.getProduct(orderItem.getProductId());
+    private MesMdItemDO matchMesItem(ErpProductDO product) {
         if (product == null || product.getBarCode() == null) {
             return null;
         }
@@ -216,19 +252,35 @@ public class MesProWorkOrderErpBridge {
     }
 
     /**
-     * 计算订单行剩余可生成数量 = 订单行数量 - 该产品已生成未取消工单数量合计
+     * 计算逐行剩余可生成数量（与 orderItems 下标对齐）
+     *
+     * 口径：先按产品汇总已推量（未取消工单数量合计），再按订单行顺序分配——每行先被该产品的剩余已推量覆盖，
+     * 被覆盖的部分不再生成，未被覆盖的部分才生成；分配后扣减该产品的剩余已推量。
+     * 恒等式：每产品总生成量 = max(0, 该产品行数量合计 - 该产品已推合计)。
+     *
+     * 旧口径用「每行数量 - 该产品已推合计」，同产品多行会对同一份已推量重复扣减，导致少推（L43）。
      */
-    private BigDecimal calcRemainingQuantity(ErpSaleOrderItemDO orderItem, MesMdItemDO mesItem,
-                                             List<MesProWorkOrderDO> existWorkOrders) {
-        BigDecimal existQuantity = existWorkOrders.stream()
-                .filter(workOrder -> mesItem.getId().equals(workOrder.getProductId()))
-                .map(MesProWorkOrderDO::getQuantity)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return orderItem.getCount().subtract(existQuantity);
+    private List<BigDecimal> calcRemainingQuantityList(List<ErpSaleOrderItemDO> orderItems,
+                                                       List<MesProWorkOrderDO> existWorkOrders) {
+        // 1. 按产品汇总已推量（待分配）
+        Map<Long, BigDecimal> unassignedPushed = new HashMap<>();
+        for (MesProWorkOrderDO workOrder : existWorkOrders) {
+            BigDecimal quantity = workOrder.getQuantity() != null ? workOrder.getQuantity() : BigDecimal.ZERO;
+            unassignedPushed.merge(workOrder.getProductId(), quantity, BigDecimal::add);
+        }
+        // 2. 按订单行顺序逐行分配已推量
+        List<BigDecimal> lineRemaining = new ArrayList<>(orderItems.size());
+        for (ErpSaleOrderItemDO orderItem : orderItems) {
+            BigDecimal lineCount = orderItem.getCount() != null ? orderItem.getCount() : BigDecimal.ZERO;
+            BigDecimal pushed = unassignedPushed.getOrDefault(orderItem.getProductId(), BigDecimal.ZERO);
+            BigDecimal covered = pushed.min(lineCount);
+            lineRemaining.add(lineCount.subtract(covered));
+            unassignedPushed.put(orderItem.getProductId(), pushed.subtract(covered));
+        }
+        return lineRemaining;
     }
 
-    private String getProductBarCode(ErpSaleOrderItemDO orderItem) {
-        ErpProductDO product = productService.getProduct(orderItem.getProductId());
+    private String getProductBarCode(ErpProductDO product, ErpSaleOrderItemDO orderItem) {
         return product != null && product.getBarCode() != null ? product.getBarCode() : "未知产品#" + orderItem.getProductId();
     }
 
