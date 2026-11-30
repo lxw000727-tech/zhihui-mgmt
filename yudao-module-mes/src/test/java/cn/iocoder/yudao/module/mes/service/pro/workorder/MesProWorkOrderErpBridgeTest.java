@@ -36,6 +36,7 @@ import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDE
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ORDER_CLOSE_HAS_UNFINISHED;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDER_ERP_ORDER_UNAPPROVE_HAS_NOT_CANCELED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -205,7 +206,7 @@ class MesProWorkOrderErpBridgeTest extends BaseMockitoUnitTest {
     void testCreateWorkOrders_twoProductsSeparatePools() {
         mockOrderAndLines(new long[]{PRODUCT_ID, 100}, new long[]{OTHER_PRODUCT_ID, 50}, new long[]{PRODUCT_ID, 120});
         when(workOrderMapper.selectListByOrderSourceCode(ORDER_NO))
-                .thenReturn(List.of(buildExistWorkOrder(PRODUCT_ID, 80)));
+                .thenReturn(List.of(buildExistWorkOrder(ITEM_ID, 80)));
 
         List<BigDecimal> quantities = createAndCapture(3);
 
@@ -217,11 +218,41 @@ class MesProWorkOrderErpBridgeTest extends BaseMockitoUnitTest {
     void testCreateWorkOrders_canceledWorkOrderIgnored() {
         mockOrderAndLines(new long[]{PRODUCT_ID, 100}, new long[]{PRODUCT_ID, 50});
         when(workOrderMapper.selectListByOrderSourceCode(ORDER_NO)).thenReturn(List.of(
-                buildExistWorkOrder(PRODUCT_ID, 100).setStatus(MesProWorkOrderStatusEnum.CANCELED.getStatus())));
+                buildExistWorkOrder(ITEM_ID, 100).setStatus(MesProWorkOrderStatusEnum.CANCELED.getStatus())));
 
         List<BigDecimal> quantities = createAndCapture(2);
 
         assertEquals(List.of(bd(100), bd(50)), quantities);
+    }
+
+    // ==================== 护栏：id 空间（工单 productId 必须是 MES 物料 id） ====================
+
+    @Test
+    @DisplayName("护栏①：下推新建工单的 productId 必须是 MES 物料 id，不能是 ERP 产品 id")
+    void testCreateWorkOrders_productIdIsMesItemId() {
+        mockOrderAndLines(new long[]{PRODUCT_ID, 100});
+
+        List<MesProWorkOrderSaveReqVO> reqVOs = createAndCaptureVOs(1);
+
+        assertEquals(ITEM_ID, reqVOs.get(0).getProductId());
+        assertNotEquals(PRODUCT_ID, reqVOs.get(0).getProductId());
+    }
+
+    @Test
+    @DisplayName("护栏②：ERP 产品 id 与 MES 物料 id 错开 + 已有部分已推 → 剩余量正确扣减，不超推")
+    void testCreateWorkOrders_idSpaceDivergedStillDeducts() {
+        // 前提：两套主数据的 id 故意错开（ERP 产品 3001 / MES 物料 4001），主键无相等保证
+        assertNotEquals(PRODUCT_ID, ITEM_ID);
+        // 同产品两行 100 / 50，已有已推工单 80（productId 为 MES 物料 id 4001）
+        mockOrderAndLines(new long[]{PRODUCT_ID, 100}, new long[]{PRODUCT_ID, 50});
+        when(workOrderMapper.selectListByOrderSourceCode(ORDER_NO))
+                .thenReturn(List.of(buildExistWorkOrder(ITEM_ID, 80)));
+
+        List<BigDecimal> quantities = createAndCapture(2);
+
+        // 若查池键误用 ERP 产品 id，池查不到 → covered=0 → 生成 100/50（超推 80）
+        assertEquals(List.of(bd(20), bd(50)), quantities);
+        assertEquals(0, bd(20).add(bd(50)).add(bd(80)).compareTo(bd(150)));
     }
 
     // ==================== 修复 5（L57e）：产品/物料每行只查一次 ====================
@@ -271,9 +302,13 @@ class MesProWorkOrderErpBridgeTest extends BaseMockitoUnitTest {
     }
 
     private MesProWorkOrderDO buildExistWorkOrder(long quantity) {
-        return buildExistWorkOrder(PRODUCT_ID, quantity);
+        return buildExistWorkOrder(ITEM_ID, quantity);
     }
 
+    /**
+     * 构造已推工单：productId 必须是 MES 物料 id（生产语义：工单创建时 .setProductId(mesItem.getId())），
+     * 不是 ERP 产品 id —— 两套主数据仅靠 erp_product.bar_code = mes_md_item.code 关联，主键无相等保证
+     */
     private MesProWorkOrderDO buildExistWorkOrder(long productId, long quantity) {
         return new MesProWorkOrderDO().setProductId(productId).setQuantity(bd(quantity))
                 .setStatus(MesProWorkOrderStatusEnum.PREPARE.getStatus())
@@ -308,10 +343,14 @@ class MesProWorkOrderErpBridgeTest extends BaseMockitoUnitTest {
     }
 
     private List<BigDecimal> createAndCapture(int expectedCreateCount) {
+        return createAndCaptureVOs(expectedCreateCount).stream().map(MesProWorkOrderSaveReqVO::getQuantity).toList();
+    }
+
+    private List<MesProWorkOrderSaveReqVO> createAndCaptureVOs(int expectedCreateCount) {
         bridge.createWorkOrdersFromSaleOrder(ORDER_ID);
         ArgumentCaptor<MesProWorkOrderSaveReqVO> captor = ArgumentCaptor.forClass(MesProWorkOrderSaveReqVO.class);
         verify(workOrderService, times(expectedCreateCount)).createWorkOrder(captor.capture());
-        return captor.getAllValues().stream().map(MesProWorkOrderSaveReqVO::getQuantity).toList();
+        return captor.getAllValues();
     }
 
     private static BigDecimal bd(long value) {

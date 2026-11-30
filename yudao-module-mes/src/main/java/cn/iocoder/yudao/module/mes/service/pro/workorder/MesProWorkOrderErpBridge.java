@@ -137,7 +137,8 @@ public class MesProWorkOrderErpBridge {
                 .filter(workOrder -> !MesProWorkOrderStatusEnum.CANCELED.getStatus().equals(workOrder.getStatus()))
                 .toList();
         // 4.1 逐行剩余量：先按产品汇总已推量，再按订单行顺序分配；同产品多行共用一份已推池，不会被反复扣减（L43）
-        List<BigDecimal> lineRemaining = calcRemainingQuantityList(orderItems, existWorkOrders);
+        //     查池键必须用 MES 物料 id（与工单 productId 同一空间），不能用 ERP 产品 id
+        List<BigDecimal> lineRemaining = calcRemainingQuantityList(orderItems, matchedItems, existWorkOrders);
 
         // 5. 按订单行生成工单
         List<String> workOrderCodes = new ArrayList<>();
@@ -259,10 +260,17 @@ public class MesProWorkOrderErpBridge {
      * 恒等式：每产品总生成量 = max(0, 该产品行数量合计 - 该产品已推合计)。
      *
      * 旧口径用「每行数量 - 该产品已推合计」，同产品多行会对同一份已推量重复扣减，导致少推（L43）。
+     *
+     * id 空间：工单的 productId 落的是 MES 物料 id（创建时 .setProductId(mesItem.getId())），
+     * 而订单行的 productId 是 ERP 产品 id；两套主数据仅靠 erp_product.bar_code = mes_md_item.code 关联，
+     * 主键无相等保证。因此查池键统一取已匹配的 MES 物料 id（matchedItems 与 orderItems 下标对齐）：
+     * 否则查池 miss 时 covered 恒为 0，整行数量会被重复下推（静默超推）；
+     * 某行 ERP id 恰等于另一产品的 MES id 时，还会跨产品错配扣减。
      */
     private List<BigDecimal> calcRemainingQuantityList(List<ErpSaleOrderItemDO> orderItems,
+                                                       List<MesMdItemDO> matchedItems,
                                                        List<MesProWorkOrderDO> existWorkOrders) {
-        // 1. 按产品汇总已推量（待分配）
+        // 1. 按产品汇总已推量（待分配），键为 MES 物料 id
         Map<Long, BigDecimal> unassignedPushed = new HashMap<>();
         for (MesProWorkOrderDO workOrder : existWorkOrders) {
             BigDecimal quantity = workOrder.getQuantity() != null ? workOrder.getQuantity() : BigDecimal.ZERO;
@@ -270,12 +278,14 @@ public class MesProWorkOrderErpBridge {
         }
         // 2. 按订单行顺序逐行分配已推量
         List<BigDecimal> lineRemaining = new ArrayList<>(orderItems.size());
-        for (ErpSaleOrderItemDO orderItem : orderItems) {
-            BigDecimal lineCount = orderItem.getCount() != null ? orderItem.getCount() : BigDecimal.ZERO;
-            BigDecimal pushed = unassignedPushed.getOrDefault(orderItem.getProductId(), BigDecimal.ZERO);
+        for (int i = 0; i < orderItems.size(); i++) {
+            BigDecimal lineCount = orderItems.get(i).getCount() != null
+                    ? orderItems.get(i).getCount() : BigDecimal.ZERO;
+            Long itemId = matchedItems.get(i).getId();
+            BigDecimal pushed = unassignedPushed.getOrDefault(itemId, BigDecimal.ZERO);
             BigDecimal covered = pushed.min(lineCount);
             lineRemaining.add(lineCount.subtract(covered));
-            unassignedPushed.put(orderItem.getProductId(), pushed.subtract(covered));
+            unassignedPushed.put(itemId, pushed.subtract(covered));
         }
         return lineRemaining;
     }
