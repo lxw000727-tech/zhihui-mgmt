@@ -1,3 +1,6 @@
+DELETE FROM "mes_wm_product_sales";
+DELETE FROM "mes_wm_sales_notice";
+DELETE FROM "mes_pro_work_order";
 DELETE FROM "mes_cal_team_shift";
 DELETE FROM "mes_cal_plan_team";
 DELETE FROM "mes_cal_plan_shift";

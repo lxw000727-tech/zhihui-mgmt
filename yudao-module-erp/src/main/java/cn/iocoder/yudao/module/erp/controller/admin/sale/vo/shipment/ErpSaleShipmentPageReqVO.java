@@ -5,6 +5,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
+
+import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
 @Schema(description = "管理后台 - ERP 销售发运单分页 Request VO（拓普定制）")
 @Data
@@ -32,5 +37,14 @@ public class ErpSaleShipmentPageReqVO extends PageParam {
 
     @Schema(description = "运单号，模糊匹配（方式2凭运单号查单）", example = "SF123456789")
     private String waybillNo;
+
+    @Schema(description = "单关键字：发运单号 no、销售出库单号 outNo、销售订单号 orderNo 三字段合一的 OR 组"
+            + "（%/_/! 按字面匹配；空白视为不传；超 100 字符截断）。原 no / outNo / orderNo 三个独立参数保留不变",
+            example = "XSCK")
+    private String keyword;
+
+    @Schema(description = "创建时间范围（批 A1 / D5：沿用 ERP 模块既有日期范围风格，闭区间）")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] createTime;
 
 }

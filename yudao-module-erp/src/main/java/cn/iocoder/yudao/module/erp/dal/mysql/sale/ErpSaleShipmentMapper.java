@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.erp.dal.mysql.sale;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.mybatis.core.util.LikePatternUtils;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.shipment.ErpSaleShipmentPageReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleShipmentDO;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -20,7 +21,7 @@ import java.util.List;
 public interface ErpSaleShipmentMapper extends BaseMapperX<ErpSaleShipmentDO> {
 
     default PageResult<ErpSaleShipmentDO> selectPage(ErpSaleShipmentPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<ErpSaleShipmentDO>()
+        LambdaQueryWrapperX<ErpSaleShipmentDO> query = new LambdaQueryWrapperX<ErpSaleShipmentDO>()
                 .likeIfPresent(ErpSaleShipmentDO::getNo, reqVO.getNo())
                 .eqIfPresent(ErpSaleShipmentDO::getOutId, reqVO.getOutId())
                 .likeIfPresent(ErpSaleShipmentDO::getOutNo, reqVO.getOutNo())
@@ -28,7 +29,18 @@ public interface ErpSaleShipmentMapper extends BaseMapperX<ErpSaleShipmentDO> {
                 .eqIfPresent(ErpSaleShipmentDO::getDeliveryMethod, reqVO.getDeliveryMethod())
                 .eqIfPresent(ErpSaleShipmentDO::getStatus, reqVO.getStatus())
                 .likeIfPresent(ErpSaleShipmentDO::getWaybillNo, reqVO.getWaybillNo())
-                .orderByDesc(ErpSaleShipmentDO::getId));
+                // 创建时间范围（D5）：betweenIfPresent 对 [v] / [v,null] / [null,v] / [] 分别生成 ge / ge / le / 不加条件
+                .betweenIfPresent(ErpSaleShipmentDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(ErpSaleShipmentDO::getCreateTime).orderByDesc(ErpSaleShipmentDO::getId);
+        // 单关键字（批 A1 / G1，D1 冻结）：只新增 no / outNo / orderNo 三字段 OR 组，括号包裹后与其它条件 AND；
+        // 原三个独立参数的 likeIfPresent 原样保留、语义不变。单表页，片段用无别名列名。
+        String keywordPattern = LikePatternUtils.buildKeywordPattern(reqVO.getKeyword());
+        if (keywordPattern != null) {
+            query.and(w -> w.apply("no LIKE {0} ESCAPE '!'", keywordPattern)
+                    .or().apply("out_no LIKE {0} ESCAPE '!'", keywordPattern)
+                    .or().apply("order_no LIKE {0} ESCAPE '!'", keywordPattern));
+        }
+        return selectPage(reqVO, query);
     }
 
     default ErpSaleShipmentDO selectByIdForUpdate(Long id) {

@@ -1,3 +1,6 @@
+DELETE FROM erp_purchase_order;
+DELETE FROM erp_supplier;
+DELETE FROM erp_customer;
 DELETE FROM erp_sale_shipment_node;
 DELETE FROM erp_sale_shipment_items;
 DELETE FROM erp_sale_shipment;

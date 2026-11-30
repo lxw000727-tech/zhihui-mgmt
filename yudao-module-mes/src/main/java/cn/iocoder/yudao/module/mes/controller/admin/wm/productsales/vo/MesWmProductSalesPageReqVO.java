@@ -20,6 +20,17 @@ public class MesWmProductSalesPageReqVO extends PageParam {
     @Schema(description = "出库单号", example = "PS2026030001")
     private String code;
 
+    @Schema(description = "单关键字：出库单号 code、ERP 出库单号 erp_out_no、发货通知单号（关联发货通知单 code）"
+            + "三字段合一的 OR 组（%/_/! 按字面匹配；空白视为不传；超 100 字符截断）", example = "XSCK")
+    private String keyword;
+
+    @Schema(description = "ERP 出库单号，模糊匹配（高级检索独立参数）", example = "XSCK20261130000005")
+    private String erpOutNo;
+
+    @Schema(description = "发货通知单号，模糊匹配（高级检索独立参数；发货通知单已逻辑删除或属其它租户时不匹配）",
+            example = "XSFH20261130000001")
+    private String noticeCode;
+
     @Schema(description = "出库单名称", example = "产品出库单")
     private String name;
 

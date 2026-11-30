@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.mes.dal.mysql.pro.workorder;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.mybatis.core.util.LikePatternUtils;
 import cn.iocoder.yudao.module.mes.controller.admin.pro.workorder.vo.MesProWorkOrderPageReqVO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.pro.workorder.MesProWorkOrderDO;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -20,7 +21,7 @@ import java.util.List;
 public interface MesProWorkOrderMapper extends BaseMapperX<MesProWorkOrderDO> {
 
     default PageResult<MesProWorkOrderDO> selectPage(MesProWorkOrderPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<MesProWorkOrderDO>()
+        LambdaQueryWrapperX<MesProWorkOrderDO> query = new LambdaQueryWrapperX<MesProWorkOrderDO>()
                 .likeIfPresent(MesProWorkOrderDO::getCode, reqVO.getCode())
                 .likeIfPresent(MesProWorkOrderDO::getName, reqVO.getName())
                 .eqIfPresent(MesProWorkOrderDO::getType, reqVO.getType())
@@ -29,7 +30,16 @@ public interface MesProWorkOrderMapper extends BaseMapperX<MesProWorkOrderDO> {
                 .eqIfPresent(MesProWorkOrderDO::getClientId, reqVO.getClientId())
                 .eqIfPresent(MesProWorkOrderDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(MesProWorkOrderDO::getRequestDate, reqVO.getRequestDate())
-                .orderByDesc(MesProWorkOrderDO::getId));
+                .orderByDesc(MesProWorkOrderDO::getCreateTime).orderByDesc(MesProWorkOrderDO::getId);
+        // 单关键字（批 A1 / G1）：工单编码 code、工单名称 name、来源单号 order_source_code，多字段 OR 后括号包裹，与其它条件 AND。
+        // 单表页，片段用无别名列名：code LIKE {0} ESCAPE '!' / name LIKE {0} ESCAPE '!' / order_source_code LIKE {0} ESCAPE '!'
+        String keywordPattern = LikePatternUtils.buildKeywordPattern(reqVO.getKeyword());
+        if (keywordPattern != null) {
+            query.and(w -> w.apply("code LIKE {0} ESCAPE '!'", keywordPattern)
+                    .or().apply("name LIKE {0} ESCAPE '!'", keywordPattern)
+                    .or().apply("order_source_code LIKE {0} ESCAPE '!'", keywordPattern));
+        }
+        return selectPage(reqVO, query);
     }
 
     default MesProWorkOrderDO selectByCode(String code) {

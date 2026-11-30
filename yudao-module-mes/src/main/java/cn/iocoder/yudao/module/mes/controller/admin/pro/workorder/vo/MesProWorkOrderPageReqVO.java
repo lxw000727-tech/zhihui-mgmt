@@ -20,6 +20,10 @@ public class MesProWorkOrderPageReqVO extends PageParam {
     @Schema(description = "工单编码", example = "WO-001")
     private String code;
 
+    @Schema(description = "单关键字：工单编码 code、工单名称 name、来源单号 order_source_code（多字段 OR，%/_/! 按字面匹配；"
+            + "空白视为不传；超 100 字符截断）", example = "WO2026")
+    private String keyword;
+
     @Schema(description = "工单名称", example = "生产工单-A")
     private String name;
 

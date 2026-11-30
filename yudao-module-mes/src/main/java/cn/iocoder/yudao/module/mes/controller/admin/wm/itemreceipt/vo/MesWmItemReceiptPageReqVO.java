@@ -20,6 +20,17 @@ public class MesWmItemReceiptPageReqVO extends PageParam {
     @Schema(description = "入库单编码", example = "IR2026020001")
     private String code;
 
+    @Schema(description = "单关键字：入库单编码 code、采购订单号 purchase_order_code（多字段 OR，%/_/! 按字面匹配；"
+            + "空白视为不传；超 100 字符截断）", example = "IR2026")
+    private String keyword;
+
+    @Schema(description = "采购订单号，模糊匹配（高级检索独立参数）", example = "CGDD20261130000003")
+    private String purchaseOrderCode;
+
+    @Schema(description = "单据状态，与页面状态列字典 mes_wm_item_receipt_status 的取值一致（0 草稿/1 待上架/2 待执行入库/3 已完成/4 已取消）",
+            example = "3")
+    private Integer status;
+
     @Schema(description = "入库单名称", example = "钢板入库单")
     private String name;
 

@@ -3,8 +3,11 @@ package cn.iocoder.yudao.module.mes.dal.mysql.wm.productsales;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
+import cn.iocoder.yudao.framework.mybatis.core.util.LikePatternUtils;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.productsales.vo.MesWmProductSalesPageReqVO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.productsales.MesWmProductSalesDO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.salesnotice.MesWmSalesNoticeDO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -17,15 +20,47 @@ import java.util.List;
 @Mapper
 public interface MesWmProductSalesMapper extends BaseMapperX<MesWmProductSalesDO> {
 
+    /**
+     * 销售出库单分页（批 A1：改 MPJ 联表，支撑「发货通知单号」检索）
+     *
+     * 关联：mes_wm_product_sales.notice_id = mes_wm_sales_notice.id，N:1（一张出库单至多引用一张通知单），
+     * LEFT JOIN 不放大行数、不丢主行；副表租户 / 逻辑删除条件由 MPJ 既有 join 机制处理
+     * （sub-table-logic=true，logic-del-type=on → 写在 ON 子句：通知单已逻辑删除时主行仍在、通知单号为空）。
+     *
+     * 显式 select：主表 selectAll；通知表只取 code 并用 selectAs 起别名 notice_code
+     * （MesWmProductSalesDO 无 noticeCode 属性，该列不改变返回的 DO，页面上的 noticeCode 仍由 Controller 回填）。
+     * 通知表是本构造唯一的 join，固定别名 t1（主表 t）。
+     */
     default PageResult<MesWmProductSalesDO> selectPage(MesWmProductSalesPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<MesWmProductSalesDO>()
+        return selectJoinPage(reqVO, MesWmProductSalesDO.class, buildPageQuery(reqVO));
+    }
+
+    /**
+     * 构造分页查询条件（独立成方法，便于测试断言显式 select 与 join 形态；与导出共用）
+     */
+    default MPJLambdaWrapperX<MesWmProductSalesDO> buildPageQuery(MesWmProductSalesPageReqVO reqVO) {
+        MPJLambdaWrapperX<MesWmProductSalesDO> query = new MPJLambdaWrapperX<MesWmProductSalesDO>()
+                .selectAll(MesWmProductSalesDO.class)
+                .leftJoin(MesWmSalesNoticeDO.class, MesWmSalesNoticeDO::getId, MesWmProductSalesDO::getNoticeId)
+                .selectAs(MesWmSalesNoticeDO::getCode, "notice_code")
                 .likeIfPresent(MesWmProductSalesDO::getCode, reqVO.getCode())
                 .likeIfPresent(MesWmProductSalesDO::getName, reqVO.getName())
                 .likeIfPresent(MesWmProductSalesDO::getSalesOrderCode, reqVO.getSalesOrderCode())
+                .likeIfPresent(MesWmProductSalesDO::getErpOutNo, reqVO.getErpOutNo())
+                .likeIfPresent(MesWmSalesNoticeDO::getCode, reqVO.getNoticeCode())
                 .eqIfPresent(MesWmProductSalesDO::getClientId, reqVO.getClientId())
                 .eqIfPresent(MesWmProductSalesDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(MesWmProductSalesDO::getSalesDate, reqVO.getShipmentDate())
-                .orderByDesc(MesWmProductSalesDO::getId));
+                .orderByDesc(MesWmProductSalesDO::getCreateTime).orderByDesc(MesWmProductSalesDO::getId);
+        // 单关键字（批 A1 / G1）：出库单号 code、ERP 出库单号 erp_out_no、发货通知单号 notice.code，多字段 OR 后括号包裹，与其它条件 AND。
+        // MPJ 片段形式（主表别名 t，通知表别名 t1）：t.code LIKE {0} ESCAPE '!' / t.erp_out_no LIKE {0} ESCAPE '!' / t1.code LIKE {0} ESCAPE '!'
+        String keywordPattern = LikePatternUtils.buildKeywordPattern(reqVO.getKeyword());
+        if (keywordPattern != null) {
+            query.and(w -> w.apply("t.code LIKE {0} ESCAPE '!'", keywordPattern)
+                    .or().apply("t.erp_out_no LIKE {0} ESCAPE '!'", keywordPattern)
+                    .or().apply("t1.code LIKE {0} ESCAPE '!'", keywordPattern));
+        }
+        return query;
     }
 
     default MesWmProductSalesDO selectByCode(String code) {

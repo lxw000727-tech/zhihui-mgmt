@@ -1,4 +1,7 @@
 -- Isolated, MySQL-compatible schema for the direct shipment-service tests.
+-- 批 A1：同一 JVM 内会先后出现两个测试上下文（纯 BaseDbUnitTest 与 @Import 的 ErpSaleShipmentDatabaseTest），
+-- H2 库 DB_CLOSE_DELAY=-1 跨上下文存活，故每张表先 DROP 再建，保证脚本可重复执行且每个上下文从全新 schema 起步。
+DROP TABLE IF EXISTS erp_sale_order;
 CREATE TABLE erp_sale_order (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32), status INT,
     customer_id BIGINT, account_id BIGINT, sale_user_id BIGINT, order_time DATETIME,
@@ -10,6 +13,7 @@ CREATE TABLE erp_sale_order (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+DROP TABLE IF EXISTS erp_sale_out;
 CREATE TABLE erp_sale_out (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32), status INT,
     customer_id BIGINT, account_id BIGINT, sale_user_id BIGINT, out_time DATETIME,
@@ -22,6 +26,7 @@ CREATE TABLE erp_sale_out (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+DROP TABLE IF EXISTS erp_sale_out_items;
 CREATE TABLE erp_sale_out_items (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, out_id BIGINT, order_item_id BIGINT, warehouse_id BIGINT,
     product_id BIGINT, product_unit_id BIGINT, product_price DECIMAL(24, 6), count DECIMAL(24, 6),
@@ -29,6 +34,7 @@ CREATE TABLE erp_sale_out_items (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+DROP TABLE IF EXISTS erp_sale_shipment;
 CREATE TABLE erp_sale_shipment (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32) NOT NULL, out_id BIGINT NOT NULL,
     out_no VARCHAR(32), order_id BIGINT, order_no VARCHAR(32), batch_no INT, notice_code VARCHAR(64),
@@ -44,6 +50,7 @@ CREATE TABLE erp_sale_shipment (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+DROP TABLE IF EXISTS erp_sale_shipment_items;
 CREATE TABLE erp_sale_shipment_items (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, shipment_id BIGINT NOT NULL, out_item_id BIGINT NOT NULL,
     order_item_id BIGINT, product_id BIGINT, product_unit_id BIGINT, warehouse_id BIGINT,
@@ -52,10 +59,38 @@ CREATE TABLE erp_sale_shipment_items (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+DROP TABLE IF EXISTS erp_sale_shipment_node;
 CREATE TABLE erp_sale_shipment_node (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, shipment_id BIGINT NOT NULL, shipment_no VARCHAR(32) NOT NULL,
     node_status INT NOT NULL, occur_time DATETIME NOT NULL, location VARCHAR(255), remark VARCHAR(255),
     source INT NOT NULL DEFAULT 1,
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- ============================================================================
+-- 批 A1 检索区配套（test only，可重复执行）：销售订单 keyword 的客户名称、采购订单 keyword 的供应商名称需联表
+-- ============================================================================
+DROP TABLE IF EXISTS erp_customer;
+CREATE TABLE erp_customer (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE, tenant_id BIGINT NOT NULL DEFAULT 0
+);
+DROP TABLE IF EXISTS erp_supplier;
+CREATE TABLE erp_supplier (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE, tenant_id BIGINT NOT NULL DEFAULT 0
+);
+DROP TABLE IF EXISTS erp_purchase_order;
+CREATE TABLE erp_purchase_order (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32), status INT,
+    supplier_id BIGINT, account_id BIGINT, order_time DATETIME,
+    total_count DECIMAL(24, 6), total_price DECIMAL(24, 6), total_product_price DECIMAL(24, 6),
+    total_tax_price DECIMAL(24, 6), discount_percent DECIMAL(24, 6), discount_price DECIMAL(24, 6),
+    deposit_price DECIMAL(24, 6), file_url VARCHAR(512), remark VARCHAR(255),
+    in_count DECIMAL(24, 6), return_count DECIMAL(24, 6),
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );

@@ -20,4 +20,5 @@ mybatis-plus:
 
 yudao:
   info:
-    base-package: cn.iocoder.yudao.module.erp.dal.mysql.sale
+    # 批 A1：Mapper 单测覆盖采购侧（采购订单 keyword 联表 erp_supplier），扫描包由 dal.mysql.sale 放宽到 dal.mysql
+    base-package: cn.iocoder.yudao.module.erp.dal.mysql
