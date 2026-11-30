@@ -116,6 +116,23 @@ public class ErpSaleReturnDO extends BaseDO {
      */
     private LocalDateTime closedTime;
 
+    // ========== L75 退款收口留痕：人工确认退款完成（累计口径保留，仅加人工收口） ==========
+
+    /**
+     * 人工确认退款完成的操作人编号（关联 AdminUserDO 的 id）
+     *
+     * 累计退款达上限的自动置位不写本列（为 null），据此区分自动/人工两种置位来源
+     */
+    private Long refundConfirmUserId;
+    /**
+     * 人工确认退款完成的时间
+     */
+    private LocalDateTime refundConfirmTime;
+    /**
+     * 人工确认退款完成的备注说明（≤200 字）
+     */
+    private String refundConfirmRemark;
+
     /**
      * 合计产品价格，单位：元
      */

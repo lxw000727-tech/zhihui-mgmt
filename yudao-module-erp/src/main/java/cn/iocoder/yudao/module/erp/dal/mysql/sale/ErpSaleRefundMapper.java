@@ -42,6 +42,15 @@ public interface ErpSaleRefundMapper extends BaseMapperX<ErpSaleRefundDO> {
     }
 
     /**
+     * 统计退货单下状态在 statuses 内的退款单数量（L75：人工确认退款完成前校验无待退款/失败可重试单）
+     */
+    default Long selectCountByReturnIdAndStatusIn(Long returnId, Collection<Integer> statuses) {
+        return selectCount(new LambdaQueryWrapperX<ErpSaleRefundDO>()
+                .eq(ErpSaleRefundDO::getReturnId, returnId)
+                .in(ErpSaleRefundDO::getStatus, statuses));
+    }
+
+    /**
      * 状态条件更新：仅当当前状态在 fromStatuses 内才推进，返回影响行数
      *
      * 并发防重复退款的关键：依赖数据库行锁串行化，后到事务更新 0 行即视为已被处理

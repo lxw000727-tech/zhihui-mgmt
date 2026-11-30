@@ -7,10 +7,13 @@ import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.erp.api.mes.ErpSaleReturnReceivedCapProvider;
 import cn.iocoder.yudao.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptSaveReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.refund.ErpSaleRefundPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.refund.ErpSaleRefundSaveReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundConfirmReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundFinishPreviewRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleRefundDO;
@@ -94,6 +97,10 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         }
         // 1.2 校验退货单已审核且未关闭
         validateSaleReturnRefundable(saleReturn);
+        // 1.2b L75：退款环节已收口（累计达上限自动置位或人工确认）后不再允许新建退款单
+        if (Boolean.TRUE.equals(saleReturn.getRefundFinished())) {
+            throw exception(SALE_REFUND_RETURN_FINISHED, saleReturn.getNo());
+        }
         // 1.3 应退上限校验
         BigDecimal capAmount = calculateCapAmount(saleReturn);
         BigDecimal occupied = calculateOccupiedAmount(saleReturn, null);
@@ -280,6 +287,103 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
     @Override
     public PageResult<ErpSaleRefundDO> getSaleRefundPage(ErpSaleRefundPageReqVO pageReqVO) {
         return saleRefundMapper.selectPage(pageReqVO);
+    }
+
+    // ==================== 拓普定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
+
+    @Override
+    public ErpSaleReturnRefundFinishPreviewRespVO getSaleRefundFinishPreview(Long id) {
+        // 1. 校验存在（预览为只读口径，不加行锁）
+        ErpSaleReturnDO saleReturn = saleReturnMapper.selectById(id);
+        if (saleReturn == null) {
+            throw exception(SALE_RETURN_NOT_EXISTS);
+        }
+        // 2. 口径：已退款 = 退货单 refundPrice；应退上限复用退款单校验同一口径；剩余 = 上限 − 已退（下限 0）
+        BigDecimal capAmount = calculateCapAmount(saleReturn);
+        BigDecimal refundedPrice = ObjectUtil.defaultIfNull(saleReturn.getRefundPrice(), BigDecimal.ZERO);
+        BigDecimal remainingAmount = capAmount.subtract(refundedPrice).max(BigDecimal.ZERO);
+        // 3. 可确认判定（与 confirmSaleRefundFinished 的校验逐条同序）
+        String blockReason = resolveRefundConfirmBlockReason(saleReturn);
+        return new ErpSaleReturnRefundFinishPreviewRespVO()
+                .setId(saleReturn.getId()).setNo(saleReturn.getNo())
+                .setRefundedPrice(refundedPrice).setCapAmount(capAmount).setRemainingAmount(remainingAmount)
+                .setCanConfirm(blockReason == null).setBlockReason(blockReason);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void confirmSaleRefundFinished(ErpSaleReturnRefundConfirmReqVO reqVO) {
+        // 1. 锁定退货单行：与建单 / 执行 / 关闭售后共用同一行锁，串行化并发的人工确认与退款执行
+        ErpSaleReturnDO saleReturn = saleReturnMapper.selectByIdForUpdate(reqVO.getId());
+        if (saleReturn == null) {
+            throw exception(SALE_RETURN_NOT_EXISTS);
+        }
+        // 2. 幂等：已为 1 直接返回成功，不重复留痕
+        if (Boolean.TRUE.equals(saleReturn.getRefundFinished())) {
+            return;
+        }
+        // 3. 校验（任一不满足抛明确错误；与预览 blockReason 同序）
+        validateSaleReturnRefundConfirmable(saleReturn);
+        // 4. 置位 + 留痕（操作人 / 时间 / 备注）
+        saleReturnMapper.updateById(new ErpSaleReturnDO().setId(saleReturn.getId())
+                .setRefundFinished(true)
+                .setRefundConfirmUserId(SecurityFrameworkUtils.getLoginUserId())
+                .setRefundConfirmTime(LocalDateTime.now())
+                .setRefundConfirmRemark(StrUtil.trimToNull(reqVO.getRemark())));
+    }
+
+    /**
+     * 人工确认退款完成的阻塞原因；可确认时返回 null（仅用于预览展示，校验口径以 {@link #validateSaleReturnRefundConfirmable} 为准）
+     */
+    private String resolveRefundConfirmBlockReason(ErpSaleReturnDO saleReturn) {
+        if (Boolean.TRUE.equals(saleReturn.getRefundFinished())) {
+            return "退款环节已完成（累计退款已达应退上限或此前已人工确认），无需重复确认";
+        }
+        if (ObjectUtil.notEqual(saleReturn.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+            return "售后单未审核";
+        }
+        if (Boolean.TRUE.equals(saleReturn.getClosed())) {
+            return "售后单已关闭";
+        }
+        if (!Boolean.TRUE.equals(saleReturn.getGoodsFinished())) {
+            return "货物收退环节未完成（MES 退货收货上架未完成）";
+        }
+        if (hasPendingSaleRefund(saleReturn.getId())) {
+            return "存在待退款或失败可重试的退款单，请先执行或取消";
+        }
+        BigDecimal refundedPrice = ObjectUtil.defaultIfNull(saleReturn.getRefundPrice(), BigDecimal.ZERO);
+        if (refundedPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return "已退款金额为 0（无退款单或手工收款），无可收口的退款";
+        }
+        return null;
+    }
+
+    /**
+     * 校验退货单可人工确认退款完成：已审核、goods_finished=1、无待退款/失败可重试退款单、refundPrice > 0
+     */
+    private void validateSaleReturnRefundConfirmable(ErpSaleReturnDO saleReturn) {
+        if (ObjectUtil.notEqual(saleReturn.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+            throw exception(SALE_RETURN_REFUND_CONFIRM_NOT_APPROVE, saleReturn.getNo());
+        }
+        if (!Boolean.TRUE.equals(saleReturn.getGoodsFinished())) {
+            throw exception(SALE_RETURN_REFUND_CONFIRM_GOODS_UNFINISHED, saleReturn.getNo());
+        }
+        if (hasPendingSaleRefund(saleReturn.getId())) {
+            throw exception(SALE_RETURN_REFUND_CONFIRM_PENDING_REFUND_EXISTS, saleReturn.getNo());
+        }
+        BigDecimal refundedPrice = ObjectUtil.defaultIfNull(saleReturn.getRefundPrice(), BigDecimal.ZERO);
+        if (refundedPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            throw exception(SALE_RETURN_REFUND_CONFIRM_NO_REFUND, saleReturn.getNo());
+        }
+    }
+
+    /**
+     * 是否存在状态为 0 待退款 / 2 失败可重试的退款单（两者仍可能继续执行并占用额度，存在时不能人工收口）
+     */
+    private boolean hasPendingSaleRefund(Long returnId) {
+        Long pendingCount = saleRefundMapper.selectCountByReturnIdAndStatusIn(returnId,
+                Arrays.asList(ErpSaleRefundDO.STATUS_WAIT, ErpSaleRefundDO.STATUS_FAIL_RETRYABLE));
+        return pendingCount != null && pendingCount > 0;
     }
 
     // ==================== 内部校验与额度计算 ====================

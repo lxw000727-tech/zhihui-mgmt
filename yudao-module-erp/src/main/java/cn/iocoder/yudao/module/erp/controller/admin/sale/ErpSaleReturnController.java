@@ -11,6 +11,8 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRespVO;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundConfirmReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundFinishPreviewRespVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnSaveReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpCustomerDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
@@ -18,6 +20,7 @@ import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnItemDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.stock.ErpStockDO;
 import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpCustomerService;
+import cn.iocoder.yudao.module.erp.service.sale.ErpSaleRefundService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleReturnService;
 import cn.iocoder.yudao.module.erp.service.stock.ErpStockService;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
@@ -50,6 +53,8 @@ public class ErpSaleReturnController {
 
     @Resource
     private ErpSaleReturnService saleReturnService;
+    @Resource
+    private ErpSaleRefundService saleRefundService;
     @Resource
     private ErpStockService stockService;
     @Resource
@@ -101,6 +106,24 @@ public class ErpSaleReturnController {
     @PreAuthorize("@ss.hasPermission('erp:sale-return:update-status')")
     public CommonResult<Boolean> openSaleReturn(@RequestParam("id") Long id) {
         saleReturnService.openSaleReturn(id);
+        return success(true);
+    }
+
+    // ==================== 拓普定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
+
+    @GetMapping("/refund-finish-preview")
+    @Operation(summary = "退款收口预览（已退款 / 应退上限 / 剩余应退 / 能否人工确认）")
+    @Parameter(name = "id", description = "退货单编号", required = true)
+    @PreAuthorize("@ss.hasPermission('erp:sale-return:confirm-refund')")
+    public CommonResult<ErpSaleReturnRefundFinishPreviewRespVO> getSaleReturnRefundFinishPreview(@RequestParam("id") Long id) {
+        return success(saleRefundService.getSaleRefundFinishPreview(id));
+    }
+
+    @PutMapping("/confirm-refund-finished")
+    @Operation(summary = "人工确认退款完成（置 refund_finished=1 并留痕，已为 1 时幂等）")
+    @PreAuthorize("@ss.hasPermission('erp:sale-return:confirm-refund')")
+    public CommonResult<Boolean> confirmSaleReturnRefundFinished(@Valid @RequestBody ErpSaleReturnRefundConfirmReqVO reqVO) {
+        saleRefundService.confirmSaleRefundFinished(reqVO);
         return success(true);
     }
 

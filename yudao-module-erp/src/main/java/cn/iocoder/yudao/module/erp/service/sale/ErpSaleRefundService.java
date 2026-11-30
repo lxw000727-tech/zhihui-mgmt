@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.erp.service.sale;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.refund.ErpSaleRefundPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.refund.ErpSaleRefundSaveReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundConfirmReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundFinishPreviewRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleRefundDO;
 import jakarta.validation.Valid;
 
@@ -63,5 +65,25 @@ public interface ErpSaleRefundService {
      * @return 售后退款单分页
      */
     PageResult<ErpSaleRefundDO> getSaleRefundPage(ErpSaleRefundPageReqVO pageReqVO);
+
+    // ==================== 拓普定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
+
+    /**
+     * 退款收口预览：已退款 / 应退上限（与退款单校验同口径）/ 剩余应退 / 能否人工确认及阻塞原因
+     *
+     * @param id 退货单编号
+     * @return 预览
+     */
+    ErpSaleReturnRefundFinishPreviewRespVO getSaleRefundFinishPreview(Long id);
+
+    /**
+     * 人工确认退款完成：置 refund_finished=1 并留痕（操作人 / 时间 / 备注）
+     *
+     * 校验：退货单存在且已审核、goods_finished=1、不存在状态 0/2 的退款单、refundPrice > 0；
+     * refund_finished 已为 1 时幂等返回成功、不重复留痕。不改累计达上限的自动置位逻辑。
+     *
+     * @param reqVO 退货单编号 + 可选备注
+     */
+    void confirmSaleRefundFinished(@Valid ErpSaleReturnRefundConfirmReqVO reqVO);
 
 }
