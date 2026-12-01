@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * 采购在途明细 Response VO（拓普定制）
@@ -30,5 +31,8 @@ public class ErpPurchaseTransitDetailRespVO {
 
     @Schema(description = "未到数量（订单行数量 - 已入库数量）", requiredMode = Schema.RequiredMode.REQUIRED, example = "10.00")
     private BigDecimal notInCount;
+
+    @Schema(description = "采购时间（取采购订单头的采购时间）")
+    private LocalDateTime orderTime;
 
 }

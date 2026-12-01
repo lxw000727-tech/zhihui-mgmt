@@ -120,3 +120,33 @@ CREATE TABLE erp_sale_refund (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+-- D 期第二章：采购在途（订单行 in_count 回写 + 聚合口径）测试表
+DROP TABLE IF EXISTS erp_purchase_order_items;
+CREATE TABLE erp_purchase_order_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, order_id BIGINT, product_id BIGINT, product_unit_id BIGINT,
+    product_price DECIMAL(24, 6), count DECIMAL(24, 6), total_price DECIMAL(24, 6),
+    tax_percent DECIMAL(24, 6), tax_price DECIMAL(24, 6), remark VARCHAR(255),
+    in_count DECIMAL(24, 6), return_count DECIMAL(24, 6),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_purchase_in;
+CREATE TABLE erp_purchase_in (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32), status INT,
+    supplier_id BIGINT, account_id BIGINT, order_id BIGINT, order_no VARCHAR(32), in_time DATETIME,
+    total_count DECIMAL(24, 6), total_price DECIMAL(24, 6), total_product_price DECIMAL(24, 6),
+    total_tax_price DECIMAL(24, 6), discount_percent DECIMAL(24, 6), discount_price DECIMAL(24, 6),
+    other_price DECIMAL(24, 6), payment_price DECIMAL(24, 6),
+    file_url VARCHAR(512), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_purchase_in_items;
+CREATE TABLE erp_purchase_in_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, in_id BIGINT, order_item_id BIGINT, warehouse_id BIGINT,
+    product_id BIGINT, product_unit_id BIGINT, product_price DECIMAL(24, 6), count DECIMAL(24, 6),
+    total_price DECIMAL(24, 6), tax_percent DECIMAL(24, 6), tax_price DECIMAL(24, 6), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);

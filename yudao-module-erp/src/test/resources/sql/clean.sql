@@ -9,3 +9,6 @@ DELETE FROM erp_sale_out;
 DELETE FROM erp_sale_order;
 DELETE FROM erp_sale_refund;
 DELETE FROM erp_sale_return;
+DELETE FROM erp_purchase_in_items;
+DELETE FROM erp_purchase_in;
+DELETE FROM erp_purchase_order_items;

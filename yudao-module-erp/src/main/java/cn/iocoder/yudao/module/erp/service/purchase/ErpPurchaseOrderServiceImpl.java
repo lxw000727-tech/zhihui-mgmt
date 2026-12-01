@@ -354,7 +354,8 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
                     .setOrderNo(order != null ? order.getNo() : null)
                     .setSupplierId(supplier != null ? supplier.getId() : null)
                     .setSupplierName(supplier != null ? supplier.getName() : null)
-                    .setNotInCount(calculateNotInCount(item));
+                    .setNotInCount(calculateNotInCount(item))
+                    .setOrderTime(order != null ? order.getOrderTime() : null);
         });
     }
 
