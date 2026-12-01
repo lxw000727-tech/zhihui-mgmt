@@ -235,7 +235,7 @@ wx:
 # 芋道配置项，设置当前项目所有自定义的配置
 yudao:
   captcha:
-    enable: true # 拓普定制：开启登录验证码，防止密码暴力破解
+    enable: false # 拓普定制：本地开发环境关闭登录验证码（安全默认值在 application.yaml 中保持 true）
   security:
     mock-enable: true
   pay:

@@ -276,6 +276,8 @@ yudao:
 --- #################### 芋道相关配置 ####################
 
 yudao:
+  captcha:
+    enable: true # 登录验证码安全默认值：保持开启。本地开发由 application-local.yaml 覆盖为 false，禁止反向改默认值
   info:
     version: 1.0.0
     base-package: cn.iocoder.yudao
