@@ -5,12 +5,21 @@ import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.erp.api.mes.ErpProductBomProvider;
+import cn.iocoder.yudao.module.erp.api.mes.ErpWorkOrderPushProvider;
+import cn.iocoder.yudao.module.erp.api.mes.dto.ErpWorkOrderPushResultDTO;
 import cn.iocoder.yudao.module.erp.api.mes.dto.ErpProductBomComponentDTO;
 import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.run.ErpMrpGenerateReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.run.ErpMrpGenerateRespVO;
 import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.run.ErpMrpRunPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.suggestion.ErpMrpSuggestionPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.suggestion.ErpMrpSuggestionUpdateCountReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertPurchaseReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertPurchaseRespVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertWorkOrderReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertWorkOrderRespVO;
+import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderSaveReqVO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
+import cn.iocoder.yudao.module.erp.service.purchase.ErpPurchaseOrderService;
 import cn.iocoder.yudao.module.erp.dal.dataobject.mrp.ErpMrpRunDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.mrp.ErpMrpSuggestionDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
@@ -92,6 +101,10 @@ public class ErpMrpServiceImpl implements ErpMrpService {
     private ErpPurchaseOrderItemMapper purchaseOrderItemMapper;
     @Resource
     private ErpProductBomProvider productBomProvider;
+    @Resource
+    private ErpWorkOrderPushProvider workOrderPushProvider;
+    @Resource
+    private ErpPurchaseOrderService purchaseOrderService;
     @Resource
     private ErpNoRedisDAO noRedisDAO;
 
@@ -466,6 +479,91 @@ public class ErpMrpServiceImpl implements ErpMrpService {
             // 并发下已被他人转单或作废
             throw exception(MRP_SUGGESTION_STATUS_INVALID, id);
         }
+    }
+
+
+    // ==================== 阶段 C：建议转正式单 ====================
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ErpMrpConvertPurchaseRespVO convertToPurchaseOrder(ErpMrpConvertPurchaseReqVO reqVO) {
+        ErpMrpSuggestionDO suggestion = getSuggestion(reqVO.getSuggestionId());
+        if (!ErpMrpSuggestionStatusEnum.PENDING.getStatus().equals(suggestion.getStatus())) {
+            throw exception(MRP_SUGGESTION_STATUS_INVALID, suggestion.getId());
+        }
+        if (!ErpMrpSuggestionTypeEnum.PURCHASE_REQUEST.getType().equals(suggestion.getSuggestionType())) {
+            throw exception(MRP_CONVERT_TYPE_INVALID, suggestion.getId());
+        }
+        if (suggestion.getProductId() == null) {
+            throw exception(MRP_SUGGESTION_PRODUCT_MISSING, suggestion.getId());
+        }
+        ErpProductDO product = productMapper.selectById(suggestion.getProductId());
+        if (product == null) {
+            throw exception(MRP_SUGGESTION_PRODUCT_MISSING, suggestion.getId());
+        }
+        // 走既有建单路径：生成未审核（草稿）采购订单，价格取产品采购价，缺价则为空（不默认 0）
+        ErpPurchaseOrderSaveReqVO saveReqVO = new ErpPurchaseOrderSaveReqVO();
+        saveReqVO.setSupplierId(reqVO.getSupplierId());
+        saveReqVO.setAccountId(reqVO.getAccountId());
+        saveReqVO.setOrderTime(LocalDateTime.now());
+        saveReqVO.setRemark(StrUtil.isBlank(reqVO.getRemark())
+                ? "MRP 请购建议转单：" + suggestion.getItemCode() : reqVO.getRemark());
+        ErpPurchaseOrderSaveReqVO.Item item = new ErpPurchaseOrderSaveReqVO.Item();
+        item.setProductId(product.getId());
+        item.setProductUnitId(product.getUnitId());
+        item.setCount(suggestion.getSuggestCount());
+        item.setProductPrice(product.getPurchasePrice());
+        saveReqVO.setItems(List.of(item));
+        Long orderId = purchaseOrderService.createPurchaseOrder(saveReqVO);
+
+        ErpPurchaseOrderDO order = purchaseOrderMapper.selectById(orderId);
+        String orderNo = order != null ? order.getNo() : null;
+        // 条件更新兜底：并发下已被他人转单/作废则回滚刚创建的采购订单
+        int updated = mrpSuggestionMapper.updateStatusToConverted(suggestion.getId(), truncate(orderNo, 32));
+        if (updated == 0) {
+            throw exception(MRP_SUGGESTION_STATUS_INVALID, suggestion.getId());
+        }
+        ErpMrpConvertPurchaseRespVO respVO = new ErpMrpConvertPurchaseRespVO();
+        respVO.setOrderId(orderId);
+        respVO.setOrderNo(orderNo);
+        return respVO;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ErpMrpConvertWorkOrderRespVO convertToWorkOrder(ErpMrpConvertWorkOrderReqVO reqVO) {
+        ErpMrpSuggestionDO suggestion = getSuggestion(reqVO.getSuggestionId());
+        if (!ErpMrpSuggestionStatusEnum.PENDING.getStatus().equals(suggestion.getStatus())) {
+            throw exception(MRP_SUGGESTION_STATUS_INVALID, suggestion.getId());
+        }
+        if (!ErpMrpSuggestionTypeEnum.WORK_ORDER.getType().equals(suggestion.getSuggestionType())) {
+            throw exception(MRP_CONVERT_TYPE_INVALID, suggestion.getId());
+        }
+        // 来源订单必须在该建议的需求来源中，避免把别的订单的剩余需求一起下推
+        ErpSaleOrderDO order = saleOrderMapper.selectById(reqVO.getOrderId());
+        Set<String> sourceNos = new HashSet<>();
+        if (StrUtil.isNotEmpty(suggestion.getSourceOrderNos())) {
+            sourceNos.addAll(Arrays.asList(suggestion.getSourceOrderNos().split(",")));
+        }
+        if (order == null || !sourceNos.contains(order.getNo())) {
+            throw exception(MRP_WORK_ORDER_ORDER_MISMATCH, order != null ? order.getNo() : reqVO.getOrderId());
+        }
+        // 复用 MES 既有桥接入口：行锁串行化 + 剩余量口径，天然防超推与重复下推
+        ErpWorkOrderPushResultDTO pushResult = workOrderPushProvider.pushBySaleOrder(order.getId());
+        if (CollUtil.isEmpty(pushResult.getWorkOrderCodes())) {
+            throw exception(MRP_WORK_ORDER_PUSH_EMPTY);
+        }
+        String bizNo = truncate(pushResult.getWorkOrderCodes().get(0), 32);
+        int updated = mrpSuggestionMapper.updateStatusToConverted(suggestion.getId(), bizNo);
+        if (updated == 0) {
+            throw exception(MRP_SUGGESTION_STATUS_INVALID, suggestion.getId());
+        }
+        ErpMrpConvertWorkOrderRespVO respVO = new ErpMrpConvertWorkOrderRespVO();
+        respVO.setCreatedCount(pushResult.getCreatedCount());
+        respVO.setSkippedCount(pushResult.getSkippedCount());
+        respVO.setWorkOrderCodes(pushResult.getWorkOrderCodes());
+        respVO.setBizNo(bizNo);
+        return respVO;
     }
 
     private static BigDecimal nz(BigDecimal value) {

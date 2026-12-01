@@ -49,4 +49,22 @@ public interface ErpMrpService {
      */
     void voidSuggestion(Long id);
 
+    /**
+     * 请购建议转采购订单草稿（未审核态）
+     *
+     * @param reqVO 转单参数（供应商必填，由调用方指定）
+     * @return 采购订单编号与单号
+     */
+    cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertPurchaseRespVO convertToPurchaseOrder(
+            cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertPurchaseReqVO reqVO);
+
+    /**
+     * 工单建议转生产工单（复用 MES 既有下推桥接入口与防超推口径）
+     *
+     * @param reqVO 转单参数（来源销售订单必填）
+     * @return 下推结果与回填单号
+     */
+    cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertWorkOrderRespVO convertToWorkOrder(
+            cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertWorkOrderReqVO reqVO);
+
 }

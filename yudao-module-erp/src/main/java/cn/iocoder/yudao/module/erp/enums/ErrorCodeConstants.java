@@ -237,5 +237,10 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode MRP_BOM_DEPTH_EXCEED = new ErrorCode(1_030_603_003, "BOM 展开层级超过上限（{} 层），物料({})");
     ErrorCode MRP_SUGGESTION_NOT_EXISTS = new ErrorCode(1_030_603_004, "MRP 建议不存在");
     ErrorCode MRP_SUGGESTION_STATUS_INVALID = new ErrorCode(1_030_603_005, "MRP 建议({})当前状态不允许该操作");
+    ErrorCode MRP_CONVERT_TYPE_INVALID = new ErrorCode(1_030_603_006, "MRP 建议({})类型与转单动作不匹配");
+    ErrorCode MRP_WORK_ORDER_ORDER_MISMATCH = new ErrorCode(1_030_603_007, "销售订单({})不在该建议的需求来源中");
+    ErrorCode MRP_WORK_ORDER_PUSH_EMPTY = new ErrorCode(1_030_603_008, "工单下推未生成任何工单，该订单剩余需求可能已被其他途径下推");
+    ErrorCode MRP_SUGGESTION_PRODUCT_MISSING = new ErrorCode(1_030_603_009, "MRP 建议({})缺少对应的 ERP 产品，无法转采购订单");
+
 
 }

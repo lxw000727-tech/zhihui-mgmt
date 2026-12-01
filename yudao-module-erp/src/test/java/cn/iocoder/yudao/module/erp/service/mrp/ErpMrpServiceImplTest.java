@@ -20,6 +20,14 @@ import cn.iocoder.yudao.module.erp.dal.mysql.purchase.ErpPurchaseOrderMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleOrderItemMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleOrderMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.stock.ErpStockMapper;
+import cn.iocoder.yudao.module.erp.api.mes.ErpWorkOrderPushProvider;
+import cn.iocoder.yudao.module.erp.api.mes.dto.ErpWorkOrderPushResultDTO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertPurchaseReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertPurchaseRespVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertWorkOrderReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertWorkOrderRespVO;
+import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderSaveReqVO;
+import cn.iocoder.yudao.module.erp.service.purchase.ErpPurchaseOrderService;
 import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
 import cn.iocoder.yudao.module.erp.enums.mrp.ErpMrpSuggestionStatusEnum;
 import cn.iocoder.yudao.module.erp.enums.mrp.ErpMrpSuggestionTypeEnum;
@@ -80,6 +88,10 @@ class ErpMrpServiceImplTest {
     private ErpProductBomProvider productBomProvider;
     @Mock
     private ErpNoRedisDAO noRedisDAO;
+    @Mock
+    private ErpWorkOrderPushProvider workOrderPushProvider;
+    @Mock
+    private ErpPurchaseOrderService purchaseOrderService;
 
     @InjectMocks
     private ErpMrpServiceImpl mrpService;
@@ -246,6 +258,152 @@ class ErpMrpServiceImplTest {
 
         pending.setStatus(ErpMrpSuggestionStatusEnum.CONVERTED.getStatus());
         assertServiceException(() -> mrpService.voidSuggestion(2L), MRP_SUGGESTION_STATUS_INVALID, 2L);
+    }
+
+
+    // ==================== 阶段 C：建议转正式单 ====================
+
+    @Test
+    @DisplayName("请购建议转采购订单：字段/数量正确，biz_no 与状态回填")
+    void testConvertToPurchaseOrder_success() {
+        ErpMrpSuggestionDO suggestion = ErpMrpSuggestionDO.builder().id(11L).runId(1L)
+                .suggestionType(ErpMrpSuggestionTypeEnum.PURCHASE_REQUEST.getType())
+                .productId(100L).itemCode("C1").suggestCount(new BigDecimal("7"))
+                .status(ErpMrpSuggestionStatusEnum.PENDING.getStatus()).build();
+        when(mrpSuggestionMapper.selectById(11L)).thenReturn(suggestion);
+        when(productMapper.selectById(100L)).thenReturn(product(100L, "C1", "子件C1"));
+        when(purchaseOrderService.createPurchaseOrder(any(ErpPurchaseOrderSaveReqVO.class))).thenReturn(9001L);
+        ErpPurchaseOrderDO order = ErpPurchaseOrderDO.builder().id(9001L).no("CGDD20261202000001").build();
+        when(purchaseOrderMapper.selectById(9001L)).thenReturn(order);
+        when(mrpSuggestionMapper.updateStatusToConverted(11L, "CGDD20261202000001")).thenReturn(1);
+
+        ErpMrpConvertPurchaseReqVO reqVO = new ErpMrpConvertPurchaseReqVO();
+        reqVO.setSuggestionId(11L);
+        reqVO.setSupplierId(2048L);
+        ErpMrpConvertPurchaseRespVO resp = mrpService.convertToPurchaseOrder(reqVO);
+
+        assertEquals(9001L, resp.getOrderId());
+        assertEquals("CGDD20261202000001", resp.getOrderNo());
+        ArgumentCaptor<ErpPurchaseOrderSaveReqVO> captor =
+                ArgumentCaptor.forClass(ErpPurchaseOrderSaveReqVO.class);
+        verify(purchaseOrderService).createPurchaseOrder(captor.capture());
+        ErpPurchaseOrderSaveReqVO saved = captor.getValue();
+        assertEquals(2048L, saved.getSupplierId());
+        assertEquals(1, saved.getItems().size());
+        assertEquals(100L, saved.getItems().get(0).getProductId());
+        assertDecimal("7", saved.getItems().get(0).getCount());
+        verify(mrpSuggestionMapper).updateStatusToConverted(11L, "CGDD20261202000001");
+    }
+
+    @Test
+    @DisplayName("请购建议二次转单被拦截（状态已非待确认），不重复建单")
+    void testConvertToPurchaseOrder_secondTimeBlocked() {
+        ErpMrpSuggestionDO converted = ErpMrpSuggestionDO.builder().id(12L)
+                .suggestionType(ErpMrpSuggestionTypeEnum.PURCHASE_REQUEST.getType())
+                .status(ErpMrpSuggestionStatusEnum.CONVERTED.getStatus()).build();
+        when(mrpSuggestionMapper.selectById(12L)).thenReturn(converted);
+        ErpMrpConvertPurchaseReqVO reqVO = new ErpMrpConvertPurchaseReqVO();
+        reqVO.setSuggestionId(12L);
+        reqVO.setSupplierId(2048L);
+
+        assertServiceException(() -> mrpService.convertToPurchaseOrder(reqVO), MRP_SUGGESTION_STATUS_INVALID, 12L);
+        verify(purchaseOrderService, never()).createPurchaseOrder(any());
+    }
+
+    @Test
+    @DisplayName("作废建议不可转单")
+    void testConvertToPurchaseOrder_voidedBlocked() {
+        ErpMrpSuggestionDO voided = ErpMrpSuggestionDO.builder().id(13L)
+                .suggestionType(ErpMrpSuggestionTypeEnum.PURCHASE_REQUEST.getType())
+                .status(ErpMrpSuggestionStatusEnum.VOIDED.getStatus()).build();
+        when(mrpSuggestionMapper.selectById(13L)).thenReturn(voided);
+        ErpMrpConvertPurchaseReqVO reqVO = new ErpMrpConvertPurchaseReqVO();
+        reqVO.setSuggestionId(13L);
+        reqVO.setSupplierId(2048L);
+
+        assertServiceException(() -> mrpService.convertToPurchaseOrder(reqVO), MRP_SUGGESTION_STATUS_INVALID, 13L);
+        verify(purchaseOrderService, never()).createPurchaseOrder(any());
+    }
+
+    @Test
+    @DisplayName("类型不匹配：工单建议不能转采购订单")
+    void testConvertToPurchaseOrder_typeMismatch() {
+        ErpMrpSuggestionDO workOrder = ErpMrpSuggestionDO.builder().id(14L)
+                .suggestionType(ErpMrpSuggestionTypeEnum.WORK_ORDER.getType())
+                .status(ErpMrpSuggestionStatusEnum.PENDING.getStatus()).build();
+        when(mrpSuggestionMapper.selectById(14L)).thenReturn(workOrder);
+        ErpMrpConvertPurchaseReqVO reqVO = new ErpMrpConvertPurchaseReqVO();
+        reqVO.setSuggestionId(14L);
+        reqVO.setSupplierId(2048L);
+
+        assertServiceException(() -> mrpService.convertToPurchaseOrder(reqVO), MRP_CONVERT_TYPE_INVALID, 14L);
+    }
+
+    @Test
+    @DisplayName("工单建议转工单：走桥接入口，回填首个工单号")
+    void testConvertToWorkOrder_success() {
+        ErpMrpSuggestionDO suggestion = ErpMrpSuggestionDO.builder().id(21L)
+                .suggestionType(ErpMrpSuggestionTypeEnum.WORK_ORDER.getType())
+                .sourceOrderNos("XSDD20261201000001")
+                .status(ErpMrpSuggestionStatusEnum.PENDING.getStatus()).build();
+        when(mrpSuggestionMapper.selectById(21L)).thenReturn(suggestion);
+        ErpSaleOrderDO order = ErpSaleOrderDO.builder().id(1L).no("XSDD20261201000001").build();
+        when(saleOrderMapper.selectById(1L)).thenReturn(order);
+        ErpWorkOrderPushResultDTO pushResult = new ErpWorkOrderPushResultDTO();
+        pushResult.setCreatedCount(1);
+        pushResult.setSkippedCount(0);
+        pushResult.setWorkOrderCodes(List.of("WO20261202001"));
+        when(workOrderPushProvider.pushBySaleOrder(1L)).thenReturn(pushResult);
+        when(mrpSuggestionMapper.updateStatusToConverted(21L, "WO20261202001")).thenReturn(1);
+
+        ErpMrpConvertWorkOrderReqVO reqVO = new ErpMrpConvertWorkOrderReqVO();
+        reqVO.setSuggestionId(21L);
+        reqVO.setOrderId(1L);
+        ErpMrpConvertWorkOrderRespVO resp = mrpService.convertToWorkOrder(reqVO);
+
+        assertEquals(1, resp.getCreatedCount());
+        assertEquals("WO20261202001", resp.getBizNo());
+        verify(workOrderPushProvider).pushBySaleOrder(1L);
+        verify(mrpSuggestionMapper).updateStatusToConverted(21L, "WO20261202001");
+    }
+
+    @Test
+    @DisplayName("工单转单：来源订单不在需求来源中则拦截，不建单")
+    void testConvertToWorkOrder_orderMismatch() {
+        ErpMrpSuggestionDO suggestion = ErpMrpSuggestionDO.builder().id(22L)
+                .suggestionType(ErpMrpSuggestionTypeEnum.WORK_ORDER.getType())
+                .sourceOrderNos("XSDD20261201000001")
+                .status(ErpMrpSuggestionStatusEnum.PENDING.getStatus()).build();
+        when(mrpSuggestionMapper.selectById(22L)).thenReturn(suggestion);
+        when(saleOrderMapper.selectById(2L)).thenReturn(ErpSaleOrderDO.builder().id(2L).no("XSDD20261201000009").build());
+
+        ErpMrpConvertWorkOrderReqVO reqVO = new ErpMrpConvertWorkOrderReqVO();
+        reqVO.setSuggestionId(22L);
+        reqVO.setOrderId(2L);
+        assertServiceException(() -> mrpService.convertToWorkOrder(reqVO),
+                MRP_WORK_ORDER_ORDER_MISMATCH, "XSDD20261201000009");
+        verify(workOrderPushProvider, never()).pushBySaleOrder(anyLong());
+    }
+
+    @Test
+    @DisplayName("工单转单：桥接因剩余量已被人工下推而无新增工单时拦截并给出原因")
+    void testConvertToWorkOrder_noRemaining() {
+        ErpMrpSuggestionDO suggestion = ErpMrpSuggestionDO.builder().id(23L)
+                .suggestionType(ErpMrpSuggestionTypeEnum.WORK_ORDER.getType())
+                .sourceOrderNos("XSDD20261201000001")
+                .status(ErpMrpSuggestionStatusEnum.PENDING.getStatus()).build();
+        when(mrpSuggestionMapper.selectById(23L)).thenReturn(suggestion);
+        when(saleOrderMapper.selectById(1L)).thenReturn(ErpSaleOrderDO.builder().id(1L).no("XSDD20261201000001").build());
+        ErpWorkOrderPushResultDTO pushResult = new ErpWorkOrderPushResultDTO();
+        pushResult.setCreatedCount(0);
+        pushResult.setWorkOrderCodes(List.of());
+        when(workOrderPushProvider.pushBySaleOrder(1L)).thenReturn(pushResult);
+
+        ErpMrpConvertWorkOrderReqVO reqVO = new ErpMrpConvertWorkOrderReqVO();
+        reqVO.setSuggestionId(23L);
+        reqVO.setOrderId(1L);
+        assertServiceException(() -> mrpService.convertToWorkOrder(reqVO), MRP_WORK_ORDER_PUSH_EMPTY);
+        verify(mrpSuggestionMapper, never()).updateStatusToConverted(anyLong(), anyString());
     }
 
     // ==================== 造数与断言工具 ====================

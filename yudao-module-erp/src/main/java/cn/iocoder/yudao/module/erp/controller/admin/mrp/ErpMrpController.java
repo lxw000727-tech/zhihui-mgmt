@@ -3,6 +3,10 @@ package cn.iocoder.yudao.module.erp.controller.admin.mrp;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertPurchaseReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertPurchaseRespVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertWorkOrderReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.convert.ErpMrpConvertWorkOrderRespVO;
 import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.run.ErpMrpGenerateReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.run.ErpMrpGenerateRespVO;
 import cn.iocoder.yudao.module.erp.controller.admin.mrp.vo.run.ErpMrpRunPageReqVO;
@@ -86,6 +90,24 @@ public class ErpMrpController {
     public CommonResult<Boolean> updateSuggestionCount(@RequestBody @Valid ErpMrpSuggestionUpdateCountReqVO reqVO) {
         mrpService.updateSuggestionCount(reqVO);
         return success(true);
+    }
+
+    @PostMapping("/suggestion/convert-purchase")
+    @Operation(summary = "请购建议转采购订单草稿",
+            description = "走既有采购订单建单路径，生成未审核草稿；供应商由调用方指定，不做默认")
+    @PreAuthorize("@ss.hasPermission('erp:mrp:convert')")
+    public CommonResult<ErpMrpConvertPurchaseRespVO> convertToPurchaseOrder(
+            @RequestBody @Valid ErpMrpConvertPurchaseReqVO reqVO) {
+        return success(mrpService.convertToPurchaseOrder(reqVO));
+    }
+
+    @PostMapping("/suggestion/convert-work-order")
+    @Operation(summary = "工单建议转生产工单",
+            description = "复用 MES 既有销售订单下推桥接入口（剩余量口径 + 防超推）；来源订单须在该建议需求来源中")
+    @PreAuthorize("@ss.hasPermission('erp:mrp:convert')")
+    public CommonResult<ErpMrpConvertWorkOrderRespVO> convertToWorkOrder(
+            @RequestBody @Valid ErpMrpConvertWorkOrderReqVO reqVO) {
+        return success(mrpService.convertToWorkOrder(reqVO));
     }
 
     @PutMapping("/suggestion/void")
