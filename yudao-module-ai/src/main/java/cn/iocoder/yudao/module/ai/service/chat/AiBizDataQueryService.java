@@ -138,7 +138,7 @@ public class AiBizDataQueryService {
 
         // 4. 执行查询并格式化
         try {
-            String text = execute(domain);
+            String text = execute(domain, content);
             log.info("[query][业务数据查询] 部门({}) 域({}) 用户({})", deptName, domain, userId);
             insertAuditInternal(userId, nickname, deptName, content, "AI_BIZ_QUERY", domain);
             return new BizQueryResult(Type.DATA, domain, text);
@@ -166,7 +166,9 @@ public class AiBizDataQueryService {
         if (content.contains("采购")) {
             return "PURCHASE";
         }
-        if (content.contains("销售") || content.contains("发货")) {
+        if (content.contains("销售") || content.contains("发货") || content.contains("出库")
+                || content.contains("退货") || content.contains("退款")
+                || content.contains("发票") || content.contains("开票")) {
             return "SALE";
         }
         if (content.contains("设备") || content.contains("维修")) {
@@ -186,7 +188,7 @@ public class AiBizDataQueryService {
     }
 
     /** 执行指定域的查询并格式化为文本 */
-    private String execute(String domain) {
+    private String execute(String domain, String content) {
         StringBuilder sb = new StringBuilder();
         String time = LocalDateTime.now().format(TIME_FMT);
         sb.append("【").append(DOMAIN_LABELS.get(domain)).append("】业务数据 · 统计时间 ").append(time).append("\n");
@@ -232,13 +234,38 @@ public class AiBizDataQueryService {
                 appendRows(sb, bizMapper.purchaseRecent());
             }
             case "SALE" -> {
-                sb.append("销售单状态分布：\n");
-                for (Map<String, Object> row : bizMapper.saleCountByStatus()) {
-                    sb.append("  ").append(erpStatusName(row.get("status"))).append("：")
-                      .append(row.get("cnt")).append(" 单\n");
+                switch (detectSaleIntent(content)) {
+                    case "OUT" -> {
+                        sb.append("最近销售出库：\n");
+                        appendRows(sb, bizMapper.saleOutRecent());
+                        appendSource(sb, "erp_sale_out（出库单号/客户/数量/状态/签收）");
+                    }
+                    case "RETURN" -> {
+                        sb.append("最近销售退货：\n");
+                        appendRows(sb, bizMapper.saleReturnRecent());
+                        appendSource(sb, "erp_sale_return（退货单号/客户/数量/状态/关闭）");
+                    }
+                    case "REFUND" -> {
+                        sb.append("最近售后退款：\n");
+                        appendRows(sb, bizMapper.saleRefundRecent());
+                        appendSource(sb, "erp_sale_refund（退款单号/退货单号/状态/退款时间）");
+                    }
+                    case "INVOICE" -> {
+                        sb.append("最近销售发票：\n");
+                        appendRows(sb, bizMapper.saleInvoiceRecent());
+                        appendSource(sb, "erp_finance_invoice（发票号码/单据号/状态/开票日期）");
+                    }
+                    default -> {
+                        sb.append("销售单状态分布：\n");
+                        for (Map<String, Object> row : bizMapper.saleCountByStatus()) {
+                            sb.append("  ").append(erpStatusName(row.get("status"))).append("：")
+                              .append(row.get("cnt")).append(" 单\n");
+                        }
+                        sb.append("\n最近销售单：\n");
+                        appendRows(sb, bizMapper.saleRecent());
+                        appendSource(sb, "erp_sale_order（销售单号/客户/数量/状态）");
+                    }
                 }
-                sb.append("\n最近销售单：\n");
-                appendRows(sb, bizMapper.saleRecent());
             }
             case "EQUIPMENT" -> {
                 appendRows(sb, bizMapper.equipmentSummary());
@@ -247,6 +274,31 @@ public class AiBizDataQueryService {
             }
         }
         return sb.toString();
+    }
+
+    /** 销售域子意图：出库 / 退货 / 退款 / 发票，默认订单（包内可见，便于单测） */
+    String detectSaleIntent(String content) {
+        if (StrUtil.isBlank(content)) {
+            return "ORDER";
+        }
+        if (content.contains("出库") || content.contains("发货")) {
+            return "OUT";
+        }
+        if (content.contains("退货")) {
+            return "RETURN";
+        }
+        if (content.contains("退款")) {
+            return "REFUND";
+        }
+        if (content.contains("发票") || content.contains("开票")) {
+            return "INVOICE";
+        }
+        return "ORDER";
+    }
+
+    /** 统一标注只读数据出处（表名 + 口径），满足“答案带出处”要求 */
+    private void appendSource(StringBuilder sb, String source) {
+        sb.append("\n数据出处：只读 SQL · ").append(source).append("\n");
     }
 
     /** MES 工单状态名 */

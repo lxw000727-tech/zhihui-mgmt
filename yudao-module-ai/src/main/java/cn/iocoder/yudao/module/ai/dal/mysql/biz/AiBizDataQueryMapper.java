@@ -67,6 +67,28 @@ public interface AiBizDataQueryMapper {
             "WHERE o.deleted = 0 ORDER BY o.id DESC LIMIT 10")
     List<Map<String, Object>> saleRecent();
 
+    // ===== 销售出库 / 退货 / 退款 / 发票（只读明细，不含金额）=====
+
+    @Select("SELECT o.no AS 出库单号, IFNULL(c.name,'-') AS 客户, o.total_count AS 商品数量, " +
+            "o.status AS 状态, o.sign_status AS 签收状态 " +
+            "FROM erp_sale_out o LEFT JOIN erp_customer c ON c.id = o.customer_id " +
+            "WHERE o.deleted = 0 ORDER BY o.id DESC LIMIT 10")
+    List<Map<String, Object>> saleOutRecent();
+
+    @Select("SELECT r.no AS 退货单号, IFNULL(c.name,'-') AS 客户, r.total_count AS 商品数量, " +
+            "r.status AS 状态, r.closed AS 已关闭 " +
+            "FROM erp_sale_return r LEFT JOIN erp_customer c ON c.id = r.customer_id " +
+            "WHERE r.deleted = 0 ORDER BY r.id DESC LIMIT 10")
+    List<Map<String, Object>> saleReturnRecent();
+
+    @Select("SELECT f.no AS 退款单号, f.return_no AS 退货单号, f.status AS 状态, f.refund_time AS 退款时间 " +
+            "FROM erp_sale_refund f WHERE f.deleted = 0 ORDER BY f.id DESC LIMIT 10")
+    List<Map<String, Object>> saleRefundRecent();
+
+    @Select("SELECT i.invoice_no AS 发票号码, i.biz_no AS 单据号, i.status AS 状态, i.issue_date AS 开票日期 " +
+            "FROM erp_finance_invoice i WHERE i.deleted = 0 ORDER BY i.id DESC LIMIT 10")
+    List<Map<String, Object>> saleInvoiceRecent();
+
     // ===== 设备（mes_dv_machinery / mes_dv_repair）=====
 
     @Select("SELECT (SELECT COUNT(*) FROM mes_dv_machinery WHERE deleted = 0) AS 设备台账总数, " +
