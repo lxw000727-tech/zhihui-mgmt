@@ -94,3 +94,29 @@ CREATE TABLE erp_purchase_order (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+-- D 期第一章：退款收口预览占用口径测试所需表（退货单 / 退款单），风格与上表一致
+DROP TABLE IF EXISTS erp_sale_return;
+CREATE TABLE erp_sale_return (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32) NOT NULL, status INT,
+    customer_id BIGINT, account_id BIGINT, sale_user_id BIGINT, return_time DATETIME,
+    order_id BIGINT, order_no VARCHAR(32),
+    total_count DECIMAL(24, 6), total_price DECIMAL(24, 6), refund_price DECIMAL(24, 6),
+    total_product_price DECIMAL(24, 6), total_tax_price DECIMAL(24, 6), discount_percent DECIMAL(24, 6),
+    discount_price DECIMAL(24, 6), other_price DECIMAL(24, 6),
+    after_sale_type INT DEFAULT 1, goods_finished BOOLEAN DEFAULT FALSE,
+    refund_finished BOOLEAN DEFAULT FALSE, closed BOOLEAN DEFAULT FALSE, closed_time DATETIME,
+    refund_confirm_user_id BIGINT, refund_confirm_time DATETIME, refund_confirm_remark VARCHAR(255),
+    file_url VARCHAR(512), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_sale_refund;
+CREATE TABLE erp_sale_refund (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32) NOT NULL, return_id BIGINT NOT NULL,
+    return_no VARCHAR(32), order_id BIGINT, order_no VARCHAR(32), customer_id BIGINT, account_id BIGINT,
+    refund_price DECIMAL(24, 6) NOT NULL, status INT NOT NULL DEFAULT 0, fail_reason VARCHAR(512),
+    receipt_id BIGINT, refund_time DATETIME, invoice_red_flag INT NOT NULL DEFAULT 0, remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);

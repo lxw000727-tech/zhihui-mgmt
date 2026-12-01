@@ -298,10 +298,12 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         if (saleReturn == null) {
             throw exception(SALE_RETURN_NOT_EXISTS);
         }
-        // 2. 口径：已退款 = 退货单 refundPrice；应退上限复用退款单校验同一口径；剩余 = 上限 − 已退（下限 0）
+        // 2. 口径与建单/执行统一：已退款 = 退货单 refundPrice；占用额 = max(已退款, 未取消退款单合计)；
+        // 剩余 = 上限 − 占用（下限 0）。预览与建单/执行同一口径，避免存在待退款单时预览高估剩余、按预览数建单被拒
         BigDecimal capAmount = calculateCapAmount(saleReturn);
         BigDecimal refundedPrice = ObjectUtil.defaultIfNull(saleReturn.getRefundPrice(), BigDecimal.ZERO);
-        BigDecimal remainingAmount = capAmount.subtract(refundedPrice).max(BigDecimal.ZERO);
+        BigDecimal occupiedAmount = calculateOccupiedAmount(saleReturn, null);
+        BigDecimal remainingAmount = capAmount.subtract(occupiedAmount).max(BigDecimal.ZERO);
         // 3. 可确认判定（与 confirmSaleRefundFinished 的校验逐条同序）
         String blockReason = resolveRefundConfirmBlockReason(saleReturn);
         return new ErpSaleReturnRefundFinishPreviewRespVO()
@@ -445,7 +447,7 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
                 ? saleReturn.getRefundPrice() : BigDecimal.ZERO;
         BigDecimal refundedByRefundOrder = saleRefundMapper.selectRefundPriceSumByReturnId(
                 saleReturn.getId(), excludeRefundId);
-        return refundedByReceipt.max(refundedByRefundOrder);
+        return refundedByReceipt.max(ObjectUtil.defaultIfNull(refundedByRefundOrder, BigDecimal.ZERO));
     }
 
     /**
