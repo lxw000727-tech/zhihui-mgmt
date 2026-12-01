@@ -75,6 +75,12 @@ public class ErpCustomerDO extends BaseDO {
      */
     private BigDecimal taxPercent;
     /**
+     * 信用额度（单位：元）
+     *
+     * NULL = 不控制；0 = 额度为零（任何正金额转换都会被拦截）
+     */
+    private BigDecimal creditLimit;
+    /**
      * 开户行
      */
     private String bankName;

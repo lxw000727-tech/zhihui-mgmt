@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.erp.controller.admin.raw.vo.customeritem.ErpCustomerItemMapPageReqVO;
@@ -25,6 +26,7 @@ import cn.iocoder.yudao.module.erp.dal.mysql.raw.ErpCustomerItemMapMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.raw.ErpRawOrderConvertMapMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.raw.ErpRawOrderItemMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.raw.ErpRawOrderMapper;
+import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpCustomerMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleOrderItemMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleOrderMapper;
 import cn.iocoder.yudao.module.erp.enums.raw.ErpRawOrderDocTypeEnum;
@@ -61,8 +63,8 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
  * 4. 客户：转换前 validateCustomer（不存在/冻结拦截），不在转换里建客户
  * 5. 追溯：销售订单行 source_item_id 冗余原始行 id；系统单可反查原始单
  * 6. 版本：接收/受控修正均生成新版本快照；已转行不可直改；系统单只提示差异、不自动联动
- *
- * 说明：信用额度在现有 ERP 客户模型中没有字段/表，超信用校验无法落地（已在进度文件记录）。
+ * 7. 信用：转换事务内先锁客户行（SELECT ... FOR UPDATE），再按“由原始单转出且已审核未关闭”的系统单累计已用额度；
+ *    credit_limit 为 NULL 不控制，为 0 视为零额度（任何正金额转换都会被拦截）。
  *
  * @author 拓普定制
  */
@@ -84,6 +86,8 @@ public class ErpRawOrderServiceImpl implements ErpRawOrderService {
 
     @Resource
     private ErpCustomerService customerService;
+    @Resource
+    private ErpCustomerMapper customerMapper;
     @Resource
     private ErpProductService productService;
     @Resource
@@ -348,6 +352,13 @@ public class ErpRawOrderServiceImpl implements ErpRawOrderService {
             }
         }
 
+        // 1.5 信用额度：先锁客户行（串行化并发转换），再校验“已用 + 本次”是否超额
+        ErpCustomerDO lockedCustomer = customerMapper.selectByIdForUpdate(rawOrder.getCustomerId());
+        if (lockedCustomer == null) {
+            throw exception(CUSTOMER_NOT_EXISTS);
+        }
+        validateCreditLimit(lockedCustomer, calculateConvertAmount(reqVO));
+
         // 2. 幂等预留：先占唯一键，重复提交在这里被唯一索引挡下，避免重复建系统单
         ErpRawOrderConvertReqVO.Item firstItem = reqVO.getItems().get(0);
         ErpRawOrderConvertMapDO reservation = ErpRawOrderConvertMapDO.builder()
@@ -425,6 +436,50 @@ public class ErpRawOrderServiceImpl implements ErpRawOrderService {
                 .collect(Collectors.toSet()));
         recalcRawOrderStatus(rawOrder.getId());
         return saleOrderId;
+    }
+
+    /**
+     * 计算本次转换生成的系统销售订单金额（与 ErpSaleOrderServiceImpl#calculateTotalPrice 同口径）：
+     * Σ(单价×数量) + Σ 税额 - 优惠金额；优惠率默认 0。
+     */
+    BigDecimal calculateConvertAmount(ErpRawOrderConvertReqVO reqVO) {
+        BigDecimal productTotal = ZERO;
+        BigDecimal taxTotal = ZERO;
+        for (ErpRawOrderConvertReqVO.Item item : reqVO.getItems()) {
+            BigDecimal line = MoneyUtils.priceMultiply(item.getProductPrice(), item.getQuantity());
+            if (line == null) {
+                continue;
+            }
+            productTotal = productTotal.add(line);
+            if (item.getTaxPercent() != null) {
+                BigDecimal tax = MoneyUtils.priceMultiplyPercent(line, item.getTaxPercent());
+                if (tax != null) {
+                    taxTotal = taxTotal.add(tax);
+                }
+            }
+        }
+        BigDecimal total = productTotal.add(taxTotal);
+        BigDecimal discountPercent = reqVO.getDiscountPercent() != null ? reqVO.getDiscountPercent() : ZERO;
+        BigDecimal discount = MoneyUtils.priceMultiplyPercent(total, discountPercent);
+        return discount != null ? total.subtract(discount) : total;
+    }
+
+    /**
+     * 校验客户信用额度（转换事务内调用，客户行已 FOR UPDATE 锁定）。
+     * - credit_limit 为 NULL：不控制（放行）
+     * - credit_limit 为 0：零额度，任何正金额转换都会被拦截
+     * 已用 = 该客户由原始订单转出、且已审核未关闭的系统销售订单 total_price 累计。
+     */
+    void validateCreditLimit(ErpCustomerDO customer, BigDecimal currentAmount) {
+        BigDecimal limit = customer.getCreditLimit();
+        if (limit == null) {
+            return;
+        }
+        BigDecimal used = nz(rawOrderMapper.selectConvertedSaleOrderTotalByCustomer(customer.getId()));
+        BigDecimal after = used.add(currentAmount);
+        if (after.compareTo(limit) > 0) {
+            throw exception(RAW_ORDER_CREDIT_LIMIT_EXCEEDED, customer.getName(), limit, used, currentAmount);
+        }
     }
 
     private void recalcItemStatuses(Collection<Long> rawItemIds) {

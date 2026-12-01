@@ -49,6 +49,10 @@ public class ErpCustomerSaveReqVO {
     @Schema(description = "税率", example = "10")
     private BigDecimal taxPercent;
 
+    @Schema(description = "信用额度（单位：元；NULL=不控制，0=零额度）", example = "100000")
+    @DecimalMin(value = "0", message = "信用额度不能为负数")
+    private BigDecimal creditLimit;
+
     @Schema(description = "开户行", example = "芋艿")
     private String bankName;
 

@@ -62,6 +62,10 @@ public class ErpCustomerRespVO {
     @ExcelProperty("税率")
     private BigDecimal taxPercent;
 
+    @Schema(description = "信用额度（单位：元；NULL=不控制，0=零额度）", example = "100000")
+    @ExcelProperty("信用额度")
+    private BigDecimal creditLimit;
+
     @Schema(description = "开户行", example = "芋艿")
     @ExcelProperty("开户行")
     private String bankName;
