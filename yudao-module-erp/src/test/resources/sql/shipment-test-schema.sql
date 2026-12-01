@@ -150,3 +150,13 @@ CREATE TABLE erp_purchase_in_items (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+-- L116：退货详情接口会查退货行，补 erp_sale_return_items（列与生产表一致，风格同上）
+DROP TABLE IF EXISTS erp_sale_return_items;
+CREATE TABLE erp_sale_return_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, return_id BIGINT, order_item_id BIGINT, warehouse_id BIGINT,
+    product_id BIGINT, product_unit_id BIGINT, product_price DECIMAL(24, 6), count DECIMAL(24, 6),
+    total_price DECIMAL(24, 6), tax_percent DECIMAL(24, 6), tax_price DECIMAL(24, 6), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);

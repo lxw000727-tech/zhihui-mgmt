@@ -73,6 +73,20 @@ public class ErpSaleReturnRespVO {
     @Schema(description = "其它金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal otherPrice;
 
+    // ========== L75 退款收口留痕 / 售后关闭（L116：详情与列表同步带出，供前端留痕展示） ==========
+
+    @Schema(description = "人工确认退款完成的操作人编号（关联 AdminUserDO 的 id；累计退款达上限的自动置位为空）", example = "9500")
+    private Long refundConfirmUserId;
+
+    @Schema(description = "人工确认退款完成的时间")
+    private LocalDateTime refundConfirmTime;
+
+    @Schema(description = "人工确认退款完成的备注说明", example = "人工确认退款完成")
+    private String refundConfirmRemark;
+
+    @Schema(description = "售后关闭时间")
+    private LocalDateTime closedTime;
+
     @Schema(description = "附件地址", example = "https://www.iocoder.cn")
     @ExcelProperty("附件地址")
     private String fileUrl;
