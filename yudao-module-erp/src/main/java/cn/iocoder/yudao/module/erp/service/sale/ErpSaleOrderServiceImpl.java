@@ -103,6 +103,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         ErpSaleOrderDO saleOrder = BeanUtils.toBean(createReqVO, ErpSaleOrderDO.class, in -> in
                 .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()));
         calculateTotalPrice(saleOrder, saleOrderItems);
+        validateHeaderTotalPrice(createReqVO.getTotalPrice(), saleOrder.getTotalPrice());
         saleOrderMapper.insert(saleOrder);
         // 2.2 插入订单项
         saleOrderItems.forEach(item -> item.setOutCount(BigDecimal.ZERO).setReturnCount(BigDecimal.ZERO));
@@ -151,6 +152,22 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         }
         saleOrder.setDiscountPrice(MoneyUtils.priceMultiplyPercent(saleOrder.getTotalPrice(), saleOrder.getDiscountPercent()));
         saleOrder.setTotalPrice(saleOrder.getTotalPrice().subtract(saleOrder.getDiscountPrice()));
+    }
+
+    private static final BigDecimal TOTAL_PRICE_TOLERANCE = new BigDecimal("0.01");
+
+    /**
+     * 建单一致性校验（E2/L118）：前端传入表头总金额时，必须与按行明细计算出的价税合计一致（容差 0.01）。
+     * 只拦截新建，历史单据不改数据。
+     */
+    static void validateHeaderTotalPrice(BigDecimal headerTotalPrice, BigDecimal calculatedTotalPrice) {
+        if (headerTotalPrice == null) {
+            return;
+        }
+        BigDecimal expected = calculatedTotalPrice != null ? calculatedTotalPrice : BigDecimal.ZERO;
+        if (headerTotalPrice.subtract(expected).abs().compareTo(TOTAL_PRICE_TOLERANCE) > 0) {
+            throw exception(SALE_ORDER_TOTAL_PRICE_MISMATCH, headerTotalPrice, expected);
+        }
     }
 
     @Override

@@ -69,6 +69,7 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_OUT_COUNT_POSITIVE = new ErrorCode(1_020_202_010, "销售出库单明细({})数量必须大于 0");
     ErrorCode SALE_RETURN_COUNT_POSITIVE = new ErrorCode(1_020_203_010, "销售退货单明细({})数量必须大于 0");
     ErrorCode SALE_ORDER_COUNT_POSITIVE = new ErrorCode(1_020_201_013, "销售订单明细({})数量必须大于 0");
+    ErrorCode SALE_ORDER_TOTAL_PRICE_MISMATCH = new ErrorCode(1_020_201_014, "销售订单表头总金额({})与明细合计({})不一致");
     ErrorCode PURCHASE_ORDER_COUNT_POSITIVE = new ErrorCode(1_020_101_010, "采购订单明细({})数量必须大于 0");
     ErrorCode PURCHASE_IN_COUNT_POSITIVE = new ErrorCode(1_030_401_006, "采购入库单明细({})数量必须大于 0");
     ErrorCode PURCHASE_RETURN_COUNT_POSITIVE = new ErrorCode(1_030_401_007, "采购退货单明细({})数量必须大于 0");
@@ -130,6 +131,7 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_RETURN_REFUND_CONFIRM_GOODS_UNFINISHED = new ErrorCode(1_020_203_015, "售后({})货物环节未完成，不能确认退款完成");
     ErrorCode SALE_RETURN_REFUND_CONFIRM_PENDING_REFUND_EXISTS = new ErrorCode(1_020_203_016, "售后({})存在待退款或失败可重试的退款单，不能确认退款完成");
     ErrorCode SALE_RETURN_REFUND_CONFIRM_NO_REFUND = new ErrorCode(1_020_203_017, "售后({})已退款金额为 0，不能确认退款完成");
+    ErrorCode SALE_RETURN_TOTAL_PRICE_MISMATCH = new ErrorCode(1_020_203_018, "销售退货单表头总金额({})与明细合计({})不一致");
 
     // ========== ERP 售后退款单 1-020-204-000 ==========
     ErrorCode SALE_REFUND_NOT_EXISTS = new ErrorCode(1_020_204_000, "售后退款单不存在");

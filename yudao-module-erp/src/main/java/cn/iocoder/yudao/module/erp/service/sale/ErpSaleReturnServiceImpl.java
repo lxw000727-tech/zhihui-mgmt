@@ -105,6 +105,7 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
                 .setGoodsFinished(ObjectUtil.equals(afterSaleType, 2))
                 .setRefundFinished(false).setClosed(false);
         calculateTotalPrice(saleReturn, saleReturnItems);
+        validateHeaderTotalPrice(createReqVO.getTotalPrice(), saleReturn.getTotalPrice());
         saleReturnMapper.insert(saleReturn);
         // 2.2 插入退货项
         saleReturnItems.forEach(o -> o.setReturnId(saleReturn.getId()));
@@ -162,6 +163,22 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         saleReturn.setDiscountPrice(MoneyUtils.priceMultiplyPercent(saleReturn.getTotalPrice(), saleReturn.getDiscountPercent()));
         BigDecimal otherPrice = saleReturn.getOtherPrice() != null ? saleReturn.getOtherPrice() : BigDecimal.ZERO;
         saleReturn.setTotalPrice(saleReturn.getTotalPrice().subtract(saleReturn.getDiscountPrice()).add(otherPrice));
+    }
+
+    private static final BigDecimal TOTAL_PRICE_TOLERANCE = new BigDecimal("0.01");
+
+    /**
+     * 建单一致性校验（E2/L118）：前端传入表头总金额时，必须与按行明细计算出的价税合计一致（容差 0.01）。
+     * 只拦截新建，历史单据不改数据。
+     */
+    static void validateHeaderTotalPrice(BigDecimal headerTotalPrice, BigDecimal calculatedTotalPrice) {
+        if (headerTotalPrice == null) {
+            return;
+        }
+        BigDecimal expected = calculatedTotalPrice != null ? calculatedTotalPrice : BigDecimal.ZERO;
+        if (headerTotalPrice.subtract(expected).abs().compareTo(TOTAL_PRICE_TOLERANCE) > 0) {
+            throw exception(SALE_RETURN_TOTAL_PRICE_MISMATCH, headerTotalPrice, expected);
+        }
     }
 
     private void updateSaleOrderReturnCount(Long orderId) {
