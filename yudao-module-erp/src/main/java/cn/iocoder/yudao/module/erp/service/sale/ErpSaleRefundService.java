@@ -6,10 +6,12 @@ import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.refund.ErpSaleRefund
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundConfirmReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundFinishPreviewRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleRefundDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnItemDO;
 import cn.iocoder.yudao.module.erp.service.sale.bo.ErpSaleRefundCapSummaryBO;
 import jakarta.validation.Valid;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -102,5 +104,15 @@ public interface ErpSaleRefundService {
      * @return key 退货单编号，value 额度汇总
      */
     Map<Long, ErpSaleRefundCapSummaryBO> getSaleRefundCapSummaryMap(Collection<Long> ids);
+
+    /**
+     * 批量取退货单的退款额度汇总（复用调用方已加载的退货行，避免同一请求内重复查一次退货行表）
+     *
+     * @param ids              退货单编号集合
+     * @param saleReturnItemMap 已加载的退货行（key 退货单编号）；为 null 时内部自行加载
+     * @return key 退货单编号，value 额度汇总
+     */
+    Map<Long, ErpSaleRefundCapSummaryBO> getSaleRefundCapSummaryMap(Collection<Long> ids,
+                                                                  Map<Long, List<ErpSaleReturnItemDO>> saleReturnItemMap);
 
 }

@@ -457,6 +457,12 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
 
     @Override
     public Map<Long, ErpSaleRefundCapSummaryBO> getSaleRefundCapSummaryMap(Collection<Long> ids) {
+        return getSaleRefundCapSummaryMap(ids, null);
+    }
+
+    @Override
+    public Map<Long, ErpSaleRefundCapSummaryBO> getSaleRefundCapSummaryMap(
+            Collection<Long> ids, Map<Long, List<ErpSaleReturnItemDO>> saleReturnItemMap) {
         if (CollUtil.isEmpty(ids)) {
             return Collections.emptyMap();
         }
@@ -468,7 +474,7 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         CapContext ctx;
         Map<Long, BigDecimal> refundSumMap;
         try {
-            ctx = buildCapContextBatch(saleReturns);
+            ctx = buildCapContextBatch(saleReturns, saleReturnItemMap);
             refundSumMap = saleRefundMapper.selectRefundPriceSumMapByReturnIds(
                     CollectionUtils.convertSet(saleReturns, ErpSaleReturnDO::getId));
         } catch (Exception ex) {
@@ -549,12 +555,14 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
     /**
      * 批量加载：退货行 / 条码 / MES 实收 / 订单已收、已退各一次批量查询，禁止逐行查 MES
      */
-    private CapContext buildCapContextBatch(List<ErpSaleReturnDO> saleReturns) {
-        // 1.1 退货行（当前页）
-        Map<Long, List<ErpSaleReturnItemDO>> returnItemMap = CollectionUtils.convertMultiMap(
-                saleReturnService.getSaleReturnItemListByReturnIds(
-                        CollectionUtils.convertSet(saleReturns, ErpSaleReturnDO::getId)),
-                ErpSaleReturnItemDO::getReturnId);
+    private CapContext buildCapContextBatch(List<ErpSaleReturnDO> saleReturns,
+                                            Map<Long, List<ErpSaleReturnItemDO>> preloadedItemMap) {
+        // 1.1 退货行（当前页）：优先复用调用方已加载的结果，避免同一请求重复查询
+        Map<Long, List<ErpSaleReturnItemDO>> returnItemMap = preloadedItemMap != null ? preloadedItemMap
+                : CollectionUtils.convertMultiMap(
+                        saleReturnService.getSaleReturnItemListByReturnIds(
+                                CollectionUtils.convertSet(saleReturns, ErpSaleReturnDO::getId)),
+                        ErpSaleReturnItemDO::getReturnId);
         // 1.2 产品条码
         Set<Long> productIds = new HashSet<>();
         returnItemMap.values().forEach(items -> items.forEach(item -> productIds.add(item.getProductId())));

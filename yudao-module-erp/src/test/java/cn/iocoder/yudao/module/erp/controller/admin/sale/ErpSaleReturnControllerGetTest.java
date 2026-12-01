@@ -121,7 +121,7 @@ class ErpSaleReturnControllerGetTest extends BaseDbUnitTest {
         when(productService.getProductVOMap(any())).thenReturn(Collections.emptyMap());
         long withCap = givenReturn("XSTH-CAP-1", "100", "620");
         long withoutCap = givenReturn("XSTH-CAP-2", "100", "50");
-        when(saleRefundService.getSaleRefundCapSummaryMap(any())).thenReturn(Map.of(withCap,
+        when(saleRefundService.getSaleRefundCapSummaryMap(any(), any())).thenReturn(Map.of(withCap,
                 new ErpSaleRefundCapSummaryBO().setRefundedPrice(new BigDecimal("620"))
                         .setCapAmount(new BigDecimal("620")).setRemainingAmount(BigDecimal.ZERO)));
 

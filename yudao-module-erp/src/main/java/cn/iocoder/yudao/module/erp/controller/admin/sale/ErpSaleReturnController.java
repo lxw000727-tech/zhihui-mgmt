@@ -195,9 +195,10 @@ public class ErpSaleReturnController {
         // 1.4 管理员信息
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
                 convertSet(pageResult.getList(), saleReturn -> Long.parseLong(saleReturn.getCreator())));
-        // 1.5 L119：cap 口径（应退上限 / 已退款 / 剩余应退），按当前页批量计算；计算失败的单据不在 Map 中，三字段留空
+        // 1.5 L119：cap 口径（应退上限 / 已退款 / 剩余应退），按当前页批量计算，复用 1.1 已加载的退货行；
+        //     计算失败的单据不在 Map 中，三字段留空
         Map<Long, ErpSaleRefundCapSummaryBO> capSummaryMap = saleRefundService.getSaleRefundCapSummaryMap(
-                convertSet(pageResult.getList(), ErpSaleReturnDO::getId));
+                convertSet(pageResult.getList(), ErpSaleReturnDO::getId), saleReturnItemMap);
         // 2. 开始拼接
         return BeanUtils.toBean(pageResult, ErpSaleReturnRespVO.class, saleReturn -> {
             saleReturn.setItems(BeanUtils.toBean(saleReturnItemMap.get(saleReturn.getId()), ErpSaleReturnRespVO.Item.class,
