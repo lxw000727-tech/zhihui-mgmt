@@ -15,10 +15,11 @@ import org.springframework.context.annotation.Configuration;
  * （连本人创建的单据都看不见）。现为同一批表补 user 列映射 creator，SELF 落为 creator = 当前用户 id；
  * DEPT / ALL 行为不变。
  *
- * 关于 erp_sale_return：该表无 dept_id 列（仅 creator），若只注册 user 列，
- * DEPT 范围（部门非空 + 不看自己）用户两个条件皆为空，会被 fail-fast 判为配置不自洽而报错；
- * 而给它加 dept_id 属表结构变更、超出本批范围。故本项维持其未注册状态（对所有人可见），
- * 退货单的权限收紧留待补齐 dept_id 后单独立项。
+ * 关于 erp_sale_return：L128 时该表无 dept_id 列（仅 creator），若只注册 user 列，
+ * DEPT 范围（部门非空 + 不看自己）用户两个条件皆为空，会被 fail-fast 判为配置不自洽而报错，
+ * 故当时维持未注册状态（对所有人可见）。
+ * L130 已补齐 dept_id 列（存量按 creator 当前部门回填、新建由触发器 trg_erp_sale_return_dept 填充），
+ * 该表随之纳入本注册清单，SELF 落为 creator = 当前用户、DEPT 落为 dept_id IN (...)。
  */
 @Configuration(proxyBeanMethods = false)
 public class DataPermissionBusinessConfiguration {
@@ -34,7 +35,9 @@ public class DataPermissionBusinessConfiguration {
             // MES 设备
             "mes_dv_repair",
             // ERP 采购/销售/库存
-            "erp_purchase_order", "erp_purchase_in", "erp_sale_order", "erp_sale_out"
+            "erp_purchase_order", "erp_purchase_in", "erp_sale_order", "erp_sale_out",
+            // ERP 销售退货（L130：补齐 dept_id 列后纳入，见类注释）
+            "erp_sale_return"
     };
 
     /** creator 列存放创建人用户编号（字符串），与 DeptDataPermissionRule.buildUserExpression 的等价比较一致 */
