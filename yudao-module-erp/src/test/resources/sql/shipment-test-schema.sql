@@ -19,6 +19,7 @@ CREATE TABLE erp_sale_out (
     customer_id BIGINT, account_id BIGINT, sale_user_id BIGINT, out_time DATETIME,
     order_id BIGINT, order_no VARCHAR(32), batch_no INT,
     total_count DECIMAL(24, 6), total_price DECIMAL(24, 6), receipt_price DECIMAL(24, 6),
+    invoice_price DECIMAL(24, 6) DEFAULT 0,
     delivery_method INT, sign_status INT DEFAULT 0, signed_time DATETIME,
     total_product_price DECIMAL(24, 6), total_tax_price DECIMAL(24, 6),
     discount_percent DECIMAL(24, 6), discount_price DECIMAL(24, 6), other_price DECIMAL(24, 6),
@@ -138,6 +139,7 @@ CREATE TABLE erp_purchase_in (
     total_count DECIMAL(24, 6), total_price DECIMAL(24, 6), total_product_price DECIMAL(24, 6),
     total_tax_price DECIMAL(24, 6), discount_percent DECIMAL(24, 6), discount_price DECIMAL(24, 6),
     other_price DECIMAL(24, 6), payment_price DECIMAL(24, 6),
+    invoice_price DECIMAL(24, 6) DEFAULT 0,
     file_url VARCHAR(512), remark VARCHAR(255),
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE

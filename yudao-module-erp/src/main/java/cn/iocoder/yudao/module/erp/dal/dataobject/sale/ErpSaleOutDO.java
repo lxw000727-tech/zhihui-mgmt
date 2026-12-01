@@ -96,6 +96,12 @@ public class ErpSaleOutDO extends BaseDO {
      * 目的：和 {@link cn.iocoder.yudao.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO} 结合，记录已收款金额
      */
     private BigDecimal receiptPrice;
+    /**
+     * 已开票金额，单位：元
+     *
+     * 由发票服务回写（第⑤项开票管理），只读：= 该出库单全部正常状态发票价税合计之和（红字按负计入）
+     */
+    private BigDecimal invoicePrice;
 
     /**
      * 配送方式（拓普定制）：1厂家配送自有车、2第三方物流托运、3送中转仓VMI、4客户自提

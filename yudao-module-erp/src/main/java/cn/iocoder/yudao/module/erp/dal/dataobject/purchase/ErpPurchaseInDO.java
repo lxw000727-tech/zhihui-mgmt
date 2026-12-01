@@ -86,6 +86,12 @@ public class ErpPurchaseInDO extends BaseDO {
      * 目的：和 {@link cn.iocoder.yudao.module.erp.dal.dataobject.finance.ErpFinancePaymentDO} 结合，记录已支付金额
      */
     private BigDecimal paymentPrice;
+    /**
+     * 已开票金额，单位：元
+     *
+     * 由发票服务回写（第⑤项开票管理），只读：= 该入库单全部正常状态发票价税合计之和（红字按负计入）
+     */
+    private BigDecimal invoicePrice;
 
     /**
      * 合计产品价格，单位：元

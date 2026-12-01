@@ -243,4 +243,18 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode MRP_SUGGESTION_PRODUCT_MISSING = new ErrorCode(1_030_603_009, "MRP 建议({})缺少对应的 ERP 产品，无法转采购订单");
 
 
+
+    // ========== 开票管理 1-030-604-000 ==========
+    ErrorCode INVOICE_NOT_EXISTS = new ErrorCode(1_030_604_000, "发票不存在");
+    ErrorCode INVOICE_NO_DUPLICATE = new ErrorCode(1_030_604_001, "发票号码({})已存在，请勿重复登记");
+    ErrorCode INVOICE_AMOUNT_MISMATCH = new ErrorCode(1_030_604_002, "价税合计({})与不含税金额+税额({})不一致（容差 0.01）");
+    ErrorCode INVOICE_BIZ_NOT_EXISTS = new ErrorCode(1_030_604_003, "关联的业务单据({})不存在");
+    ErrorCode INVOICE_TYPE_BIZ_MISMATCH = new ErrorCode(1_030_604_004, "发票类型({})与业务类型({})不匹配：销项对应销售出库、进项对应采购入库");
+    ErrorCode INVOICE_OVER_BIZ_AMOUNT = new ErrorCode(1_030_604_005, "累计开票金额({})超过单据金额({})，不允许超额开票");
+    ErrorCode INVOICE_RED_ORIGINAL_REQUIRED = new ErrorCode(1_030_604_006, "红字发票必须关联原蓝字发票");
+    ErrorCode INVOICE_RED_ORIGINAL_INVALID = new ErrorCode(1_030_604_007, "原发票({})不是有效蓝字发票，无法红冲");
+    ErrorCode INVOICE_RED_REFUND_REQUIRED = new ErrorCode(1_030_604_008, "红字发票必须关联一张退款成功的退款单");
+    ErrorCode INVOICE_RED_REFUND_NOT_SUCCESS = new ErrorCode(1_030_604_009, "退款单({})未处于退款成功状态，不允许红冲");
+    ErrorCode INVOICE_RED_OVER_ORIGINAL = new ErrorCode(1_030_604_010, "红冲金额({})超过原票可红冲余额({})");
+    ErrorCode INVOICE_STATUS_INVALID = new ErrorCode(1_030_604_011, "发票({})当前状态不允许该操作");
 }
