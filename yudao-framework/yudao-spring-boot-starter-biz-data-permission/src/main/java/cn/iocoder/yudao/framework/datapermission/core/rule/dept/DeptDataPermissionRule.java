@@ -128,12 +128,14 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         Expression deptExpression = buildDeptExpression(tableName,tableAlias, deptDataPermission.getDeptIds());
         Expression userExpression = buildUserExpression(tableName, tableAlias, deptDataPermission.getSelf(), loginUser.getId());
         if (deptExpression == null && userExpression == null) {
-            // TODO 芋艿：获得不到条件的时候，暂时不抛出异常，而是不返回数据
-            log.warn("[getExpression][LoginUser({}) Table({}/{}) DeptDataPermission({}) 构建的条件为空]",
+            // L128：两个表达式皆空说明配置不自洽（自我视为可见 self=true，但表未注册可用的 user 列），
+            // 若继续返回 EqualsTo(null, null) 会静默变成 AND NULL = NULL 恒假，接口「看似正常、列表恒空」难以排查。
+            // 故改为 fail-fast 抛错；注意与上方「情况二」区分：那是明确的 100% 无权限，仍返回空集。
+            log.error("[getExpression][LoginUser({}) Table({}/{}) DeptDataPermission({}) 构建的条件为空，疑似表未注册 user 列]",
                     JsonUtils.toJsonString(loginUser), tableName, tableAlias, JsonUtils.toJsonString(deptDataPermission));
-//            throw new NullPointerException(String.format("LoginUser(%d) Table(%s/%s) 构建的条件为空",
-//                    loginUser.getId(), tableName, tableAlias.getName()));
-            return new EqualsTo(null, null); // WHERE null = null，可以保证返回的数据为空
+            throw new IllegalStateException(String.format(
+                    "数据权限条件构建为空：Table(%s/%s) 可查看自己但未注册 user 列，请检查 DeptDataPermissionRuleCustomizer 配置",
+                    tableName, tableAlias.getName()));
         }
         if (deptExpression == null) {
             return userExpression;

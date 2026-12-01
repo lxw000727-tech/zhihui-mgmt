@@ -130,7 +130,7 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
         }
     }
 
-    @Test // 拼接 Dept 和 User 的条件（字段都不符合）
+    @Test // 拼接 Dept 和 User 的条件（字段都不符合）→ L128：fail-fast，不再静默恒假
     public void testGetExpression_noDeptColumn_noSelfColumn() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
@@ -146,11 +146,58 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
                     .setDeptIds(SetUtils.asSet(10L, 20L)).setSelf(true);
             when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
 
+            // 调用并断言：可查看自己但表未注册任何可用列 → 抛错（原实现静默返回 null = null，导致列表恒空难以排查）
+            IllegalStateException exception = assertThrows(IllegalStateException.class,
+                    () -> rule.getExpression(tableName, tableAlias));
+            assertTrue(exception.getMessage().contains("t_user/u"), exception.getMessage());
+            assertTrue(exception.getMessage().contains("未注册 user 列"), exception.getMessage());
+        }
+    }
+
+    @Test // L128：SELF 角色在注册了 user 列的表上，条件落为 creator = 当前用户，不再是恒假
+    public void testGetExpression_selfOnly_withUserColumn() {
+        try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
+                     = mockStatic(SecurityFrameworkUtils.class)) {
+            // 准备参数
+            String tableName = "erp_sale_order";
+            Alias tableAlias = new Alias("t");
+            // mock 方法（LoginUser）
+            LoginUser loginUser = randomPojo(LoginUser.class, o -> o.setId(9506L)
+                    .setUserType(UserTypeEnum.ADMIN.getValue()));
+            securityFrameworkUtilsMock.when(SecurityFrameworkUtils::getLoginUser).thenReturn(loginUser);
+            // mock 方法：SELF 范围（deptIds 为空、self=true）
+            DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO().setSelf(true);
+            when(permissionApi.getDeptDataPermission(eq(9506L))).thenReturn(deptDataPermission);
+            // 该表注册 dept_id 与 creator 两列（与业务配置一致）
+            rule.addDeptColumn(tableName, "dept_id");
+            rule.addUserColumn(tableName, "creator");
+
             // 调用
             Expression expression = rule.getExpression(tableName, tableAlias);
-            // 断言
-            assertEquals("null = null", expression.toString());
-            assertSame(deptDataPermission, loginUser.getContext(DeptDataPermissionRule.CONTEXT_KEY, DeptDataPermissionRespDTO.class));
+
+            // 断言：deptIds 为空部门条件缺失，最终只剩 creator = 9506
+            assertEquals("t.creator = 9506", expression.toString());
+        }
+    }
+
+    @Test // L128：DEPT 范围（有部门、不看自己）行为不变
+    public void testGetExpression_deptOnly_unchanged() {
+        try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
+                     = mockStatic(SecurityFrameworkUtils.class)) {
+            String tableName = "erp_sale_order";
+            Alias tableAlias = new Alias("t");
+            LoginUser loginUser = randomPojo(LoginUser.class, o -> o.setId(9506L)
+                    .setUserType(UserTypeEnum.ADMIN.getValue()));
+            securityFrameworkUtilsMock.when(SecurityFrameworkUtils::getLoginUser).thenReturn(loginUser);
+            DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO()
+                    .setDeptIds(CollUtil.newLinkedHashSet(20004L)).setSelf(false);
+            when(permissionApi.getDeptDataPermission(eq(9506L))).thenReturn(deptDataPermission);
+            rule.addDeptColumn(tableName, "dept_id");
+            rule.addUserColumn(tableName, "creator");
+
+            Expression expression = rule.getExpression(tableName, tableAlias);
+
+            assertEquals("t.dept_id IN (20004)", expression.toString());
         }
     }
 
