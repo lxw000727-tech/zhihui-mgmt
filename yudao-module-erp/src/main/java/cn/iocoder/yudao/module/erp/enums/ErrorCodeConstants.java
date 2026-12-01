@@ -230,4 +230,12 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode FINANCE_RECEIPT_NO_EXISTS = new ErrorCode(1_030_602_004, "生成收款单号失败，请重新提交");
     ErrorCode FINANCE_RECEIPT_UPDATE_FAIL_APPROVE = new ErrorCode(1_030_602_005, "收款单({})已审核，无法修改");
 
+    // ========== MRP 1-030-603-000 ==========
+    ErrorCode MRP_RUN_NOT_EXISTS = new ErrorCode(1_030_603_000, "MRP 运算批次不存在");
+    ErrorCode MRP_ORDER_PRODUCT_NOT_MAPPED = new ErrorCode(1_030_603_001, "销售订单产品({})未映射到 MES 物料，请先维护产品条码后重新运算");
+    ErrorCode MRP_BOM_CYCLE = new ErrorCode(1_030_603_002, "BOM 存在循环引用，物料({})在展开路径中重复出现");
+    ErrorCode MRP_BOM_DEPTH_EXCEED = new ErrorCode(1_030_603_003, "BOM 展开层级超过上限（{} 层），物料({})");
+    ErrorCode MRP_SUGGESTION_NOT_EXISTS = new ErrorCode(1_030_603_004, "MRP 建议不存在");
+    ErrorCode MRP_SUGGESTION_STATUS_INVALID = new ErrorCode(1_030_603_005, "MRP 建议({})当前状态不允许该操作");
+
 }

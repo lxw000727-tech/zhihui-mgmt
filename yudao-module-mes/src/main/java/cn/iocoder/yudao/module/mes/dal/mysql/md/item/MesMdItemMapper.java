@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.mes.dal.dataobject.md.item.MesMdItemDO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * MES 物料产品 Mapper
@@ -29,6 +30,16 @@ public interface MesMdItemMapper extends BaseMapperX<MesMdItemDO> {
 
     default MesMdItemDO selectByCode(String code) {
         return selectOne(MesMdItemDO::getCode, code);
+    }
+
+    /**
+     * 按物料编码批量查询（供 ERP MRP 的 BOM 展开使用，一次 IN 查询避免 N+1）
+     *
+     * @param codes 物料编码集合
+     * @return 物料列表
+     */
+    default List<MesMdItemDO> selectListByCodes(Collection<String> codes) {
+        return selectList(new LambdaQueryWrapperX<MesMdItemDO>().in(MesMdItemDO::getCode, codes));
     }
 
     default MesMdItemDO selectByName(String name) {

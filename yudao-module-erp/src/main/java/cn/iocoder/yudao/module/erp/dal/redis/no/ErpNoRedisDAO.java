@@ -81,6 +81,11 @@ public class ErpNoRedisDAO {
      */
     public static final String FINANCE_RECEIPT_NO_PREFIX = "SKD";
 
+    /**
+     * MRP 运算批次 {@link cn.iocoder.yudao.module.erp.dal.dataobject.mrp.ErpMrpRunDO}
+     */
+    public static final String MRP_NO_PREFIX = "MRP";
+
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
