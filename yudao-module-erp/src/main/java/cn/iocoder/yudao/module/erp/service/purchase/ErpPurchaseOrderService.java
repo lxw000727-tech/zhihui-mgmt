@@ -44,12 +44,15 @@ public interface ErpPurchaseOrderService {
     void updatePurchaseOrderStatus(Long id, Integer status);
 
     /**
-     * 更新采购订单的入库数量
+     * 按增量更新采购订单的已入库数量（L115：原子增量，不再做快照聚合后的整值覆盖）
      *
-     * @param id 编号
-     * @param inCountMap 入库数量 Map：key 采购订单项编号；value 入库数量
+     * 仅由采购入库单状态流转调用：审核传正增量、反审核传负增量；调用方须已以入库单状态条件更新
+     * （影响行数 = 1）保证本次流转只生效一次。未审核入库单的增删改不产生增量，不要调用本方法
+     *
+     * @param id              采购订单编号
+     * @param inCountDeltaMap 入库数量增量 Map：key 采购订单行编号；value 本次入库数量（审核为正、反审核为负）
      */
-    void updatePurchaseOrderInCount(Long id, Map<Long, BigDecimal> inCountMap);
+    void updatePurchaseOrderInCount(Long id, Map<Long, BigDecimal> inCountDeltaMap);
 
     /**
      * 更新采购订单的退货数量

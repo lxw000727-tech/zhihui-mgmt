@@ -169,9 +169,26 @@ class ErpPurchaseTransitAggregationTest extends BaseDbUnitTest {
                 .selectListByOrderIds(List.of(orderId)).get(0).getInCount();
         BigDecimal transit = purchaseOrderService.getPurchaseTransitCountMap(List.of(PRODUCT_ID))
                 .getOrDefault(PRODUCT_ID, BigDecimal.ZERO);
-        // 期望：两道入库都已审核，已入 100、在途 0
+        // 期望：两道入库都已审核，已入 100、在途 0；订单头已入库数量同为 100
         assertMoney("100", inCount);
+        assertMoney("100", purchaseOrderMapper.selectById(orderId).getInCount());
         assertMoney("0", transit);
+    }
+
+    @Test
+    @DisplayName("对称：审核 +60 后反审核 -60，订单行与订单头的已入库数量均回到 0")
+    void testApproveThenCancel_inCountBackToZero() {
+        long orderId = givenOrder(APPROVE, "CGDD-T-S", item(PRODUCT_ID, "100", "0"));
+        long orderItemId = purchaseOrderItemMapper.selectListByOrderId(orderId).get(0).getId();
+        long inId = givenInbound(orderId, orderItemId, "60");
+
+        purchaseInService.updatePurchaseInStatus(inId, APPROVE);
+        assertMoney("60", purchaseOrderItemMapper.selectListByOrderIds(List.of(orderId)).get(0).getInCount());
+        assertMoney("60", purchaseOrderMapper.selectById(orderId).getInCount());
+
+        purchaseInService.updatePurchaseInStatus(inId, PROCESS);
+        assertMoney("0", purchaseOrderItemMapper.selectListByOrderIds(List.of(orderId)).get(0).getInCount());
+        assertMoney("0", purchaseOrderMapper.selectById(orderId).getInCount());
     }
 
     // ==================== 夹具 ====================

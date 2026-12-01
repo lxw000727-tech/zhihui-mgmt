@@ -13,6 +13,7 @@ import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -84,6 +85,29 @@ public interface ErpPurchaseOrderMapper extends BaseMapperX<ErpPurchaseOrderDO> 
 
     default ErpPurchaseOrderDO selectByNo(String no) {
         return selectOne(ErpPurchaseOrderDO::getNo, no);
+    }
+
+    /**
+     * 按增量原子更新采购订单头的已入库数量（L115：替代快照聚合后的整值覆盖，杜绝并发丢更新）
+     *
+     * 直接以数据库行级原子运算写入，不读取旧值；多租户条件由租户插件自动追加
+     *
+     * @param id    采购订单编号
+     * @param delta 入库数量增量：审核为正、反审核为负、无变化为 0（0 时不执行任何 SQL）
+     * @return 影响行数（未变化时为 0）
+     */
+    default int updateInCountDelta(Long id, BigDecimal delta) {
+        if (delta == null || delta.compareTo(BigDecimal.ZERO) == 0) {
+            return 0;
+        }
+        LambdaUpdateWrapper<ErpPurchaseOrderDO> updateWrapper = new LambdaUpdateWrapper<ErpPurchaseOrderDO>()
+                .eq(ErpPurchaseOrderDO::getId, id);
+        if (delta.compareTo(BigDecimal.ZERO) > 0) {
+            updateWrapper.setSql("in_count = IFNULL(in_count, 0) + " + delta.toPlainString());
+        } else {
+            updateWrapper.setSql("in_count = IFNULL(in_count, 0) - " + delta.abs().toPlainString());
+        }
+        return update(null, updateWrapper);
     }
 
     /**

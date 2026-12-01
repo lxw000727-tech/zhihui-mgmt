@@ -31,6 +31,7 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -95,8 +96,8 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         purchaseInItems.forEach(o -> o.setInId(purchaseIn.getId()));
         purchaseInItemMapper.insertBatch(purchaseInItems);
 
-        // 3. 更新采购订单的入库数量
-        updatePurchaseOrderInCount(createReqVO.getOrderId());
+        // 3. 校验采购订单的入库数量未超订购量（新建为未审核单，不改变已入库数量，无需回写）
+        validatePurchaseInCount(createReqVO.getOrderId());
         return purchaseIn.getId();
     }
 
@@ -123,11 +124,11 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         // 2.2 更新入库项
         updatePurchaseInItemList(updateReqVO.getId(), purchaseInItems);
 
-        // 3.1 更新采购订单的入库数量
-        updatePurchaseOrderInCount(updateObj.getOrderId());
-        // 3.2 注意：如果采购订单编号变更了，需要更新“老”采购订单的入库数量
+        // 3.1 校验采购订单的入库数量未超订购量（仅未审核单可编辑，不改变已入库数量，无需回写）
+        validatePurchaseInCount(updateObj.getOrderId());
+        // 3.2 注意：如果采购订单编号变更了，需要校验“老”采购订单的入库数量
         if (ObjectUtil.notEqual(purchaseIn.getOrderId(), updateObj.getOrderId())) {
-            updatePurchaseOrderInCount(purchaseIn.getOrderId());
+            validatePurchaseInCount(purchaseIn.getOrderId());
         }
     }
 
@@ -145,17 +146,18 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         purchaseIn.setTotalPrice(purchaseIn.getTotalPrice().subtract(purchaseIn.getDiscountPrice()).add(otherPrice));
     }
 
-    private void updatePurchaseOrderInCount(Long orderId) {
-        // 1.1 查询已审核入库单，计算入库进度
-        List<ErpPurchaseInDO> approvedIns = purchaseInMapper.selectListByOrderIdAndStatus(
-                orderId, ErpAuditStatus.APPROVE.getStatus());
-        Map<Long, BigDecimal> inCountMap = purchaseInItemMapper.selectOrderItemCountSumMapByInIds(
-                convertList(approvedIns, ErpPurchaseInDO::getId));
-        // 1.2 查询全部入库单，计算占用数量
+    /**
+     * 校验采购订单下「全部入库单」（含未审核）的累计入库数量未超过订单行订购量
+     *
+     * L115 起不再在此处按快照聚合回写 in_count：未审核入库单的增删改不改变已审核集合，已入库数量不变；
+     * 回写改由 {@link #updatePurchaseInStatus(Long, Integer)} 的状态流转以增量方式完成
+     */
+    private void validatePurchaseInCount(Long orderId) {
+        // 1.1 查询全部入库单，计算占用数量
         List<ErpPurchaseInDO> allIns = purchaseInMapper.selectListByOrderId(orderId);
         Map<Long, BigDecimal> allCountMap = purchaseInItemMapper.selectOrderItemCountSumMapByInIds(
                 convertList(allIns, ErpPurchaseInDO::getId));
-        // 1.3 校验全部入库数量未超过采购订单项数量
+        // 1.2 校验全部入库数量未超过采购订单项数量
         List<ErpPurchaseOrderItemDO> orderItems = purchaseOrderService.getPurchaseOrderItemListByOrderId(orderId);
         for (ErpPurchaseOrderItemDO item : orderItems) {
             BigDecimal allCount = allCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
@@ -164,9 +166,24 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
                         productService.getProduct(item.getProductId()).getName(), item.getCount());
             }
         }
+    }
 
-        // 2. 更新采购订单的入库数量
-        purchaseOrderService.updatePurchaseOrderInCount(orderId, inCountMap);
+    /**
+     * 按本次入库单的明细，计算对采购订单各行的已入库数量增量（按订单行编号聚合，无订单行关联的明细跳过）
+     *
+     * @param purchaseInItems 入库单明细
+     * @param approve         true 审核（正增量）；false 反审核（负增量）
+     */
+    private Map<Long, BigDecimal> calculateInCountDelta(List<ErpPurchaseInItemDO> purchaseInItems, boolean approve) {
+        Map<Long, BigDecimal> deltaMap = new HashMap<>();
+        for (ErpPurchaseInItemDO item : purchaseInItems) {
+            if (item.getOrderItemId() == null || item.getCount() == null) {
+                continue;
+            }
+            BigDecimal delta = approve ? item.getCount() : item.getCount().negate();
+            deltaMap.merge(item.getOrderItemId(), delta, BigDecimal::add);
+        }
+        return deltaMap;
     }
 
     @Override
@@ -203,8 +220,11 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
                     bizType, purchaseInItem.getInId(), purchaseInItem.getId(), purchaseIn.getNo()));
         });
 
-        // 4. 更新采购订单的入库数量
-        updatePurchaseOrderInCount(purchaseIn.getOrderId());
+        // 4. 更新采购订单的入库数量：校验 + 原子增量（审核 +count / 反审核 -count）
+        //    仅在上面第 2 步入库单状态条件更新成功（影响行数 = 1）后到达，保证本次流转只累加一次
+        validatePurchaseInCount(purchaseIn.getOrderId());
+        purchaseOrderService.updatePurchaseOrderInCount(purchaseIn.getOrderId(),
+                calculateInCountDelta(purchaseInItems, approve));
     }
 
     @Override
@@ -284,8 +304,8 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
             // 2.2 删除订单项
             purchaseInItemMapper.deleteByInId(purchaseIn.getId());
 
-            // 2.3 更新采购订单的入库数量
-            updatePurchaseOrderInCount(purchaseIn.getOrderId());
+            // 2.3 校验采购订单的入库数量未超订购量（仅未审核单可删除，不改变已入库数量，无需回写）
+            validatePurchaseInCount(purchaseIn.getOrderId());
         });
 
     }

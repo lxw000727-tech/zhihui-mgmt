@@ -197,23 +197,16 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     }
 
     @Override
-    public void updatePurchaseOrderInCount(Long id, Map<Long, BigDecimal> inCountMap) {
-        List<ErpPurchaseOrderItemDO> orderItems = purchaseOrderItemMapper.selectListByOrderId(id);
-        // 1. 更新每个采购订单项
-        orderItems.forEach(item -> {
-            BigDecimal inCount = inCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
-            if (item.getInCount().equals(inCount)) {
-                return;
-            }
-            if (inCount.compareTo(item.getCount()) > 0) {
-                throw exception(PURCHASE_ORDER_ITEM_IN_FAIL_PRODUCT_EXCEED,
-                        productService.getProduct(item.getProductId()).getName(), item.getCount());
-            }
-            purchaseOrderItemMapper.updateById(new ErpPurchaseOrderItemDO().setId(item.getId()).setInCount(inCount));
-        });
-        // 2. 更新采购订单
-        BigDecimal totalInCount = getSumValue(inCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
-        purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(id).setInCount(totalInCount));
+    public void updatePurchaseOrderInCount(Long id, Map<Long, BigDecimal> inCountDeltaMap) {
+        if (CollUtil.isEmpty(inCountDeltaMap)) {
+            return;
+        }
+        // 1. 逐行原子累加：in_count = in_count + delta，不读取旧值，并发审核互不覆盖
+        inCountDeltaMap.forEach((orderItemId, delta) ->
+                purchaseOrderItemMapper.updateInCountDelta(orderItemId, delta));
+        // 2. 订单头同步累加同一增量合计
+        BigDecimal totalDelta = getSumValue(inCountDeltaMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
+        purchaseOrderMapper.updateInCountDelta(id, totalDelta);
     }
 
     @Override
