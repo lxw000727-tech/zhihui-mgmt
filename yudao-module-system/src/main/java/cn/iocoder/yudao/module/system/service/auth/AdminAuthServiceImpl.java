@@ -103,8 +103,8 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             createLoginLog(null, username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
-        // 拓普定制：密码连续错误 3 次锁定，仅总经理/IT 主管可解锁
-        if (accountUnlockService.isLocked(username)) {
+        // 拓普定制：密码连续错误达阈值锁定（L127：计数键为租户+用户，仅密码失败计入，滚动窗口）
+        if (accountUnlockService.isLocked(user.getTenantId(), username, user.getId())) {
             createLoginLog(user.getId(), username, logTypeEnum, LoginResultEnum.USER_DISABLED);
             throw exception(AUTH_LOGIN_LOCKED);
         }
@@ -122,7 +122,9 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         cn.iocoder.yudao.framework.security.core.LoginUser loginUser = cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
         String operator = loginUser != null && userService.getUser(loginUser.getId()) != null
                 ? userService.getUser(loginUser.getId()).getUsername() : "unknown";
-        return accountUnlockService.unlock(username, operator);
+        // L127：锁定计数按租户隔离，解锁需带上该租户下该用户名的用户编号做精确匹配
+        AdminUserDO targetUser = userService.getUserByUsername(username);
+        return accountUnlockService.unlock(username, targetUser != null ? targetUser.getId() : null, operator);
     }
 
     @Override

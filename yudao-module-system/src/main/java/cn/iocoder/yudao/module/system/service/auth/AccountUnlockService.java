@@ -1,7 +1,10 @@
 package cn.iocoder.yudao.module.system.service.auth;
 
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.module.system.enums.logger.LoginResultEnum;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -10,49 +13,116 @@ import java.time.LocalDateTime;
 /**
  * 拓普定制：账号登录锁定服务
  *
- * 规则：同一账号（后台管理员）自上次登录成功或上次解锁后，密码连续错误达 3 次，
- * 登录即被锁定；仅总经理（gm）或 IT 主管（it_admin）可在用户管理中解锁。
- * 失败记录直接复用 system_login_log（后台审计天然留存），本服务只管理"解锁标记"。
+ * 规则（L127 修定稿）：
+ * 1. 计数键为 (tenant_id, username)，跨租户同名账号互不影响
+ * 2. 仅「密码错误」计入账号锁：result = 10 且 user_id 命中该租户下该用户名的用户；
+ *    用户不存在（user_id 为空）、验证码失败（31）、撞锁记录（20）一律不计入
+ * 3. 滚动窗口：仅统计最近 window-minutes 分钟内的密码失败，窗口外自动失效；
+ *    同时保留基线重置语义——上次成功登录或上次解锁之后的失败才计入（取两者与窗口起点的较晚者）
+ * 4. unlock 按调用方租户上下文写入 tenant_id，不再硬编码
+ *
+ * 计数直接复用 system_login_log（后台审计天然留存），本服务只管理"解锁标记"。
+ * 注意：走 JdbcTemplate 原生 SQL，不经 MyBatis-Plus 租户插件，因此租户条件必须显式写入 SQL。
  */
 @Service
 @Slf4j
 public class AccountUnlockService {
 
-    /** 连续失败锁定阈值 */
-    public static final int MAX_FAIL_COUNT = 3;
+    /** 连续失败锁定阈值，默认 3 次 */
+    private static final int DEFAULT_MAX_FAIL_COUNT = 3;
+
+    /** 滚动窗口（分钟），默认 30 分钟 */
+    private static final int DEFAULT_WINDOW_MINUTES = 30;
+
+    /** 后台管理员用户类型（UserTypeEnum.ADMIN） */
+    private static final int USER_TYPE_ADMIN = 2;
+
+    @Value("${yudao.login-lock.max-fail-count:" + DEFAULT_MAX_FAIL_COUNT + "}")
+    private int maxFailCount = DEFAULT_MAX_FAIL_COUNT;
+
+    @Value("${yudao.login-lock.window-minutes:" + DEFAULT_WINDOW_MINUTES + "}")
+    private int windowMinutes = DEFAULT_WINDOW_MINUTES;
 
     @Resource
     private JdbcTemplate jdbcTemplate;
 
     /**
      * 判断账号是否处于锁定状态
+     *
+     * @param tenantId 租户编号（计数键的一部分），为 null 时按「无租户」精确匹配，避免与任意租户串号
+     * @param username 用户名
+     * @param userId   该租户下该用户名的用户编号；仅作精确性校验，为 null 时按用户名匹配（兼容无用户编号的调用场景）
      */
-    public boolean isLocked(String username) {
-        Integer locked = jdbcTemplate.queryForObject(
-                "SELECT IF(COUNT(*) >= ?, 1, 0) FROM system_login_log l " +
-                "WHERE l.username = ? AND l.user_type = 2 AND l.result <> 0 " +
-                "  AND l.create_time > COALESCE((SELECT MAX(x.t) FROM (" +
-                "     SELECT MAX(create_time) AS t FROM system_login_log WHERE username = ? AND user_type = 2 AND result = 0 " +
-                "     UNION ALL " +
-                "     SELECT MAX(unlock_time) FROM system_account_unlock WHERE username = ? AND deleted = 0" +
-                "   ) x), '1970-01-01 00:00:00')",
-                Integer.class, MAX_FAIL_COUNT, username, username, username);
-        return locked != null && locked == 1;
+    public boolean isLocked(Long tenantId, String username, Long userId) {
+        LocalDateTime windowStart = LocalDateTime.now().minusMinutes(windowMinutes);
+        // 基线：上次成功登录 / 上次解锁 与 窗口起点 取较晚者；无基线时用窗口起点
+        LocalDateTime baseline = jdbcTemplate.queryForObject(
+                "SELECT COALESCE(MAX(x.t), ?) FROM (" +
+                "  SELECT MAX(create_time) AS t FROM system_login_log" +
+                "   WHERE tenant_id = ? AND username = ? AND user_type = ? AND result = ?" +
+                "  UNION ALL" +
+                "  SELECT MAX(unlock_time) FROM system_account_unlock" +
+                "   WHERE tenant_id = ? AND username = ? AND deleted = 0" +
+                " ) x",
+                LocalDateTime.class,
+                windowStart, tenantId, username, USER_TYPE_ADMIN, LoginResultEnum.SUCCESS.getResult(),
+                tenantId, username);
+        if (baseline == null || baseline.isBefore(windowStart)) {
+            baseline = windowStart;
+        }
+        // 仅密码失败计入：result = 密码错误，且带 user_id（用户存在）；撞锁(20)、验证码(31)、无用户(空 user_id) 均不计
+        Integer failCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM system_login_log" +
+                " WHERE tenant_id = ? AND username = ? AND user_type = ? AND result = ?" +
+                "   AND user_id IS NOT NULL AND user_id > 0" +
+                "   AND (? IS NULL OR user_id = ?)" +
+                "   AND create_time > ?",
+                Integer.class,
+                tenantId, username, USER_TYPE_ADMIN, LoginResultEnum.BAD_CREDENTIALS.getResult(),
+                userId, userId, baseline);
+        return failCount != null && failCount >= maxFailCount;
     }
 
     /**
-     * 解锁账号：写入解锁标记（审计留痕）
+     * 判断账号是否处于锁定状态（按当前租户上下文）
+     */
+    public boolean isLocked(String username, Long userId) {
+        return isLocked(resolveTenantId(), username, userId);
+    }
+
+    /**
+     * 解锁账号：写入解锁标记（审计留痕），租户取调用方租户上下文
      *
      * @return 是否写入了解锁记录（本就未锁定时返回 false）
      */
-    public boolean unlock(String username, String operator) {
-        if (!isLocked(username)) {
+    public boolean unlock(String username, Long userId, String operator) {
+        Long tenantId = resolveTenantId();
+        if (!isLocked(tenantId, username, userId)) {
             return false;
         }
         jdbcTemplate.update(
                 "INSERT INTO system_account_unlock(username, unlock_by, unlock_time, creator, updater, deleted, tenant_id) " +
-                "VALUES (?, ?, NOW(), ?, ?, 0, 1)", username, operator, operator, operator);
-        log.info("[unlock][账号({}) 已由({})解锁]", username, operator);
+                "VALUES (?, ?, NOW(), ?, ?, 0, ?)", username, operator, operator, operator, tenantId);
+        log.info("[unlock][账号({}) 已由({})解锁，租户({})]", username, operator, tenantId);
         return true;
     }
+
+    /**
+     * 取当前租户：租户上下文为空时回退为 1（与既有单租户调用场景兼容）
+     */
+    private Long resolveTenantId() {
+        Long tenantId = TenantContextHolder.getTenantId();
+        return tenantId != null ? tenantId : 1L;
+    }
+
+    /** 供单测断言配置项生效 */
+    int getMaxFailCount() {
+        return maxFailCount;
+    }
+
+    /** 供单测断言配置项生效 */
+    int getWindowMinutes() {
+        return windowMinutes;
+    }
+
 }
