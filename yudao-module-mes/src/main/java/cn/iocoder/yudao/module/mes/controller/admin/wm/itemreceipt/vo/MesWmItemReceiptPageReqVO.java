@@ -27,7 +27,7 @@ public class MesWmItemReceiptPageReqVO extends PageParam {
     @Schema(description = "采购订单号，模糊匹配（高级检索独立参数）", example = "CGDD20261130000003")
     private String purchaseOrderCode;
 
-    @Schema(description = "单据状态，与页面状态列字典 mes_wm_item_receipt_status 的取值一致（0 草稿/1 待上架/2 待执行入库/3 已完成/4 已取消）",
+    @Schema(description = "单据状态，与页面状态列字典 mes_wm_item_receipt_status 的取值一致（0 草稿/2 待上架/3 待执行入库/4 已完成/5 已取消）",
             example = "3")
     private Integer status;
 
