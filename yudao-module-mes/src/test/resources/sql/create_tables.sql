@@ -715,6 +715,7 @@ CREATE TABLE IF NOT EXISTS "mes_wm_material_stock" (
     "area_id" bigint DEFAULT NULL,
     "vendor_id" bigint DEFAULT NULL,
     "quantity" decimal(14,2) DEFAULT NULL,
+    "reserved_quantity" decimal(18,4) NOT NULL DEFAULT 0,
     "receipt_time" timestamp DEFAULT NULL,
     "frozen" bit DEFAULT FALSE,
     "creator" varchar(64) DEFAULT '',
