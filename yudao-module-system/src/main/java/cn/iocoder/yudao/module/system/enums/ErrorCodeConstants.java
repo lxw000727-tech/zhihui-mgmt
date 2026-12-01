@@ -17,6 +17,7 @@ public interface ErrorCodeConstants {
     ErrorCode AUTH_LOGIN_NO_PERMISSION = new ErrorCode(1_002_000_006, "登录失败，该账号无登录权限");
     ErrorCode AUTH_LOGIN_LOCKED = new ErrorCode(1_002_000_009, "登录失败，密码连续错误 3 次，账号已锁定，请联系总经理或 IT 主管解锁");
     ErrorCode MAIL_SEND_SCOPE_NO_PERMISSION = new ErrorCode(1_002_000_010, "邮件发送失败：{}");
+    ErrorCode AUTH_LOGIN_CAPTCHA_REQUIRED = new ErrorCode(1_002_000_011, "登录需要验证码：请完成滑块验证后重试");
     ErrorCode AUTH_MOBILE_NOT_EXISTS = new ErrorCode(1_002_000_007, "手机号不存在");
     ErrorCode AUTH_REGISTER_CAPTCHA_CODE_ERROR = new ErrorCode(1_002_000_008, "验证码不正确，原因：{}");
 

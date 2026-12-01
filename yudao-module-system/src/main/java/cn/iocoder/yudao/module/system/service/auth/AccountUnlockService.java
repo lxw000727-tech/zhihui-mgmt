@@ -34,6 +34,12 @@ public class AccountUnlockService {
     /** 滚动窗口（分钟），默认 30 分钟 */
     private static final int DEFAULT_WINDOW_MINUTES = 30;
 
+    /** 风险触发验证码的密码失败阈值，默认 1 次 */
+    private static final int DEFAULT_CAPTCHA_FAIL_THRESHOLD = 1;
+
+    /** 风险触发验证码的统计窗口（分钟），默认 30 分钟 */
+    private static final int DEFAULT_CAPTCHA_WINDOW_MINUTES = 30;
+
     /** 后台管理员用户类型（UserTypeEnum.ADMIN） */
     private static final int USER_TYPE_ADMIN = 2;
 
@@ -42,6 +48,12 @@ public class AccountUnlockService {
 
     @Value("${yudao.login-lock.window-minutes:" + DEFAULT_WINDOW_MINUTES + "}")
     private int windowMinutes = DEFAULT_WINDOW_MINUTES;
+
+    @Value("${yudao.login-captcha.fail-threshold:" + DEFAULT_CAPTCHA_FAIL_THRESHOLD + "}")
+    private int captchaFailThreshold = DEFAULT_CAPTCHA_FAIL_THRESHOLD;
+
+    @Value("${yudao.login-captcha.window-minutes:" + DEFAULT_CAPTCHA_WINDOW_MINUTES + "}")
+    private int captchaWindowMinutes = DEFAULT_CAPTCHA_WINDOW_MINUTES;
 
     @Resource
     private JdbcTemplate jdbcTemplate;
@@ -54,7 +66,25 @@ public class AccountUnlockService {
      * @param userId   该租户下该用户名的用户编号；仅作精确性校验，为 null 时按用户名匹配（兼容无用户编号的调用场景）
      */
     public boolean isLocked(Long tenantId, String username, Long userId) {
-        LocalDateTime windowStart = LocalDateTime.now().minusMinutes(windowMinutes);
+        return countPasswordFailures(tenantId, username, userId, windowMinutes) >= maxFailCount;
+    }
+
+    /**
+     * 风险触发式验证码：同一 (tenant_id, username) 在滚动窗口内密码失败达到阈值后，后续登录必须携带验证码。
+     *
+     * 计数口径与 L127 锁定完全一致（仅密码失败 result=10 且 user_id 命中；成功登录/解锁作为基线自动清除触发状态）。
+     * 是否需要验证码只由本方法按登录日志现算，请求参数中的任何自报标志一律不采信。
+     */
+    public boolean isCaptchaRequired(Long tenantId, String username, Long userId) {
+        return countPasswordFailures(tenantId, username, userId, captchaWindowMinutes) >= captchaFailThreshold;
+    }
+
+    /**
+     * 统计基线之后的密码失败次数。
+     * 基线 = max(上次成功登录, 上次解锁, 窗口起点)；因此成功登录后计数自动清零。
+     */
+    private int countPasswordFailures(Long tenantId, String username, Long userId, int window) {
+        LocalDateTime windowStart = LocalDateTime.now().minusMinutes(window);
         // 基线：上次成功登录 / 上次解锁 与 窗口起点 取较晚者；无基线时用窗口起点
         LocalDateTime baseline = jdbcTemplate.queryForObject(
                 "SELECT COALESCE(MAX(x.t), ?) FROM (" +
@@ -80,7 +110,7 @@ public class AccountUnlockService {
                 Integer.class,
                 tenantId, username, USER_TYPE_ADMIN, LoginResultEnum.BAD_CREDENTIALS.getResult(),
                 userId, userId, baseline);
-        return failCount != null && failCount >= maxFailCount;
+        return failCount != null ? failCount : 0;
     }
 
     /**
@@ -123,6 +153,16 @@ public class AccountUnlockService {
     /** 供单测断言配置项生效 */
     int getWindowMinutes() {
         return windowMinutes;
+    }
+
+    /** 供单测断言配置项生效 */
+    int getCaptchaFailThreshold() {
+        return captchaFailThreshold;
+    }
+
+    /** 供单测断言配置项生效 */
+    int getCaptchaWindowMinutes() {
+        return captchaWindowMinutes;
     }
 
 }

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.system.service.auth;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
@@ -130,8 +131,21 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     @Override
     @DataPermission(enable = false)
     public AuthLoginRespVO login(AuthLoginReqVO reqVO) {
-        // 校验验证码
-        validateCaptcha(reqVO);
+        // 先取用户，用于「锁定优先于验证码」的判定；用户不存在时按原逻辑走账密校验
+        AdminUserDO loginUser = userService.getUserByUsername(reqVO.getUsername());
+        // 账号锁定（L127）优先于风险验证码：锁定期间直接按锁定失败处理，不要求滑块
+        if (loginUser != null && accountUnlockService.isLocked(loginUser.getTenantId(), reqVO.getUsername(), loginUser.getId())) {
+            createLoginLog(loginUser.getId(), reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME,
+                    LoginResultEnum.USER_DISABLED);
+            throw exception(AUTH_LOGIN_LOCKED);
+        }
+        // 风险触发式验证码：是否触发只由后端按登录日志现算，请求参数中的任何自报标志一律不采信
+        if (loginUser != null && accountUnlockService.isCaptchaRequired(loginUser.getTenantId(), reqVO.getUsername(), loginUser.getId())) {
+            validateRiskCaptcha(reqVO);
+        } else {
+            // 校验验证码（原有口径：全局开关控制）
+            validateCaptcha(reqVO);
+        }
 
         // 使用账号密码，进行登录
         AdminUserDO user = authenticate(reqVO.getUsername(), reqVO.getPassword());
@@ -236,6 +250,27 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         CaptchaVO captchaVO = new CaptchaVO();
         captchaVO.setCaptchaVerification(reqVO.getCaptchaVerification());
         return captchaService.verification(captchaVO);
+    }
+
+    /**
+     * 风险触发式验证码校验。
+     *
+     * 与普通验证码不同：该层由「近期密码失败」触发，独立于 yudao.captcha.enable 开关（本地关闭验证码时也必须校验），
+     * 并复用既有 aj-captcha 校验链。未携带或未通过统一返回专用业务码 AUTH_LOGIN_CAPTCHA_REQUIRED。
+     */
+    @VisibleForTesting
+    void validateRiskCaptcha(AuthLoginReqVO reqVO) {
+        if (StrUtil.isBlank(reqVO.getCaptchaVerification())) {
+            createLoginLog(null, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME, LoginResultEnum.CAPTCHA_CODE_ERROR);
+            throw exception(AUTH_LOGIN_CAPTCHA_REQUIRED);
+        }
+        CaptchaVO captchaVO = new CaptchaVO();
+        captchaVO.setCaptchaVerification(reqVO.getCaptchaVerification());
+        ResponseModel response = captchaService.verification(captchaVO);
+        if (!response.isSuccess()) {
+            createLoginLog(null, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME, LoginResultEnum.CAPTCHA_CODE_ERROR);
+            throw exception(AUTH_LOGIN_CAPTCHA_REQUIRED);
+        }
     }
 
     private AuthLoginRespVO createTokenAfterLoginSuccess(AdminUserDO user, String username, LoginLogTypeEnum logType) {
