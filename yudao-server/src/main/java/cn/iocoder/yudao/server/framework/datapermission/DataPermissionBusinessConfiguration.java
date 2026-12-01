@@ -14,6 +14,11 @@ import org.springframework.context.annotation.Configuration;
  * 框架兜底拼 EqualsTo(null, null) 变成 AND NULL = NULL 恒假，导致所有 SELF 角色在这批表上列表恒空
  * （连本人创建的单据都看不见）。现为同一批表补 user 列映射 creator，SELF 落为 creator = 当前用户 id；
  * DEPT / ALL 行为不变。
+ *
+ * 关于 erp_sale_return：该表无 dept_id 列（仅 creator），若只注册 user 列，
+ * DEPT 范围（部门非空 + 不看自己）用户两个条件皆为空，会被 fail-fast 判为配置不自洽而报错；
+ * 而给它加 dept_id 属表结构变更、超出本批范围。故本项维持其未注册状态（对所有人可见），
+ * 退货单的权限收紧留待补齐 dept_id 后单独立项。
  */
 @Configuration(proxyBeanMethods = false)
 public class DataPermissionBusinessConfiguration {
@@ -32,16 +37,6 @@ public class DataPermissionBusinessConfiguration {
             "erp_purchase_order", "erp_purchase_in", "erp_sale_order", "erp_sale_out"
     };
 
-    /**
-     * 仅有 user 列、无 dept 列的表（L128 补注册）
-     *
-     * erp_sale_return 表结构里没有 dept_id（见 sql/mysql/ruoyi-vue-pro.sql），此前完全未注册，
-     * 导致退货单对所有人可见（覆盖不一致）。现按 creator 归属收紧：SELF 角色仅见本人创建的退货单。
-     */
-    private static final String[] USER_ONLY_TABLES = {
-            "erp_sale_return"
-    };
-
     /** creator 列存放创建人用户编号（字符串），与 DeptDataPermissionRule.buildUserExpression 的等价比较一致 */
     private static final String USER_COLUMN_NAME = "creator";
 
@@ -51,9 +46,6 @@ public class DataPermissionBusinessConfiguration {
             for (String table : BUSINESS_TABLES) {
                 rule.addDeptColumn(table, "dept_id");
                 // L128：同一批表补 user 列，SELF 范围才能落为 creator = 当前用户
-                rule.addUserColumn(table, USER_COLUMN_NAME);
-            }
-            for (String table : USER_ONLY_TABLES) {
                 rule.addUserColumn(table, USER_COLUMN_NAME);
             }
         };
