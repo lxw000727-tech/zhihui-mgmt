@@ -67,7 +67,7 @@ AI 菜单（`system_menu`）：
 ### 0.6 既有可复用能力（“小普智询”）
 
 - `AiBizDataQueryService`：按部门矩阵（`DEPT_MATRIX`，`AiBizDataQueryService.java:64-86`）拦截/放行 STOCK、WORK_ORDER、QC、PURCHASE、SALE 五个只读域；SALE 域已可查销售订单。
-- `AiSensitiveGuard`：对金额汇总、员工薪酬、价格与成本等 9 类敏感口径做部门/角色白名单校验（`AiSensitiveGuard.java:47-95`）。
+- `AiSensitiveGuard`：对资金与总账、利润与毛利、金额汇总、员工薪酬、员工个人隐私、价格与成本、考勤明细共 **7 类**敏感口径做部门/角色白名单校验（`AiSensitiveGuard.java:47-95`；类注释中的“9 类”为历史口径，以代码 `CATEGORIES` 实有 7 类为准）。
 - `ai_query_audit`：记录提问人、部门、域、审计类型、问题原文（`AiBizDataQueryService.java:344`）。
 - 结论：方案二应**复用**该矩阵 + 守卫 + 审计，而不是另起一套问答。
 
