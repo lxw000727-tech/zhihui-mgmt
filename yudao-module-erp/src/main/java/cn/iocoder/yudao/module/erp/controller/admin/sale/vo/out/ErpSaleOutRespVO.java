@@ -27,6 +27,10 @@ public class ErpSaleOutRespVO {
     @ExcelProperty("出库状态")
     private Integer status;
 
+    @Schema(description = "签收状态", example = "1")
+    @ExcelProperty("签收状态")
+    private Integer signStatus;
+
     @Schema(description = "客户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1724")
     private Long customerId;
     @Schema(description = "客户名称", example = "芋道")
