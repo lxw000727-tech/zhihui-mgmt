@@ -53,6 +53,9 @@ public class ErpSaleOrderSaveReqVO {
         @Schema(description = "订单项编号", example = "11756")
         private Long id;
 
+        @Schema(description = "原始订单行编号（C2 转换时回填）", example = "11756")
+        private Long sourceItemId;
+
         @Schema(description = "产品编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "3113")
         @NotNull(message = "产品编号不能为空")
         private Long productId;

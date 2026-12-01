@@ -112,6 +112,9 @@ public class ErpSaleOrderRespVO {
         @Schema(description = "订单项编号", example = "11756")
         private Long id;
 
+        @Schema(description = "原始订单行编号（C2 追溯）", example = "11756")
+        private Long sourceItemId;
+
         @Schema(description = "产品编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "3113")
         private Long productId;
 

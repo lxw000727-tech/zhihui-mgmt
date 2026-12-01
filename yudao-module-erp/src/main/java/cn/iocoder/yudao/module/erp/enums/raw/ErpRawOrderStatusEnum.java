@@ -1,0 +1,24 @@
+package cn.iocoder.yudao.module.erp.enums.raw;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * ERP 原始订单状态枚举
+ *
+ * @author 拓普定制
+ */
+@Getter
+@AllArgsConstructor
+public enum ErpRawOrderStatusEnum {
+
+    PENDING(0, "未转"),
+    PARTIAL(1, "部分转"),
+    CONVERTED(2, "全转"),
+    CLOSED(3, "关闭"),
+    VOIDED(4, "作废");
+
+    private final Integer status;
+    private final String name;
+
+}

@@ -259,4 +259,24 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode INVOICE_RED_REFUND_NOT_SUCCESS = new ErrorCode(1_030_604_009, "退款单({})未处于退款成功状态，不允许红冲");
     ErrorCode INVOICE_RED_OVER_ORIGINAL = new ErrorCode(1_030_604_010, "红冲金额({})超过原票可红冲余额({})");
     ErrorCode INVOICE_STATUS_INVALID = new ErrorCode(1_030_604_011, "发票({})当前状态不允许该操作");
+
+    // ========== 原始订单（C2）1-030-605-000 ==========
+    ErrorCode RAW_ORDER_NOT_EXISTS = new ErrorCode(1_030_605_000, "原始订单不存在");
+    ErrorCode RAW_ORDER_ITEM_NOT_EXISTS = new ErrorCode(1_030_605_001, "原始订单行({})不存在");
+    ErrorCode RAW_ORDER_STATUS_NOT_ALLOW = new ErrorCode(1_030_605_002, "原始订单({})当前状态不允许该操作");
+    ErrorCode RAW_ORDER_QUANTITY_POSITIVE = new ErrorCode(1_030_605_003, "原始订单行({})数量必须大于 0");
+    ErrorCode RAW_ORDER_OVER_CONVERT = new ErrorCode(1_030_605_004, "原始订单行({})转换数量超过剩余可转量（原始 {}，已转 {}，本次 {}）");
+    ErrorCode RAW_ORDER_PRICE_REQUIRED = new ErrorCode(1_030_605_005, "原始订单行({})缺少成交价：必须填写大于 0 的成交单价（客户参考价不作默认）");
+    ErrorCode RAW_ORDER_CUSTOMER_ITEM_UNMATCHED = new ErrorCode(1_030_605_006, "客户料号({})未匹配内部物料，请先建立客户物料对照后重试");
+    ErrorCode RAW_ORDER_IDEMPOTENCY_REQUIRED = new ErrorCode(1_030_605_007, "转换请求必须携带幂等键");
+    ErrorCode RAW_ORDER_CONVERTED_ITEM_READONLY = new ErrorCode(1_030_605_008, "原始订单行({})已发生转换，不允许直接修改");
+    ErrorCode RAW_ORDER_VOID_CONVERTED = new ErrorCode(1_030_605_009, "原始订单已发生有效转换，不能作废（可关闭剩余量）");
+    ErrorCode RAW_ORDER_VOID_REASON_REQUIRED = new ErrorCode(1_030_605_010, "作废原始订单必须填写原因");
+    ErrorCode RAW_ORDER_DOCTYPE_INVALID = new ErrorCode(1_030_605_011, "单据类型不合法：{}");
+    ErrorCode RAW_ORDER_VERSION_MISMATCH = new ErrorCode(1_030_605_012, "原始订单版本已变化（期望 {}，当前 {}），请刷新后重试");
+    ErrorCode RAW_ORDER_ITEM_ORDER_MISMATCH = new ErrorCode(1_030_605_013, "原始订单行({})不属于原始主单({})");
+    ErrorCode RAW_ORDER_CONVERT_DUPLICATE = new ErrorCode(1_030_605_014, "幂等键({})重复提交，已返回首次转换结果");
+    ErrorCode CUSTOMER_ITEM_MAP_NOT_EXISTS = new ErrorCode(1_030_605_015, "客户物料对照不存在");
+    ErrorCode CUSTOMER_ITEM_MAP_DUPLICATE = new ErrorCode(1_030_605_016, "客户料号({})在该生效日期已存在对照");
+    ErrorCode RAW_ORDER_FILE_IMMUTABLE = new ErrorCode(1_030_605_017, "原始订单附件不可修改：如需更正请重新接收新版本");
 }

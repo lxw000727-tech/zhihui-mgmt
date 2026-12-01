@@ -36,6 +36,12 @@ public class ErpSaleOrderItemDO extends BaseDO {
      */
     private Long orderId;
     /**
+     * 原始订单行编号（C2 追溯；由原始单转换生成时回填，普通建单为空）
+     *
+     * 关联 {@link cn.iocoder.yudao.module.erp.dal.dataobject.raw.ErpRawOrderItemDO#getId()}
+     */
+    private Long sourceItemId;
+    /**
      * 产品编号
      *
      * 关联 {@link ErpProductDO#getId()}
