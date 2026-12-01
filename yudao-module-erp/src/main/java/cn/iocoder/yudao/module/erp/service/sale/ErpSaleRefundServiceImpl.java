@@ -6,6 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.erp.api.mes.ErpSaleReturnReceivedCapProvider;
@@ -27,6 +28,7 @@ import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
 import cn.iocoder.yudao.module.erp.enums.common.ErpBizTypeEnum;
 import cn.iocoder.yudao.module.erp.service.finance.ErpFinanceReceiptService;
 import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
+import cn.iocoder.yudao.module.erp.service.sale.bo.ErpSaleRefundCapSummaryBO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
@@ -37,9 +39,13 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
@@ -407,23 +413,36 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
      *
      * 退货退款（afterSaleType=1）：按 MES 实收合格数量汇总 × 退货单价（多行同产品按顺序占用额度）；
      * 仅退款（afterSaleType=2）：min(退货单总价, 订单已收 − 订单已退)
+     *
+     * 单条入口：按需加载本单所需数据后，套用与批量入口同一份公式
      */
     private BigDecimal calculateCapAmount(ErpSaleReturnDO saleReturn) {
-        Integer afterSaleType = ObjectUtil.defaultIfNull(saleReturn.getAfterSaleType(), 1);
-        if (Integer.valueOf(2).equals(afterSaleType)) {
-            BigDecimal received = calculateOrderReceivedAmount(saleReturn.getOrderId());
-            BigDecimal refunded = calculateOrderRefundedAmount(saleReturn.getOrderId());
+        return calculateCapAmount(saleReturn, buildCapContextSingle(saleReturn));
+    }
+
+    /**
+     * 应退上限公式本体（单条预览 / 建单 / 执行校验与 L119 列表页共用，禁止另写一套）
+     *
+     * @param saleReturn 退货单
+     * @param ctx        已加载的数据上下文（退货行、条码、MES 实收合格数、订单已收/已退）
+     */
+    private BigDecimal calculateCapAmount(ErpSaleReturnDO saleReturn, CapContext ctx) {
+        if (isRefundOnly(saleReturn)) {
+            BigDecimal received = ctx.orderReceivedAmountMap.getOrDefault(
+                    ObjectUtil.defaultIfNull(saleReturn.getOrderId(), -1L), BigDecimal.ZERO);
+            BigDecimal refunded = ctx.orderRefundedAmountMap.getOrDefault(
+                    ObjectUtil.defaultIfNull(saleReturn.getOrderId(), -1L), BigDecimal.ZERO);
             BigDecimal cap = received.subtract(refunded).max(BigDecimal.ZERO);
             return cap.min(saleReturn.getTotalPrice() != null ? saleReturn.getTotalPrice() : BigDecimal.ZERO);
         }
         // 退货退款：MES 实收合格数量为额度基数
-        Map<String, BigDecimal> receivedQuantityMap =
-                receivedCapProvider.getReceivedQualifiedQuantityMap(saleReturn.getNo());
-        List<ErpSaleReturnItemDO> returnItems = saleReturnService.getSaleReturnItemListByReturnId(saleReturn.getId());
+        Map<String, BigDecimal> receivedQuantityMap = ctx.receivedQuantityMapByReturnNo
+                .getOrDefault(saleReturn.getNo(), Collections.emptyMap());
+        List<ErpSaleReturnItemDO> returnItems = ctx.returnItemMap.getOrDefault(saleReturn.getId(), Collections.emptyList());
         Map<String, BigDecimal> remainingQuantityMap = new HashMap<>(receivedQuantityMap);
         BigDecimal capAmount = BigDecimal.ZERO;
         for (ErpSaleReturnItemDO returnItem : returnItems) {
-            String barCode = getProductBarCode(returnItem.getProductId());
+            String barCode = ctx.barCodeMap.getOrDefault(returnItem.getProductId(), "未知产品#" + returnItem.getProductId());
             BigDecimal remainingQuantity = remainingQuantityMap.getOrDefault(barCode, BigDecimal.ZERO);
             // 本行可退数量 = min(行数量, 该产品剩余实收合格额度)
             BigDecimal usableQuantity = returnItem.getCount().min(remainingQuantity).max(BigDecimal.ZERO);
@@ -432,6 +451,152 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
             remainingQuantityMap.put(barCode, remainingQuantity.subtract(usableQuantity));
         }
         return capAmount;
+    }
+
+    // ==================== 拓普定制 L119：列表页 cap 口径（批量，与预览同一公式） ====================
+
+    @Override
+    public Map<Long, ErpSaleRefundCapSummaryBO> getSaleRefundCapSummaryMap(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyMap();
+        }
+        List<ErpSaleReturnDO> saleReturns = saleReturnMapper.selectByIds(ids);
+        if (CollUtil.isEmpty(saleReturns)) {
+            return Collections.emptyMap();
+        }
+        // 1. 按当前页批量加载数据（查询次数与行数无关）；MES 批量调用失败则整体留空，不冒充 0
+        CapContext ctx;
+        Map<Long, BigDecimal> refundSumMap;
+        try {
+            ctx = buildCapContextBatch(saleReturns);
+            refundSumMap = saleRefundMapper.selectRefundPriceSumMapByReturnIds(
+                    CollectionUtils.convertSet(saleReturns, ErpSaleReturnDO::getId));
+        } catch (Exception ex) {
+            log.warn("[getSaleRefundCapSummaryMap][退货单额度批量计算失败，本次列表三字段留空，共 {} 条]", saleReturns.size(), ex);
+            return Collections.emptyMap();
+        }
+        // 2. 逐单套公式；单条异常只影响本单
+        Map<Long, ErpSaleRefundCapSummaryBO> result = new HashMap<>();
+        for (ErpSaleReturnDO saleReturn : saleReturns) {
+            try {
+                BigDecimal capAmount = calculateCapAmount(saleReturn, ctx);
+                BigDecimal refundedPrice = ObjectUtil.defaultIfNull(saleReturn.getRefundPrice(), BigDecimal.ZERO);
+                BigDecimal occupiedAmount = resolveOccupiedAmount(saleReturn,
+                        refundSumMap.getOrDefault(saleReturn.getId(), BigDecimal.ZERO));
+                result.put(saleReturn.getId(), new ErpSaleRefundCapSummaryBO()
+                        .setRefundedPrice(refundedPrice).setCapAmount(capAmount)
+                        .setRemainingAmount(capAmount.subtract(occupiedAmount).max(BigDecimal.ZERO)));
+            } catch (Exception ex) {
+                log.warn("[getSaleRefundCapSummaryMap][退货单({}) 额度计算失败，本单三字段留空]", saleReturn.getId(), ex);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 应退上限计算所需的数据上下文：单条与批量两种加载方式，公式只读这里的 Map
+     */
+    private static final class CapContext {
+
+        /** key 退货单编号，value 退货行 */
+        private final Map<Long, List<ErpSaleReturnItemDO>> returnItemMap;
+        /** key 产品编号，value 产品条码 */
+        private final Map<Long, String> barCodeMap;
+        /** key ERP 退货单号，value (MES 物料编码 → 实收合格数量) */
+        private final Map<String, Map<String, BigDecimal>> receivedQuantityMapByReturnNo;
+        /** key 订单编号，value 订单已收金额 */
+        private final Map<Long, BigDecimal> orderReceivedAmountMap;
+        /** key 订单编号，value 订单已退金额 */
+        private final Map<Long, BigDecimal> orderRefundedAmountMap;
+
+        private CapContext(Map<Long, List<ErpSaleReturnItemDO>> returnItemMap, Map<Long, String> barCodeMap,
+                           Map<String, Map<String, BigDecimal>> receivedQuantityMapByReturnNo,
+                           Map<Long, BigDecimal> orderReceivedAmountMap, Map<Long, BigDecimal> orderRefundedAmountMap) {
+            this.returnItemMap = returnItemMap;
+            this.barCodeMap = barCodeMap;
+            this.receivedQuantityMapByReturnNo = receivedQuantityMapByReturnNo;
+            this.orderReceivedAmountMap = orderReceivedAmountMap;
+            this.orderRefundedAmountMap = orderRefundedAmountMap;
+        }
+
+    }
+
+    /**
+     * 单条加载：只按本单的售后类型加载所需数据，保持原有的单条查询调用不变
+     */
+    private CapContext buildCapContextSingle(ErpSaleReturnDO saleReturn) {
+        Map<Long, List<ErpSaleReturnItemDO>> returnItemMap = new HashMap<>();
+        Map<Long, String> barCodeMap = new HashMap<>();
+        Map<String, Map<String, BigDecimal>> receivedQuantityMapByReturnNo = new HashMap<>();
+        Map<Long, BigDecimal> orderReceivedAmountMap = new HashMap<>();
+        Map<Long, BigDecimal> orderRefundedAmountMap = new HashMap<>();
+        if (isRefundOnly(saleReturn)) {
+            orderReceivedAmountMap.put(saleReturn.getOrderId(), calculateOrderReceivedAmount(saleReturn.getOrderId()));
+            orderRefundedAmountMap.put(saleReturn.getOrderId(), calculateOrderRefundedAmount(saleReturn.getOrderId()));
+        } else {
+            receivedQuantityMapByReturnNo.put(saleReturn.getNo(),
+                    receivedCapProvider.getReceivedQualifiedQuantityMap(saleReturn.getNo()));
+            List<ErpSaleReturnItemDO> returnItems = saleReturnService.getSaleReturnItemListByReturnId(saleReturn.getId());
+            returnItemMap.put(saleReturn.getId(), returnItems);
+            for (ErpSaleReturnItemDO returnItem : returnItems) {
+                barCodeMap.putIfAbsent(returnItem.getProductId(), getProductBarCode(returnItem.getProductId()));
+            }
+        }
+        return new CapContext(returnItemMap, barCodeMap, receivedQuantityMapByReturnNo,
+                orderReceivedAmountMap, orderRefundedAmountMap);
+    }
+
+    /**
+     * 批量加载：退货行 / 条码 / MES 实收 / 订单已收、已退各一次批量查询，禁止逐行查 MES
+     */
+    private CapContext buildCapContextBatch(List<ErpSaleReturnDO> saleReturns) {
+        // 1.1 退货行（当前页）
+        Map<Long, List<ErpSaleReturnItemDO>> returnItemMap = CollectionUtils.convertMultiMap(
+                saleReturnService.getSaleReturnItemListByReturnIds(
+                        CollectionUtils.convertSet(saleReturns, ErpSaleReturnDO::getId)),
+                ErpSaleReturnItemDO::getReturnId);
+        // 1.2 产品条码
+        Set<Long> productIds = new HashSet<>();
+        returnItemMap.values().forEach(items -> items.forEach(item -> productIds.add(item.getProductId())));
+        Map<Long, String> barCodeMap = new HashMap<>();
+        if (CollUtil.isNotEmpty(productIds)) {
+            productService.getProductVOList(productIds).forEach(product -> barCodeMap.put(product.getId(),
+                    product.getBarCode() != null ? product.getBarCode() : "未知产品#" + product.getId()));
+        }
+        // 1.3 MES 实收合格数（仅退货退款类）
+        Map<String, Map<String, BigDecimal>> receivedQuantityMapByReturnNo = new HashMap<>();
+        Set<String> returnNos = new HashSet<>();
+        for (ErpSaleReturnDO saleReturn : saleReturns) {
+            if (!isRefundOnly(saleReturn) && saleReturn.getNo() != null) {
+                returnNos.add(saleReturn.getNo());
+            }
+        }
+        if (CollUtil.isNotEmpty(returnNos)) {
+            receivedQuantityMapByReturnNo.putAll(ObjectUtil.defaultIfNull(
+                    receivedCapProvider.getReceivedQualifiedQuantityMapByReturnNos(returnNos), Collections.emptyMap()));
+        }
+        // 1.4 订单已收 / 已退（仅仅退款类）
+        Map<Long, BigDecimal> orderReceivedAmountMap = new HashMap<>();
+        Map<Long, BigDecimal> orderRefundedAmountMap = new HashMap<>();
+        Set<Long> orderIds = new HashSet<>();
+        for (ErpSaleReturnDO saleReturn : saleReturns) {
+            if (isRefundOnly(saleReturn) && saleReturn.getOrderId() != null) {
+                orderIds.add(saleReturn.getOrderId());
+            }
+        }
+        if (CollUtil.isNotEmpty(orderIds)) {
+            saleOutMapper.selectList(ErpSaleOutDO::getOrderId, orderIds).forEach(out -> orderReceivedAmountMap.merge(
+                    out.getOrderId(), ObjectUtil.defaultIfNull(out.getReceiptPrice(), BigDecimal.ZERO), BigDecimal::add));
+            saleReturnMapper.selectList(ErpSaleReturnDO::getOrderId, orderIds).forEach(ret -> orderRefundedAmountMap.merge(
+                    ret.getOrderId(), ObjectUtil.defaultIfNull(ret.getRefundPrice(), BigDecimal.ZERO), BigDecimal::add));
+        }
+        return new CapContext(returnItemMap, barCodeMap, receivedQuantityMapByReturnNo,
+                orderReceivedAmountMap, orderRefundedAmountMap);
+    }
+
+    /** 售后类型是否为仅退款（afterSaleType 为空按退货退款处理） */
+    private static boolean isRefundOnly(ErpSaleReturnDO saleReturn) {
+        return Integer.valueOf(2).equals(ObjectUtil.defaultIfNull(saleReturn.getAfterSaleType(), 1));
     }
 
     /**
@@ -443,10 +608,19 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
      * @param excludeRefundId 需排除的退款单编号（执行校验排除自身），可为 null
      */
     private BigDecimal calculateOccupiedAmount(ErpSaleReturnDO saleReturn, Long excludeRefundId) {
-        BigDecimal refundedByReceipt = saleReturn.getRefundPrice() != null
-                ? saleReturn.getRefundPrice() : BigDecimal.ZERO;
         BigDecimal refundedByRefundOrder = saleRefundMapper.selectRefundPriceSumByReturnId(
                 saleReturn.getId(), excludeRefundId);
+        return resolveOccupiedAmount(saleReturn, refundedByRefundOrder);
+    }
+
+    /**
+     * 已占用额度公式本体：max(退货单已退款金额, 未取消退款单金额合计)
+     *
+     * @param refundedByRefundOrder 该退货单下未取消退款单金额合计（单查或批量 GROUP BY 均可）
+     */
+    private BigDecimal resolveOccupiedAmount(ErpSaleReturnDO saleReturn, BigDecimal refundedByRefundOrder) {
+        BigDecimal refundedByReceipt = saleReturn.getRefundPrice() != null
+                ? saleReturn.getRefundPrice() : BigDecimal.ZERO;
         return refundedByReceipt.max(ObjectUtil.defaultIfNull(refundedByRefundOrder, BigDecimal.ZERO));
     }
 

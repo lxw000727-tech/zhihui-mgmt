@@ -58,6 +58,17 @@ public class ErpSaleReturnRespVO {
     @Schema(description = "已退款金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal refundPrice;
 
+    // ========== L119：cap 口径字段（供列表页 / 建单选单表格消费，与退款收口预览同一公式） ==========
+
+    @Schema(description = "已退款金额（退货单 refundPrice，含手工收款聚合），单位：元", example = "620.0000")
+    private BigDecimal refundedPrice;
+
+    @Schema(description = "应退上限（与退款单校验同一口径 calculateCapAmount），单位：元", example = "620.00000000")
+    private BigDecimal capAmount;
+
+    @Schema(description = "剩余应退（应退上限 − 已占用额，下限 0），单位：元", example = "0E-8")
+    private BigDecimal remainingAmount;
+
     @Schema(description = "合计产品价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal totalProductPrice;
 

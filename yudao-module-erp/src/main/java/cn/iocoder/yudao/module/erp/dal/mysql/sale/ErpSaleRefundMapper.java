@@ -12,8 +12,11 @@ import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
 /**
  * ERP 售后退款单 Mapper
@@ -79,6 +82,27 @@ public interface ErpSaleRefundMapper extends BaseMapperX<ErpSaleRefundDO> {
         }
         Object sum = result.get(0).get("refund_price_sum");
         return sum != null ? new BigDecimal(sum.toString()) : BigDecimal.ZERO;
+    }
+
+    /**
+     * 批量汇总各退货单下未取消退款单的金额合计（L119 列表页占用额），一次 GROUP BY，查询次数与行数无关
+     *
+     * 口径与 {@link #selectRefundPriceSumByReturnId(Long, Long)} 一致：status != 已取消
+     *
+     * @param returnIds 退货单编号集合（须非空）
+     * @return key 退货单编号，value 未取消退款单金额合计；无退款单的退货单不出现在 Map 中
+     */
+    default Map<Long, BigDecimal> selectRefundPriceSumMapByReturnIds(Collection<Long> returnIds) {
+        if (CollUtil.isEmpty(returnIds)) {
+            return Collections.emptyMap();
+        }
+        List<Map<String, Object>> rows = selectMaps(new QueryWrapper<ErpSaleRefundDO>()
+                .select("return_id", "SUM(refund_price) AS refund_price_sum")
+                .in("return_id", returnIds)
+                .ne("status", ErpSaleRefundDO.STATUS_CANCELED)
+                .groupBy("return_id"));
+        return convertMap(rows, row -> Long.valueOf(row.get("return_id").toString()),
+                row -> new BigDecimal(row.get("refund_price_sum").toString()));
     }
 
 }

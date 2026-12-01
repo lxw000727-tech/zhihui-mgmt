@@ -6,7 +6,11 @@ import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.refund.ErpSaleRefund
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundConfirmReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRefundFinishPreviewRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleRefundDO;
+import cn.iocoder.yudao.module.erp.service.sale.bo.ErpSaleRefundCapSummaryBO;
 import jakarta.validation.Valid;
+
+import java.util.Collection;
+import java.util.Map;
 
 /**
  * ERP 售后退款单 Service 接口
@@ -85,5 +89,18 @@ public interface ErpSaleRefundService {
      * @param reqVO 退货单编号 + 可选备注
      */
     void confirmSaleRefundFinished(@Valid ErpSaleReturnRefundConfirmReqVO reqVO);
+
+    // ==================== 拓普定制 L119：列表页 cap 口径字段 ====================
+
+    /**
+     * 批量取退货单的退款额度汇总（已退款 / 应退上限 / 剩余应退），口径与退款收口预览完全一致
+     *
+     * 数据按当前页批量加载，查询次数与页内行数无关（禁止逐行查 MES）；
+     * 计算失败的退货单不出现在结果中，调用方应让三字段留空，不得以 0 冒充
+     *
+     * @param ids 退货单编号集合
+     * @return key 退货单编号，value 额度汇总
+     */
+    Map<Long, ErpSaleRefundCapSummaryBO> getSaleRefundCapSummaryMap(Collection<Long> ids);
 
 }

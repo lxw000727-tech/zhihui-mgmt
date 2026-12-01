@@ -1,7 +1,9 @@
 package cn.iocoder.yudao.module.erp.controller.admin.sale;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnPageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleReturnMapper;
@@ -13,6 +15,7 @@ import cn.iocoder.yudao.module.erp.service.sale.ErpCustomerService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleRefundService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleReturnServiceImpl;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleOrderService;
+import cn.iocoder.yudao.module.erp.service.sale.bo.ErpSaleRefundCapSummaryBO;
 import cn.iocoder.yudao.module.erp.service.stock.ErpStockRecordService;
 import cn.iocoder.yudao.module.erp.service.stock.ErpStockService;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
@@ -26,6 +29,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -111,6 +115,29 @@ class ErpSaleReturnControllerGetTest extends BaseDbUnitTest {
         assertEquals(LocalDateTime.of(2026, 12, 1, 12, 25, 0), vo.getClosedTime());
     }
 
+    @Test
+    @DisplayName("分页接口（L119）：cap 三字段取自额度汇总；汇总缺失的单据三字段留空而非 0")
+    void testPage_capFieldsPopulatedOrLeftNull() {
+        when(productService.getProductVOMap(any())).thenReturn(Collections.emptyMap());
+        long withCap = givenReturn("XSTH-CAP-1", "100", "620");
+        long withoutCap = givenReturn("XSTH-CAP-2", "100", "50");
+        when(saleRefundService.getSaleRefundCapSummaryMap(any())).thenReturn(Map.of(withCap,
+                new ErpSaleRefundCapSummaryBO().setRefundedPrice(new BigDecimal("620"))
+                        .setCapAmount(new BigDecimal("620")).setRemainingAmount(BigDecimal.ZERO)));
+
+        PageResult<ErpSaleReturnRespVO> page = saleReturnController.getSaleReturnPage(new ErpSaleReturnPageReqVO()).getData();
+
+        assertEquals(2, page.getList().size());
+        ErpSaleReturnRespVO capped = page.getList().stream().filter(vo -> vo.getId().equals(withCap)).findFirst().orElseThrow();
+        assertEquals(new BigDecimal("620"), capped.getCapAmount());
+        assertEquals(new BigDecimal("620"), capped.getRefundedPrice());
+        assertEquals(BigDecimal.ZERO, capped.getRemainingAmount());
+        ErpSaleReturnRespVO uncapped = page.getList().stream().filter(vo -> vo.getId().equals(withoutCap)).findFirst().orElseThrow();
+        assertNull(uncapped.getCapAmount(), "计算失败不得以 0 冒充");
+        assertNull(uncapped.getRefundedPrice());
+        assertNull(uncapped.getRemainingAmount());
+    }
+
     private long givenConfirmedAndClosedReturn() {
         ErpSaleReturnDO saleReturn = new ErpSaleReturnDO()
                 .setNo("XSTH20261201000001").setStatus(ErpAuditStatus.APPROVE.getStatus())
@@ -121,6 +148,18 @@ class ErpSaleReturnControllerGetTest extends BaseDbUnitTest {
                 .setClosedTime(CONFIRM_TIME)
                 .setRefundConfirmUserId(9500L).setRefundConfirmTime(CONFIRM_TIME)
                 .setRefundConfirmRemark("D-L75 人工确认退款完成");
+        saleReturnMapper.insert(saleReturn);
+        return saleReturn.getId();
+    }
+
+    /** 列表用最小夹具：带 creator（分页组装会按 creator 取管理员名称） */
+    private long givenReturn(String no, String totalPrice, String refundPrice) {
+        ErpSaleReturnDO saleReturn = new ErpSaleReturnDO()
+                .setNo(no).setStatus(ErpAuditStatus.APPROVE.getStatus())
+                .setCustomerId(1L).setReturnTime(LocalDateTime.of(2026, 12, 1, 12, 0))
+                .setTotalCount(BigDecimal.ONE).setTotalPrice(new BigDecimal(totalPrice))
+                .setRefundPrice(new BigDecimal(refundPrice));
+        saleReturn.setCreator("9500");
         saleReturnMapper.insert(saleReturn);
         return saleReturn.getId();
     }

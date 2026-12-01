@@ -22,6 +22,7 @@ import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpCustomerService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleRefundService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleReturnService;
+import cn.iocoder.yudao.module.erp.service.sale.bo.ErpSaleRefundCapSummaryBO;
 import cn.iocoder.yudao.module.erp.service.stock.ErpStockService;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
@@ -194,6 +195,9 @@ public class ErpSaleReturnController {
         // 1.4 管理员信息
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
                 convertSet(pageResult.getList(), saleReturn -> Long.parseLong(saleReturn.getCreator())));
+        // 1.5 L119：cap 口径（应退上限 / 已退款 / 剩余应退），按当前页批量计算；计算失败的单据不在 Map 中，三字段留空
+        Map<Long, ErpSaleRefundCapSummaryBO> capSummaryMap = saleRefundService.getSaleRefundCapSummaryMap(
+                convertSet(pageResult.getList(), ErpSaleReturnDO::getId));
         // 2. 开始拼接
         return BeanUtils.toBean(pageResult, ErpSaleReturnRespVO.class, saleReturn -> {
             saleReturn.setItems(BeanUtils.toBean(saleReturnItemMap.get(saleReturn.getId()), ErpSaleReturnRespVO.Item.class,
@@ -202,6 +206,12 @@ public class ErpSaleReturnController {
             saleReturn.setProductNames(CollUtil.join(saleReturn.getItems(), "，", ErpSaleReturnRespVO.Item::getProductName));
             MapUtils.findAndThen(customerMap, saleReturn.getCustomerId(), supplier -> saleReturn.setCustomerName(supplier.getName()));
             MapUtils.findAndThen(userMap, Long.parseLong(saleReturn.getCreator()), user -> saleReturn.setCreatorName(user.getNickname()));
+            ErpSaleRefundCapSummaryBO capSummary = capSummaryMap.get(saleReturn.getId());
+            if (capSummary != null) {
+                saleReturn.setRefundedPrice(capSummary.getRefundedPrice())
+                        .setCapAmount(capSummary.getCapAmount())
+                        .setRemainingAmount(capSummary.getRemainingAmount());
+            }
         });
     }
 
