@@ -27,7 +27,7 @@ public class SiliconFlowChatModelTests {
     private final DeepSeekChatModel openAiChatModel = DeepSeekChatModel.builder()
             .deepSeekApi(DeepSeekApi.builder()
                     .baseUrl(SiliconFlowApiConstants.DEFAULT_BASE_URL)
-                    .apiKey("sk-epsakfenqnyzoxhmbucsxlhkdqlcbnimslqoivkshalvdozz") // apiKey
+                    .apiKey(System.getenv().getOrDefault("SILICONFLOW_API_KEY", "NOT_CONFIGURED")) // apiKey
                     .build())
             .defaultOptions(DeepSeekChatOptions.builder()
                     .model(SiliconFlowApiConstants.MODEL_DEFAULT) // 模型

@@ -26,7 +26,7 @@ public class OpenAIChatModelTests {
     private final OpenAiChatModel chatModel = OpenAiChatModel.builder()
             .openAiApi(OpenAiApi.builder()
                     .baseUrl("https://api.holdai.top")
-                    .apiKey("sk-z5joyRoV1iFEnh2SAi8QPNrIZTXyQSyxTmD5CoNDQbFixK2l") // apiKey
+                    .apiKey(System.getenv().getOrDefault("OPENAI_API_KEY", "NOT_CONFIGURED")) // apiKey
                     .build())
             .defaultOptions(OpenAiChatOptions.builder()
                     .model("gpt-5-nano-2025-08-07") // 模型
