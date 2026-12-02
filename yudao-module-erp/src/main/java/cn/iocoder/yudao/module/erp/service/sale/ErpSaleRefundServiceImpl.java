@@ -26,6 +26,7 @@ import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleReturnMapper;
 import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
 import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
 import cn.iocoder.yudao.module.erp.enums.common.ErpBizTypeEnum;
+import cn.iocoder.yudao.module.erp.service.finance.ErpAccountService;
 import cn.iocoder.yudao.module.erp.service.finance.ErpFinanceReceiptService;
 import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
 import cn.iocoder.yudao.module.erp.service.sale.bo.ErpSaleRefundCapSummaryBO;
@@ -87,6 +88,9 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
     private ErpFinanceReceiptService financeReceiptService;
 
     @Resource
+    private ErpAccountService accountService;
+
+    @Resource
     private ErpSaleReturnReceivedCapProvider receivedCapProvider;
 
     @Resource
@@ -96,6 +100,10 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createSaleRefund(ErpSaleRefundSaveReqVO createReqVO) {
+        // 1.0 L76：退款结算账户校验（存在且启用；未传沿用既有可空口径）
+        if (createReqVO.getAccountId() != null) {
+            accountService.validateAccount(createReqVO.getAccountId());
+        }
         // 1.1 锁定退货单行，串行化同退货单的退款创建/执行/关闭
         ErpSaleReturnDO saleReturn = saleReturnMapper.selectByIdForUpdate(createReqVO.getReturnId());
         if (saleReturn == null) {

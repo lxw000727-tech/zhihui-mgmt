@@ -13,6 +13,7 @@ import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleReturnMapper;
 import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
 import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
 import cn.iocoder.yudao.module.erp.api.mes.ErpSaleReturnReceivedCapProvider;
+import cn.iocoder.yudao.module.erp.service.finance.ErpAccountService;
 import cn.iocoder.yudao.module.erp.service.finance.ErpFinanceReceiptService;
 import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
 import jakarta.annotation.Resource;
@@ -58,6 +59,8 @@ class ErpSaleRefundOccupiedAmountDatabaseTest extends BaseDbUnitTest {
 
     @MockitoBean
     private ErpNoRedisDAO noRedisDAO;
+    @MockitoBean
+    private ErpAccountService accountService;
     @MockitoBean
     private ErpProductService productService;
     @MockitoBean

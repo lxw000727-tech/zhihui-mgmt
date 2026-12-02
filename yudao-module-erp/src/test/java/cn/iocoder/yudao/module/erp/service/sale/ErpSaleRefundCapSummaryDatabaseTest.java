@@ -15,6 +15,7 @@ import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleReturnItemMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleReturnMapper;
 import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
 import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
+import cn.iocoder.yudao.module.erp.service.finance.ErpAccountService;
 import cn.iocoder.yudao.module.erp.service.finance.ErpFinanceReceiptService;
 import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
 import cn.iocoder.yudao.module.erp.service.sale.bo.ErpSaleRefundCapSummaryBO;
@@ -73,6 +74,8 @@ class ErpSaleRefundCapSummaryDatabaseTest extends BaseDbUnitTest {
     private ErpFinanceReceiptService financeReceiptService;
     @MockitoBean
     private ErpNoRedisDAO noRedisDAO;
+    @MockitoBean
+    private ErpAccountService accountService;
 
     @BeforeEach
     void setUp() {
