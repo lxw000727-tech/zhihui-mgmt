@@ -125,6 +125,31 @@ class AiApiKeyEncryptDatabaseTest extends BaseDbUnitTest {
         assertEquals("legacy-default-key", apiKeyService.getRequiredDefaultApiKey("OpenAI", 0).getApiKey());
     }
 
+    @Test
+    @DisplayName("L155 reveal：加密行返回明文")
+    void testReveal_encryptedRow() {
+        Long id = apiKeyService.createApiKey(req("测试 reveal", PLAIN_KEY));
+
+        assertEquals(PLAIN_KEY, apiKeyService.getApiKeyPlaintext(id));
+    }
+
+    @Test
+    @DisplayName("L155 reveal：存量明文行原样返回")
+    void testReveal_legacyPlaintextRow() {
+        jdbcTemplate.update("INSERT INTO ai_api_key (name, api_key, platform, status, deleted) VALUES (?,?,?,?,?)",
+                "存量 reveal", "legacy-reveal-key", PLATFORM, 0, false);
+        Long id = jdbcTemplate.queryForObject("SELECT id FROM ai_api_key WHERE name = ?", Long.class, "存量 reveal");
+
+        assertEquals("legacy-reveal-key", apiKeyService.getApiKeyPlaintext(id));
+    }
+
+    @Test
+    @DisplayName("L155 reveal：不存在按 API_KEY_NOT_EXISTS 报错")
+    void testReveal_notExists() {
+        assertThrows(cn.iocoder.yudao.framework.common.exception.ServiceException.class,
+                () -> apiKeyService.getApiKeyPlaintext(999999L));
+    }
+
     private AiApiKeySaveReqVO req(String name, String apiKey) {
         AiApiKeySaveReqVO reqVO = new AiApiKeySaveReqVO();
         reqVO.setName(name);

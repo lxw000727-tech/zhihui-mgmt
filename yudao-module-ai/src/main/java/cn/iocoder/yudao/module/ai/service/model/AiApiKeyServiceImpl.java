@@ -75,6 +75,15 @@ public class AiApiKeyServiceImpl implements AiApiKeyService {
     }
 
     @Override
+    public String getApiKeyPlaintext(Long id) {
+        AiApiKeyDO apiKey = apiKeyMapper.selectById(id);
+        if (apiKey == null) {
+            throw exception(API_KEY_NOT_EXISTS);
+        }
+        return apiKey.getApiKey();
+    }
+
+    @Override
     public AiApiKeyDO validateApiKey(Long id) {
         AiApiKeyDO apiKey = validateApiKeyExists(id);
         if (CommonStatusEnum.isDisable(apiKey.getStatus())) {

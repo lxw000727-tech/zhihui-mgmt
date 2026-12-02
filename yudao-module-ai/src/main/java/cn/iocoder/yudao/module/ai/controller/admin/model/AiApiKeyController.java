@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.ai.controller.admin.model;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.ai.controller.admin.model.vo.apikey.AiApiKeyPageReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.model.vo.apikey.AiApiKeyRespVO;
 import cn.iocoder.yudao.module.ai.controller.admin.model.vo.apikey.AiApiKeySaveReqVO;
@@ -14,7 +16,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +32,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 @RestController
 @RequestMapping("/ai/api-key")
 @Validated
+@Slf4j
 public class AiApiKeyController {
 
     @Resource
@@ -66,6 +71,20 @@ public class AiApiKeyController {
         // 密钥一律掩码返回；真实值只保留在库内与服务端调用链
         return success(BeanUtils.toBean(apiKey, AiApiKeyRespVO.class,
                 vo -> vo.setApiKey(AiApiKeyUtils.mask(vo.getApiKey()))));
+    }
+
+    @GetMapping("/get-plaintext")
+    @Operation(summary = "获得 API 密钥明文（仅超管，受控查看）")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasAnyRoles('super_admin')")
+    public CommonResult<String> getApiKeyPlaintext(@RequestParam("id") Long id, HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Pragma", "no-cache");
+        String plaintext = apiKeyService.getApiKeyPlaintext(id);
+        // 审计日志只记录定位信息，绝不记录明文
+        log.info("[getApiKeyPlaintext][keyId({}) userId({}) tenantId({})]",
+                id, SecurityFrameworkUtils.getLoginUserId(), TenantContextHolder.getTenantId());
+        return success(plaintext);
     }
 
     @GetMapping("/page")

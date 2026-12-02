@@ -46,6 +46,14 @@ public interface AiApiKeyService {
     AiApiKeyDO getApiKey(Long id);
 
     /**
+     * 获得 API 密钥明文（L155：仅超管受控查看，调用方负责鉴权与审计）
+     *
+     * @param id 编号
+     * @return 解密后的明文
+     */
+    String getApiKeyPlaintext(Long id);
+
+    /**
      * 校验 API 密钥
      *
      * @param id 比那好
