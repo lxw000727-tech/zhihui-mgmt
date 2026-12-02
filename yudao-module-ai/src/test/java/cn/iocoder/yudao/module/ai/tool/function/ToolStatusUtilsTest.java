@@ -9,14 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ToolStatusUtilsTest {
 
     @Test
-    @DisplayName("工单状态 0-5 六值映射")
+    @DisplayName("工单状态 0-3 四值映射（与 MesProWorkOrderStatusEnum 一致）")
     void testWorkOrderStatusSixValues() {
         assertEquals("草稿", ToolStatusUtils.workOrderStatusName(0));
         assertEquals("已确认", ToolStatusUtils.workOrderStatusName(1));
-        assertEquals("审批中", ToolStatusUtils.workOrderStatusName(2));
-        assertEquals("已审批", ToolStatusUtils.workOrderStatusName(3));
-        assertEquals("已完成", ToolStatusUtils.workOrderStatusName(4));
-        assertEquals("已取消", ToolStatusUtils.workOrderStatusName(5));
+        assertEquals("已完成", ToolStatusUtils.workOrderStatusName(2));
+        assertEquals("已取消", ToolStatusUtils.workOrderStatusName(3));
     }
 
     @Test

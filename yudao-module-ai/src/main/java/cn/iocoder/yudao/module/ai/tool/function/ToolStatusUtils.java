@@ -29,14 +29,12 @@ public final class ToolStatusUtils {
         if (value == null) {
             return "未知状态（" + status + "）";
         }
-        // 与 MES 定版 MesOrderStatusConstants 六值对齐：0草稿/1已确认/2审批中/3已审批/4已完成/5已取消
+        // 与 MES 实际枚举 MesProWorkOrderStatusEnum 对齐：0草稿/1已确认/2已完成/3已取消
         return switch (value) {
             case 0 -> "草稿";
             case 1 -> "已确认";
-            case 2 -> "审批中";
-            case 3 -> "已审批";
-            case 4 -> "已完成";
-            case 5 -> "已取消";
+            case 2 -> "已完成";
+            case 3 -> "已取消";
             default -> "未知状态（" + value + "）";
         };
     }

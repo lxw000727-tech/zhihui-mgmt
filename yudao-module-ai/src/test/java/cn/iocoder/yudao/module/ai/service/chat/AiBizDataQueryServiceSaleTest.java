@@ -142,10 +142,16 @@ class AiBizDataQueryServiceSaleTest extends BaseMockitoUnitTest {
     @Test
     @DisplayName("部门矩阵：人力资源部问销售出库 → 越权拒绝，不执行查询")
     void testDeniedDept() {
+        Long hrDeptId = 20023L;
         DeptRespDTO hr = new DeptRespDTO();
-        hr.setId(DEPT_ID);
+        hr.setId(hrDeptId);
         hr.setName("人力资源部");
-        when(deptApi.getDept(DEPT_ID)).thenReturn(hr);
+        when(deptApi.getDept(hrDeptId)).thenReturn(hr);
+        AdminUserRespDTO hrUser = new AdminUserRespDTO();
+        hrUser.setId(USER_ID);
+        hrUser.setNickname("张伟");
+        hrUser.setDeptId(hrDeptId);
+        when(adminUserApi.getUser(USER_ID)).thenReturn(hrUser);
 
         AiBizDataQueryService.BizQueryResult result = service.query("销售出库", USER_ID);
 

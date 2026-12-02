@@ -62,7 +62,7 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     @Test
     @DisplayName("STOCK：原料仓可查，返回库存数据并写审计")
     void testStockAllowed() {
-        mockUser(9601L, 3001L, "原料仓");
+        mockUser(9601L, 20018L, "原料仓");
         when(bizMapper.stockSummary()).thenReturn(List.of(Map.of("物料种类", 12, "总数量", 345)));
         when(bizMapper.stockTopItems()).thenReturn(List.of(Map.of("物料名称", "PP纺粘无纺布", "库存数量", 100)));
 
@@ -76,7 +76,7 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     @Test
     @DisplayName("WORK_ORDER：生产部可查，返回工单数据并写审计")
     void testWorkOrderAllowed() {
-        mockUser(9601L, 3001L, "生产部");
+        mockUser(9601L, 20009L, "生产部");
         when(bizMapper.workOrderCountByStatus()).thenReturn(List.of(Map.of("status", 1, "cnt", 5)));
         when(bizMapper.workOrderRecent()).thenReturn(List.of(Map.of("工单号", "MO001", "status", 1)));
 
@@ -90,7 +90,7 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     @Test
     @DisplayName("QC：质量部可查，返回检验数据并写审计")
     void testQcAllowed() {
-        mockUser(9602L, 3002L, "质量部");
+        mockUser(9602L, 20013L, "质量部");
         when(bizMapper.iqcSummary()).thenReturn(List.of(Map.of("检验单总数", 3, "合格数", 28, "不良数", 2)));
         when(bizMapper.iqcRecent()).thenReturn(List.of(Map.of("检验单号", "IQC001", "status", 1)));
 
@@ -104,7 +104,7 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     @Test
     @DisplayName("PURCHASE：采购部可查，返回采购单数据并写审计")
     void testPurchaseAllowed() {
-        mockUser(9603L, 3003L, "采购部");
+        mockUser(9603L, 20008L, "采购部");
         when(bizMapper.purchaseCountByStatus()).thenReturn(List.of(Map.of("status", 20, "cnt", 2)));
         when(bizMapper.purchaseRecent()).thenReturn(List.of(Map.of("采购单号", "CG001", "status", 20)));
 
@@ -118,7 +118,7 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     @Test
     @DisplayName("EQUIPMENT：设备维修组可查，返回设备数据并写审计")
     void testEquipmentAllowed() {
-        mockUser(9604L, 3004L, "设备维修组");
+        mockUser(9604L, 20012L, "设备维修组");
         when(bizMapper.equipmentSummary()).thenReturn(List.of(Map.of("设备台账总数", 20, "维修单总数", 3)));
 
         AiBizDataQueryService.BizQueryResult result = service.query("设备台账和维修情况", 9604L);
@@ -131,7 +131,7 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     @Test
     @DisplayName("守卫：人力资源部问库存 → DENY，并写越权审计")
     void testStockDeniedWithoutQuery() {
-        mockUser(9605L, 3005L, "人力资源部");
+        mockUser(9605L, 20023L, "人力资源部");
 
         AiBizDataQueryService.BizQueryResult result = service.query("库存情况", 9605L);
 

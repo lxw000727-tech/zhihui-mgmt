@@ -66,47 +66,48 @@ public class AiBizDataQueryService {
         put("SALE", "erp_sale_order_query");
     }};
 
-    /** 业务上下游矩阵：真实部门名（租户 1 组织树实测） → 可查询业务域
+    /** 业务上下游矩阵：租户 1 真实部门 id（每条注释部门名） → 可查询业务域
      *
-     * L169：完整名单，不依赖关键词匹配；NONE 部门显式配置空集。
-     * 未直接命中的部门沿 parent 链继承最近祖先的域；全链未命中才 DENY。
+     * L169 硬化：以 dept_id 为键，部门改名不失效；同一套种子 id 在两租户同构，
+     * 查询必须使用当前租户上下文的 DeptApi（MyBatis 租户拦截器保证不跨租户）。
+     * 未直接命中的部门沿 parent_id 链向上继承最近祖先的域；全链未命中才 DENY。
      */
-    private static final Map<String, Set<String>> DEPT_MATRIX = new LinkedHashMap<>() {{
-        // 根节点：非业务实体，显式 NONE
-        put("平湖拓普特种织物有限公司", Set.of());
-        // 总经理室：全域
-        put("总经理室", Set.of("STOCK", "WORK_ORDER", "QC", "PURCHASE", "SALE", "EQUIPMENT"));
-        // 销售部及其子组
-        put("销售部", Set.of("SALE"));
-        put("大客户组", Set.of("SALE"));
-        put("内勤组", Set.of("SALE"));
-        // 采购部
-        put("采购部", Set.of("PURCHASE"));
-        // 仓储物流部及其子组
-        put("仓储物流部", Set.of("STOCK"));
-        put("原料仓", Set.of("STOCK"));
-        put("半成品仓", Set.of("STOCK"));
-        put("成品仓", Set.of("STOCK"));
-        put("发运组", Set.of("STOCK"));
-        // 生产部及车间
-        put("生产部", Set.of("WORK_ORDER"));
-        put("一车间", Set.of("WORK_ORDER"));
-        put("二车间", Set.of("WORK_ORDER"));
-        // 设备相关部门（直接命中优先于生产部祖先继承）
-        put("设备维修组", Set.of("EQUIPMENT"));
-        // 质量部及检验组
-        put("质量部", Set.of("QC"));
-        put("来料检验组", Set.of("QC"));
-        put("过程检验组", Set.of("QC"));
-        put("成品检验组", Set.of("QC"));
-        // 规则未覆盖部门：显式归域（报告说明建议）
-        put("计划部", Set.of("WORK_ORDER")); // 生产计划，建议归生产工单域
-        put("技术部", Set.of("WORK_ORDER")); // 工艺技术支持生产，建议归生产工单域
+    private static final Map<Long, Set<String>> DEPT_MATRIX = new LinkedHashMap<>() {{
+        // 20001 平湖拓普特种织物有限公司（根节点）：非业务实体，显式 NONE
+        put(20001L, Set.of());
+        // 20002 总经理室：全域
+        put(20002L, Set.of("STOCK", "WORK_ORDER", "QC", "PURCHASE", "SALE", "EQUIPMENT"));
+        // 20003 销售部及其子组
+        put(20003L, Set.of("SALE"));
+        put(20004L, Set.of("SALE")); // 20004 大客户组
+        put(20005L, Set.of("SALE")); // 20005 内勤组
+        // 20008 采购部
+        put(20008L, Set.of("PURCHASE"));
+        // 20017 仓储物流部及其子组
+        put(20017L, Set.of("STOCK"));
+        put(20018L, Set.of("STOCK")); // 20018 原料仓
+        put(20019L, Set.of("STOCK")); // 20019 半成品仓
+        put(20020L, Set.of("STOCK")); // 20020 成品仓
+        put(20021L, Set.of("STOCK")); // 20021 发运组
+        // 20009 生产部及车间
+        put(20009L, Set.of("WORK_ORDER"));
+        put(20010L, Set.of("WORK_ORDER")); // 20010 一车间
+        put(20011L, Set.of("WORK_ORDER")); // 20011 二车间
+        // 20012 设备维修组（直接命中优先于生产部祖先继承）
+        put(20012L, Set.of("EQUIPMENT"));
+        // 20013 质量部及检验组
+        put(20013L, Set.of("QC"));
+        put(20014L, Set.of("QC")); // 20014 来料检验组
+        put(20015L, Set.of("QC")); // 20015 过程检验组
+        put(20016L, Set.of("QC")); // 20016 成品检验组
+        // 规则未覆盖部门：显式归域（D 批定版）
+        put(20007L, Set.of("WORK_ORDER")); // 20007 计划部
+        put(20006L, Set.of("WORK_ORDER")); // 20006 技术部
         // 无直接业务域部门：显式 NONE
-        put("财务部", Set.of());
-        put("人力资源部", Set.of());
-        put("信息部", Set.of());
-        put("安环部", Set.of());
+        put(20022L, Set.of()); // 20022 财务部
+        put(20023L, Set.of()); // 20023 人力资源部
+        put(20024L, Set.of()); // 20024 信息部
+        put(20025L, Set.of()); // 20025 安环部
     }};
 
     /** 查询结果类型 */
@@ -224,43 +225,46 @@ public class AiBizDataQueryService {
     }
 
     /**
-     * 包级可见：完整矩阵部门名单（完整性测试断言“真实部门全部显式列名”）。
+     * 包级可见：完整矩阵部门 id 集合（完整性测试断言“矩阵 id 都能解析到真实部门”）。
      */
-    static Set<String> mappedDeptNames() {
+    static Set<Long> mappedDeptIds() {
         return java.util.Collections.unmodifiableSet(DEPT_MATRIX.keySet());
     }
 
     /**
      * 包级可见，供完整性测试遍历真实部门树；生产逻辑与测试共用同一解析器。
+     * 部门数据统一经当前租户上下文的 DeptApi 获取（MyBatis 租户拦截器隔离）。
      */
     Set<String> resolveDeptDomains(Long deptId, String deptName) {
+        if (deptId == null) {
+            log.warn("[resolveDeptDomains][部门为空，按 DENY 处理] deptName={}", deptName);
+            return Set.of();
+        }
         java.util.Set<Long> visited = new java.util.HashSet<>();
         Long currentId = deptId;
-        String currentName = deptName;
-        while (currentId != null && visited.add(currentId)) {
-            Set<String> domains = DEPT_MATRIX.get(currentName);
+        DeptRespDTO currentDept = null;
+        for (int depth = 0; depth < 10 && currentId != null && visited.add(currentId); depth++) {
+            try {
+                currentDept = deptApi.getDept(currentId);
+            } catch (Exception ex) {
+                log.warn("[resolveDeptDomains][查询部门({})失败]", currentId, ex);
+                break;
+            }
+            if (currentDept == null) {
+                break;
+            }
+            Set<String> domains = DEPT_MATRIX.get(currentId);
             if (domains != null) {
                 return domains;
             }
-            DeptRespDTO parent;
-            try {
-                parent = deptApi.getDept(currentId);
-            } catch (Exception ex) {
-                log.warn("[resolveDeptDomains][查询部门({})父级失败]", currentId, ex);
+            Long parentId = currentDept.getParentId();
+            if (parentId == null || parentId == 0L || parentId.equals(currentId)) {
                 break;
             }
-            if (parent == null || parent.getParentId() == null || parent.getParentId() == 0L
-                    || parent.getParentId().equals(currentId)) {
-                break;
-            }
-            currentId = parent.getParentId();
-            DeptRespDTO parentDept = deptApi.getDept(currentId);
-            if (parentDept == null) {
-                break;
-            }
-            currentName = parentDept.getName();
+            currentId = parentId;
         }
-        log.warn("[resolveDeptDomains][部门未映射，按 DENY 处理] deptId={} deptName={}", deptId, deptName);
+        String resolvedName = currentDept != null ? currentDept.getName() : deptName;
+        log.warn("[resolveDeptDomains][部门未映射，按 DENY 处理] deptId={} deptName={}", deptId, resolvedName);
         return Set.of();
     }
 

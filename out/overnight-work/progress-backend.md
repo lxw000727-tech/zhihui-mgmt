@@ -51,3 +51,13 @@
 - 21:38 全量扫描 109 个 PageReqVO / 124 个 LocalDateTime[] 字段，逐字段请求：123 个 200/0；仅 BPM 因模块禁用 501（非绑定失败）。
 - 21:40 ERP 183、AI 138、MES 230 全绿；framework-web converter 单测 2 条通过。
 - 21:42 标准 jar 覆盖（396,056,451 B）；报告 `out/overnight-work/final-report-l196.md`，准备提交推送。
+
+## AI 小修批（AI-3 纠正 + 矩阵 dept_id 化）
+
+- 23:25 基线 `a1c24ad5`；核盘内 `MesProWorkOrderStatusEnum` = 0草稿/1已确认/2已完成/3已取消；库内 status 1=1、2=1；字典 `mes_pro_work_order_status` 与枚举一致。
+- 23:27 AI-3：`ToolStatusUtils.workOrderStatusName` 由六值改为 0–3 实际枚举，未知仍「未知状态（N）」；单测改全枚举。
+- 23:29 L169：DEPT_MATRIX 改为 `Map<Long,Set>`（20001–20025），解析沿 parent_id 深度上限 10、DENY warn deptId/name；`mappedDeptIds` 供完整性测试。
+- 23:31 更新矩阵/域/SALE 测试使用真实 dept_id；AI 139 F0/E0。
+- 23:34 外部副本构建 jar，48083 六问复跑全部符合；WO202611300002 显示「已完成」，回答无「审批中」。
+- 23:36 ERP 183、MES 230 全绿；停止 48083。
+- 23:37 标准 jar 覆盖（396,056,243 B）；报告 `out/overnight-work/final-report-aifix3.md`，准备提交推送。
