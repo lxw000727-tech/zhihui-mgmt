@@ -140,12 +140,18 @@ public class MesWmReturnVendorServiceImpl implements MesWmReturnVendorService {
             throw exception(WM_RETURN_VENDOR_NO_DETAIL);
         }
 
-        // 2. 遍历所有明细，创建库存事务（扣减库存 + 记录流水）
-        createTransactionList(returnVendor, details);
+        // 2. L166：先原子 CAS（待执行退货 → 已完成），0 行立即回滚，避免重复扣减
+        int updated = returnVendorMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmReturnVendorDO>()
+                        .set(MesWmReturnVendorDO::getStatus, MesWmReturnVendorStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmReturnVendorDO::getId, id)
+                        .eq(MesWmReturnVendorDO::getStatus, MesWmReturnVendorStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_RETURN_VENDOR_STATUS_INVALID);
+        }
 
-        // 3. 更新退货单状态
-        returnVendorMapper.updateById(new MesWmReturnVendorDO()
-                .setId(id).setStatus(MesWmReturnVendorStatusEnum.FINISHED.getStatus()));
+        // 3. 遍历所有明细，创建库存事务（扣减库存 + 记录流水）
+        createTransactionList(returnVendor, details);
     }
 
     private void createTransactionList(MesWmReturnVendorDO returnVendor, List<MesWmReturnVendorDetailDO> details) {

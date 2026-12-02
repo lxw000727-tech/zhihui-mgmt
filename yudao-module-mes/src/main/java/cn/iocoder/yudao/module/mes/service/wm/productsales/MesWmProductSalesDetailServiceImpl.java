@@ -3,9 +3,12 @@ package cn.iocoder.yudao.module.mes.service.wm.productsales;
 import cn.hutool.core.util.ObjUtil;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.productsales.vo.detail.MesWmProductSalesDetailSaveReqVO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.productsales.MesWmProductSalesDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.productsales.MesWmProductSalesDetailDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.productsales.MesWmProductSalesLineDO;
 import cn.iocoder.yudao.module.mes.dal.mysql.wm.productsales.MesWmProductSalesDetailMapper;
+import cn.iocoder.yudao.module.mes.dal.mysql.wm.productsales.MesWmProductSalesMapper;
+import cn.iocoder.yudao.module.mes.enums.wm.MesWmProductSalesStatusEnum;
 import cn.iocoder.yudao.module.mes.service.md.item.MesMdItemService;
 import cn.iocoder.yudao.module.mes.service.wm.materialstock.MesWmMaterialStockService;
 import cn.iocoder.yudao.module.mes.service.wm.warehouse.MesWmWarehouseAreaService;
@@ -18,6 +21,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.getSumValue;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.*;
 
 /**
@@ -31,6 +35,8 @@ public class MesWmProductSalesDetailServiceImpl implements MesWmProductSalesDeta
 
     @Resource
     private MesWmProductSalesDetailMapper productSalesDetailMapper;
+    @Resource
+    private MesWmProductSalesMapper productSalesMapper;
 
     @Resource
     private MesMdItemService itemService;
@@ -137,6 +143,27 @@ public class MesWmProductSalesDetailServiceImpl implements MesWmProductSalesDeta
         }
         if (ObjUtil.notEqual(line.getSalesId(), reqVO.getSalesId())) {
             throw exception(WM_PRODUCT_SALES_DETAIL_LINE_NOT_MATCH);
+        }
+        // L167：父单须处于可编辑/可拣货状态（草稿或待拣货）
+        MesWmProductSalesDO sales = productSalesMapper.selectById(line.getSalesId());
+        if (sales == null) {
+            throw exception(WM_PRODUCT_SALES_NOT_EXISTS);
+        }
+        if (ObjUtil.notEqual(MesWmProductSalesStatusEnum.PREPARE.getStatus(), sales.getStatus())
+                && ObjUtil.notEqual(MesWmProductSalesStatusEnum.APPROVING.getStatus(), sales.getStatus())) {
+            throw exception(WM_PRODUCT_SALES_STATUS_NOT_EDITABLE);
+        }
+        // L167：同行明细合计（排除自身）不得超过行数量
+        List<MesWmProductSalesDetailDO> existingDetails = productSalesDetailMapper.selectListByLineId(reqVO.getLineId());
+        BigDecimal existingTotal = getSumValue(existingDetails,
+                detail -> reqVO.getId() != null && reqVO.getId().equals(detail.getId())
+                        ? BigDecimal.ZERO : detail.getQuantity(),
+                BigDecimal::add, BigDecimal.ZERO);
+        BigDecimal newQuantity = reqVO.getQuantity() != null ? reqVO.getQuantity() : BigDecimal.ZERO;
+        BigDecimal lineQuantity = line.getQuantity() != null ? line.getQuantity() : BigDecimal.ZERO;
+        if (existingTotal.add(newQuantity).compareTo(lineQuantity) > 0) {
+            throw exception(WM_PRODUCT_SALES_DETAIL_QUANTITY_EXCEED,
+                    existingTotal.add(newQuantity), lineQuantity);
         }
         // 校验物料存在
         itemService.validateItemExistsAndEnable(reqVO.getItemId());

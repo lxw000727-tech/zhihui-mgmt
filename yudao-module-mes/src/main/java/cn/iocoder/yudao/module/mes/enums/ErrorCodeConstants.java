@@ -459,6 +459,9 @@ public interface ErrorCodeConstants {
     ErrorCode WM_ARRIVAL_NOTICE_IQC_PENDING = new ErrorCode(1_040_704_005, "存在待检验行，无法审批通过");
     ErrorCode WM_ARRIVAL_NOTICE_NO_LINE = new ErrorCode(1_040_704_006, "至少需要一条行项目");
     ErrorCode WM_ARRIVAL_NOTICE_VENDOR_MISMATCH = new ErrorCode(1_040_704_007, "到货通知单的供应商与当前单据不一致");
+    // L168：累计收货量不得超过通知行数量（锁内汇总已 FINISHED 收货单实收量）
+    ErrorCode WM_ARRIVAL_NOTICE_RECEIPT_QUANTITY_EXCEED = new ErrorCode(1_040_704_008,
+            "到货通知单行({})累计收货数量({})超过通知数量({})");
     ErrorCode WM_ARRIVAL_NOTICE_LINE_NOT_EXISTS = new ErrorCode(1_040_704_100, "到货通知单行不存在");
     ErrorCode WM_ARRIVAL_NOTICE_LINE_NOT_MATCH = new ErrorCode(1_040_704_101, "到货通知单行不属于指定的到货通知单");
 
@@ -478,6 +481,10 @@ public interface ErrorCodeConstants {
     ErrorCode WM_ITEM_RECEIPT_DETAIL_NOT_EXISTS = new ErrorCode(1_040_705_200, "采购入库明细不存在");
     ErrorCode WM_ITEM_RECEIPT_DETAIL_LINE_MISMATCH = new ErrorCode(1_040_705_201, "入库单行与上架明细的单据或物料不一致");
     ErrorCode WM_ITEM_RECEIPT_DETAIL_QUANTITY_EXCEED = new ErrorCode(1_040_705_202, "上架明细总数量不能超过行入库数量");
+
+    // ========== MES 仓库管理-物料消耗（1-040-741-000，L166 补齐状态校验） ==========
+    ErrorCode WM_ITEM_CONSUME_NOT_EXISTS = new ErrorCode(1_040_741_000, "物料消耗记录不存在");
+    ErrorCode WM_ITEM_CONSUME_STATUS_ERROR = new ErrorCode(1_040_741_001, "物料消耗记录状态不正确");
 
     // ========== MES 仓库管理-领料申请单（1-040-706-000） ==========
     ErrorCode WM_MATERIAL_REQUEST_NOT_EXISTS = new ErrorCode(1_040_706_000, "领料申请单不存在");
@@ -579,7 +586,8 @@ public interface ErrorCodeConstants {
     ErrorCode WM_PRODUCT_RECPT_CODE_DUPLICATE = new ErrorCode(1_040_712_001, "产品收货单编码已存在");
     ErrorCode WM_PRODUCT_RECPT_STATUS_NOT_PREPARE = new ErrorCode(1_040_712_002, "只有草稿或待上架状态才允许此操作");
     ErrorCode WM_PRODUCT_RECPT_NO_LINE = new ErrorCode(1_040_712_003, "至少需要一条行项目");
-    ErrorCode WM_PRODUCT_RECPT_DETAIL_QUANTITY_MISMATCH = new ErrorCode(1_040_712_004, "明细上架总数与行收货数量不匹配");
+    ErrorCode WM_PRODUCT_RECPT_DETAIL_QUANTITY_MISMATCH = new ErrorCode(1_040_712_004,
+            "产品收货单行({})上架数量({})与收货数量({})不一致，差额({})");
     ErrorCode WM_PRODUCT_RECPT_STATUS_ERROR = new ErrorCode(1_040_712_005, "收货单状态不正确");
     ErrorCode WM_PRODUCT_RECPT_CANCEL_NOT_ALLOWED = new ErrorCode(1_040_712_006, "已完成或已取消的收货单不允许取消");
     ErrorCode WM_PRODUCT_RECPT_NO_DETAIL = new ErrorCode(1_040_712_007, "收货单没有上架明细，无法执行入库");
@@ -642,7 +650,8 @@ public interface ErrorCodeConstants {
     ErrorCode WM_PRODUCT_SALES_CANNOT_CANCEL = new ErrorCode(1_040_714_008, "当前状态不允许取消");
     ErrorCode WM_PRODUCT_SALES_CANNOT_CONFIRM = new ErrorCode(1_040_714_009, "当前状态不允许确认检验通过");
     ErrorCode WM_PRODUCT_SALES_DETAILS_EMPTY = new ErrorCode(1_040_714_020, "拣货明细不能为空");
-    ErrorCode WM_PRODUCT_SALES_DETAIL_QUANTITY_MISMATCH = new ErrorCode(1_040_714_010, "拣货数量与出库数量不匹配");
+    ErrorCode WM_PRODUCT_SALES_DETAIL_QUANTITY_MISMATCH = new ErrorCode(1_040_714_010,
+            "销售出库单行({})拣货数量({})与出库数量({})不一致，差额({})");
     ErrorCode WM_PRODUCT_SALES_LINE_NOT_EXISTS = new ErrorCode(1_040_714_011, "销售出库单行不存在");
     ErrorCode WM_PRODUCT_SALES_DETAIL_NOT_EXISTS = new ErrorCode(1_040_714_012, "销售出库明细不存在");
     ErrorCode WM_PRODUCT_SALES_STOCK_INSUFFICIENT = new ErrorCode(1_040_714_013, "库存不足，无法拣货");
@@ -665,6 +674,11 @@ public interface ErrorCodeConstants {
             "该发货通知单已存在进行中的销售出库单，请先处理完成或取消后再生成");
     ErrorCode WM_PRODUCT_SALES_NOTICE_NO_LINES = new ErrorCode(1_040_714_035,
             "发货通知单没有可出库的行项目");
+    // L167：明细保存时同行明细合计不得超过行数量；父单仅草稿/待拣货可编辑明细
+    ErrorCode WM_PRODUCT_SALES_DETAIL_QUANTITY_EXCEED = new ErrorCode(1_040_714_036,
+            "拣货明细合计({})超过出库行数量({})");
+    ErrorCode WM_PRODUCT_SALES_STATUS_NOT_EDITABLE = new ErrorCode(1_040_714_037,
+            "当前单据状态不允许编辑拣货明细");
 
     // ========== MES 仓库管理-杂项出库单（1-040-715-000） ==========
     ErrorCode WM_MISC_ISSUE_NOT_EXISTS = new ErrorCode(1_040_715_000, "杂项出库单不存在");
@@ -701,6 +715,9 @@ public interface ErrorCodeConstants {
     ErrorCode WM_SALES_NOTICE_STATUS_NOT_ALLOW_SUBMIT = new ErrorCode(1_040_720_013, "当前状态不允许提交，只有草稿状态可提交");
     ErrorCode WM_SALES_NOTICE_STATUS_NOT_ALLOW_APPROVE = new ErrorCode(1_040_720_014, "当前状态不允许审核，只有待审核状态可审核");
     ErrorCode WM_SALES_NOTICE_STATUS_NOT_ALLOW_REJECT = new ErrorCode(1_040_720_015, "当前状态不允许驳回，只有待审核状态可驳回");
+    // L167：按实拣明细汇总后，累计发货量不得超过通知行数量
+    ErrorCode WM_SALES_NOTICE_SHIPPED_QUANTITY_EXCEED = new ErrorCode(1_040_720_016,
+            "发货通知单行({})累计实拣数量({})超过通知数量({})");
 
     // ========== MES 仓库管理-条码配置（1-040-730-000） ==========
     ErrorCode WM_BARCODE_CONFIG_NOT_EXISTS = new ErrorCode(1_040_730_000, "条码配置不存在");

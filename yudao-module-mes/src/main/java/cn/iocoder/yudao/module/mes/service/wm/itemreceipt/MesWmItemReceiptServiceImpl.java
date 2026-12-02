@@ -21,6 +21,7 @@ import cn.iocoder.yudao.module.mes.service.qc.iqc.MesQcIqcService;
 import cn.iocoder.yudao.module.mes.service.wm.arrivalnotice.MesWmArrivalNoticeService;
 import cn.iocoder.yudao.module.mes.service.wm.transaction.MesWmTransactionService;
 import cn.iocoder.yudao.module.mes.service.wm.transaction.dto.MesWmTransactionSaveReqDTO;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -177,17 +178,22 @@ public class MesWmItemReceiptServiceImpl implements MesWmItemReceiptService {
             throw exception(WM_ITEM_RECEIPT_STATUS_ERROR);
         }
 
-        // 2. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
-        createTransactionList(receipt);
-
-        // 3. 更新入库单状态
-        itemReceiptMapper.updateById(new MesWmItemReceiptDO()
-                .setId(id).setStatus(MesWmItemReceiptStatusEnum.FINISHED.getStatus()));
-
-        // 4. 更新关联的到货通知单状态
-        if (receipt.getNoticeId() != null) {
-            arrivalNoticeService.finishArrivalNotice(receipt.getNoticeId());
+        // 2. L166：先原子 CAS（待入库 → 已完成），0 行立即回滚，避免双击重复过账
+        int updated = itemReceiptMapper.update(null, new LambdaUpdateWrapper<MesWmItemReceiptDO>()
+                .set(MesWmItemReceiptDO::getStatus, MesWmItemReceiptStatusEnum.FINISHED.getStatus())
+                .eq(MesWmItemReceiptDO::getId, id)
+                .eq(MesWmItemReceiptDO::getStatus, MesWmItemReceiptStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_ITEM_RECEIPT_STATUS_ERROR);
         }
+
+        // 3. L168：锁通知单行并按已 FINISHED 收货单实收量推进（部分收货/已完成/超收拦截）
+        if (receipt.getNoticeId() != null) {
+            arrivalNoticeService.updateArrivalNoticeReceiptProgress(receipt.getNoticeId());
+        }
+
+        // 4. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
+        createTransactionList(receipt);
     }
 
     private void createTransactionList(MesWmItemReceiptDO receipt) {

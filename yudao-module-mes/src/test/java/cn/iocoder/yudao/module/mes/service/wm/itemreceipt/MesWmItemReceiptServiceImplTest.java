@@ -88,8 +88,9 @@ public class MesWmItemReceiptServiceImplTest extends BaseDbUnitTest {
         assertEquals(MesWmItemReceiptStatusEnum.FINISHED.getStatus(), updated.getStatus());
         // 断言 2：库存事务被创建（2 条明细）
         verify(wmTransactionService).createTransactionList(anyList());
-        // 断言 3：到货通知单被完成
-        verify(arrivalNoticeService).finishArrivalNotice(eq(noticeId));
+        // 断言 3：L168 到货通知单按实收量推进（部分收货/已完成由通知服务判定）
+        verify(arrivalNoticeService).updateArrivalNoticeReceiptProgress(eq(noticeId));
+        verify(arrivalNoticeService, never()).finishArrivalNotice(any());
     }
 
     @Test

@@ -25,6 +25,7 @@ import cn.iocoder.yudao.module.mes.service.wm.warehouse.MesWmWarehouseLocationSe
 import cn.iocoder.yudao.module.mes.service.wm.warehouse.MesWmWarehouseService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
@@ -36,6 +37,8 @@ import java.util.stream.Collectors;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_FEEDBACK_ROUTE_PROCESS_INVALID;
+import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.WM_ITEM_CONSUME_NOT_EXISTS;
+import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.WM_ITEM_CONSUME_STATUS_ERROR;
 
 /**
  * MES 物料消耗记录 Service 实现类
@@ -170,12 +173,27 @@ public class MesWmItemConsumeServiceImpl implements MesWmItemConsumeService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void finishItemConsume(Long consumeId) {
-        // 1. 查询消耗明细（detail 级别，包含精确的批次/仓库信息）
+        // 1. L166：补齐状态校验，并原子 CAS（草稿 → 已完成），0 行立即回滚，避免重复扣减
+        MesWmItemConsumeDO consume = itemConsumeMapper.selectById(consumeId);
+        if (consume == null) {
+            throw exception(WM_ITEM_CONSUME_NOT_EXISTS);
+        }
+        int updated = itemConsumeMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmItemConsumeDO>()
+                        .set(MesWmItemConsumeDO::getStatus, MesWmItemConsumeStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmItemConsumeDO::getId, consumeId)
+                        .eq(MesWmItemConsumeDO::getStatus, MesWmItemConsumeStatusEnum.PREPARE.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_ITEM_CONSUME_STATUS_ERROR);
+        }
+
+        // 2. 查询消耗明细（detail 级别，包含精确的批次/仓库信息）
         List<MesWmItemConsumeDetailDO> details = itemConsumeDetailService
                 .getItemConsumeDetailListByConsumeId(consumeId);
 
-        // 2. 遍历明细，创建库存事务（按批次精确扣减线边库）
+        // 3. 遍历明细，创建库存事务（按批次精确扣减线边库）
         for (MesWmItemConsumeDetailDO detail : details) {
             wmTransactionService.createTransaction(new MesWmTransactionSaveReqDTO()
                     .setType(MesWmTransactionTypeEnum.OUT.getType())
@@ -191,10 +209,6 @@ public class MesWmItemConsumeServiceImpl implements MesWmItemConsumeService {
                     .setBizCode("")
                     .setBizLineId(detail.getLineId()));
         }
-
-        // 3. 更新消耗单状态为已完成
-        itemConsumeMapper.updateById(MesWmItemConsumeDO.builder()
-                .id(consumeId).status(MesWmItemConsumeStatusEnum.FINISHED.getStatus()).build());
     }
 
     @Override

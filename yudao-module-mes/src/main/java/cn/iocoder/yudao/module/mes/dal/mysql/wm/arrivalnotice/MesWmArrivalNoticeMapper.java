@@ -32,4 +32,13 @@ public interface MesWmArrivalNoticeMapper extends BaseMapperX<MesWmArrivalNotice
         return selectCount(MesWmArrivalNoticeDO::getVendorId, vendorId);
     }
 
+    /**
+     * L168：锁定到货通知单行（分批收货判定与置状态在同一事务锁内完成）
+     */
+    default MesWmArrivalNoticeDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<MesWmArrivalNoticeDO>()
+                .eq(MesWmArrivalNoticeDO::getId, id)
+                .last("FOR UPDATE"));
+    }
+
 }

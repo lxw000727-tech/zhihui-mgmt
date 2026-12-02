@@ -37,6 +37,10 @@ public enum MesWmArrivalNoticeStatusEnum implements ArrayValuable<Integer> {
      */
     PENDING_RECEIPT(MesOrderStatusConstants.APPROVED, "待入库"),
     /**
+     * 部分收货（L168）：同一通知单下已 FINISHED 收货单的实收量未覆盖全部通知行
+     */
+    PARTIAL_RECEIPT(MesOrderStatusConstants.PARTIAL_RECEIPT, "部分收货"),
+    /**
      * 已完成
      *
      * 对应 MesWmArrivalNoticeService#finishArrivalNotice 方法

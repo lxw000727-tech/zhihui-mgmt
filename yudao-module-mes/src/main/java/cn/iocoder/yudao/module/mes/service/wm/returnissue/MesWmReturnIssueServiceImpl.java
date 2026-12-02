@@ -189,12 +189,18 @@ public class MesWmReturnIssueServiceImpl implements MesWmReturnIssueService {
             throw exception(WM_RETURN_ISSUE_NOT_APPROVED);
         }
 
-        // 2. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
-        createTransactionList(issue);
+        // 2. L166：先原子 CAS（待执行退料 → 已完成），0 行立即回滚，避免重复过账
+        int updated = issueMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmReturnIssueDO>()
+                        .set(MesWmReturnIssueDO::getStatus, MesWmReturnIssueStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmReturnIssueDO::getId, id)
+                        .eq(MesWmReturnIssueDO::getStatus, MesWmReturnIssueStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_RETURN_ISSUE_NOT_APPROVED);
+        }
 
-        // 3. 更新退料单状态
-        issueMapper.updateById(new MesWmReturnIssueDO()
-                .setId(id).setStatus(MesWmReturnIssueStatusEnum.FINISHED.getStatus()));
+        // 3. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
+        createTransactionList(issue);
     }
 
     private void createTransactionList(MesWmReturnIssueDO issue) {

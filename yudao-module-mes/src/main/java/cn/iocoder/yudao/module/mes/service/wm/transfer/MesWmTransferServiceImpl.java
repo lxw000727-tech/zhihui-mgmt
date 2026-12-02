@@ -164,17 +164,23 @@ public class MesWmTransferServiceImpl implements MesWmTransferService {
             throw exception(WM_TRANSFER_NO_LINE);
         }
 
-        // 2. 配送模式下先解除来源库存冻结，否则移出事务会被"库存已冻结"校验拦截
+        // 2. L166：先原子 CAS（待执行 → 已完成），0 行立即回滚，避免重复移库
+        int updated = transferMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmTransferDO>()
+                        .set(MesWmTransferDO::getStatus, MesWmTransferStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmTransferDO::getId, id)
+                        .eq(MesWmTransferDO::getStatus, MesWmTransferStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_TRANSFER_NOT_APPROVED);
+        }
+
+        // 3. 配送模式下先解除来源库存冻结，否则移出事务会被"库存已冻结"校验拦截
         if (Boolean.TRUE.equals(transfer.getDeliveryFlag())) {
             freezeTransferLineStocks(id, false);
         }
 
-        // 3. 创建库存事务（调拨移出 + 调拨移入）
+        // 4. 创建库存事务（调拨移出 + 调拨移入）
         createTransferTransactions(transfer, lines);
-
-        // 4. 更新状态：待执行 -> 已完成
-        transfer.setStatus(MesWmTransferStatusEnum.FINISHED.getStatus());
-        transferMapper.updateById(transfer);
     }
 
     /**

@@ -47,4 +47,11 @@ public interface MesWmItemReceiptMapper extends BaseMapperX<MesWmItemReceiptDO> 
         return selectList(MesWmItemReceiptDO::getVendorId, vendorId);
     }
 
+    /**
+     * L168：到货通知单下的全部收货单（用于在通知行锁内汇总已收量）
+     */
+    default List<MesWmItemReceiptDO> selectListByNoticeId(Long noticeId) {
+        return selectList(MesWmItemReceiptDO::getNoticeId, noticeId);
+    }
+
 }

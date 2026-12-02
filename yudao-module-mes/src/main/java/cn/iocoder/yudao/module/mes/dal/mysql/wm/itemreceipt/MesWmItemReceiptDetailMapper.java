@@ -20,6 +20,13 @@ public interface MesWmItemReceiptDetailMapper extends BaseMapperX<MesWmItemRecei
         return selectList(MesWmItemReceiptDetailDO::getLineId, lineId);
     }
 
+    /**
+     * L168：批量查询收货单明细（按收货单 id 集合）
+     */
+    default List<MesWmItemReceiptDetailDO> selectListByReceiptIds(java.util.Collection<Long> receiptIds) {
+        return selectList(MesWmItemReceiptDetailDO::getReceiptId, receiptIds);
+    }
+
     default void deleteByReceiptId(Long receiptId) {
         delete(MesWmItemReceiptDetailDO::getReceiptId, receiptId);
     }

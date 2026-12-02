@@ -266,20 +266,44 @@ public class MesWmProductSalesServiceImpl implements MesWmProductSalesService {
         if (ObjUtil.notEqual(MesWmProductSalesStatusEnum.APPROVED.getStatus(), sales.getStatus())) {
             throw exception(WM_PRODUCT_SALES_CANNOT_FINISH);
         }
+        // 2. L167：完成前强制数量闭环（每行拣货明细合计必须精确等于行数量）
+        validateProductSalesQuantityExact(id);
 
-        // 2. 遍历所有明细，创建库存事务（扣减库存 + 记录流水）
+        // 3. L166：先原子 CAS（待执行出库 → 已完成），0 行立即回滚，避免重复扣减
+        int updated = productSalesMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmProductSalesDO>()
+                        .set(MesWmProductSalesDO::getStatus, MesWmProductSalesStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmProductSalesDO::getId, id)
+                        .eq(MesWmProductSalesDO::getStatus, MesWmProductSalesStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_PRODUCT_SALES_CANNOT_FINISH);
+        }
+
+        // 4. 遍历所有明细，创建库存事务（扣减库存 + 记录流水）
         createTransactionList(sales);
 
-        // 3. 更新出库单状态
-        productSalesMapper.updateById(new MesWmProductSalesDO()
-                .setId(id).setStatus(MesWmProductSalesStatusEnum.FINISHED.getStatus()));
-
-        // 4. 预占转扣减：执行出库后释放拣货明细的预占锁定
+        // 5. 预占转扣减：执行出库后释放拣货明细的预占锁定
         productSalesDetailService.releaseReserved(productSalesDetailService.getProductSalesDetailListBySalesId(id));
 
-        // 5. 回写发货通知单：出库数量累计覆盖通知行时，通知单流转为已完成
+        // 6. 回写发货通知单：按实拣明细累计，全部覆盖才完成、超发拦截
         if (sales.getNoticeId() != null) {
             salesNoticeService.tryFinishSalesNotice(sales.getNoticeId());
+        }
+    }
+
+    /**
+     * L167：每行拣货明细合计必须与行出库数量精确相等，否则报错列明行与差额
+     */
+    private void validateProductSalesQuantityExact(Long id) {
+        for (MesWmProductSalesLineDO line : productSalesLineService.getProductSalesLineListBySalesId(id)) {
+            List<MesWmProductSalesDetailDO> details = productSalesDetailService.getProductSalesDetailListByLineId(line.getId());
+            BigDecimal total = CollectionUtils.getSumValue(details,
+                    MesWmProductSalesDetailDO::getQuantity, BigDecimal::add, BigDecimal.ZERO);
+            BigDecimal lineQuantity = line.getQuantity() != null ? line.getQuantity() : BigDecimal.ZERO;
+            if (total.compareTo(lineQuantity) != 0) {
+                throw exception(WM_PRODUCT_SALES_DETAIL_QUANTITY_MISMATCH,
+                        line.getId(), total, lineQuantity, lineQuantity.subtract(total).abs());
+            }
         }
     }
 

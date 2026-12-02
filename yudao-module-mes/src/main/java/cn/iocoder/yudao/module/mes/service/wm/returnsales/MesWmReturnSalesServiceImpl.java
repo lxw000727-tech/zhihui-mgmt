@@ -182,12 +182,18 @@ public class MesWmReturnSalesServiceImpl implements MesWmReturnSalesService {
             }
         }
 
-        // 2. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
-        createTransactionList(returnSales);
+        // 2. L166：先原子 CAS（待上架 → 已完成），0 行立即回滚，避免重复过账
+        int updated = returnSalesMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmReturnSalesDO>()
+                        .set(MesWmReturnSalesDO::getStatus, MesWmReturnSalesStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmReturnSalesDO::getId, id)
+                        .eq(MesWmReturnSalesDO::getStatus, MesWmReturnSalesStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_RETURN_SALES_STATUS_NOT_APPROVED);
+        }
 
-        // 3. 更新退货单状态
-        returnSalesMapper.updateById(new MesWmReturnSalesDO()
-                .setId(id).setStatus(MesWmReturnSalesStatusEnum.FINISHED.getStatus()));
+        // 3. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
+        createTransactionList(returnSales);
 
         // 4. 拓普定制：收货上架完成 → 按 ERP 退货单号回写售后 goods_finished 标记（只读打通字段，不改既有状态流）
         if (StrUtil.isNotBlank(returnSales.getErpReturnNo())) {

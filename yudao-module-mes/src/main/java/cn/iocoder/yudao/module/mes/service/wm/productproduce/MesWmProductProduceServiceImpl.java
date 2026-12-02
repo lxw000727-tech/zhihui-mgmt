@@ -77,12 +77,18 @@ public class MesWmProductProduceServiceImpl implements MesWmProductProduceServic
             throw exception(WM_PRODUCT_PRODUCE_NO_LINE);
         }
 
-        // 2. 创建库存事务
-        createTransactionList(id, lines);
+        // 2. L166：先原子 CAS（草稿 → 已完成），0 行立即回滚，避免重复入库
+        int updated = productProduceMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmProductProduceDO>()
+                        .set(MesWmProductProduceDO::getStatus, MesWmProductProduceStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmProductProduceDO::getId, id)
+                        .eq(MesWmProductProduceDO::getStatus, MesWmProductProduceStatusEnum.PREPARE.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_PRODUCT_PRODUCE_STATUS_INVALID);
+        }
 
-        // 3. 更新入库单状态
-        productProduceMapper.updateById(new MesWmProductProduceDO()
-                .setId(id).setStatus(MesWmProductProduceStatusEnum.FINISHED.getStatus()));
+        // 3. 创建库存事务
+        createTransactionList(id, lines);
     }
 
     private void createTransactionList(Long produceId, List<MesWmProductProduceLineDO> lines) {

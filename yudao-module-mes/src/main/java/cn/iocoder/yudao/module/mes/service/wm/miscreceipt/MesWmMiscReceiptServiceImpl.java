@@ -115,12 +115,18 @@ public class MesWmMiscReceiptServiceImpl implements MesWmMiscReceiptService {
             throw exception(WM_MISC_RECEIPT_STATUS_NOT_APPROVED);
         }
 
-        // 2. 遍历所有行，创建库存事务（增加库存 + 记录流水）
-        createTransactionList(receipt);
+        // 2. L166：先原子 CAS（已审批 → 已完成），0 行立即回滚，避免重复入库
+        int updated = miscReceiptMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmMiscReceiptDO>()
+                        .set(MesWmMiscReceiptDO::getStatus, MesWmMiscReceiptStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmMiscReceiptDO::getId, id)
+                        .eq(MesWmMiscReceiptDO::getStatus, MesWmMiscReceiptStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_MISC_RECEIPT_STATUS_NOT_APPROVED);
+        }
 
-        // 3. 执行入库（已审批 → 已完成）
-        miscReceiptMapper.updateById(new MesWmMiscReceiptDO()
-                .setId(id).setStatus(MesWmMiscReceiptStatusEnum.FINISHED.getStatus()));
+        // 3. 遍历所有行，创建库存事务（增加库存 + 记录流水）
+        createTransactionList(receipt);
     }
 
     private void createTransactionList(MesWmMiscReceiptDO receipt) {

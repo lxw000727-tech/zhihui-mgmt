@@ -119,12 +119,18 @@ public class MesWmMiscIssueServiceImpl implements MesWmMiscIssueService {
             throw exception(WM_MISC_ISSUE_NO_LINE);
         }
 
-        // 2. 遍历所有行，创建库存事务（扣减库存 + 记录流水）
-        createTransactionList(issue);
+        // 2. L166：先原子 CAS（待执行出库 → 已完成），0 行立即回滚，避免重复扣减
+        int updated = miscIssueMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmMiscIssueDO>()
+                        .set(MesWmMiscIssueDO::getStatus, MesWmMiscIssueStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmMiscIssueDO::getId, id)
+                        .eq(MesWmMiscIssueDO::getStatus, MesWmMiscIssueStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_MISC_ISSUE_STATUS_INVALID);
+        }
 
-        // 3. 更新出库单状态（待执行出库 → 已完成）
-        miscIssueMapper.updateById(new MesWmMiscIssueDO()
-                .setId(id).setStatus(MesWmMiscIssueStatusEnum.FINISHED.getStatus()));
+        // 3. 遍历所有行，创建库存事务（扣减库存 + 记录流水）
+        createTransactionList(issue);
     }
 
     private void createTransactionList(MesWmMiscIssueDO issue) {

@@ -186,10 +186,20 @@ public class MesWmOutsourceReceiptServiceImpl implements MesWmOutsourceReceiptSe
             throw exception(WM_OUTSOURCE_RECEIPT_NO_LINE);
         }
 
-        // 3. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
+        // 3. L166：先原子 CAS（待执行入库 → 已完成），0 行立即回滚，避免重复入库
+        int updated = outsourceReceiptMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmOutsourceReceiptDO>()
+                        .set(MesWmOutsourceReceiptDO::getStatus, MesWmOutsourceReceiptStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmOutsourceReceiptDO::getId, id)
+                        .eq(MesWmOutsourceReceiptDO::getStatus, MesWmOutsourceReceiptStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_OUTSOURCE_RECEIPT_STATUS_ERROR);
+        }
+
+        // 4. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
         createTransactionList(receipt);
 
-        // 4. 更新外协工单的已生产数量（只统计合格的目标产品）
+        // 5. 更新外协工单的已生产数量（只统计合格的目标产品）
         if (receipt.getWorkOrderId() != null) {
             MesProWorkOrderDO workOrder = workOrderService.getWorkOrder(receipt.getWorkOrderId());
             if (workOrder != null) {
@@ -203,10 +213,6 @@ public class MesWmOutsourceReceiptServiceImpl implements MesWmOutsourceReceiptSe
                 }
             }
         }
-
-        // 5. 更新入库单状态
-        outsourceReceiptMapper.updateById(new MesWmOutsourceReceiptDO()
-                .setId(id).setStatus(MesWmOutsourceReceiptStatusEnum.FINISHED.getStatus()));
     }
 
     private void createTransactionList(MesWmOutsourceReceiptDO receipt) {

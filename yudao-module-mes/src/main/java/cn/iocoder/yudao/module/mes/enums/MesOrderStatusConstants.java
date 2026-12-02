@@ -33,6 +33,10 @@ public final class MesOrderStatusConstants {
      */
     public static final int FINISHED = 4;
     /**
+     * 部分收货（L168：到货通知单分批收货中间态）
+     */
+    public static final int PARTIAL_RECEIPT = 6;
+    /**
      * 已取消
      */
     public static final int CANCELLED = 5;

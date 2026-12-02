@@ -171,13 +171,37 @@ public class MesWmProductReceiptServiceImpl implements MesWmProductReceiptServic
         if (CollUtil.isEmpty(details)) {
             throw exception(WM_PRODUCT_RECPT_NO_DETAIL);
         }
+        // L167：完成前强制数量闭环（每行上架明细合计必须精确等于行收货数量）
+        validateProductReceiptQuantityExact(id);
+
+        // L166：先原子 CAS（待执行入库 → 已完成），0 行立即回滚，避免重复入库
+        int updated = productReceiptMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmProductReceiptDO>()
+                        .set(MesWmProductReceiptDO::getStatus, MesWmProductReceiptStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmProductReceiptDO::getId, id)
+                        .eq(MesWmProductReceiptDO::getStatus, MesWmProductReceiptStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_PRODUCT_RECPT_STATUS_ERROR);
+        }
 
         // 创建库存事务
         createTransactionList(receipt, details);
+    }
 
-        // 更新收货单状态
-        productReceiptMapper.updateById(new MesWmProductReceiptDO()
-                .setId(id).setStatus(MesWmProductReceiptStatusEnum.FINISHED.getStatus()));
+    /**
+     * L167：每行上架明细合计必须与行收货数量精确相等，否则报错列明行与差额
+     */
+    private void validateProductReceiptQuantityExact(Long id) {
+        for (MesWmProductReceiptLineDO line : productReceiptLineService.getProductReceiptLineListByRecptId(id)) {
+            List<MesWmProductReceiptDetailDO> details = productReceiptDetailService.getProductReceiptDetailListByLineId(line.getId());
+            BigDecimal total = CollectionUtils.getSumValue(details,
+                    MesWmProductReceiptDetailDO::getQuantity, BigDecimal::add, BigDecimal.ZERO);
+            BigDecimal lineQuantity = line.getQuantity() != null ? line.getQuantity() : BigDecimal.ZERO;
+            if (total.compareTo(lineQuantity) != 0) {
+                throw exception(WM_PRODUCT_RECPT_DETAIL_QUANTITY_MISMATCH,
+                        line.getId(), total, lineQuantity, lineQuantity.subtract(total).abs());
+            }
+        }
     }
 
     private void createTransactionList(MesWmProductReceiptDO receipt, List<MesWmProductReceiptDetailDO> details) {

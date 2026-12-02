@@ -9,8 +9,15 @@ import cn.iocoder.yudao.module.mes.controller.admin.wm.arrivalnotice.vo.MesWmArr
 import cn.iocoder.yudao.module.mes.controller.admin.wm.arrivalnotice.vo.MesWmArrivalNoticeSaveReqVO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.arrivalnotice.MesWmArrivalNoticeDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.arrivalnotice.MesWmArrivalNoticeLineDO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.itemreceipt.MesWmItemReceiptDO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.itemreceipt.MesWmItemReceiptDetailDO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.itemreceipt.MesWmItemReceiptLineDO;
 import cn.iocoder.yudao.module.mes.dal.mysql.wm.arrivalnotice.MesWmArrivalNoticeMapper;
+import cn.iocoder.yudao.module.mes.dal.mysql.wm.itemreceipt.MesWmItemReceiptDetailMapper;
+import cn.iocoder.yudao.module.mes.dal.mysql.wm.itemreceipt.MesWmItemReceiptLineMapper;
+import cn.iocoder.yudao.module.mes.dal.mysql.wm.itemreceipt.MesWmItemReceiptMapper;
 import cn.iocoder.yudao.module.mes.enums.wm.MesWmArrivalNoticeStatusEnum;
+import cn.iocoder.yudao.module.mes.enums.wm.MesWmItemReceiptStatusEnum;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,7 +27,9 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.*;
@@ -38,6 +47,12 @@ public class MesWmArrivalNoticeServiceImpl implements MesWmArrivalNoticeService 
 
     @Resource
     private MesWmArrivalNoticeLineService arrivalNoticeLineService;
+    @Resource
+    private MesWmItemReceiptMapper itemReceiptMapper;
+    @Resource
+    private MesWmItemReceiptLineMapper itemReceiptLineMapper;
+    @Resource
+    private MesWmItemReceiptDetailMapper itemReceiptDetailMapper;
     @Resource
     private cn.iocoder.yudao.module.mes.service.md.vendor.MesMdVendorService vendorService;
 
@@ -167,6 +182,64 @@ public class MesWmArrivalNoticeServiceImpl implements MesWmArrivalNoticeService 
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateArrivalNoticeReceiptProgress(Long id) {
+        // 1. 锁定通知单行：并发 finish 的收货单在此串行，通知状态只由最后提交者按最新实收量推进
+        MesWmArrivalNoticeDO notice = arrivalNoticeMapper.selectByIdForUpdate(id);
+        if (notice == null) {
+            throw exception(WM_ARRIVAL_NOTICE_NOT_EXISTS);
+        }
+        if (ObjUtil.equal(MesWmArrivalNoticeStatusEnum.FINISHED.getStatus(), notice.getStatus())) {
+            return;
+        }
+        List<MesWmArrivalNoticeLineDO> lines = arrivalNoticeLineService.getArrivalNoticeLineListByNoticeId(id);
+        if (CollUtil.isEmpty(lines)) {
+            return;
+        }
+
+        // 2. 汇总该通知下全部已 FINISHED 收货单的实收明细量（按通知行聚合）
+        List<MesWmItemReceiptDO> finishedReceipts = itemReceiptMapper.selectListByNoticeId(id).stream()
+                .filter(receipt -> ObjUtil.equal(MesWmItemReceiptStatusEnum.FINISHED.getStatus(), receipt.getStatus()))
+                .toList();
+        Map<Long, BigDecimal> receivedQuantityMap = new HashMap<>();
+        if (CollUtil.isNotEmpty(finishedReceipts)) {
+            List<Long> receiptIds = CollectionUtils.convertList(finishedReceipts, MesWmItemReceiptDO::getId);
+            List<MesWmItemReceiptLineDO> receiptLines = itemReceiptLineMapper.selectListByReceiptIds(receiptIds);
+            Map<Long, Long> receiptLineToNoticeLineMap = new HashMap<>();
+            for (MesWmItemReceiptLineDO receiptLine : receiptLines) {
+                if (receiptLine.getArrivalNoticeLineId() != null) {
+                    receiptLineToNoticeLineMap.put(receiptLine.getId(), receiptLine.getArrivalNoticeLineId());
+                }
+            }
+            List<MesWmItemReceiptDetailDO> details = itemReceiptDetailMapper.selectListByReceiptIds(receiptIds);
+            for (MesWmItemReceiptDetailDO detail : details) {
+                Long noticeLineId = receiptLineToNoticeLineMap.get(detail.getLineId());
+                if (noticeLineId == null || detail.getQuantity() == null) {
+                    continue;
+                }
+                receivedQuantityMap.merge(noticeLineId, detail.getQuantity(), BigDecimal::add);
+            }
+        }
+
+        // 3. 超收拦截 + 全行收满判定（锁内完成）
+        boolean allReceived = true;
+        for (MesWmArrivalNoticeLineDO line : lines) {
+            BigDecimal received = receivedQuantityMap.getOrDefault(line.getId(), BigDecimal.ZERO);
+            BigDecimal arrival = line.getArrivalQuantity() != null ? line.getArrivalQuantity() : BigDecimal.ZERO;
+            if (received.compareTo(arrival) > 0) {
+                throw exception(WM_ARRIVAL_NOTICE_RECEIPT_QUANTITY_EXCEED,
+                        line.getId(), received, arrival);
+            }
+            if (received.compareTo(arrival) < 0) {
+                allReceived = false;
+            }
+        }
+        arrivalNoticeMapper.updateById(new MesWmArrivalNoticeDO().setId(id).setStatus(
+                allReceived ? MesWmArrivalNoticeStatusEnum.FINISHED.getStatus()
+                        : MesWmArrivalNoticeStatusEnum.PARTIAL_RECEIPT.getStatus()));
+    }
+
+    @Override
     public List<MesWmArrivalNoticeDO> getArrivalNoticeList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
             return Collections.emptyList();
@@ -212,9 +285,10 @@ public class MesWmArrivalNoticeServiceImpl implements MesWmArrivalNoticeService 
 
     @Override
     public MesWmArrivalNoticeDO validateArrivalNoticeReadyForReceipt(Long id) {
-        // 1. 校验到货通知单存在且状态为待入库
+        // 1. 校验到货通知单存在且状态为待入库/部分收货（L168：部分收货仍可继续建收货单）
         MesWmArrivalNoticeDO notice = validateArrivalNoticeExists(id);
-        if (ObjUtil.notEqual(MesWmArrivalNoticeStatusEnum.PENDING_RECEIPT.getStatus(), notice.getStatus())) {
+        if (ObjUtil.notEqual(MesWmArrivalNoticeStatusEnum.PENDING_RECEIPT.getStatus(), notice.getStatus())
+                && ObjUtil.notEqual(MesWmArrivalNoticeStatusEnum.PARTIAL_RECEIPT.getStatus(), notice.getStatus())) {
             throw exception(WM_ARRIVAL_NOTICE_STATUS_NOT_PENDING_RECEIPT);
         }
         // 2. 行级防御校验：确保所有需检行都已完成 IQC

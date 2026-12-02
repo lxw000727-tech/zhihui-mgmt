@@ -166,13 +166,19 @@ public class MesWmProductIssueServiceImpl implements MesWmProductIssueService {
             throw exception(WM_PRODUCT_ISSUE_DETAIL_QUANTITY_MISMATCH);
         }
 
-        // 2. 遍历所有明细，创建库存事务（扣减库存 + 记录流水）
-        createTransactionList(issue);
+        // 2. L166：先原子 CAS（待执行领出 → 已完成 + 领料日期），0 行立即回滚，避免重复扣减
+        int updated = issueMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmProductIssueDO>()
+                        .set(MesWmProductIssueDO::getStatus, MesWmProductIssueStatusEnum.FINISHED.getStatus())
+                        .set(MesWmProductIssueDO::getIssueDate, LocalDateTime.now())
+                        .eq(MesWmProductIssueDO::getId, id)
+                        .eq(MesWmProductIssueDO::getStatus, MesWmProductIssueStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_PRODUCT_ISSUE_STATUS_INVALID);
+        }
 
-        // 3. 更新出库单状态 + 领料日期
-        issueMapper.updateById(new MesWmProductIssueDO()
-                .setId(id).setStatus(MesWmProductIssueStatusEnum.FINISHED.getStatus())
-                .setIssueDate(LocalDateTime.now()));
+        // 3. 遍历所有明细，创建库存事务（扣减库存 + 记录流水）
+        createTransactionList(issue);
     }
 
     private void createTransactionList(MesWmProductIssueDO issue) {

@@ -172,12 +172,18 @@ public class MesWmOutsourceIssueServiceImpl implements MesWmOutsourceIssueServic
             throw exception(WM_OUTSOURCE_ISSUE_STATUS_NOT_APPROVED);
         }
 
-        // 2. 遍历所有明细，创建库存事务（扣减库存 + 记录流水）
-        createTransactionList(issue);
+        // 2. L166：先原子 CAS（待执行出库 → 已完成），0 行立即回滚，避免重复扣减
+        int updated = outsourceIssueMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesWmOutsourceIssueDO>()
+                        .set(MesWmOutsourceIssueDO::getStatus, MesWmOutsourceIssueStatusEnum.FINISHED.getStatus())
+                        .eq(MesWmOutsourceIssueDO::getId, id)
+                        .eq(MesWmOutsourceIssueDO::getStatus, MesWmOutsourceIssueStatusEnum.APPROVED.getStatus()));
+        if (updated == 0) {
+            throw exception(WM_OUTSOURCE_ISSUE_STATUS_NOT_APPROVED);
+        }
 
-        // 3. 更新单据状态为已完成
-        outsourceIssueMapper.updateById(new MesWmOutsourceIssueDO()
-                .setId(id).setStatus(MesWmOutsourceIssueStatusEnum.FINISHED.getStatus()));
+        // 3. 遍历所有明细，创建库存事务（扣减库存 + 记录流水）
+        createTransactionList(issue);
     }
 
     private void createTransactionList(MesWmOutsourceIssueDO issue) {

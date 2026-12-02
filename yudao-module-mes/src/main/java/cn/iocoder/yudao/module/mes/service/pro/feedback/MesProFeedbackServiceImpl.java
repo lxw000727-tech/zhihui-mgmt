@@ -163,6 +163,19 @@ public class MesProFeedbackServiceImpl implements MesProFeedbackService {
             throw exception(PRO_FEEDBACK_UNCHECK_QUANTITY_EXISTS, feedback.getUncheckQuantity());
         }
 
+        // 2.3 L166：先原子 CAS 抢占状态（审批中 → 目标态），0 行立即回滚，避免双重消耗/双重产出
+        Integer targetStatus = keyFlag && checkFlag
+                ? MesProFeedbackStatusEnum.UNCHECK.getStatus()
+                : MesProFeedbackStatusEnum.FINISHED.getStatus();
+        int updated = feedbackMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MesProFeedbackDO>()
+                        .set(MesProFeedbackDO::getStatus, targetStatus)
+                        .eq(MesProFeedbackDO::getId, id)
+                        .eq(MesProFeedbackDO::getStatus, MesProFeedbackStatusEnum.APPROVING.getStatus()));
+        if (updated == 0) {
+            throw exception(PRO_FEEDBACK_NOT_APPROVING);
+        }
+
         // 3. 物料消耗：根据工序 BOM 生成消耗记录并执行扣减
         MesWmItemConsumeDO itemConsume = itemConsumeService.generateItemConsume(feedback);
         if (itemConsume != null) {
@@ -171,12 +184,10 @@ public class MesProFeedbackServiceImpl implements MesProFeedbackService {
 
         // 4. 关键工序：生成产出单，并根据是否需要检验决定入库方式
         if (keyFlag) {
-            // 4.1 需要检验：生成产出单（质量状态=待检验），更新报工状态为待检验，等质检完成回调后再入库
+            // 4.1 需要检验：生成产出单（质量状态=待检验），状态已在 2.3 CAS 为待检验，等质检完成回调后再入库
             if (checkFlag) {
                 // 完成时回调见：MesQcIpqcServiceImpl#finishIpqc → splitPendingAndFinishProduce + completeFeedbackFromIpqc
                 MesWmProductProduceDO produce = productProduceService.generateProductProduce(feedback, true);
-                feedbackMapper.updateById(new MesProFeedbackDO().setId(id)
-                        .setStatus(MesProFeedbackStatusEnum.UNCHECK.getStatus()));
                 // 自动派发过程检验（IPQC）任务，避免现场漏检
                 autoCreateIpqc(feedback, produce);
                 return false;
@@ -187,9 +198,8 @@ public class MesProFeedbackServiceImpl implements MesProFeedbackService {
             updateTaskAndWorkOrderByFeedback(feedback);
         }
 
-        // 5. 非关键工序 / 关键非质检工序：直接完成（清零 uncheckQuantity 防止 !key+check 留脏数据）
+        // 5. 非关键工序 / 关键非质检工序：状态已在 2.3 CAS 为已完成，这里只清零 uncheckQuantity 防脏数据
         feedbackMapper.updateById(new MesProFeedbackDO().setId(id)
-                .setStatus(MesProFeedbackStatusEnum.FINISHED.getStatus())
                 .setUncheckQuantity(BigDecimal.ZERO));
         return true; // 已完成
     }

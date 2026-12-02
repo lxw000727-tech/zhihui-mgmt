@@ -81,6 +81,14 @@ public interface MesWmArrivalNoticeService {
     void finishArrivalNotice(Long id);
 
     /**
+     * L168：收货单完成后，在通知单行锁内按已 FINISHED 收货单实收量推进通知状态
+     * （全行收满 → FINISHED；未收满 → PARTIAL_RECEIPT；超收直接报错）
+     *
+     * @param id 到货通知单编号
+     */
+    void updateArrivalNoticeReceiptProgress(Long id);
+
+    /**
      * 按编号集合获得到货通知单列表
      *
      * @param ids 编号集合

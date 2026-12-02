@@ -3,16 +3,19 @@ package cn.iocoder.yudao.module.mes.service.wm.salesnotice;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.salesnotice.vo.MesWmSalesNoticePageReqVO;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.salesnotice.vo.MesWmSalesNoticeSaveReqVO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.salesnotice.MesWmSalesNoticeDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.salesnotice.MesWmSalesNoticeLineDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.productsales.MesWmProductSalesDO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.productsales.MesWmProductSalesDetailDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.productsales.MesWmProductSalesLineDO;
 import cn.iocoder.yudao.module.mes.dal.mysql.wm.productsales.MesWmProductSalesMapper;
 import cn.iocoder.yudao.module.mes.dal.mysql.wm.salesnotice.MesWmSalesNoticeMapper;
 import cn.iocoder.yudao.module.mes.service.md.client.MesMdClientService;
+import cn.iocoder.yudao.module.mes.service.wm.productsales.MesWmProductSalesDetailService;
 import cn.iocoder.yudao.module.mes.service.wm.productsales.MesWmProductSalesLineService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +53,8 @@ public class MesWmSalesNoticeServiceImpl implements MesWmSalesNoticeService {
     private MesWmProductSalesMapper productSalesMapper;
     @Resource
     private MesWmProductSalesLineService productSalesLineService;
+    @Resource
+    private MesWmProductSalesDetailService productSalesDetailService;
 
     @Override
     public Long createSalesNotice(MesWmSalesNoticeSaveReqVO createReqVO) {
@@ -160,7 +165,7 @@ public class MesWmSalesNoticeServiceImpl implements MesWmSalesNoticeService {
             return;
         }
 
-        // 2. 统计该通知单下已完成出库单的行出库数量累计
+        // 2. L167：按已完成出库单的「实拣明细」数量汇总（不再用出库行数量），与通知行精确比对
         List<MesWmProductSalesDO> finishedSalesList = productSalesMapper.selectListByNoticeId(noticeId).stream()
                 .filter(sales -> ObjUtil.equal(FINISHED.getStatus(), sales.getStatus()))
                 .toList();
@@ -170,17 +175,29 @@ public class MesWmSalesNoticeServiceImpl implements MesWmSalesNoticeService {
         Map<Long, BigDecimal> shippedQtyMap = new HashMap<>();
         for (MesWmProductSalesDO sales : finishedSalesList) {
             for (MesWmProductSalesLineDO line : productSalesLineService.getProductSalesLineListBySalesId(sales.getId())) {
-                if (line.getNoticeLineId() == null || line.getQuantity() == null) {
+                if (line.getNoticeLineId() == null) {
                     continue;
                 }
-                shippedQtyMap.merge(line.getNoticeLineId(), line.getQuantity(), BigDecimal::add);
+                BigDecimal pickedQuantity = CollectionUtils.getSumValue(
+                        productSalesDetailService.getProductSalesDetailListByLineId(line.getId()),
+                        MesWmProductSalesDetailDO::getQuantity, BigDecimal::add, BigDecimal.ZERO);
+                shippedQtyMap.merge(line.getNoticeLineId(), pickedQuantity, BigDecimal::add);
             }
         }
 
-        // 3. 每一行通知行都被出库数量覆盖时，通知单流转为已完成
-        boolean allCovered = noticeLines.stream().allMatch(line ->
-                line.getQuantity() != null
-                        && shippedQtyMap.getOrDefault(line.getId(), BigDecimal.ZERO).compareTo(line.getQuantity()) >= 0);
+        // 3. 超发拦截 + 全部通知行实拣量精确等于通知量时，通知单流转为已完成
+        boolean allCovered = true;
+        for (MesWmSalesNoticeLineDO line : noticeLines) {
+            BigDecimal noticeQuantity = line.getQuantity() != null ? line.getQuantity() : BigDecimal.ZERO;
+            BigDecimal shipped = shippedQtyMap.getOrDefault(line.getId(), BigDecimal.ZERO);
+            if (shipped.compareTo(noticeQuantity) > 0) {
+                throw exception(WM_SALES_NOTICE_SHIPPED_QUANTITY_EXCEED,
+                        line.getId(), shipped, noticeQuantity);
+            }
+            if (shipped.compareTo(noticeQuantity) < 0) {
+                allCovered = false;
+            }
+        }
         if (allCovered) {
             salesNoticeMapper.updateById(new MesWmSalesNoticeDO()
                     .setId(noticeId).setStatus(FINISHED.getStatus()));
