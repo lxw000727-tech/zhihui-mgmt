@@ -34,7 +34,9 @@ class ApiAccessLogSanitizerTest {
     }
 
     @ParameterizedTest(name = "[{index}] 键 {0}")
-    @ValueSource(strings = {"password", "oldPassword", "newPassword", "token", "accessToken", "refreshToken",
+    @ValueSource(strings = {"password", "oldPassword", "newPassword", "confirmPassword",
+            "old_password", "new_password", "confirm_password",
+            "token", "accessToken", "refreshToken", "access_token", "refresh_token",
             "authorization", "cookie", "secret", "PASSWORD"})
     @DisplayName("敏感键清单逐项脱敏，键名不区分大小写")
     void testSensitiveKeys_eachMasked(String key) {
@@ -44,11 +46,24 @@ class ApiAccessLogSanitizerTest {
     }
 
     @Test
-    @DisplayName("清单外的相似键（如 old_password）不在脱敏范围：证明断言不是无论如何都通过")
+    @DisplayName("清单外相似键（如 password_hint）仍不脱敏：证明断言不是无论如何都通过")
     void testKeyOutsideList_notMasked() {
-        String result = ApiAccessLogSanitizer.sanitizeJson("{\"old_password\":\"" + PASSWORD + "\"}");
+        String result = ApiAccessLogSanitizer.sanitizeJson("{\"password_hint\":\"" + PASSWORD + "\"}");
 
         assertTrue(result.contains(PASSWORD), result);
+    }
+
+    @Test
+    @DisplayName("L136：snake_case 敏感键在正则兜底（JSON 缺括号/表单）同样脱敏")
+    void testSnakeCase_rawFallback_masked() {
+        String brokenJson = "{\"username\":\"admin\",\"old_password\":\"" + PASSWORD + "\"";
+        String form = "username=admin&new_password=" + PASSWORD + "&confirm_password=" + PASSWORD;
+
+        String r1 = ApiAccessLogSanitizer.sanitizeJson(brokenJson);
+        String r2 = ApiAccessLogSanitizer.sanitizeJson(form);
+
+        assertFalse(r1.contains(PASSWORD), r1);
+        assertFalse(r2.contains(PASSWORD), r2);
     }
 
     @Test
@@ -85,12 +100,13 @@ class ApiAccessLogSanitizerTest {
         query.put("username", "admin");
         query.put("Password", "x"); // 大小写不敏感
         query.put("token", "t");
+        query.put("old_password", "o");
         query.put("myField", "f");
 
         Map<String, Object> result = ApiAccessLogSanitizer.sanitizeMap(query, "myField");
 
         assertEquals(java.util.Set.of("username"), result.keySet());
-        assertEquals(4, query.size(), "入参不应被修改");
+        assertEquals(5, query.size(), "入参不应被修改");
     }
 
     @Test

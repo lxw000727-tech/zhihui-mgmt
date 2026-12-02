@@ -34,8 +34,11 @@ public final class ApiAccessLogSanitizer {
 
     /** 敏感键（统一小写）：密码类、令牌类、凭证类 */
     public static final Set<String> SENSITIVE_KEYS = Set.of(
-            "password", "oldpassword", "newpassword",
-            "token", "accesstoken", "refreshtoken",
+            // 密码类：驼峰（lower 后为 oldpassword）与 snake_case 变体均覆盖（L136）
+            "password", "oldpassword", "newpassword", "confirmpassword",
+            "old_password", "new_password", "confirm_password",
+            // 令牌类：同理补齐 snake_case（OAuth2/接口常见 access_token、refresh_token）
+            "token", "accesstoken", "refreshtoken", "access_token", "refresh_token",
             "authorization", "cookie", "secret");
 
     private static final String KEY_ALTERNATION = String.join("|", SENSITIVE_KEYS);
