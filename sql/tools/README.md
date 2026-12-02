@@ -130,7 +130,7 @@ docker compose exec oceanbase bash /tmp/create_schema.sh
 ③ 项目继续使用 MySQL JDBC 驱动，将数据源配置中的地址、账号和密码修改为：
 
 ```yaml
-url: jdbc:mysql://127.0.0.1:2881/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
+url: jdbc:mysql://127.0.0.1:2881/tuopu-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
 username: root@test
 password: 123456
 ```
@@ -145,7 +145,7 @@ password: 123456
 
 ```Bash
 docker compose down postgres
-docker volume rm ruoyi-vue-pro_postgres
+docker volume rm tuopu-vue-pro_postgres
 ```
 
 ## 2. MySQL 转换其它数据库
@@ -154,7 +154,7 @@ docker volume rm ruoyi-vue-pro_postgres
 
 ### 2.1 实现原理
 
-通过读取 MySQL 的 `sql/mysql/ruoyi-vue-pro.sql` 数据库文件，转换成对应的数据库脚本。
+通过读取 MySQL 的 `sql/mysql/tuopu-vue-pro.sql` 数据库文件，转换成对应的数据库脚本。
 
 ### 2.2 使用方法
 
@@ -170,7 +170,7 @@ pip install simple-ddl-parser
 ```Bash
 python3 convertor.py postgres
 # python3 convertor.py postgres > tmp.sql
-# python3 convertor.py highgo ../mysql/ruoyi-vue-pro.sql > ../highgo/ruoyi-vue-pro.sql
+# python3 convertor.py highgo ../mysql/tuopu-vue-pro.sql > ../highgo/tuopu-vue-pro.sql
 ```
 
 程序将 SQL 脚本打印到终端，可以重定向到临时文件 `tmp.sql`。
@@ -182,6 +182,6 @@ python3 convertor.py postgres
 OceanBase MySQL 模式保留原始 MySQL SQL，不经过其它数据库的字段类型和索引转换。更新 MySQL 脚本后，可通过以下命令同步生成：
 
 ```Bash
-python3 convertor.py oceanbase ../mysql/ruoyi-vue-pro.sql > ../oceanbase/ruoyi-vue-pro.sql
+python3 convertor.py oceanbase ../mysql/tuopu-vue-pro.sql > ../oceanbase/tuopu-vue-pro.sql
 python3 convertor.py oceanbase ../mysql/quartz.sql > ../oceanbase/quartz.sql
 ```

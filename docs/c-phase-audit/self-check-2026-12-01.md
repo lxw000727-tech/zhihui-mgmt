@@ -2,7 +2,7 @@
 
 - 主审指令：2026-12-01 02:03（C 期执行完成后深度自查，只报告不修复）
 - 自治执行窗口：02:04 → 08:34（02:10–08:30 期间因口令问题被主审"暂停"，服务未中断）
-- 范围：正式库 `ruoyi-vue-pro`、Redis 6379、后端 48082、工程 `E:\xm\yudao-vue-pro`（HEAD `994c14de`）
+- 范围：正式库 `tuopu-vue-pro`、Redis 6379、后端 48082、工程 `E:\xm\tuopu-vue-pro`（HEAD `994c14de`）
 - 性质：**只读自查**。未改任何代码与数据；仅新增本目录两个文件（本报告 + run-log 副本）
 - 伴生材料：`E:\xm\backup\rebuild-scripts\out\c-phase-work\`（run-log 原件、c4-field-diff-report.md、c5-api-spotcheck.js 等）
 
@@ -50,7 +50,7 @@ fin_cashier / fin_cost 持有 13534 = 0（符合裁定）。
 
 ## 3. 回归基线对位
 
-命令：`mvn -o -B test -Dmaven.test.failure.ignore=true -pl yudao-module-infra,yudao-module-system,yudao-module-erp,yudao-module-mes -am -Dmaven.repo.local=E:\xm\.m2\repository`（jdk17），02:09 → 02:11:39，BUILD SUCCESS。基线：`out/94-final-regression.log`（11-30 21:16）。
+命令：`mvn -o -B test -Dmaven.test.failure.ignore=true -pl tuopu-module-infra,tuopu-module-system,tuopu-module-erp,tuopu-module-mes -am -Dmaven.repo.local=E:\xm\.m2\repository`（jdk17），02:09 → 02:11:39，BUILD SUCCESS。基线：`out/94-final-regression.log`（11-30 21:16）。
 
 | 模块 | 本次 | 基线 | 对位 |
 |---|---|---|---|

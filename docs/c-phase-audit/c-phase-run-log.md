@@ -30,7 +30,7 @@
 | 项 | 值 |
 |---|---|
 | 文件 | `E:\xm\backup\c-phase-pre-20261201-015634.sql` |
-| 参数 | `--single-transaction --routines --triggers --events --default-character-set=utf8mb4`，库名 `ruoyi-vue-pro` |
+| 参数 | `--single-transaction --routines --triggers --events --default-character-set=utf8mb4`，库名 `tuopu-vue-pro` |
 | 退出码 / 耗时 | 0 / 2 s（01:56:34 → 01:56:36）；stderr 为空；末行 `-- Dump completed on 2026-12-01 1:56:36` |
 | 大小 | 3,894,275 字节 |
 | SHA256 | `ecf0e62328ffea08c08f7ec2d26967e1e1f948bedc6aa117096ab67dad893f3d` |
@@ -57,7 +57,7 @@
 | 项 | 值 |
 |---|---|
 | 脚本 | `c-phase-work/a2-final-02-migrate.sql`（与定稿逐字节一致，sha256 前缀 325a964368b6）；单事务存储过程 `a2_final_migrate` |
-| 命令 | `mysql -vvv --show-warnings -h127.0.0.1 -P3306 -uroot --default-character-set=utf8mb4 -D ruoyi-vue-pro < a2-final-02-migrate.sql` |
+| 命令 | `mysql -vvv --show-warnings -h127.0.0.1 -P3306 -uroot --default-character-set=utf8mb4 -D tuopu-vue-pro < a2-final-02-migrate.sql` |
 | 退出码 / 耗时 | **0** / 1 s；完整输出 934 行落 `c3-migrate-stdout.txt`；无 ERROR 行（grep 命中的 SIGNAL 全为 `-vvv` 回显的脚本文本） |
 | P6 提交前核对（过程自带结果集） | active_menu_count **699/699**；enabled_menu_count **646/646**；dept_post_perm_survivors **9/9**；role_menu_rows_t1 **2103/2103**；role_menu_rows_t100 **2103/2103** |
 | 库内核对（提交后只读） | system_menu 活跃 **699** / 启用 **646** / MAX(id)=13534；role_menu 租户 1 = **2103**、租户 100 = **2103**；13519–13534 占用 **16**（creator 全为 `a2-migrate`）；每租户 menu_id 13519–13534 有效授权 **94** 行 |
@@ -72,7 +72,7 @@
 
 | 项 | 值 |
 |---|---|
-| 命令 | `cd out/c-phase-work && A2_DB=ruoyi-vue-pro node a2-final-04-validate.js post`（副本与定稿逐字节一致，sha256 前缀 6f8f8cfeb4eb） |
+| 命令 | `cd out/c-phase-work && A2_DB=tuopu-vue-pro node a2-final-04-validate.js post`（副本与定稿逐字节一致，sha256 前缀 6f8f8cfeb4eb） |
 | 退出码 / 结论 | **0** ｜ **PASS 9 / NOTE 0 / INFO 0 / FAIL 0** |
 | 报告 | `c-phase-work/a2-final-05-validate-report-post.md`（01:58:15，2393 字节）；控制台输出 `c4-post-stdout.txt` |
 | Q1 | 699 节点 13 字段全部 = 目标树，无多余无缺失 |
@@ -147,7 +147,7 @@
 - 服务：3306 / 6379 / 48082 全部 UP（本会话托管，未关闭）
 - 正式库最终态：system_menu 活跃 **699** / 启用 **646** / MAX(id)=13534；role_menu 租户 1 = **2105**、租户 100 = **2105**（各含 a2-migrate 112 + a2-grant 2）；13534 有效授权 4 行；bak_a2_* 2 张保留；例程仅 `sp_sync_product_master`
 - 定稿目录 `out/a2-final/`：`sha256sum -c a2-final-sha256.txt` 7 文件全部一致（零改动）
-- 克隆库 `ruoyi-vue-pro-clone`：本会话所有命令均未引用（零触碰）
+- 克隆库 `tuopu-vue-pro-clone`：本会话所有命令均未引用（零触碰）
 - 工程：HEAD 994c14de，工作区 0 改动，未提交
 - 凭据：全程经 MYSQL_PWD 环境变量，未回显、未落盘
 - 未执行：03 回滚段（C4 全部通过，无需回滚）；未建 FAILED 标记
@@ -204,7 +204,7 @@
 
 ### A3 回归基线对位 — 1 项差异已定位为抖动
 
-- 命令（工程根）：`mvn -o -B test -Dmaven.test.failure.ignore=true -pl yudao-module-infra,yudao-module-system,yudao-module-erp,yudao-module-mes -am -Dmaven.repo.local=E:\xm\.m2\repository`；JAVA_HOME jdk17；02:09 → 02:11:39，Total time 02:25 min，BUILD SUCCESS；日志 `out/_c-phase-audit-regression.log`
+- 命令（工程根）：`mvn -o -B test -Dmaven.test.failure.ignore=true -pl tuopu-module-infra,tuopu-module-system,tuopu-module-erp,tuopu-module-mes -am -Dmaven.repo.local=E:\xm\.m2\repository`；JAVA_HOME jdk17；02:09 → 02:11:39，Total time 02:25 min，BUILD SUCCESS；日志 `out/_c-phase-audit-regression.log`
 - 备注：首跑未带 failure.ignore，infra 两个存量失败后 surefire 跳过后续模块（infra 227/F2/S10 与基线一致）；补参数后完整跑通。期间三次启动失败均为我的命令笔误（引号、漏 cd），无副作用
 
 | 模块 | 本次 | 基线（94-final-regression.log） | 对位 |

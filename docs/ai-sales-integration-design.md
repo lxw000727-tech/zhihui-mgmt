@@ -21,7 +21,7 @@
 | write | `AiWriteController` (`/ai/write`) | `AiWriteServiceImpl` | `ai_write` |
 | 拓普定制 | `AiChatMessageController` 内联业务问答 | `AiBizDataQueryService` / `AiSensitiveGuard` | `ai_query_audit`（无 DO，`JdbcTemplate` 直写，见 `AiBizDataQueryService.java:344`） |
 
-代码位置：`yudao-module-ai/src/main/java/cn/iocoder/yudao/module/ai/`（`controller/admin/*`、`service/*`、`dal/dataobject/*`）。
+代码位置：`tuopu-module-ai/src/main/java/cn/iocoder/tuopu/module/ai/`（`controller/admin/*`、`service/*`、`dal/dataobject/*`）。
 
 ### 0.2 模型配置现状（只报状态，不读密钥值）
 
@@ -75,7 +75,7 @@ AI 菜单（`system_menu`）：
 
 - 表行数：`SELECT COUNT(*) FROM ai_*` 全为 0（`ai_api_key/ai_chat_*/ai_image/ai_knowledge*/ai_mind_map/ai_model/ai_music/ai_query_audit/ai_tool/ai_workflow/ai_write`）。
 - 接口：`GET /ai/workflow/page`、`/ai/model/page`、`/ai/knowledge/page`、`/ai/api-key/page` 均为 `code=0`。
-- 代码：上表路径均在 `yudao-module-ai/src/main/java/...`；配置在 `yudao-server/src/main/resources/application.yaml`（`spring.ai.*`、`yudao.ai.*`）。
+- 代码：上表路径均在 `tuopu-module-ai/src/main/java/...`；配置在 `tuopu-server/src/main/resources/application.yaml`（`spring.ai.*`、`tuopu.ai.*`）。
 - 全程未读取、未输出任何密钥值；未向任何外部模型发起请求。
 
 ---
