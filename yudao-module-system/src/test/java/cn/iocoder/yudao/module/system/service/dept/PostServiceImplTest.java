@@ -8,6 +8,8 @@ import cn.iocoder.yudao.module.system.controller.admin.dept.vo.post.PostPageReqV
 import cn.iocoder.yudao.module.system.controller.admin.dept.vo.post.PostSaveReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dept.PostDO;
 import cn.iocoder.yudao.module.system.dal.mysql.dept.PostMapper;
+import cn.iocoder.yudao.module.system.dal.mysql.dept.UserPostMapper;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.UserPostDO;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 
@@ -38,6 +40,8 @@ public class PostServiceImplTest extends BaseDbUnitTest {
 
     @Resource
     private PostMapper postMapper;
+    @Resource
+    private UserPostMapper userPostMapper;
 
     @Test
     public void testCreatePost_success() {
@@ -85,6 +89,29 @@ public class PostServiceImplTest extends BaseDbUnitTest {
         // 调用
         postService.deletePost(id);
         assertNull(postMapper.selectById(id));
+    }
+
+    @Test
+    public void testDeletePost_hasUser_rejected() {
+        PostDO postDO = randomPostDO();
+        postMapper.insert(postDO);
+        UserPostDO userPost = new UserPostDO();
+        userPost.setUserId(randomLongId());
+        userPost.setPostId(postDO.getId());
+        userPostMapper.insert(userPost);
+
+        assertServiceException(() -> postService.deletePost(postDO.getId()), POST_HAS_USER, postDO.getName());
+        assertNotNull(postMapper.selectById(postDO.getId()));
+    }
+
+    @Test
+    public void testDeletePostList_missingId_rejected() {
+        PostDO postDO = randomPostDO();
+        postMapper.insert(postDO);
+
+        assertServiceException(() -> postService.deletePostList(List.of(postDO.getId(), randomLongId())),
+                POST_NOT_FOUND);
+        assertNotNull(postMapper.selectById(postDO.getId()));
     }
 
     @Test

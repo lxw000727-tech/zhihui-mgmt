@@ -56,6 +56,7 @@ public class ErpWarehouseController {
 
     @PutMapping("/update-default-status")
     @Operation(summary = "更新仓库默认状态")
+    @PreAuthorize("@ss.hasPermission('erp:warehouse:update')")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "status", description = "状态", required = true)

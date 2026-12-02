@@ -72,3 +72,14 @@
 - 00:10 单测：反转序 C,B,A 生效；异常回退 A,B,C 不抛错。AI 141、ERP 183、MES 230、system 521/E85。
 - 00:12 48083 对比：未启用 242/0.738043、243/0.559338；启用 242/0.654262、243/0.140835；QA 两题正确引用，语料外拒答；停止 48083，标准 jar 覆盖。
 - 00:13 报告 `out/overnight-work/final-report-rerank.md`，准备提交推送。
+
+## 平台与薪酬小修批（L172/L171/HR-S1/S4/OA-1/OA-2 + 核查包）
+
+- 00:20 基线 `373e505d`；L172：warehouse/account update-default-status 补 update 权限；全 ERP 写接口扫描无其他缺注解，只读 8 处列报告。
+- 00:25 L171：生成改 getUserListByStatus(ENABLE)；提交/复核/发放前整月账号校验（停用/不存在即拒，列出账号）；逐行改 UpdateWrapper 原状态条件更新，0 行抛错；新增错误码 1_030_001_006/007。
+- 00:28 HR-S4：PostServiceImpl 单删/批删补存在性 + user_post 引用校验，新增 POST_HAS_USER(1_002_005_004)。
+- 00:30 OA：contact/note 分类写端点补 create/update/delete；mail-message 12 端点按 mail-account 体系补 query/update/delete/create。
+- 00:32 核查包：@TenantIgnore 58 处；Mapper ${} 137 处（113 静态表达式、24 运态拼接，IoT 为主）；role_menu 13535–13551 清单；review+pay 仅 super_admin；oa_* 48 表均有 tenant_id；web-search.enable=true（application.yaml）。
+- 00:36 单测：HrPayrollServiceTest 3 条、PostServiceImplTest 新增 2 条全绿；system 526/E85（DIFF=0）、ERP 183、MES 230、AI 141。
+- 00:40 48083：zhangwei 两 update-default → 业务 403；admin 测试仓库/账户 → 200；luodan 提交 2099-12 → 1030001007 整月拦截。
+- 00:47 停止 48083，标准 jar 覆盖（396,059,766 B）；报告 `out/overnight-work/final-report-platfix.md`，准备提交推送。

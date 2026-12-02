@@ -40,6 +40,7 @@ public class OaMailMessageController {
     @Operation(summary = "获得写信预填数据")
     @Parameter(name = "id", description = "邮件编号", required = true, example = "1024")
     @Parameter(name = "mode", description = "写信方式", required = true)
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:query')")
     public CommonResult<OaMailMessageSaveReqVO> getMailMessageCompose(@RequestParam Long id,
                                                                       @RequestParam @InEnum(value = OaMailComposeModeEnum.class, message = "写信方式必须是 {value}") String mode) {
         return success(mailMessageService.getMailMessageCompose(id, mode, getLoginUserId()));
@@ -48,12 +49,14 @@ public class OaMailMessageController {
     @PostMapping("/sync")
     @Operation(summary = "同步本人邮箱索引")
     @Parameter(name = "accountId", description = "邮箱账号编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:update')")
     public CommonResult<Integer> syncMailMessageList(@RequestParam Long accountId) {
         return success(mailMessageService.syncMailMessageList(accountId, getLoginUserId()));
     }
 
     @GetMapping("/page")
     @Operation(summary = "获得邮件索引分页")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:query')")
     public CommonResult<PageResult<OaMailMessageRespVO>> getMailMessagePage(@Valid OaMailMessagePageReqVO reqVO) {
         PageResult<OaMailMessageDO> pageResult = mailMessageService.getMailMessagePage(reqVO, getLoginUserId());
         return success(BeanUtils.toBean(pageResult, OaMailMessageRespVO.class));
@@ -62,6 +65,7 @@ public class OaMailMessageController {
     @GetMapping("/get")
     @Operation(summary = "获得邮件详情")
     @Parameter(name = "id", description = "邮件编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:query')")
     public CommonResult<OaMailMessageRespVO> getMailMessage(@RequestParam Long id) {
         OaMailMessageDO message = mailMessageService.getMailMessage(id, getLoginUserId());
         return success(BeanUtils.toBean(message, OaMailMessageRespVO.class)
@@ -72,6 +76,7 @@ public class OaMailMessageController {
     @Operation(summary = "更新邮件已读状态")
     @Parameter(name = "id", description = "邮件编号", required = true, example = "1024")
     @Parameter(name = "readStatus", description = "是否已读", required = true)
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:update')")
     public CommonResult<Boolean> updateMailMessageRead(@RequestParam Long id,
                                                        @RequestParam Boolean readStatus) {
         mailMessageService.updateMailMessageRead(id, readStatus, getLoginUserId());
@@ -81,6 +86,7 @@ public class OaMailMessageController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除邮件")
     @Parameter(name = "id", description = "邮件编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:delete')")
     public CommonResult<Boolean> deleteMailMessage(@RequestParam Long id) {
         mailMessageService.deleteMailMessage(id, getLoginUserId());
         return success(true);
@@ -89,6 +95,7 @@ public class OaMailMessageController {
     @PutMapping("/restore")
     @Operation(summary = "恢复邮件到收件箱")
     @Parameter(name = "id", description = "邮件编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:update')")
     public CommonResult<Boolean> restoreMailMessage(@RequestParam Long id) {
         mailMessageService.restoreMailMessage(id, getLoginUserId());
         return success(true);
@@ -96,18 +103,21 @@ public class OaMailMessageController {
 
     @PostMapping(value = "/save-draft", consumes = "application/json")
     @Operation(summary = "保存草稿")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:create')")
     public CommonResult<Long> saveMailMessageDraft(@Valid @RequestBody OaMailMessageSaveReqVO reqVO) {
         return success(mailMessageService.saveMailMessageDraft(reqVO, getLoginUserId()));
     }
 
     @PostMapping(value = "/send", consumes = "application/json")
     @Operation(summary = "发送邮件")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:create')")
     public CommonResult<String> sendMailMessage(@Valid @RequestBody OaMailMessageSaveReqVO reqVO) {
         return success(mailMessageService.sendMailMessage(reqVO, getLoginUserId()));
     }
 
     @PostMapping(value = "/save-draft", consumes = "multipart/form-data")
     @Operation(summary = "保存带附件的草稿")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:create')")
     public CommonResult<Long> saveMailMessageDraftWithFiles(@Valid @RequestPart("data") OaMailMessageSaveReqVO reqVO,
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         return success(mailMessageService.saveMailMessageDraft(reqVO.setFiles(files), getLoginUserId()));
@@ -115,6 +125,7 @@ public class OaMailMessageController {
 
     @PostMapping(value = "/send", consumes = "multipart/form-data")
     @Operation(summary = "发送带附件的邮件")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:create')")
     public CommonResult<String> sendMailMessageWithFiles(@Valid @RequestPart("data") OaMailMessageSaveReqVO reqVO,
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         return success(mailMessageService.sendMailMessage(reqVO.setFiles(files), getLoginUserId()));
@@ -122,6 +133,7 @@ public class OaMailMessageController {
 
     @GetMapping("/attachment")
     @Operation(summary = "下载本人邮件附件")
+    @PreAuthorize("@ss.hasPermission('oa:mail-account:query')")
     public void getMailMessageAttachment(@RequestParam Long id, @RequestParam String part,
                                         HttpServletResponse response) throws IOException {
         Pair<String, byte[]> attachment = mailMessageService.getMailMessageAttachment(id, part, getLoginUserId());

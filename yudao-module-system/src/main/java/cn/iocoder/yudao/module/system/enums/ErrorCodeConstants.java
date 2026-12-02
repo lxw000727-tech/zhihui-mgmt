@@ -72,6 +72,7 @@ public interface ErrorCodeConstants {
     ErrorCode POST_NOT_ENABLE = new ErrorCode(1_002_005_001, "岗位({}) 不处于开启状态，不允许选择");
     ErrorCode POST_NAME_DUPLICATE = new ErrorCode(1_002_005_002, "已经存在该名字的岗位");
     ErrorCode POST_CODE_DUPLICATE = new ErrorCode(1_002_005_003, "已经存在该标识的岗位");
+    ErrorCode POST_HAS_USER = new ErrorCode(1_002_005_004, "岗位({})下存在用户，无法删除，请先移除岗位用户");
 
     // ========== 字典类型 1-002-006-000 ==========
     ErrorCode DICT_TYPE_NOT_EXISTS = new ErrorCode(1_002_006_001, "当前字典类型不存在");
@@ -178,5 +179,9 @@ public interface ErrorCodeConstants {
 
     // ========== 站内信发送 1-002-028-000 ==========
     ErrorCode NOTIFY_SEND_TEMPLATE_PARAM_MISS = new ErrorCode(1_002_028_000, "模板参数({})缺失");
+
+    // ========== 员工薪酬 1-030-001-000 ==========
+    ErrorCode PAYROLL_STATUS_CHANGED = new ErrorCode(1_030_001_006, "工资状态已变更，请刷新后重试");
+    ErrorCode PAYROLL_USER_DISABLED = new ErrorCode(1_030_001_007, "工资表存在非启用账号({})，请恢复账号或删除对应工资行后再操作");
 
 }

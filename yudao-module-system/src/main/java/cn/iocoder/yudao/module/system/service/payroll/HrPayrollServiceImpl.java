@@ -26,7 +26,12 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.PAYROLL_STATUS_CHANGED;
+import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.PAYROLL_USER_DISABLED;
+
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 
 /**
  * 员工薪酬 Service 实现
@@ -111,8 +116,8 @@ public class HrPayrollServiceImpl implements HrPayrollService {
         if (payrollMapper.selectCountByMonthAndStatus(month, null) > 0) {
             throw new ServiceException(1_030_001_001, "该月工资表已存在，请勿重复生成");
         }
-        // 全部在职员工
-        List<AdminUserDO> users = userService.getUserListAll();
+        // 仅启用（在职）员工；停用账号不生成工资行
+        List<AdminUserDO> users = userService.getUserListByStatus(CommonStatusEnum.ENABLE.getStatus());
         for (AdminUserDO u : users) {
             double[] band = null;
             String postName = "";
@@ -208,25 +213,58 @@ public class HrPayrollServiceImpl implements HrPayrollService {
 
     // ========== 内部方法 ==========
 
-    /** 将整月记录从 fromStatus 批量流转到 toStatus */
+    /** 将整月记录从 fromStatus 批量流转到 toStatus（整月账号校验 + 原状态条件更新） */
     private void transitionMonth(String month, Integer fromStatus, Integer toStatus,
                                  String blockMessage, Long reviewerId, LocalDateTime reviewTime) {
+        // 1. 复核该月全部工资行：存在非启用账号则整月拦截
+        validatePayrollUsersEnabled(month);
+        // 2. 取待流转行
         List<HrPayrollDO> rows = payrollMapper.selectListByMonthAndStatus(month, fromStatus);
         if (CollUtil.isEmpty(rows)) {
             throw new ServiceException(1_030_001_004, blockMessage != null ? blockMessage : "该月没有此状态的记录");
         }
+        // 3. 逐行带原状态条件更新；并发交错时 0 行立即抛错并回滚整月
         for (HrPayrollDO row : rows) {
-            row.setStatus(toStatus);
+            UpdateWrapper<HrPayrollDO> update = new UpdateWrapper<HrPayrollDO>()
+                    .set("status", toStatus)
+                    .eq("id", row.getId())
+                    .eq("status", fromStatus);
             if (reviewerId != null) {
-                row.setReviewerId(reviewerId);
+                update.set("reviewer_id", reviewerId);
             }
             if (reviewTime != null) {
-                row.setReviewTime(reviewTime);
+                update.set("review_time", reviewTime);
             }
             if (HrPayrollStatusEnum.PAID.getStatus().equals(toStatus)) {
-                row.setPayTime(LocalDateTime.now());
+                update.set("pay_time", LocalDateTime.now());
             }
-            payrollMapper.updateById(row);
+            if (payrollMapper.update(null, update) != 1) {
+                throw exception(PAYROLL_STATUS_CHANGED);
+            }
+        }
+    }
+
+    /** 校验该月全部工资行对应账号均为启用状态；停用/不存在账号一次性列出 */
+    private void validatePayrollUsersEnabled(String month) {
+        List<HrPayrollDO> allRows = payrollMapper.selectListByMonthAndStatus(month, null);
+        if (CollUtil.isEmpty(allRows)) {
+            return;
+        }
+        Map<Long, AdminUserDO> userMap = userService.getUserList(
+                        allRows.stream().map(HrPayrollDO::getUserId).distinct().toList())
+                .stream().collect(java.util.stream.Collectors.toMap(AdminUserDO::getId, user -> user));
+        List<String> disabled = allRows.stream().map(row -> {
+            AdminUserDO user = userMap.get(row.getUserId());
+            if (user == null) {
+                return "用户" + row.getUserId() + "(不存在)";
+            }
+            if (!CommonStatusEnum.ENABLE.getStatus().equals(user.getStatus())) {
+                return user.getNickname() + "(" + user.getId() + ")";
+            }
+            return null;
+        }).filter(Objects::nonNull).distinct().toList();
+        if (!disabled.isEmpty()) {
+            throw exception(PAYROLL_USER_DISABLED, String.join("、", disabled));
         }
     }
 

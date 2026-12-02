@@ -56,6 +56,7 @@ public class ErpAccountController {
 
     @PutMapping("/update-default-status")
     @Operation(summary = "更新结算账户默认状态")
+    @PreAuthorize("@ss.hasPermission('erp:account:update')")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "status", description = "状态", required = true)

@@ -41,12 +41,14 @@ public class OaNoteCategoryController {
 
     @PostMapping("/create")
     @Operation(summary = "创建笔记目录")
+    @PreAuthorize("@ss.hasPermission('oa:note:create')")
     public CommonResult<Long> createNoteCategory(@Valid @RequestBody OaNoteCategorySaveReqVO createReqVO) {
         return success(noteCategoryService.createNoteCategory(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新笔记目录")
+    @PreAuthorize("@ss.hasPermission('oa:note:update')")
     public CommonResult<Boolean> updateNoteCategory(@Valid @RequestBody OaNoteCategorySaveReqVO updateReqVO) {
         noteCategoryService.updateNoteCategory(updateReqVO, getLoginUserId());
         return success(true);
@@ -55,6 +57,7 @@ public class OaNoteCategoryController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除笔记目录")
     @Parameter(name = "id", description = "目录编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('oa:note:delete')")
     public CommonResult<Boolean> deleteNoteCategory(@RequestParam("id") Long id) {
         noteCategoryService.deleteNoteCategory(id, getLoginUserId());
         return success(true);

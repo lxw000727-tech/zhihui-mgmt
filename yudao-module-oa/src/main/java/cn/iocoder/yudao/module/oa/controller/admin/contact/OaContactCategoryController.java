@@ -39,6 +39,7 @@ public class OaContactCategoryController {
 
     @PostMapping("/create")
     @Operation(summary = "创建联系人分类")
+    @PreAuthorize("@ss.hasPermission('oa:contact:create')")
     public CommonResult<Long> createContactCategory(
             @Valid @RequestBody OaContactCategorySaveReqVO createReqVO) {
         return success(contactCategoryService.createContactCategory(createReqVO, getLoginUserId()));
@@ -46,6 +47,7 @@ public class OaContactCategoryController {
 
     @PutMapping("/update")
     @Operation(summary = "更新联系人分类")
+    @PreAuthorize("@ss.hasPermission('oa:contact:update')")
     public CommonResult<Boolean> updateContactCategory(
             @Valid @RequestBody OaContactCategorySaveReqVO updateReqVO) {
         contactCategoryService.updateContactCategory(updateReqVO, getLoginUserId());
@@ -55,6 +57,7 @@ public class OaContactCategoryController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除联系人分类")
     @Parameter(name = "id", description = "分类编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('oa:contact:delete')")
     public CommonResult<Boolean> deleteContactCategory(@RequestParam("id") Long id) {
         contactCategoryService.deleteContactCategory(id, getLoginUserId());
         return success(true);

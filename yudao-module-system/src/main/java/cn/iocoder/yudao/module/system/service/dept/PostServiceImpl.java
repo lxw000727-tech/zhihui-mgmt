@@ -7,7 +7,9 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.system.controller.admin.dept.vo.post.PostPageReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.dept.vo.post.PostSaveReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dept.PostDO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.UserPostDO;
 import cn.iocoder.yudao.module.system.dal.mysql.dept.PostMapper;
+import cn.iocoder.yudao.module.system.dal.mysql.dept.UserPostMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -16,6 +18,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
@@ -32,6 +35,8 @@ public class PostServiceImpl implements PostService {
 
     @Resource
     private PostMapper postMapper;
+    @Resource
+    private UserPostMapper userPostMapper;
 
     @Override
     public Long createPost(PostSaveReqVO createReqVO) {
@@ -58,13 +63,32 @@ public class PostServiceImpl implements PostService {
     public void deletePost(Long id) {
         // 校验是否存在
         validatePostExists(id);
+        // 校验岗位下无用户引用
+        validatePostNoUser(List.of(id));
         // 删除岗位
         postMapper.deleteById(id);
     }
 
     @Override
     public void deletePostList(List<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        // 逐个校验存在性，再统一校验用户引用
+        ids.forEach(this::validatePostExists);
+        validatePostNoUser(ids);
         postMapper.deleteByIds(ids);
+    }
+
+    /** 岗位下存在 user_post 引用时拒绝删除，避免悬空引用影响薪酬岗位带匹配 */
+    private void validatePostNoUser(Collection<Long> ids) {
+        List<UserPostDO> refs = userPostMapper.selectListByPostIds(ids);
+        if (CollUtil.isEmpty(refs)) {
+            return;
+        }
+        Set<Long> postIds = refs.stream().map(UserPostDO::getPostId).collect(java.util.stream.Collectors.toSet());
+        List<String> names = postMapper.selectByIds(postIds).stream().map(PostDO::getName).toList();
+        throw exception(POST_HAS_USER, String.join("、", names));
     }
 
     private void validatePostForCreateOrUpdate(Long id, String name, String code) {

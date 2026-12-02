@@ -1,0 +1,105 @@
+package cn.iocoder.yudao.module.system.service.payroll;
+
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
+import cn.iocoder.yudao.module.system.dal.dataobject.payroll.HrPayrollDO;
+import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
+import cn.iocoder.yudao.module.system.dal.mysql.dept.DeptMapper;
+import cn.iocoder.yudao.module.system.dal.mysql.dept.PostMapper;
+import cn.iocoder.yudao.module.system.dal.mysql.payroll.HrPayrollMapper;
+import cn.iocoder.yudao.module.system.dal.mysql.user.AdminUserMapper;
+import cn.iocoder.yudao.module.system.enums.payroll.HrPayrollStatusEnum;
+import cn.iocoder.yudao.module.system.service.user.AdminUserService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
+
+import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.PAYROLL_USER_DISABLED;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+/** L171/HR-S1：薪酬生成仅启用账号 + 状态流转停用账号拦截 + 条件更新 */
+class HrPayrollServiceTest extends BaseMockitoUnitTest {
+
+    @InjectMocks
+    private HrPayrollServiceImpl payrollService;
+
+    @Mock
+    private HrPayrollMapper payrollMapper;
+    @Mock
+    private AdminUserMapper userMapper;
+    @Mock
+    private DeptMapper deptMapper;
+    @Mock
+    private PostMapper postMapper;
+    @Mock
+    private AdminUserService userService;
+
+    @Test
+    @DisplayName("生成工资表：只取启用账号，不调用全量 getUserListAll")
+    void testGenerateMonth_onlyEnabledUsers() {
+        when(payrollMapper.selectCountByMonthAndStatus("2026-12", null)).thenReturn(0L);
+        AdminUserDO enabled = new AdminUserDO();
+        enabled.setId(1L);
+        enabled.setStatus(CommonStatusEnum.ENABLE.getStatus());
+        enabled.setPostIds(Set.of());
+        when(userService.getUserListByStatus(CommonStatusEnum.ENABLE.getStatus())).thenReturn(List.of(enabled));
+
+        payrollService.generateMonth("2026-12");
+
+        verify(userService, never()).getUserListAll();
+        verify(payrollMapper, times(1)).insert(any(HrPayrollDO.class));
+    }
+
+    @Test
+    @DisplayName("提交工资表：月份内存在停用账号 → 整月拦截并列出账号")
+    void testSubmitMonth_disabledUserBlocked() {
+        HrPayrollDO row = new HrPayrollDO();
+        row.setId(11L);
+        row.setMonth("2026-12");
+        row.setUserId(2L);
+        row.setStatus(HrPayrollStatusEnum.DRAFT.getStatus());
+        when(payrollMapper.selectListByMonthAndStatus("2026-12", null)).thenReturn(List.of(row));
+        AdminUserDO disabled = new AdminUserDO();
+        disabled.setId(2L);
+        disabled.setNickname("离职员工");
+        disabled.setStatus(CommonStatusEnum.DISABLE.getStatus());
+        when(userService.getUserList(any())).thenReturn(List.of(disabled));
+
+        ServiceException ex = assertThrows(ServiceException.class, () -> payrollService.submitMonth("2026-12"));
+
+        assertEquals(PAYROLL_USER_DISABLED.getCode(), ex.getCode());
+        assertTrue(ex.getMessage().contains("离职员工"));
+        verify(payrollMapper, never()).update(any(), any());
+    }
+
+    @Test
+    @DisplayName("状态流转：使用带原状态条件的 update，不再逐行 updateById")
+    void testTransition_usesConditionalUpdate() {
+        HrPayrollDO row = new HrPayrollDO();
+        row.setId(12L);
+        row.setMonth("2026-12");
+        row.setUserId(3L);
+        row.setStatus(HrPayrollStatusEnum.DRAFT.getStatus());
+        when(payrollMapper.selectListByMonthAndStatus("2026-12", null)).thenReturn(List.of(row));
+        when(payrollMapper.selectListByMonthAndStatus("2026-12", HrPayrollStatusEnum.DRAFT.getStatus()))
+                .thenReturn(List.of(row));
+        AdminUserDO enabled = new AdminUserDO();
+        enabled.setId(3L);
+        enabled.setStatus(CommonStatusEnum.ENABLE.getStatus());
+        when(userService.getUserList(any())).thenReturn(List.of(enabled));
+        when(payrollMapper.update(isNull(), any())).thenReturn(1);
+
+        payrollService.submitMonth("2026-12");
+
+        verify(payrollMapper).update(isNull(), any());
+        verify(payrollMapper, never()).updateById(any(HrPayrollDO.class));
+    }
+}
