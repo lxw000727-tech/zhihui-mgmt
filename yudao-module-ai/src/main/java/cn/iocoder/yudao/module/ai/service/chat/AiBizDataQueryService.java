@@ -317,10 +317,9 @@ public class AiBizDataQueryService {
     private String erpStatusName(Object status) {
         if (status == null) return "未知";
         return switch (String.valueOf(status)) {
-            case "0" -> "未审批";
-            case "10" -> "进行中";
-            case "20" -> "已完成";
-            default -> "状态" + status;
+            case "10" -> "未审核"; // ErpAuditStatus.PROCESS
+            case "20" -> "已审核"; // ErpAuditStatus.APPROVE
+            default -> "状态" + status + "(UNKNOWN)";
         };
     }
 
