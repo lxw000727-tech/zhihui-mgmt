@@ -1,7 +1,7 @@
 <p align="center">
  <img src="https://img.shields.io/badge/Spring%20Boot-3.5.15-blue.svg" alt="Downloads">
  <img src="https://img.shields.io/badge/Vue-3.2-blue.svg" alt="Downloads">
- <img src="https://img.shields.io/github/license/YunaiV/tuopu-vue-pro" alt="Downloads" />
+ <img src="https://img.shields.io/github/license/YunaiV/yudao-vue-pro" alt="Downloads" />
 </p>
 
 **严肃声明：现在、未来都不会有商业版本，所有代码全部开源!！**
@@ -15,9 +15,9 @@
 
 ## 🐶 新手必读
 
-* 演示地址【Vue3 + element-plus】：<http://dashboard-vue3.tuopu.iocoder.cn>
-* 演示地址【Vue3 + vben(ant-design-vue)】：<http://dashboard-vben.tuopu.iocoder.cn>
-* 演示地址【Vue2 + element-ui】：<http://dashboard.tuopu.iocoder.cn>
+* 演示地址【Vue3 + element-plus】：<http://dashboard-vue3.yudao.iocoder.cn>
+* 演示地址【Vue3 + vben(ant-design-vue)】：<http://dashboard-vben.yudao.iocoder.cn>
+* 演示地址【Vue2 + element-ui】：<http://dashboard.yudao.iocoder.cn>
 * 启动文档：<https://doc.iocoder.cn/quick-start/>
 * 视频教程：<https://doc.iocoder.cn/video/>
 
@@ -25,8 +25,8 @@
 
 | 版本                                                                  | JDK 8 + Spring Boot 2.7                                                   | JDK 17/21 + Spring Boot 3.5                                                           | JDK 25 + Spring Boot 4.x                                                              |
 |---------------------------------------------------------------------|---------------------------------------------------------------------------|---------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| 【完整版】[tuopu-vue-pro](https://gitee.com/zhijiantianya/tuopu-vue-pro) | [`master`](https://gitee.com/zhijiantianya/tuopu-vue-pro/tree/master/) 分支 | [`master-jdk17`](https://gitee.com/zhijiantianya/tuopu-vue-pro/tree/master-jdk17/) 分支 | [`master-jdk25`](https://gitee.com/zhijiantianya/tuopu-vue-pro/tree/master-jdk25/) 分支 |
-| 【精简版】[tuopu-boot-mini](https://gitee.com/tuopucode/tuopu-boot-mini) | [`master`](https://gitee.com/tuopucode/tuopu-boot-mini/tree/master/) 分支   | [`master-jdk17`](https://gitee.com/tuopucode/tuopu-boot-mini/tree/master-jdk17/) 分支   | [`master-jdk25`](https://gitee.com/tuopucode/tuopu-boot-mini/tree/master-jdk25/) 分支   |
+| 【完整版】[yudao-vue-pro](https://gitee.com/zhijiantianya/yudao-vue-pro) | [`master`](https://gitee.com/zhijiantianya/yudao-vue-pro/tree/master/) 分支 | [`master-jdk17`](https://gitee.com/zhijiantianya/yudao-vue-pro/tree/master-jdk17/) 分支 | [`master-jdk25`](https://gitee.com/zhijiantianya/yudao-vue-pro/tree/master-jdk25/) 分支 |
+| 【精简版】[yudao-boot-mini](https://gitee.com/yudaocode/yudao-boot-mini) | [`master`](https://gitee.com/yudaocode/yudao-boot-mini/tree/master/) 分支   | [`master-jdk17`](https://gitee.com/yudaocode/yudao-boot-mini/tree/master-jdk17/) 分支   | [`master-jdk25`](https://gitee.com/yudaocode/yudao-boot-mini/tree/master-jdk25/) 分支   |
 
 * 【完整版】：包括系统功能、基础设施、工作流程、支付系统、数据报表、微信公众号、商城系统、会员中心、ERP、WMS、CRM、MES、HRM、FMS、PMS、OA 协同办公、AI 大模型、IoT 物联网、IM 即时通讯等功能
 * 【精简版】：只包括系统功能、基础设施功能，不包括工作流程、支付系统、数据报表、微信公众号、商城系统、会员中心、ERP、WMS、CRM、MES、HRM、FMS、PMS、OA 协同办公、AI 大模型、IoT 物联网、IM 即时通讯等功能
@@ -41,7 +41,7 @@
 >
 > 😜 给项目点点 Star 吧，这对我们真的很重要！
 
-![架构图](/.image/common/tuopu-vue-pro-architecture.png)
+![架构图](/.image/common/ruoyi-vue-pro-architecture.png)
 
 * Java 后端：`master` 分支为 JDK 8 + Spring Boot 2.7，`master-jdk17` 分支为 JDK 17/21 + Spring Boot 3.5，`master-jdk25` 分支为 JDK 25 + Spring Boot 4.x
 * 管理后台的电脑端：Vue3 提供 `element-plus`、`vben(ant-design-vue)` 两个版本，Vue2 提供 `element-ui` 版本
@@ -61,7 +61,7 @@
 
 ##  🐳 项目关系
 
-![架构演进](/.image/common/tuopu-roadmap.png)
+![架构演进](/.image/common/yudao-roadmap.png)
 
 三个项目的功能对比，可见社区共同整理的 [国产开源项目对比](https://www.yuque.com/xiatian-bsgny/lm0ec1/wqf8mn) 表格。
 
@@ -69,26 +69,26 @@
 
 | 项目                                                              | Star                                                                                                                                                                                                                                                                                             | 简介                          |
 |-----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|
-| [tuopu-vue-pro](https://gitee.com/zhijiantianya/tuopu-vue-pro)  | [![Gitee star](https://gitee.com/zhijiantianya/tuopu-vue-pro/badge/star.svg?theme=white)](https://gitee.com/zhijiantianya/tuopu-vue-pro) [![GitHub stars](https://img.shields.io/github/stars/YunaiV/tuopu-vue-pro.svg?style=social&label=Stars)](https://github.com/YunaiV/tuopu-vue-pro)       | 基于 Spring Boot 多模块架构        |
-| [tuopu-cloud](https://gitee.com/zhijiantianya/tuopu-cloud)      | [![Gitee star](https://gitee.com/zhijiantianya/tuopu-cloud/badge/star.svg?theme=white)](https://gitee.com/zhijiantianya/tuopu-cloud) [![GitHub stars](https://img.shields.io/github/stars/YunaiV/tuopu-cloud.svg?style=social&label=Stars)](https://github.com/YunaiV/tuopu-cloud)               | 基于 Spring Cloud 微服务架构       |
-| [Spring-Boot-Labs](https://gitee.com/tuopucode/SpringBoot-Labs) | [![Gitee star](https://gitee.com/tuopucode/SpringBoot-Labs/badge/star.svg?theme=white)](https://gitee.com/zhijiantianya/tuopu-cloud) [![GitHub stars](https://img.shields.io/github/stars/tuopucode/SpringBoot-Labs.svg?style=social&label=Stars)](https://github.com/tuopucode/SpringBoot-Labs) | 系统学习 Spring Boot & Cloud 专栏 |
+| [yudao-vue-pro](https://gitee.com/zhijiantianya/yudao-vue-pro)  | [![Gitee star](https://gitee.com/zhijiantianya/yudao-vue-pro/badge/star.svg?theme=white)](https://gitee.com/zhijiantianya/yudao-vue-pro) [![GitHub stars](https://img.shields.io/github/stars/YunaiV/yudao-vue-pro.svg?style=social&label=Stars)](https://github.com/YunaiV/yudao-vue-pro)       | 基于 Spring Boot 多模块架构        |
+| [yudao-cloud](https://gitee.com/zhijiantianya/yudao-cloud)      | [![Gitee star](https://gitee.com/zhijiantianya/yudao-cloud/badge/star.svg?theme=white)](https://gitee.com/zhijiantianya/yudao-cloud) [![GitHub stars](https://img.shields.io/github/stars/YunaiV/yudao-cloud.svg?style=social&label=Stars)](https://github.com/YunaiV/yudao-cloud)               | 基于 Spring Cloud 微服务架构       |
+| [Spring-Boot-Labs](https://gitee.com/yudaocode/SpringBoot-Labs) | [![Gitee star](https://gitee.com/yudaocode/SpringBoot-Labs/badge/star.svg?theme=white)](https://gitee.com/zhijiantianya/yudao-cloud) [![GitHub stars](https://img.shields.io/github/stars/yudaocode/SpringBoot-Labs.svg?style=social&label=Stars)](https://github.com/yudaocode/SpringBoot-Labs) | 系统学习 Spring Boot & Cloud 专栏 |
 
 ### 前端项目
 
 | 项目                                                                         | Star                                                                                                                                                                                                                                                                                                                     | 简介                                     |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------|
-| [tuopu-ui-admin-vue3](https://gitee.com/tuopucode/tuopu-ui-admin-vue3)     | [![Gitee star](https://gitee.com/tuopucode/tuopu-ui-admin-vue3/badge/star.svg?theme=white)](https://gitee.com/tuopucode/tuopu-ui-admin-vue3) [![GitHub stars](https://img.shields.io/github/stars/tuopucode/tuopu-ui-admin-vue3.svg?style=social&label=Stars)](https://github.com/tuopucode/tuopu-ui-admin-vue3)         | 基于 Vue3 + element-plus 实现的管理后台         |
-| [tuopu-ui-admin-vben](https://gitee.com/tuopucode/tuopu-ui-admin-vben)     | [![Gitee star](https://gitee.com/tuopucode/tuopu-ui-admin-vben/badge/star.svg?theme=white)](https://gitee.com/tuopucode/tuopu-ui-admin-vben) [![GitHub stars](https://img.shields.io/github/stars/tuopucode/tuopu-ui-admin-vben.svg?style=social&label=Stars)](https://github.com/tuopucode/tuopu-ui-admin-vben)         | 基于 Vue3 + vben(ant-design-vue) 实现的管理后台 |
-| [tuopu-mall-uniapp](https://gitee.com/tuopucode/tuopu-mall-uniapp)         | [![Gitee star](https://gitee.com/tuopucode/tuopu-mall-uniapp/badge/star.svg?theme=white)](https://gitee.com/tuopucode/tuopu-mall-uniapp) [![GitHub stars](https://img.shields.io/github/stars/tuopucode/tuopu-mall-uniapp.svg?style=social&label=Stars)](https://github.com/tuopucode/tuopu-mall-uniapp)                 | 基于 uni-app 实现的商城小程序                    |
-| [tuopu-ui-admin-vue2](https://gitee.com/tuopucode/tuopu-ui-admin-vue2)     | [![Gitee star](https://gitee.com/tuopucode/tuopu-ui-admin-vue2/badge/star.svg?theme=white)](https://gitee.com/tuopucode/tuopu-ui-admin-vue2) [![GitHub stars](https://img.shields.io/github/stars/tuopucode/tuopu-ui-admin-vue2.svg?style=social&label=Stars)](https://github.com/tuopucode/tuopu-ui-admin-vue2)         | 基于 Vue2 + element-ui 实现的管理后台           |
-| [tuopu-ui-admin-uniapp](https://gitee.com/tuopucode/tuopu-ui-admin-uniapp) | [![Gitee star](https://gitee.com/tuopucode/tuopu-ui-admin-uniapp/badge/star.svg?theme=white)](https://gitee.com/tuopucode/tuopu-ui-admin-uniapp) [![GitHub stars](https://img.shields.io/github/stars/tuopucode/tuopu-ui-admin-uniapp.svg?style=social&label=Stars)](https://github.com/tuopucode/tuopu-ui-admin-uniapp) | 基于 Vue2 + element-ui 实现的管理后台           |
-| [tuopu-ui-go-view](https://gitee.com/tuopucode/tuopu-ui-go-view)           | [![Gitee star](https://gitee.com/tuopucode/tuopu-ui-go-view/badge/star.svg?theme=white)](https://gitee.com/tuopucode/tuopu-ui-go-view) [![GitHub stars](https://img.shields.io/github/stars/tuopucode/tuopu-ui-go-view.svg?style=social&label=Stars)](https://github.com/tuopucode/tuopu-ui-go-view)                     | 基于 Vue3 + naive-ui 实现的大屏报表             |
+| [yudao-ui-admin-vue3](https://gitee.com/yudaocode/yudao-ui-admin-vue3)     | [![Gitee star](https://gitee.com/yudaocode/yudao-ui-admin-vue3/badge/star.svg?theme=white)](https://gitee.com/yudaocode/yudao-ui-admin-vue3) [![GitHub stars](https://img.shields.io/github/stars/yudaocode/yudao-ui-admin-vue3.svg?style=social&label=Stars)](https://github.com/yudaocode/yudao-ui-admin-vue3)         | 基于 Vue3 + element-plus 实现的管理后台         |
+| [yudao-ui-admin-vben](https://gitee.com/yudaocode/yudao-ui-admin-vben)     | [![Gitee star](https://gitee.com/yudaocode/yudao-ui-admin-vben/badge/star.svg?theme=white)](https://gitee.com/yudaocode/yudao-ui-admin-vben) [![GitHub stars](https://img.shields.io/github/stars/yudaocode/yudao-ui-admin-vben.svg?style=social&label=Stars)](https://github.com/yudaocode/yudao-ui-admin-vben)         | 基于 Vue3 + vben(ant-design-vue) 实现的管理后台 |
+| [yudao-mall-uniapp](https://gitee.com/yudaocode/yudao-mall-uniapp)         | [![Gitee star](https://gitee.com/yudaocode/yudao-mall-uniapp/badge/star.svg?theme=white)](https://gitee.com/yudaocode/yudao-mall-uniapp) [![GitHub stars](https://img.shields.io/github/stars/yudaocode/yudao-mall-uniapp.svg?style=social&label=Stars)](https://github.com/yudaocode/yudao-mall-uniapp)                 | 基于 uni-app 实现的商城小程序                    |
+| [yudao-ui-admin-vue2](https://gitee.com/yudaocode/yudao-ui-admin-vue2)     | [![Gitee star](https://gitee.com/yudaocode/yudao-ui-admin-vue2/badge/star.svg?theme=white)](https://gitee.com/yudaocode/yudao-ui-admin-vue2) [![GitHub stars](https://img.shields.io/github/stars/yudaocode/yudao-ui-admin-vue2.svg?style=social&label=Stars)](https://github.com/yudaocode/yudao-ui-admin-vue2)         | 基于 Vue2 + element-ui 实现的管理后台           |
+| [yudao-ui-admin-uniapp](https://gitee.com/yudaocode/yudao-ui-admin-uniapp) | [![Gitee star](https://gitee.com/yudaocode/yudao-ui-admin-uniapp/badge/star.svg?theme=white)](https://gitee.com/yudaocode/yudao-ui-admin-uniapp) [![GitHub stars](https://img.shields.io/github/stars/yudaocode/yudao-ui-admin-uniapp.svg?style=social&label=Stars)](https://github.com/yudaocode/yudao-ui-admin-uniapp) | 基于 Vue2 + element-ui 实现的管理后台           |
+| [yudao-ui-go-view](https://gitee.com/yudaocode/yudao-ui-go-view)           | [![Gitee star](https://gitee.com/yudaocode/yudao-ui-go-view/badge/star.svg?theme=white)](https://gitee.com/yudaocode/yudao-ui-go-view) [![GitHub stars](https://img.shields.io/github/stars/yudaocode/yudao-ui-go-view.svg?style=social&label=Stars)](https://github.com/yudaocode/yudao-ui-go-view)                     | 基于 Vue3 + naive-ui 实现的大屏报表             |
 
 ## 😎 开源协议
 
 **为什么推荐使用本项目？**
 
-① 本项目采用比 Apache 2.0 更宽松的 [MIT License](https://gitee.com/zhijiantianya/tuopu-vue-pro/blob/master/LICENSE) 开源协议，个人与企业可 100% 免费使用，不用保留类作者、Copyright 信息。
+① 本项目采用比 Apache 2.0 更宽松的 [MIT License](https://gitee.com/zhijiantianya/yudao-vue-pro/blob/master/LICENSE) 开源协议，个人与企业可 100% 免费使用，不用保留类作者、Copyright 信息。
 
 ② 代码全部开源，不会像其他项目一样，只开源部分代码，让你无法了解整个项目的架构设计。[国产开源项目对比](https://www.yuque.com/xiatian-bsgny/lm0ec1/wqf8mn)
 
@@ -108,13 +108,13 @@
 
 系统内置多种多种业务功能，可以用于快速你的业务系统：
 
-![功能分层](/.image/common/tuopu-vue-pro-biz.png)
+![功能分层](/.image/common/ruoyi-vue-pro-biz.png)
 
 * 通用模块（必选）：系统功能、基础设施
 * 通用模块（可选）：工作流程、支付系统、数据报表、会员中心
 * 业务系统（按需）：Mall 电子商城、ERP 企业资源计划系统、WMS 仓库管理系统、CRM 客户关系管理、CMS 内容管理系统、MES 执行制造系统、HRM 人力资源管理、FMS 财务管理、PMS 项目管理、OA 办公自动化、AI 大模型平台、IoT 物联网系统、IM 即时通讯系统、Mobile 手机移动端、Report 数据大屏
 
-> 友情提示：本项目基于 Tuopu-Vue 修改，**重构优化**后端的代码，**美化**前端的界面。
+> 友情提示：本项目基于 Yudao-Vue 修改，**重构优化**后端的代码，**美化**前端的界面。
 >
 > * 额外新增的功能，我们使用 🚀 标记。
 > * 重新实现的功能，我们使用 ⭐️ 标记。
@@ -344,7 +344,7 @@
 
 演示地址（Boot）：<https://doc.iocoder.cn/im-preview/>
 
-演示地址（Vue3 + Element Plus）：<http://dashboard-vue3.tuopu.iocoder.cn>
+演示地址（Vue3 + Element Plus）：<http://dashboard-vue3.yudao.iocoder.cn>
 
 
 ![功能图](/.image/common/im-feature.png)
@@ -359,28 +359,28 @@
 
 | 项目                    | 说明                 |
 |-----------------------|--------------------|
-| `tuopu-dependencies`  | Maven 依赖版本管理       |
-| `tuopu-framework`     | Java 框架拓展          |
-| `tuopu-server`        | 管理后台 + 用户 APP 的服务端 |
-| `tuopu-module-system` | 系统功能的 Module 模块    |
-| `tuopu-module-infra`  | 基础设施的 Module 模块    |
-| `tuopu-module-bpm`    | 工作流程的 Module 模块    |
-| `tuopu-module-pay`    | 支付系统的 Module 模块    |
-| `tuopu-module-report` | 大屏报表 Module 模块     |
-| `tuopu-module-mp`     | 微信公众号的 Module 模块   |
-| `tuopu-module-mall`   | 商城系统的 Module 模块    |
-| `tuopu-module-member` | 会员中心的 Module 模块    |
-| `tuopu-module-erp`    | ERP 系统的 Module 模块  |
-| `tuopu-module-wms`    | WMS 系统的 Module 模块  |
-| `tuopu-module-crm`    | CRM 系统的 Module 模块  |
-| `tuopu-module-mes`    | MES 系统的 Module 模块  |
-| `tuopu-module-hrm`    | HRM 人力资源管理的 Module 模块 |
-| `tuopu-module-fms`    | FMS 财务管理的 Module 模块 |
-| `tuopu-module-pms`    | PMS 项目管理的 Module 模块 |
-| `tuopu-module-oa`     | OA 协同办公的 Module 模块 |
-| `tuopu-module-ai`     | AI 大模型的 Module 模块  |
-| `tuopu-module-iot`    | IoT 物联网的 Module 模块 |
-| `tuopu-module-im`     | IM 即时通讯的 Module 模块 |
+| `yudao-dependencies`  | Maven 依赖版本管理       |
+| `yudao-framework`     | Java 框架拓展          |
+| `yudao-server`        | 管理后台 + 用户 APP 的服务端 |
+| `yudao-module-system` | 系统功能的 Module 模块    |
+| `yudao-module-infra`  | 基础设施的 Module 模块    |
+| `yudao-module-bpm`    | 工作流程的 Module 模块    |
+| `yudao-module-pay`    | 支付系统的 Module 模块    |
+| `yudao-module-report` | 大屏报表 Module 模块     |
+| `yudao-module-mp`     | 微信公众号的 Module 模块   |
+| `yudao-module-mall`   | 商城系统的 Module 模块    |
+| `yudao-module-member` | 会员中心的 Module 模块    |
+| `yudao-module-erp`    | ERP 系统的 Module 模块  |
+| `yudao-module-wms`    | WMS 系统的 Module 模块  |
+| `yudao-module-crm`    | CRM 系统的 Module 模块  |
+| `yudao-module-mes`    | MES 系统的 Module 模块  |
+| `yudao-module-hrm`    | HRM 人力资源管理的 Module 模块 |
+| `yudao-module-fms`    | FMS 财务管理的 Module 模块 |
+| `yudao-module-pms`    | PMS 项目管理的 Module 模块 |
+| `yudao-module-oa`     | OA 协同办公的 Module 模块 |
+| `yudao-module-ai`     | AI 大模型的 Module 模块  |
+| `yudao-module-iot`    | IoT 物联网的 Module 模块 |
+| `yudao-module-im`     | IM 即时通讯的 Module 模块 |
 
 ### 框架
 
@@ -388,22 +388,22 @@
 |---------------------------------------------------------------------------------------------|------------------|----------------|----------------------------------------------------------------|
 | [Spring Boot](https://spring.io/projects/spring-boot)                                       | 应用开发框架           | 3.5.15         | [文档](https://github.com/YunaiV/SpringBoot-Labs)                |
 | [MySQL](https://www.mysql.com/cn/)                                                          | 数据库服务器           | 5.7 / 8.0+     |                                                                |
-| [Druid](https://github.com/alibaba/druid)                                                   | JDBC 连接池、监控组件    | 1.2.28         | [文档](http://www.iocoder.cn/Spring-Boot/datasource-pool/?tuopu) |
-| [MyBatis Plus](https://mp.baomidou.com/)                                                    | MyBatis 增强工具包    | 3.5.16         | [文档](http://www.iocoder.cn/Spring-Boot/MyBatis/?tuopu)         |
-| [Dynamic Datasource](https://dynamic-datasource.com/)                                       | 动态数据源            | 4.5.0          | [文档](http://www.iocoder.cn/Spring-Boot/datasource-pool/?tuopu) |
+| [Druid](https://github.com/alibaba/druid)                                                   | JDBC 连接池、监控组件    | 1.2.28         | [文档](http://www.iocoder.cn/Spring-Boot/datasource-pool/?yudao) |
+| [MyBatis Plus](https://mp.baomidou.com/)                                                    | MyBatis 增强工具包    | 3.5.16         | [文档](http://www.iocoder.cn/Spring-Boot/MyBatis/?yudao)         |
+| [Dynamic Datasource](https://dynamic-datasource.com/)                                       | 动态数据源            | 4.5.0          | [文档](http://www.iocoder.cn/Spring-Boot/datasource-pool/?yudao) |
 | [Redis](https://redis.io/)                                                                  | key-value 数据库    | 5.0 / 6.0 /7.0 |                                                                |
-| [Redisson](https://github.com/redisson/redisson)                                            | Redis 客户端        | 4.6.1          | [文档](http://www.iocoder.cn/Spring-Boot/Redis/?tuopu)           |
-| [Spring MVC](https://github.com/spring-projects/spring-framework/tree/master/spring-webmvc) | MVC 框架           | 6.2.19         | [文档](http://www.iocoder.cn/SpringMVC/MVC/?tuopu)               |
-| [Spring Security](https://github.com/spring-projects/spring-security)                       | Spring 安全框架      | 6.5.11         | [文档](http://www.iocoder.cn/Spring-Boot/Spring-Security/?tuopu) |
-| [Hibernate Validator](https://github.com/hibernate/hibernate-validator)                     | 参数校验组件           | 8.0.3          | [文档](http://www.iocoder.cn/Spring-Boot/Validation/?tuopu)      |
+| [Redisson](https://github.com/redisson/redisson)                                            | Redis 客户端        | 4.6.1          | [文档](http://www.iocoder.cn/Spring-Boot/Redis/?yudao)           |
+| [Spring MVC](https://github.com/spring-projects/spring-framework/tree/master/spring-webmvc) | MVC 框架           | 6.2.19         | [文档](http://www.iocoder.cn/SpringMVC/MVC/?yudao)               |
+| [Spring Security](https://github.com/spring-projects/spring-security)                       | Spring 安全框架      | 6.5.11         | [文档](http://www.iocoder.cn/Spring-Boot/Spring-Security/?yudao) |
+| [Hibernate Validator](https://github.com/hibernate/hibernate-validator)                     | 参数校验组件           | 8.0.3          | [文档](http://www.iocoder.cn/Spring-Boot/Validation/?yudao)      |
 | [Flowable](https://github.com/flowable/flowable-engine)                                     | 工作流引擎            | 8.0.0          | [文档](https://doc.iocoder.cn/bpm/)                              |
-| [Quartz](https://github.com/quartz-scheduler)                                               | 任务调度组件           | 2.5.0          | [文档](http://www.iocoder.cn/Spring-Boot/Job/?tuopu)             |
-| [Springdoc](https://springdoc.org/)                                                         | Swagger 文档       | 2.8.17         | [文档](http://www.iocoder.cn/Spring-Boot/Swagger/?tuopu)         |
-| [SkyWalking](https://skywalking.apache.org/)                                                | 分布式应用追踪系统        | 9.6.0          | [文档](http://www.iocoder.cn/Spring-Boot/SkyWalking/?tuopu)      |
-| [Spring Boot Admin](https://github.com/codecentric/spring-boot-admin)                       | Spring Boot 监控平台 | 3.5.9          | [文档](http://www.iocoder.cn/Spring-Boot/Admin/?tuopu)           |
+| [Quartz](https://github.com/quartz-scheduler)                                               | 任务调度组件           | 2.5.0          | [文档](http://www.iocoder.cn/Spring-Boot/Job/?yudao)             |
+| [Springdoc](https://springdoc.org/)                                                         | Swagger 文档       | 2.8.17         | [文档](http://www.iocoder.cn/Spring-Boot/Swagger/?yudao)         |
+| [SkyWalking](https://skywalking.apache.org/)                                                | 分布式应用追踪系统        | 9.6.0          | [文档](http://www.iocoder.cn/Spring-Boot/SkyWalking/?yudao)      |
+| [Spring Boot Admin](https://github.com/codecentric/spring-boot-admin)                       | Spring Boot 监控平台 | 3.5.9          | [文档](http://www.iocoder.cn/Spring-Boot/Admin/?yudao)           |
 | [Jackson](https://github.com/FasterXML/jackson)                                             | JSON 工具库         | 2.21.4         |                                                                |
-| [MapStruct](https://mapstruct.org/)                                                         | Java Bean 转换     | 1.6.3          | [文档](http://www.iocoder.cn/Spring-Boot/MapStruct/?tuopu)       |
-| [Lombok](https://projectlombok.org/)                                                        | 消除冗长的 Java 代码    | 1.18.46        | [文档](http://www.iocoder.cn/Spring-Boot/Lombok/?tuopu)          |
+| [MapStruct](https://mapstruct.org/)                                                         | Java Bean 转换     | 1.6.3          | [文档](http://www.iocoder.cn/Spring-Boot/MapStruct/?yudao)       |
+| [Lombok](https://projectlombok.org/)                                                        | 消除冗长的 Java 代码    | 1.18.46        | [文档](http://www.iocoder.cn/Spring-Boot/Lombok/?yudao)          |
 | [JUnit](https://junit.org/junit5/)                                                          | Java 单元测试框架      | 5.12.2         | -                                                              |
 | [Mockito](https://github.com/mockito/mockito)                                               | Java Mock 框架     | 5.17.0         | -                                                              |
 

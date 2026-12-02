@@ -317,7 +317,7 @@ yudao:
     description: 提供拓普 ERP 管理后台与业务接口
     version: ${yudao.info.version}
     url: ${yudao.web.admin-ui.url}
-    email: xingyu4j@vip.qq.com
+    email: dev@example.com
     license: MIT
     license-url: https://opensource.org/licenses/MIT
   codegen:
