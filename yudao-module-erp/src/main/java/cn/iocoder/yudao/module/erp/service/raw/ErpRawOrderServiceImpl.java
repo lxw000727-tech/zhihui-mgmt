@@ -335,6 +335,14 @@ public class ErpRawOrderServiceImpl implements ErpRawOrderService {
         if (CollUtil.isEmpty(reqVO.getItems())) {
             throw exception(RAW_ORDER_STATUS_NOT_ALLOW, "转换明细为空");
         }
+        // L134：同一请求内禁止同一原始行重复出现。守恒闸门 lockForConvert 只统计已落库映射行，
+        // 本请求的映射行到步骤 5 才插入（预留 converted_count=0），重复行会让两遍闸门都读到已转=0 而超转。
+        Set<Long> requestRawItemIds = new HashSet<>();
+        for (ErpRawOrderConvertReqVO.Item item : reqVO.getItems()) {
+            if (!requestRawItemIds.add(item.getRawItemId())) {
+                throw exception(RAW_ORDER_DUPLICATE_ITEM, item.getRawItemId());
+            }
+        }
         // 1. 逐行校验：归属 / 数量 / 物料匹配 / 成交价
         for (ErpRawOrderConvertReqVO.Item item : reqVO.getItems()) {
             ErpRawOrderItemDO rawItem = rawItemMap.get(item.getRawItemId());

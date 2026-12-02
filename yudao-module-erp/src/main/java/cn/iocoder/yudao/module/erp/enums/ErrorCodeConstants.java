@@ -280,4 +280,5 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode CUSTOMER_ITEM_MAP_DUPLICATE = new ErrorCode(1_030_605_016, "客户料号({})在该生效日期已存在对照");
     ErrorCode RAW_ORDER_FILE_IMMUTABLE = new ErrorCode(1_030_605_017, "原始订单附件不可修改：如需更正请重新接收新版本");
     ErrorCode RAW_ORDER_CREDIT_LIMIT_EXCEEDED = new ErrorCode(1_030_605_018, "客户({})信用额度不足：额度 {}，已用 {}，本次 {}");
+    ErrorCode RAW_ORDER_DUPLICATE_ITEM = new ErrorCode(1_030_605_019, "转换请求中原始订单行({})重复出现，请合并数量后重新提交");
 }
