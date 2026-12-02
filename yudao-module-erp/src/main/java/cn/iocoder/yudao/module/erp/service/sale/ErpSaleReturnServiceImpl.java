@@ -91,6 +91,8 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         if (saleReturnMapper.selectByNo(no) != null) {
             throw exception(SALE_RETURN_NO_EXISTS);
         }
+        // L151：先锁订单行，再写退货明细并重算，避免并发各自基于旧汇总通过校验
+        saleOrderService.lockSaleOrderItems(Collections.singletonList(createReqVO.getOrderId()));
 
         // 2.1 插入退货
         Integer afterSaleType = ObjectUtil.defaultIfNull(createReqVO.getAfterSaleType(), 1);
@@ -134,6 +136,10 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         }
         // 1.5 校验订单项的有效性
         List<ErpSaleReturnItemDO> saleReturnItems = validateSaleReturnItems(updateReqVO.getItems());
+
+        // L151：锁新旧订单行并集（主键升序），再改明细/重算
+        saleOrderService.lockSaleOrderItems(
+                List.of(updateReqVO.getOrderId(), saleReturn.getOrderId()));
 
         // 2.1 更新退货
         ErpSaleReturnDO updateObj = BeanUtils.toBean(updateReqVO, ErpSaleReturnDO.class)
@@ -377,6 +383,9 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
                 throw exception(SALE_RETURN_DELETE_FAIL_APPROVE, saleReturn.getNo());
             }
         });
+        // L151：先锁涉及订单行，再删除并重算
+        saleOrderService.lockSaleOrderItems(
+                convertList(saleReturns, ErpSaleReturnDO::getOrderId));
 
         // 2. 遍历删除，并记录操作日志
         saleReturns.forEach(saleReturn -> {

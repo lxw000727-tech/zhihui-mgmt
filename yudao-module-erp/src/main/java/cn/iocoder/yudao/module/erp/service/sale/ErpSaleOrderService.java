@@ -59,6 +59,13 @@ public interface ErpSaleOrderService {
     void updateSaleOrderReturnCount(Long orderId, Map<Long, BigDecimal> returnCountMap);
 
     /**
+     * 锁定订单行（L151：退货计数重算前串行化，按订单行主键升序加锁）
+     *
+     * @param orderIds 订单编号集合
+     */
+    void lockSaleOrderItems(Collection<Long> orderIds);
+
+    /**
      * 删除销售订单
      *
      * @param ids 编号数组
