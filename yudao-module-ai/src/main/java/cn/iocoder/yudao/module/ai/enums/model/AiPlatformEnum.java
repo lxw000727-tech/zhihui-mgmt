@@ -17,7 +17,7 @@ public enum AiPlatformEnum implements ArrayValuable<String> {
 
     // ========== 国内平台 ==========
 
-    TONG_YI("TongYi", "通义千问"), // 阿里
+    TONG_YI("TongYi", "阿里云百炼"), // 阿里
     YI_YAN("YiYan", "文心一言"), // 百度
     DEEP_SEEK("DeepSeek", "DeepSeek"), // DeepSeek
     ZHI_PU("ZhiPu", "智谱"), // 智谱 AI
