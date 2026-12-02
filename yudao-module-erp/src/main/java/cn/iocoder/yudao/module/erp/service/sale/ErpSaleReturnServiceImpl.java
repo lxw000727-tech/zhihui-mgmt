@@ -227,6 +227,13 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
     }
 
     @Override
+    public void lockSaleReturnForUpdate(Long id) {
+        if (saleReturnMapper.selectByIdForUpdate(id) == null) {
+            throw exception(SALE_RETURN_NOT_EXISTS);
+        }
+    }
+
+    @Override
     public void updateSaleReturnRefundPrice(Long id, BigDecimal refundPrice) {
         ErpSaleReturnDO saleReturn = saleReturnMapper.selectById(id);
         BigDecimal oldRefundPrice = saleReturn.getRefundPrice() != null ? saleReturn.getRefundPrice() : BigDecimal.ZERO;

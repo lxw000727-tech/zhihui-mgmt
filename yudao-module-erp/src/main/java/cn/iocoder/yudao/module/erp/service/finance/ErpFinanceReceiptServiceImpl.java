@@ -198,6 +198,10 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
 
     private void updateSalePrice(List<ErpFinanceReceiptItemDO> receiptItems) {
         receiptItems.forEach(receiptItem -> {
+            // L78：退款聚合重算前先锁退货单行，串行化同一退货单的并发收款单回写，避免快照 SUM 后整值覆盖丢更新
+            if (ErpBizTypeEnum.SALE_RETURN.getType().equals(receiptItem.getBizType())) {
+                saleReturnService.lockSaleReturnForUpdate(receiptItem.getBizId());
+            }
             BigDecimal totalReceiptPrice = financeReceiptItemMapper.selectReceiptPriceSumByBizIdAndBizType(
                     receiptItem.getBizId(), receiptItem.getBizType());
             if (ErpBizTypeEnum.SALE_OUT.getType().equals(receiptItem.getBizType())) {

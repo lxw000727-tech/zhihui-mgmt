@@ -50,6 +50,13 @@ public interface ErpSaleReturnService {
     void updateSaleReturnRefundPrice(Long id, BigDecimal refundPrice);
 
     /**
+     * 锁定退货单行（L78：收款单聚合重算前加行锁，串行化同一退货单的退款金额回写）
+     *
+     * @param id 退货单编号
+     */
+    void lockSaleReturnForUpdate(Long id);
+
+    /**
      * 关闭售后（拓普定制）：需货物环节与退款环节均完成，缺一不可，否则报错指明缺哪一环
      *
      * @param id 编号
