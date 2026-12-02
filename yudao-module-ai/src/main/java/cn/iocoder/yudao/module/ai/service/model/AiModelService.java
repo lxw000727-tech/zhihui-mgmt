@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.ai.controller.admin.model.vo.model.AiModelSaveReq
 import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiModelDO;
 import dev.tinyflow.core.Tinyflow;
 import jakarta.validation.Valid;
+import com.alibaba.cloud.ai.model.RerankModel;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.image.ImageModel;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -107,6 +108,16 @@ public interface AiModelService {
      * @return ImageModel 对象
      */
     ImageModel getImageModel(Long id);
+
+    /**
+     * 获得首个启用的重排模型配置（无则返回 null）
+     */
+    AiModelDO getEnabledRerankModel();
+
+    /**
+     * 基于重排模型配置构建 RerankModel
+     */
+    RerankModel getRerankModel(AiModelDO model);
 
     /**
      * 获得 MidjourneyApi 对象

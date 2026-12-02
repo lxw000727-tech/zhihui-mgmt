@@ -15,6 +15,7 @@ import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.segment.AiKnowle
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDocumentDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeSegmentDO;
+import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiModelDO;
 import cn.iocoder.yudao.module.ai.dal.mysql.knowledge.AiKnowledgeSegmentMapper;
 import cn.iocoder.yudao.module.ai.enums.AiDocumentSplitStrategyEnum;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchReqBO;
@@ -35,7 +36,6 @@ import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -44,7 +44,6 @@ import java.util.*;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.*;
-import static org.springframework.ai.vectorstore.SearchRequest.SIMILARITY_THRESHOLD_ACCEPT_ALL;
 
 /**
  * AI 知识库分片 Service 实现类
@@ -82,9 +81,6 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
 
     @Resource
     private TokenCountEstimator tokenCountEstimator;
-
-    @Autowired(required = false) // 由于 spring.ai.model.rerank 配置项，可以关闭 RerankModel 的功能，所以这里只能不强制注入
-    private RerankModel rerankModel;
 
     @Override
     public PageResult<AiKnowledgeSegmentDO> getKnowledgeSegmentPage(AiKnowledgeSegmentPageReqVO pageReqVO) {
@@ -283,9 +279,24 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         Integer topK = ObjUtil.defaultIfNull(reqBO.getTopK(), knowledge.getTopK());
         Double similarityThreshold = ObjUtil.defaultIfNull(reqBO.getSimilarityThreshold(), knowledge.getSimilarityThreshold());
 
+        // 0. 取启用的重排模型配置（无配置或构建失败则走纯向量检索）
+        AiModelDO rerankConfig = null;
+        RerankModel rerankModel = null;
+        try {
+            rerankConfig = modelService.getEnabledRerankModel();
+            if (rerankConfig != null) {
+                rerankModel = modelService.getRerankModel(rerankConfig);
+            }
+        } catch (Exception ex) {
+            log.warn("[searchDocument][知识库({})重排模型初始化失败，降级为向量检索] err={}",
+                    knowledge.getId(), ex.toString());
+        }
+        boolean rerankEnabled = rerankModel != null;
+
         // 1. 向量检索
-        int searchTopK = rerankModel != null ? topK * RERANK_RETRIEVAL_FACTOR : topK;
-        double searchSimilarityThreshold = rerankModel != null ? SIMILARITY_THRESHOLD_ACCEPT_ALL : similarityThreshold;
+        int searchTopK = rerankEnabled ? topK * RERANK_RETRIEVAL_FACTOR : topK;
+        // 相似度阈值沿用知识库配置，始终作用于向量召回；重排只负责在候选内排序与取 topK
+        double searchSimilarityThreshold = similarityThreshold;
         SearchRequest.Builder searchRequestBuilder = SearchRequest.builder()
                 .query(reqBO.getContent())
                 .topK(searchTopK).similarityThreshold(searchSimilarityThreshold)
@@ -296,13 +307,25 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
             return documents;
         }
 
-        // 2. Rerank 重排序
-        if (rerankModel != null) {
-            RerankResponse rerankResponse = rerankModel.call(new RerankRequest(reqBO.getContent(), documents,
-                    DashScopeRerankOptions.builder().withTopN(topK).build()));
-            documents = convertList(rerankResponse.getResults(),
-                    documentWithScore -> documentWithScore.getScore() >= similarityThreshold
-                            ? documentWithScore.getOutput() : null);
+        // 2. Rerank 重排序（失败只告警，返回重排前候选原序，不打断问答）
+        if (rerankEnabled) {
+            try {
+                RerankResponse rerankResponse = rerankModel.call(new RerankRequest(reqBO.getContent(), documents,
+                        DashScopeRerankOptions.builder().withTopN(topK).withModel(rerankConfig.getModel()).build()));
+                documents = convertList(rerankResponse.getResults(), documentWithScore -> {
+                    if (documentWithScore.getScore() == null) {
+                        return null;
+                    }
+                    // DashScope 的 output 文档不带重排分数，需显式覆盖为 rerank score，
+                    // 否则后续排序仍按向量分，重排等于没生效
+                    Document output = documentWithScore.getOutput();
+                    return Document.builder().id(output.getId()).text(output.getText())
+                            .metadata(output.getMetadata()).score(documentWithScore.getScore()).build();
+                });
+            } catch (Exception ex) {
+                log.warn("[searchDocument][知识库({})重排失败，返回向量候选原序] err={}",
+                        knowledge.getId(), ex.toString());
+            }
         }
         return documents;
     }

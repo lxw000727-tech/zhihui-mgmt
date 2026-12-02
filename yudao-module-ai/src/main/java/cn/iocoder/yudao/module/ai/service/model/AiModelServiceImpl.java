@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.ai.service.model;
 
 import cn.iocoder.yudao.module.ai.enums.model.AiPlatformEnum;
+import cn.iocoder.yudao.module.ai.enums.model.AiModelTypeEnum;
+import com.alibaba.cloud.ai.model.RerankModel;
 import cn.iocoder.yudao.module.ai.framework.ai.core.model.AiModelFactory;
 import cn.iocoder.yudao.module.ai.framework.ai.core.model.midjourney.api.MidjourneyApi;
 import cn.iocoder.yudao.module.ai.framework.ai.core.model.suno.api.SunoApi;
@@ -139,6 +141,20 @@ public class AiModelServiceImpl implements AiModelService {
         AiApiKeyDO apiKey = apiKeyService.validateApiKey(model.getKeyId());
         AiPlatformEnum platform = AiPlatformEnum.validatePlatform(apiKey.getPlatform());
         return modelFactory.getOrCreateImageModel(platform, apiKey.getApiKey(), apiKey.getUrl());
+    }
+
+    @Override
+    public AiModelDO getEnabledRerankModel() {
+        List<AiModelDO> models = modelMapper.selectListByStatusAndType(
+                CommonStatusEnum.ENABLE.getStatus(), AiModelTypeEnum.RERANK.getType(), null);
+        return models.isEmpty() ? null : models.get(0);
+    }
+
+    @Override
+    public RerankModel getRerankModel(AiModelDO model) {
+        AiApiKeyDO apiKey = apiKeyService.validateApiKey(model.getKeyId());
+        AiPlatformEnum platform = AiPlatformEnum.validatePlatform(apiKey.getPlatform());
+        return modelFactory.getOrCreateRerankModel(platform, apiKey.getApiKey(), apiKey.getUrl(), model.getModel());
     }
 
     @Override

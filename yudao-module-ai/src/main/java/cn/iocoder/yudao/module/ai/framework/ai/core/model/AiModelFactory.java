@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.ai.framework.ai.core.model.suno.api.SunoApi;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.image.ImageModel;
+import com.alibaba.cloud.ai.model.RerankModel;
 import org.springframework.ai.vectorstore.VectorStore;
 
 import java.util.Map;
@@ -95,6 +96,17 @@ public interface AiModelFactory {
      * @return ChatModel 对象
      */
     EmbeddingModel getOrCreateEmbeddingModel(AiPlatformEnum platform, String apiKey, String url, String model);
+
+    /**
+     * 基于指定配置，获得 RerankModel 对象
+     *
+     * @param platform 平台
+     * @param apiKey API KEY
+     * @param url API URL
+     * @param model 重排模型标识
+     * @return RerankModel 对象
+     */
+    RerankModel getOrCreateRerankModel(AiPlatformEnum platform, String apiKey, String url, String model);
 
     /**
      * 基于指定配置，获得 VectorStore 对象

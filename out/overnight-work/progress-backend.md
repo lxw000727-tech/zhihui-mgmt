@@ -61,3 +61,14 @@
 - 23:34 外部副本构建 jar，48083 六问复跑全部符合；WO202611300002 显示「已完成」，回答无「审批中」。
 - 23:36 ERP 183、MES 230 全绿；停止 48083。
 - 23:37 标准 jar 覆盖（396,056,243 B）；报告 `out/overnight-work/final-report-aifix3.md`，准备提交推送。
+
+## L194 知识库重排接线批
+
+- 23:50 基线 `784a2198`；步骤0探针：`gte-rerank-v2` HTTP 200（3 条结果），`gte-rerank` 403 AccessDenied → 定版 gte-rerank-v2。
+- 步骤1读码：现有 searchDocument 依赖可选容器 RerankModel Bean（config false 时为空）；AiModelFactoryImpl 无 RERANK 分支 → 选路径 B。
+- 00:00 新增 factory `getOrCreateRerankModel`（TongYi，connect 3s/read 5s）、modelService 启用行读取；新增 ai_model id=8 type=6 key_id=3。
+- 00:05 searchDocument 改工厂取模型；重排调用 try/catch 降级；发现 DashScope output 文档不带 rerank 分，已显式覆盖 score。
+- 00:08 实链发现重排分阈值过滤导致 QA 无召回；阈值恢复作用于向量召回（配置值不变），重排管排序/topK。
+- 00:10 单测：反转序 C,B,A 生效；异常回退 A,B,C 不抛错。AI 141、ERP 183、MES 230、system 521/E85。
+- 00:12 48083 对比：未启用 242/0.738043、243/0.559338；启用 242/0.654262、243/0.140835；QA 两题正确引用，语料外拒答；停止 48083，标准 jar 覆盖。
+- 00:13 报告 `out/overnight-work/final-report-rerank.md`，准备提交推送。

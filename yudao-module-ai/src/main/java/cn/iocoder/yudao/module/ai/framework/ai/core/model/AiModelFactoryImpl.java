@@ -39,6 +39,8 @@ import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 import com.alibaba.cloud.ai.dashscope.embedding.DashScopeEmbeddingModel;
 import com.alibaba.cloud.ai.dashscope.embedding.DashScopeEmbeddingOptions;
 import com.alibaba.cloud.ai.dashscope.image.DashScopeImageModel;
+import com.alibaba.cloud.ai.dashscope.rerank.DashScopeRerankModel;
+import com.alibaba.cloud.ai.model.RerankModel;
 import com.azure.ai.openai.OpenAIClientBuilder;
 import com.azure.core.credential.KeyCredential;
 import io.micrometer.observation.ObservationRegistry;
@@ -85,6 +87,8 @@ import org.springframework.ai.stabilityai.StabilityAiImageModel;
 import org.springframework.ai.stabilityai.api.StabilityAiApi;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 import org.springframework.ai.vectorstore.milvus.MilvusVectorStore;
 import org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusServiceClientConnectionDetails;
 import org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusServiceClientProperties;
@@ -290,6 +294,27 @@ public class AiModelFactoryImpl implements AiModelFactory {
                 default:
                     throw new IllegalArgumentException(StrUtil.format("未知平台({})", platform));
             }
+        });
+    }
+
+    @Override
+    public RerankModel getOrCreateRerankModel(AiPlatformEnum platform, String rawApiKey, String rawUrl, String model) {
+        final String apiKey = resolveSpringPlaceholders(rawApiKey);
+        final String url = resolveSpringPlaceholders(rawUrl);
+        String cacheKey = buildClientCacheKey(RerankModel.class, platform, apiKey, url + ":" + model);
+        return Singleton.get(cacheKey, (Func0<RerankModel>) () -> {
+            if (platform != AiPlatformEnum.TONG_YI) {
+                throw new IllegalArgumentException(StrUtil.format("重排仅支持通义平台，当前平台({})", platform));
+            }
+            // 重排是问答链路的增强项，连接/读取超时设置短，避免拖垮检索
+            SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+            requestFactory.setConnectTimeout(Duration.ofSeconds(3));
+            requestFactory.setReadTimeout(Duration.ofSeconds(5));
+            DashScopeApi dashScopeApi = DashScopeApi.builder()
+                    .apiKey(apiKey)
+                    .restClientBuilder(RestClient.builder().requestFactory(requestFactory))
+                    .build();
+            return new DashScopeRerankModel(dashScopeApi);
         });
     }
 
