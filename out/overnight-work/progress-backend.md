@@ -29,3 +29,15 @@
 - 20:49 退货范围：zhangwei 1 条（creator=9506），admin 10 条；SQL 日志证实数据权限拦截器覆盖 AI 查询。
 - 20:50 ERP **183 F0/E0**、MES **230 F0/E0**、system **521 E85/F0（基线不变）**；停止 48083。
 - 20:53 新 jar 覆盖标准路径；报告 `out/overnight-work/final-report-aifix2.md`，准备提交推送。
+
+## L195 独立批（AI 工具原生 SQL 租户隔离）
+
+- 21:00 基线 `e8263119`；自查 5 个工具 SQL 无 tenant_id，租户缺失默认 1。
+- 21:03 步骤 0 修复前实测：tenant=100 调销售工具 total=39（15 已审/24 未审），对照全表 39、tenant100 仅 3 → 泄漏确认。
+- 21:05 核表：10 张涉及表全部有 tenant_id，无缺列表。
+- 21:08 新增 `ToolTenantUtils.requireTenantId` 与错误码 1_040_010_002；5 个工具补 `tenant_id = ?` 与 join 同租户条件，聚合复用 baseSql。
+- 21:12 同型扩展：Attendance、UserProfile、AiUserCreateHandler 5 处 raw SQL 补租户；扫描异步：标题 CompletableFuture 已传租户；Image/Knowledge @Async 未传递（仅报告）；无工具结果缓存。
+- 21:15 新增 `ToolTenantIsolationTest` 5 条；修销售工具既有参数断言。
+- 21:18 AI **138 F0/E0**、ERP **183 F0/E0**、MES **230 F0/E0**。
+- 21:20 修复后实测：tenant100=3、tenant1=36，与对照 SQL 一致；缺失上下文抛 1040010002。
+- 21:22 外部副本打包 jar；报告 `out/overnight-work/final-report-l195.md`，准备提交推送。

@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.ai.tool.function;
 
 import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
-import cn.iocoder.yudao.module.ai.util.AiUtils;
 import com.fasterxml.jackson.annotation.JsonClassDescription;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
@@ -55,14 +54,12 @@ public class MesIqcQueryToolFunction
 
     @Override
     public Response apply(Request request, ToolContext toolContext) {
-        Long tenantId = (Long) toolContext.getContext().get(AiUtils.TOOL_CONTEXT_TENANT_ID);
-        if (tenantId == null) {
-            tenantId = 1L;
-        }
+        long tenantId = ToolTenantUtils.requireTenantId(toolContext);
         return TenantUtils.execute(tenantId, () -> {
             int limit = request.getLimit() == null ? 10 : Math.min(request.getLimit(), 50);
-            StringBuilder where = new StringBuilder(" WHERE deleted = 0");
+            StringBuilder where = new StringBuilder(" WHERE deleted = 0 AND tenant_id = ?");
             List<Object> args = new ArrayList<>();
+            args.add(tenantId);
             if (request.getKeyword() != null && !request.getKeyword().isEmpty()) {
                 String pattern = ToolStatusUtils.likeContains(request.getKeyword());
                 where.append(" AND (code LIKE ? OR source_doc_code LIKE ?)");

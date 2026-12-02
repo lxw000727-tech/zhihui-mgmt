@@ -72,10 +72,7 @@ public class UserProfileQueryToolFunction
 
     @Override
     public Response apply(Request request, ToolContext toolContext) {
-        Long tenantId = (Long) toolContext.getContext().get(AiUtils.TOOL_CONTEXT_TENANT_ID);
-        if (tenantId == null) {
-            return new Response();
-        }
+        long tenantId = ToolTenantUtils.requireTenantId(toolContext);
         if (request.getId() == null) {
             LoginUser loginUser = (LoginUser) toolContext.getContext().get(AiUtils.TOOL_CONTEXT_LOGIN_USER);
             if (loginUser == null) {

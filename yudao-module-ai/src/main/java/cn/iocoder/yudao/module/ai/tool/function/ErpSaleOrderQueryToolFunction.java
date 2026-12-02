@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.ai.tool.function;
 
 import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
-import cn.iocoder.yudao.module.ai.util.AiUtils;
 import com.fasterxml.jackson.annotation.JsonClassDescription;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
@@ -60,14 +59,12 @@ public class ErpSaleOrderQueryToolFunction
 
     @Override
     public Response apply(Request request, ToolContext toolContext) {
-        Long tenantId = (Long) toolContext.getContext().get(AiUtils.TOOL_CONTEXT_TENANT_ID);
-        if (tenantId == null) {
-            tenantId = 1L;
-        }
+        long tenantId = ToolTenantUtils.requireTenantId(toolContext);
         return TenantUtils.execute(tenantId, () -> {
             int limit = request.getLimit() == null ? 10 : Math.min(request.getLimit(), 50);
-            StringBuilder where = new StringBuilder(" WHERE o.deleted = 0");
+            StringBuilder where = new StringBuilder(" WHERE o.deleted = 0 AND o.tenant_id = ?");
             List<Object> args = new ArrayList<>();
+            args.add(tenantId);
             if (request.getCustomerName() != null && !request.getCustomerName().isEmpty()) {
                 where.append(" AND c.name LIKE ?");
                 args.add(ToolStatusUtils.likeContains(request.getCustomerName()));
@@ -76,7 +73,7 @@ public class ErpSaleOrderQueryToolFunction
                 where.append(" AND o.status = ?");
                 args.add(request.getStatus());
             }
-            String baseSql = " FROM erp_sale_order o LEFT JOIN erp_customer c ON c.id = o.customer_id" + where;
+            String baseSql = " FROM erp_sale_order o LEFT JOIN erp_customer c ON c.id = o.customer_id AND c.tenant_id = o.tenant_id" + where;
             Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class, args.toArray());
             List<Map<String, Object>> distribution = jdbcTemplate.queryForList(
                     "SELECT o.status AS status, COUNT(*) AS cnt" + baseSql + " GROUP BY o.status", args.toArray());

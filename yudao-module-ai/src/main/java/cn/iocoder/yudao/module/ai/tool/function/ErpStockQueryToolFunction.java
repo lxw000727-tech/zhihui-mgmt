@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.ai.tool.function;
 
 import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
-import cn.iocoder.yudao.module.ai.util.AiUtils;
 import com.fasterxml.jackson.annotation.JsonClassDescription;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
@@ -58,14 +57,12 @@ public class ErpStockQueryToolFunction
 
     @Override
     public Response apply(Request request, ToolContext toolContext) {
-        Long tenantId = (Long) toolContext.getContext().get(AiUtils.TOOL_CONTEXT_TENANT_ID);
-        if (tenantId == null) {
-            tenantId = 1L;
-        }
+        long tenantId = ToolTenantUtils.requireTenantId(toolContext);
         return TenantUtils.execute(tenantId, () -> {
             int limit = request.getLimit() == null ? 15 : Math.min(request.getLimit(), 50);
-            StringBuilder where = new StringBuilder(" WHERE s.deleted = 0");
+            StringBuilder where = new StringBuilder(" WHERE s.deleted = 0 AND s.tenant_id = ?");
             List<Object> args = new ArrayList<>();
+            args.add(tenantId);
             if (request.getProductName() != null && !request.getProductName().isEmpty()) {
                 where.append(" AND p.name LIKE ?");
                 args.add(ToolStatusUtils.likeContains(request.getProductName()));
@@ -75,9 +72,9 @@ public class ErpStockQueryToolFunction
                 args.add(ToolStatusUtils.likeContains(request.getWarehouseName()));
             }
             String baseSql = " FROM erp_stock s " +
-                    "LEFT JOIN erp_product p ON p.id = s.product_id " +
-                    "LEFT JOIN erp_warehouse w ON w.id = s.warehouse_id " +
-                    "LEFT JOIN erp_product_unit u ON u.id = p.unit_id" + where;
+                    "LEFT JOIN erp_product p ON p.id = s.product_id AND p.tenant_id = s.tenant_id " +
+                    "LEFT JOIN erp_warehouse w ON w.id = s.warehouse_id AND w.tenant_id = s.tenant_id " +
+                    "LEFT JOIN erp_product_unit u ON u.id = p.unit_id AND u.tenant_id = p.tenant_id" + where;
             Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class, args.toArray());
             java.math.BigDecimal sumCount = jdbcTemplate.queryForObject(
                     "SELECT COALESCE(SUM(s.count),0)" + baseSql, java.math.BigDecimal.class, args.toArray());

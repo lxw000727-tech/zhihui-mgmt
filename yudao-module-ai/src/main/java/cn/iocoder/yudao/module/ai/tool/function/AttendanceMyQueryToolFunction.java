@@ -54,10 +54,7 @@ public class AttendanceMyQueryToolFunction
 
     @Override
     public Response apply(Request request, ToolContext toolContext) {
-        Long tenantId = (Long) toolContext.getContext().get(AiUtils.TOOL_CONTEXT_TENANT_ID);
-        if (tenantId == null) {
-            tenantId = 1L;
-        }
+        long tenantId = ToolTenantUtils.requireTenantId(toolContext);
         return TenantUtils.execute(tenantId, () -> {
             // 拓普定制：强制仅查询本人考勤，忽略模型传入的 userId，防止越权查询他人考勤
             Long uid = new LoginUserExtractor().getLoginUserId(toolContext);
@@ -67,8 +64,8 @@ public class AttendanceMyQueryToolFunction
             int days = request.getDays() == null ? 30 : Math.min(request.getDays(), 90);
             List<Map<String, Object>> stats = jdbcTemplate.queryForList(
                     "SELECT day_status, COUNT(*) AS cnt FROM attendance_record " +
-                    "WHERE user_id = ? AND deleted = 0 AND work_date >= CURDATE() - INTERVAL ? DAY " +
-                    "GROUP BY day_status", uid, days);
+                    "WHERE user_id = ? AND deleted = 0 AND tenant_id = ? AND work_date >= CURDATE() - INTERVAL ? DAY " +
+                    "GROUP BY day_status", uid, tenantId, days);
             Map<String, Object> statistics = new java.util.HashMap<>();
             long total = 0;
             for (Map<String, Object> row : stats) {
@@ -83,9 +80,9 @@ public class AttendanceMyQueryToolFunction
             statistics.put("出勤天数", total);
             List<Map<String, Object>> abnormal = jdbcTemplate.queryForList(
                     "SELECT work_date AS date, day_status AS status, checkin_time AS checkin, checkout_time AS checkout " +
-                    "FROM attendance_record WHERE user_id = ? AND deleted = 0 " +
+                    "FROM attendance_record WHERE user_id = ? AND deleted = 0 AND tenant_id = ? " +
                     "AND day_status IN (1,2,3,4) AND work_date >= CURDATE() - INTERVAL ? DAY " +
-                    "ORDER BY work_date DESC LIMIT 10", uid, days);
+                    "ORDER BY work_date DESC LIMIT 10", uid, tenantId, days);
             String summary = String.format("近 %d 天：出勤 %d 天，其中正常 %s、迟到 %s、早退 %s、缺卡 %s、请假 %s",
                     days, total,
                     statistics.getOrDefault("正常", 0), statistics.getOrDefault("迟到", 0),

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.ai.service.chat;
 
 import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import net.sourceforge.pinyin4j.PinyinHelper;
 import net.sourceforge.pinyin4j.format.HanyuPinyinCaseType;
 import net.sourceforge.pinyin4j.format.HanyuPinyinOutputFormat;
@@ -344,9 +345,11 @@ public class AiUserCreateHandler {
     }
 
     private boolean usernameExists(String username) {
+        Long tenantId = TenantContextHolder.getRequiredTenantId();
         try {
             Long count = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM system_users WHERE deleted = 0 AND username = ?", Long.class, username);
+                    "SELECT COUNT(*) FROM system_users WHERE deleted = 0 AND tenant_id = ? AND username = ?",
+                    Long.class, tenantId, username);
             return count != null && count > 0;
         } catch (Exception ex) {
             return false;
@@ -424,9 +427,11 @@ public class AiUserCreateHandler {
     /** 加载岗位下拉选项 */
     private List<AiChatMessageCard.Option> loadPostOptions() {
         List<AiChatMessageCard.Option> options = new ArrayList<>();
+        Long tenantId = TenantContextHolder.getRequiredTenantId();
         try {
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                    "SELECT name FROM system_post WHERE deleted = 0 AND status = 0 ORDER BY sort ASC, id ASC");
+                    "SELECT name FROM system_post WHERE deleted = 0 AND tenant_id = ? AND status = 0 ORDER BY sort ASC, id ASC",
+                    tenantId);
             for (Map<String, Object> row : rows) {
                 String name = String.valueOf(row.get("name"));
                 options.add(new AiChatMessageCard.Option(name, name));
@@ -440,9 +445,11 @@ public class AiUserCreateHandler {
     /** 加载部门下拉选项 */
     private List<AiChatMessageCard.Option> loadDeptOptions() {
         List<AiChatMessageCard.Option> options = new ArrayList<>();
+        Long tenantId = TenantContextHolder.getRequiredTenantId();
         try {
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                    "SELECT name FROM system_dept WHERE deleted = 0 AND status = 0 ORDER BY sort ASC, id ASC");
+                    "SELECT name FROM system_dept WHERE deleted = 0 AND tenant_id = ? AND status = 0 ORDER BY sort ASC, id ASC",
+                    tenantId);
             for (Map<String, Object> row : rows) {
                 String name = String.valueOf(row.get("name"));
                 options.add(new AiChatMessageCard.Option(name, name));
@@ -458,9 +465,11 @@ public class AiUserCreateHandler {
         if (StrUtil.isBlank(deptName)) {
             return null;
         }
+        Long tenantId = TenantContextHolder.getRequiredTenantId();
         try {
             List<Long> ids = jdbcTemplate.queryForList(
-                    "SELECT id FROM system_dept WHERE deleted = 0 AND name = ? LIMIT 1", Long.class, deptName.trim());
+                    "SELECT id FROM system_dept WHERE deleted = 0 AND tenant_id = ? AND name = ? LIMIT 1",
+                    Long.class, tenantId, deptName.trim());
             return ids.isEmpty() ? null : ids.get(0);
         } catch (Exception ex) {
             return null;
@@ -472,9 +481,11 @@ public class AiUserCreateHandler {
         if (StrUtil.isBlank(postName)) {
             return null;
         }
+        Long tenantId = TenantContextHolder.getRequiredTenantId();
         try {
             List<Long> ids = jdbcTemplate.queryForList(
-                    "SELECT id FROM system_post WHERE deleted = 0 AND name = ? LIMIT 1", Long.class, postName.trim());
+                    "SELECT id FROM system_post WHERE deleted = 0 AND tenant_id = ? AND name = ? LIMIT 1",
+                    Long.class, tenantId, postName.trim());
             return ids.isEmpty() ? null : ids.get(0);
         } catch (Exception ex) {
             return null;

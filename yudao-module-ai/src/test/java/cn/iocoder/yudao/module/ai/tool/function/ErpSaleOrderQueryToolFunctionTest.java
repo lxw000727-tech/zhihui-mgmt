@@ -68,8 +68,9 @@ class ErpSaleOrderQueryToolFunctionTest extends BaseMockitoUnitTest {
         ArgumentCaptor<Object[]> argsCaptor = ArgumentCaptor.forClass(Object[].class);
         verify(jdbcTemplate).queryForObject(startsWith("SELECT COUNT(*)"), eq(Long.class), argsCaptor.capture());
         Object[] args = argsCaptor.getValue();
-        assertEquals(1, args.length);
-        assertEquals("%A\\%B\\_C\\\\D%", args[0]);
+        assertEquals(2, args.length);
+        assertEquals(1L, ((Number) args[0]).longValue());
+        assertEquals("%A\\%B\\_C\\\\D%", args[1]);
     }
 
     private static ToolContext toolContext() {

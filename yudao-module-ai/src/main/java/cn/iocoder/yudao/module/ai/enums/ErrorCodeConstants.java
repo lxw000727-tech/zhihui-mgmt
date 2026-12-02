@@ -61,6 +61,8 @@ public interface ErrorCodeConstants {
     // ========== AI 工具 1-040-010-000 ==========
     ErrorCode TOOL_NOT_EXISTS = new ErrorCode(1_040_010_000, "工具不存在");
     ErrorCode TOOL_NAME_NOT_EXISTS = new ErrorCode(1_040_010_001, "工具({})找不到 Bean");
+    // L195：原生 SQL 工具缺少租户上下文时拒绝执行，禁止静默回退租户 1
+    ErrorCode TOOL_TENANT_CONTEXT_MISSING = new ErrorCode(1_040_010_002, "AI 工具缺少租户上下文，已拒绝执行");
 
     // ========== AI 工作流 1-040-011-000 ==========
     ErrorCode WORKFLOW_NOT_EXISTS = new ErrorCode(1_040_011_000, "工作流不存在");
