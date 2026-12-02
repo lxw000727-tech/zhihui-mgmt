@@ -79,6 +79,8 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
         if (purchaseReturnMapper.selectByNo(no) != null) {
             throw exception(PURCHASE_RETURN_NO_EXISTS);
         }
+        // L150：先锁订单行，再写退货明细并重算，避免并发各自基于旧汇总通过校验
+        purchaseOrderService.lockPurchaseOrderItems(Collections.singletonList(createReqVO.getOrderId()));
 
         // 2.1 插入退货
         ErpPurchaseReturnDO purchaseReturn = BeanUtils.toBean(createReqVO, ErpPurchaseReturnDO.class, in -> in
@@ -109,6 +111,10 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
         accountService.validateAccount(updateReqVO.getAccountId());
         // 1.4 校验订单项的有效性
         List<ErpPurchaseReturnItemDO> purchaseReturnItems = validatePurchaseReturnItems(updateReqVO.getItems());
+
+        // L150：锁新旧订单行并集（主键升序），再改明细/重算
+        purchaseOrderService.lockPurchaseOrderItems(
+                List.of(updateReqVO.getOrderId(), purchaseReturn.getOrderId()));
 
         // 2.1 更新退货
         ErpPurchaseReturnDO updateObj = BeanUtils.toBean(updateReqVO, ErpPurchaseReturnDO.class)
@@ -254,6 +260,9 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
                 throw exception(PURCHASE_RETURN_DELETE_FAIL_APPROVE, purchaseReturn.getNo());
             }
         });
+        // L150：先锁涉及订单行，再删除并重算
+        purchaseOrderService.lockPurchaseOrderItems(
+                convertList(purchaseReturns, ErpPurchaseReturnDO::getOrderId));
 
         // 2. 遍历删除，并记录操作日志
         purchaseReturns.forEach(purchaseReturn -> {

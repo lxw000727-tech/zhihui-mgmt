@@ -162,3 +162,33 @@ CREATE TABLE erp_sale_return_items (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+
+-- L150/L151：退货超退并发加固测试所需表（销售订单行 / 采购退货单与明细）
+DROP TABLE IF EXISTS erp_sale_order_items;
+CREATE TABLE erp_sale_order_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, order_id BIGINT, source_item_id BIGINT,
+    product_id BIGINT, product_unit_id BIGINT, product_price DECIMAL(24, 6), count DECIMAL(24, 6),
+    total_price DECIMAL(24, 6), tax_percent DECIMAL(24, 6), tax_price DECIMAL(24, 6), remark VARCHAR(255),
+    out_count DECIMAL(24, 6), return_count DECIMAL(24, 6),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_purchase_return;
+CREATE TABLE erp_purchase_return (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32) NOT NULL, status INT,
+    supplier_id BIGINT, account_id BIGINT, return_time DATETIME, order_id BIGINT, order_no VARCHAR(32),
+    total_count DECIMAL(24, 6), total_price DECIMAL(24, 6), refund_price DECIMAL(24, 6),
+    total_product_price DECIMAL(24, 6), total_tax_price DECIMAL(24, 6), discount_percent DECIMAL(24, 6),
+    discount_price DECIMAL(24, 6), other_price DECIMAL(24, 6), file_url VARCHAR(512), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_purchase_return_items;
+CREATE TABLE erp_purchase_return_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, return_id BIGINT, order_item_id BIGINT, warehouse_id BIGINT,
+    product_id BIGINT, product_unit_id BIGINT, product_price DECIMAL(24, 6), count DECIMAL(24, 6),
+    total_price DECIMAL(24, 6), tax_percent DECIMAL(24, 6), tax_price DECIMAL(24, 6), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);

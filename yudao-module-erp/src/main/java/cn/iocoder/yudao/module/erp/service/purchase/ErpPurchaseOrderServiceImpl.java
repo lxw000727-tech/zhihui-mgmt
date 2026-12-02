@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
@@ -229,23 +230,57 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     }
 
     @Override
+    public void lockPurchaseOrderItems(Collection<Long> orderIds) {
+        if (CollUtil.isEmpty(orderIds)) {
+            return;
+        }
+        // 按订单行主键升序加锁，避免多订单并发时死锁；锁随当前事务释放
+        orderIds.stream().filter(Objects::nonNull).distinct().sorted()
+                .forEach(purchaseOrderItemMapper::selectListByOrderIdForUpdate);
+    }
+
+    @Override
     public void updatePurchaseOrderReturnCount(Long orderId, Map<Long, BigDecimal> returnCountMap) {
         List<ErpPurchaseOrderItemDO> orderItems = purchaseOrderItemMapper.selectListByOrderId(orderId);
+        // L150：锁内显式超退校验（与写回同口径）；写回拦截保留作兜底
+        validatePurchaseReturnCountLimit(orderItems, returnCountMap);
         // 1. 更新每个采购订单项
         orderItems.forEach(item -> {
             BigDecimal returnCount = returnCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
-            if (item.getReturnCount().equals(returnCount)) {
+            BigDecimal oldReturnCount = zeroIfNull(item.getReturnCount());
+            BigDecimal inCount = zeroIfNull(item.getInCount());
+            if (oldReturnCount.compareTo(returnCount) == 0) {
                 return;
             }
-            if (returnCount.compareTo(item.getInCount()) > 0) {
+            if (returnCount.compareTo(inCount) > 0) {
                 throw exception(PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED,
-                        productService.getProduct(item.getProductId()).getName(), item.getInCount());
+                        productService.getProduct(item.getProductId()).getName(), inCount);
             }
             purchaseOrderItemMapper.updateById(new ErpPurchaseOrderItemDO().setId(item.getId()).setReturnCount(returnCount));
         });
         // 2. 更新采购订单
         BigDecimal totalReturnCount = getSumValue(returnCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
         purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(orderId).setReturnCount(totalReturnCount));
+    }
+
+    private void validatePurchaseReturnCountLimit(List<ErpPurchaseOrderItemDO> orderItems,
+                                                  Map<Long, BigDecimal> returnCountMap) {
+        orderItems.forEach(item -> {
+            BigDecimal targetReturnCount = returnCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
+            BigDecimal oldReturnCount = zeroIfNull(item.getReturnCount());
+            BigDecimal inCount = zeroIfNull(item.getInCount());
+            if (targetReturnCount.compareTo(inCount) > 0) {
+                BigDecimal delta = targetReturnCount.subtract(oldReturnCount);
+                BigDecimal remaining = inCount.subtract(oldReturnCount).max(BigDecimal.ZERO);
+                throw exception(PURCHASE_ORDER_ITEM_RETURN_EXCEED,
+                        productService.getProduct(item.getProductId()).getName(),
+                        inCount, targetReturnCount, delta, remaining);
+            }
+        });
+    }
+
+    private static BigDecimal zeroIfNull(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
     }
 
     @Override

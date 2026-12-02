@@ -25,6 +25,8 @@ public interface ErrorCodeConstants {
     ErrorCode PURCHASE_ORDER_PROCESS_FAIL_EXISTS_IN = new ErrorCode(1_030_101_008, "反审核失败，已存在对应的采购入库单");
 ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_009, "采购订单项({})超过最大允许退货数量({})");
     ErrorCode PURCHASE_ORDER_PROCESS_FAIL_EXISTS_RETURN = new ErrorCode(1_030_101_010, "反审核失败，已存在对应的采购退货单");
+    // L150：退货超退显式拦截（上限、已退合计、本次变动、可退剩余）
+    ErrorCode PURCHASE_ORDER_ITEM_RETURN_EXCEED = new ErrorCode(1_030_101_011, "采购订单项({})退货超限：上限({})，已退({})，本次({})，可退剩余({})");
 
     // ========== ERP 采购入库（1-030-102-000） ==========
     ErrorCode PURCHASE_IN_NOT_EXISTS = new ErrorCode(1_030_102_000, "采购入库单不存在");
@@ -66,6 +68,8 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_ORDER_PROCESS_FAIL_EXISTS_RETURN = new ErrorCode(1_020_201_010, "反审核失败，已存在对应的销售退货单");
     ErrorCode SALE_ORDER_CLOSED_NOT_ALLOW = new ErrorCode(1_020_201_011, "销售订单({})已关闭，无法操作，请先开启订单");
     ErrorCode SALE_ORDER_CLOSED_FAIL_NOT_APPROVE = new ErrorCode(1_020_201_012, "只有已审核的订单才能关闭");
+    // L151：退货超退显式拦截（上限、已退合计、本次变动、可退剩余）
+    ErrorCode SALE_ORDER_ITEM_RETURN_EXCEED = new ErrorCode(1_020_201_013, "销售订单项({})退货超限：上限({})，已退({})，本次({})，可退剩余({})");
     ErrorCode SALE_OUT_COUNT_POSITIVE = new ErrorCode(1_020_202_010, "销售出库单明细({})数量必须大于 0");
     ErrorCode SALE_RETURN_COUNT_POSITIVE = new ErrorCode(1_020_203_010, "销售退货单明细({})数量必须大于 0");
     ErrorCode SALE_ORDER_COUNT_POSITIVE = new ErrorCode(1_020_201_013, "销售订单明细({})数量必须大于 0");

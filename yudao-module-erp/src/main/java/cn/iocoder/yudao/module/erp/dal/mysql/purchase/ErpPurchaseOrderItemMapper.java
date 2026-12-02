@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.math.BigDecimal;
@@ -31,6 +32,13 @@ public interface ErpPurchaseOrderItemMapper extends BaseMapperX<ErpPurchaseOrder
     default List<ErpPurchaseOrderItemDO> selectListByOrderIds(Collection<Long> orderIds) {
         return selectList(ErpPurchaseOrderItemDO::getOrderId, orderIds);
     }
+
+    /**
+     * 按订单编号锁定订单行（L150：退货超退并发加固，按主键升序加锁，避免死锁）
+     */
+    @Select("SELECT * FROM erp_purchase_order_items WHERE order_id = #{orderId} AND deleted = 0 " +
+            "ORDER BY id ASC FOR UPDATE")
+    List<ErpPurchaseOrderItemDO> selectListByOrderIdForUpdate(@Param("orderId") Long orderId);
 
     /**
      * 按增量原子更新采购订单行的已入库数量（L115：替代快照聚合后的整值覆盖，杜绝并发丢更新）
