@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockFreezeReqVO;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockListReqVO;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockPageReqVO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.materialstock.MesWmMaterialStockAlertBO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.materialstock.MesWmMaterialStockDO;
 import jakarta.validation.Valid;
 
@@ -40,6 +41,13 @@ public interface MesWmMaterialStockService {
      * @return 库存记录列表
      */
     List<MesWmMaterialStockDO> getMaterialStockListByAreaId(Long areaId);
+
+    /**
+     * 获得低于安全库存的物料清单（现存量 < mes_md_item.min_stock，且 safe_stock_flag=1）
+     *
+     * @return 预警清单（按缺口倒序）
+     */
+    List<MesWmMaterialStockAlertBO> getSafetyStockAlertList();
 
     /**
      * 获得库存台账分页

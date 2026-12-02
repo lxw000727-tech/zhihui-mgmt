@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMat
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockPageReqVO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.md.item.MesMdItemDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.md.item.MesMdItemTypeDO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.materialstock.MesWmMaterialStockAlertBO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.materialstock.MesWmMaterialStockDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.warehouse.MesWmWarehouseAreaDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.warehouse.MesWmWarehouseDO;
@@ -84,6 +85,25 @@ public class MesWmMaterialStockServiceImpl implements MesWmMaterialStockService 
             throw exception(WM_MATERIAL_STOCK_NOT_EXISTS);
         }
         return stock;
+    }
+
+    @Override
+    public List<MesWmMaterialStockAlertBO> getSafetyStockAlertList() {
+        List<MesWmMaterialStockAlertBO> result = new ArrayList<>();
+        for (MesWmMaterialStockAlertBO bo : materialStockMapper.selectSafetyStockAlertList()) {
+            if (bo.getStockQuantity() == null || bo.getSafetyStock() == null) {
+                continue;
+            }
+            // 严格低于安全库存才预警；等于不预警
+            if (bo.getStockQuantity().compareTo(bo.getSafetyStock()) >= 0) {
+                continue;
+            }
+            bo.setShortage(bo.getSafetyStock().subtract(bo.getStockQuantity()));
+            result.add(bo);
+        }
+        result.sort(Comparator.comparing(MesWmMaterialStockAlertBO::getShortage).reversed()
+                .thenComparing(MesWmMaterialStockAlertBO::getItemId));
+        return result;
     }
 
     @Override

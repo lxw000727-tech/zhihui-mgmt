@@ -10,6 +10,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockPageReqVO;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockRespVO;
+import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockAlertRespVO;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockFreezeReqVO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.md.item.MesMdItemDO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.md.unitmeasure.MesMdUnitMeasureDO;
@@ -84,6 +85,17 @@ public class MesWmMaterialStockController {
             @Valid MesWmMaterialStockPageReqVO pageReqVO) {
         PageResult<MesWmMaterialStockDO> pageResult = materialStockService.getMaterialStockPage(pageReqVO);
         return success(new PageResult<>(buildRespVOList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    @GetMapping("/alert-list")
+    @Operation(summary = "获得低于安全库存的物料清单", description = "现存量 < mes_md_item.min_stock（safe_stock_flag=1），按缺口倒序")
+    @PreAuthorize("@ss.hasPermission('mes:wm-material-stock:query')")
+    public CommonResult<MesWmMaterialStockAlertRespVO> getSafetyStockAlertList() {
+        var list = materialStockService.getSafetyStockAlertList();
+        MesWmMaterialStockAlertRespVO respVO = new MesWmMaterialStockAlertRespVO();
+        respVO.setTotal(list.size());
+        respVO.setItems(BeanUtils.toBean(list, MesWmMaterialStockAlertRespVO.Item.class));
+        return success(respVO);
     }
 
     @PutMapping("/update-frozen")

@@ -5,9 +5,11 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockListReqVO;
 import cn.iocoder.yudao.module.mes.controller.admin.wm.materialstock.vo.MesWmMaterialStockPageReqVO;
+import cn.iocoder.yudao.module.mes.dal.dataobject.wm.materialstock.MesWmMaterialStockAlertBO;
 import cn.iocoder.yudao.module.mes.dal.dataobject.wm.materialstock.MesWmMaterialStockDO;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -18,6 +20,17 @@ import java.util.List;
  */
 @Mapper
 public interface MesWmMaterialStockMapper extends BaseMapperX<MesWmMaterialStockDO> {
+
+    /**
+     * 按物料汇总现存量，返回启用安全库存的物料（安全库存取 mes_md_item.min_stock）
+     */
+    @Select("SELECT i.id AS itemId, i.code AS itemCode, i.name AS itemName, " +
+            "i.min_stock AS safetyStock, COALESCE(SUM(s.quantity), 0) AS stockQuantity " +
+            "FROM mes_md_item i " +
+            "LEFT JOIN mes_wm_material_stock s ON s.item_id = i.id AND s.deleted = 0 AND s.tenant_id = i.tenant_id " +
+            "WHERE i.deleted = 0 AND i.safe_stock_flag = 1 AND i.min_stock IS NOT NULL " +
+            "GROUP BY i.id, i.code, i.name, i.min_stock")
+    List<MesWmMaterialStockAlertBO> selectSafetyStockAlertList();
 
     default PageResult<MesWmMaterialStockDO> selectPage(MesWmMaterialStockPageReqVO reqVO,
                                                          Collection<Long> itemTypeIds,
