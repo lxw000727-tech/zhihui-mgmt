@@ -12,6 +12,8 @@ import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemD
 import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -100,15 +102,20 @@ public interface ErpPurchaseOrderMapper extends BaseMapperX<ErpPurchaseOrderDO> 
         if (delta == null || delta.compareTo(BigDecimal.ZERO) == 0) {
             return 0;
         }
-        LambdaUpdateWrapper<ErpPurchaseOrderDO> updateWrapper = new LambdaUpdateWrapper<ErpPurchaseOrderDO>()
-                .eq(ErpPurchaseOrderDO::getId, id);
-        if (delta.compareTo(BigDecimal.ZERO) > 0) {
-            updateWrapper.setSql("in_count = IFNULL(in_count, 0) + " + delta.toPlainString());
-        } else {
-            updateWrapper.setSql("in_count = IFNULL(in_count, 0) - " + delta.abs().toPlainString());
-        }
-        return update(null, updateWrapper);
+        return delta.compareTo(BigDecimal.ZERO) > 0
+                ? increaseInCount(id, delta)
+                : decreaseInCount(id, delta.abs());
     }
+
+    /** L137：参数绑定正增量（禁止字符串拼接） */
+    @Update("UPDATE erp_purchase_order SET in_count = IFNULL(in_count, 0) + #{delta} " +
+            "WHERE id = #{id} AND deleted = 0")
+    int increaseInCount(@Param("id") Long id, @Param("delta") BigDecimal delta);
+
+    /** L137：参数绑定负增量 + 下限守卫（in_count >= 本次冲减量才更新，0 行即拒绝，不做先查后改） */
+    @Update("UPDATE erp_purchase_order SET in_count = IFNULL(in_count, 0) - #{delta} " +
+            "WHERE id = #{id} AND deleted = 0 AND IFNULL(in_count, 0) >= #{delta}")
+    int decreaseInCount(@Param("id") Long id, @Param("delta") BigDecimal delta);
 
     /**
      * 按状态查询采购订单列表（拓普定制：采购在途统计取已审核订单）

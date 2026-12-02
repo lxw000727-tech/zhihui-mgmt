@@ -202,11 +202,30 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
             return;
         }
         // 1. 逐行原子累加：in_count = in_count + delta，不读取旧值，并发审核互不覆盖
-        inCountDeltaMap.forEach((orderItemId, delta) ->
-                purchaseOrderItemMapper.updateInCountDelta(orderItemId, delta));
+        inCountDeltaMap.forEach((orderItemId, delta) -> {
+            if (delta == null || delta.signum() == 0) {
+                return;
+            }
+            int updated = purchaseOrderItemMapper.updateInCountDelta(orderItemId, delta);
+            if (updated == 0) {
+                // L137：负增量触发 SQL 下限守卫（0 行）；正增量 0 行则为数据不一致
+                if (delta.signum() < 0) {
+                    throw exception(PURCHASE_ORDER_IN_COUNT_UNDERFLOW, orderItemId, delta.abs());
+                }
+                throw exception(PURCHASE_ORDER_IN_COUNT_UPDATE_FAIL, orderItemId);
+            }
+        });
         // 2. 订单头同步累加同一增量合计
         BigDecimal totalDelta = getSumValue(inCountDeltaMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
-        purchaseOrderMapper.updateInCountDelta(id, totalDelta);
+        if (totalDelta.signum() != 0) {
+            int updated = purchaseOrderMapper.updateInCountDelta(id, totalDelta);
+            if (updated == 0) {
+                if (totalDelta.signum() < 0) {
+                    throw exception(PURCHASE_ORDER_IN_COUNT_UNDERFLOW, id, totalDelta.abs());
+                }
+                throw exception(PURCHASE_ORDER_IN_COUNT_UPDATE_FAIL, id);
+            }
+        }
     }
 
     @Override
