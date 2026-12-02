@@ -21,6 +21,7 @@ import cn.iocoder.yudao.module.ai.service.model.AiModelService;
 import cn.iocoder.yudao.module.ai.service.model.AiToolService;
 import lombok.Data;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -35,6 +36,7 @@ import org.springframework.ai.deepseek.api.DeepSeekApi.ChatCompletionMessage;
 import org.springframework.ai.deepseek.api.DeepSeekApi.ChatCompletionMessage.ChatCompletionFunction;
 import org.springframework.ai.deepseek.api.DeepSeekApi.ChatCompletionMessage.Role;
 import org.springframework.ai.deepseek.api.DeepSeekApi.ChatCompletionMessage.ToolCall;
+import org.springframework.ai.model.tool.DefaultToolCallingManager;
 import org.springframework.ai.deepseek.api.DeepSeekApi.ChatCompletionRequest;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
@@ -109,6 +111,21 @@ public class AiChatMessageServiceImplTest extends BaseMockitoUnitTest {
     private ToolCallbackResolver toolCallbackResolver;
     @Mock
     private DeepSeekApi deepSeekApi;
+    @Mock
+    private AiSensitiveGuard sensitiveGuard;
+    @Mock
+    private AiBizDataQueryService bizDataQueryService;
+    @Mock
+    private AiUserCreateHandler userCreateHandler;
+
+    @BeforeEach
+    public void setUp() {
+        // 拓普定制新增依赖：默认无敏感命中、无业务数据域命中，保持既有用例语义
+        lenient().when(bizDataQueryService.query(any(), any())).thenReturn(
+                new AiBizDataQueryService.BizQueryResult(AiBizDataQueryService.Type.NONE, null, null));
+        // 工具矩阵过滤：默认放行本用例的天气工具（否则 retainAll 会清空工具列表）
+        lenient().when(bizDataQueryService.getAllowedToolNames(anyLong())).thenReturn(java.util.Set.of(TOOL_NAME));
+    }
 
     @AfterEach
     public void after() {
@@ -291,14 +308,20 @@ public class AiChatMessageServiceImplTest extends BaseMockitoUnitTest {
     private void mockConversation(Long conversationId, Long userId, Long roleId) {
         // mock 对话
         AiChatConversationDO conversation = new AiChatConversationDO().setId(conversationId).setUserId(userId)
-                .setRoleId(roleId).setModelId(randomLongId()).setTemperature(TEMPERATURE).setMaxTokens(MAX_TOKENS);
+                .setRoleId(roleId).setModelId(randomLongId()).setTemperature(TEMPERATURE).setMaxTokens(MAX_TOKENS)
+                // 非空且非默认标题：跳过异步“自动生成会话标题”的额外模型调用，保证用例只统计对话本身的 2 次调用
+                .setTitle("测试会话");
         when(chatConversationService.validateChatConversationExists(eq(conversationId))).thenReturn(conversation);
         // mock 模型：真实的 DeepSeekChatModel
         AiModelDO model = new AiModelDO().setId(conversation.getModelId()).setModel(MODEL_NAME)
                 .setPlatform(AiPlatformEnum.DEEP_SEEK.getPlatform());
         when(modalService.validateModel(eq(model.getId()))).thenReturn(model);
         when(modalService.getChatModel(eq(model.getId())))
-                .thenReturn(DeepSeekChatModel.builder().deepSeekApi(deepSeekApi).build());
+                .thenReturn(DeepSeekChatModel.builder().deepSeekApi(deepSeekApi)
+                        // spring-ai 1.1.8 需显式提供 ToolCallingManager，模型才会把回调转换为请求 tools
+                        .toolCallingManager(DefaultToolCallingManager.builder()
+                                .toolCallbackResolver(toolCallbackResolver).build())
+                        .build());
         // mock 消息插入：依次分配编号
         AtomicLong messageId = new AtomicLong();
         doAnswer(invocation -> {

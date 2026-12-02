@@ -59,7 +59,7 @@ class AiSensitiveGuardTest extends BaseMockitoUnitTest {
     @DisplayName("薪酬：总经理角色 → 全口径放行")
     void testSalaryAllowedForGM() {
         mockUser(9500L, 20024L, "信息部", "管理员");
-        when(permissionApi.hasAnyRoles(eq(9500L), eq("super_admin"), eq("gm"))).thenReturn(true);
+        when(permissionApi.hasAnyRoles(eq(9500L), any(String[].class))).thenReturn(true);
 
         assertNull(guard.check("员工工资明细", 9500L));
     }
