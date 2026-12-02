@@ -7,11 +7,11 @@
 --  2) erp_sale_return 加 after_sale_type(1退货退款/2仅退款)、goods_finished、refund_finished、
 --     closed/closed_time（售后关闭双条件校验用，goods_finished/refund_finished 只许服务层回写）
 --  3) 字典：退款单状态、售后类型、红冲标记（幂等条件插入）
--- 幂等性：字典为条件插入；DDL 请勿重复执行
+-- 幂等性：L77 已改为可重跑——CREATE TABLE IF NOT EXISTS；退货单新增列按 information_schema 守卫；字典为条件插入。重复执行安全。
 -- ============================================================
 
 -- 1. 售后退款单表
-CREATE TABLE `erp_sale_refund` (
+CREATE TABLE IF NOT EXISTS `erp_sale_refund` (
     `id`               bigint       NOT NULL AUTO_INCREMENT COMMENT '编号',
     `no`               varchar(50)  NOT NULL COMMENT '退款单号',
     `return_id`        bigint       NOT NULL COMMENT '销售退货单编号（关联 erp_sale_return.id）',
@@ -40,13 +40,31 @@ CREATE TABLE `erp_sale_refund` (
     KEY `idx_tenant_id` (`tenant_id`)
 ) ENGINE = InnoDB COMMENT 'ERP 售后退款单';
 
--- 2. 退货单售后字段
-ALTER TABLE `erp_sale_return`
-    ADD COLUMN `after_sale_type`  tinyint     NOT NULL DEFAULT 1    COMMENT '售后类型：1退货退款、2仅退款' AFTER `refund_price`,
-    ADD COLUMN `goods_finished`   bit(1)      NOT NULL DEFAULT b'0' COMMENT '货物环节完成标记（MES 退货收货上架完成回写，只许服务层写）' AFTER `after_sale_type`,
-    ADD COLUMN `refund_finished`  bit(1)      NOT NULL DEFAULT b'0' COMMENT '退款环节完成标记（退款足额后服务层回写，只许服务层写）' AFTER `goods_finished`,
-    ADD COLUMN `closed`           bit(1)      NOT NULL DEFAULT b'0' COMMENT '售后是否关闭' AFTER `refund_finished`,
-    ADD COLUMN `closed_time`      datetime    DEFAULT NULL COMMENT '售后关闭时间' AFTER `closed`;
+-- 2. 退货单售后字段（L77：逐列存在性守卫，可重跑）
+SET @col_exists := (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'erp_sale_return' AND COLUMN_NAME = 'after_sale_type');
+SET @ddl := IF(@col_exists = 0, 'ALTER TABLE `erp_sale_return` ADD COLUMN `after_sale_type` tinyint NOT NULL DEFAULT 1 COMMENT ''售后类型：1退货退款、2仅退款'' AFTER `refund_price`', 'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @col_exists := (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'erp_sale_return' AND COLUMN_NAME = 'goods_finished');
+SET @ddl := IF(@col_exists = 0, 'ALTER TABLE `erp_sale_return` ADD COLUMN `goods_finished` bit(1) NOT NULL DEFAULT b''0'' COMMENT ''货物环节完成标记（MES 退货收货上架完成回写，只许服务层写）'' AFTER `after_sale_type`', 'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @col_exists := (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'erp_sale_return' AND COLUMN_NAME = 'refund_finished');
+SET @ddl := IF(@col_exists = 0, 'ALTER TABLE `erp_sale_return` ADD COLUMN `refund_finished` bit(1) NOT NULL DEFAULT b''0'' COMMENT ''退款环节完成标记（退款足额后服务层回写，只许服务层写）'' AFTER `goods_finished`', 'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @col_exists := (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'erp_sale_return' AND COLUMN_NAME = 'closed');
+SET @ddl := IF(@col_exists = 0, 'ALTER TABLE `erp_sale_return` ADD COLUMN `closed` bit(1) NOT NULL DEFAULT b''0'' COMMENT ''售后是否关闭'' AFTER `refund_finished`', 'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @col_exists := (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'erp_sale_return' AND COLUMN_NAME = 'closed_time');
+SET @ddl := IF(@col_exists = 0, 'ALTER TABLE `erp_sale_return` ADD COLUMN `closed_time` datetime DEFAULT NULL COMMENT ''售后关闭时间'' AFTER `closed`', 'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- 3.1 字典：退款单状态
 INSERT INTO system_dict_type (name, type, status, remark, creator, create_time, updater, update_time, deleted)
