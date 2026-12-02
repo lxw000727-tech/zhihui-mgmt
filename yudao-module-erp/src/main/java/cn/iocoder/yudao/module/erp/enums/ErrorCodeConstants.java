@@ -25,6 +25,8 @@ public interface ErrorCodeConstants {
     ErrorCode PURCHASE_ORDER_PROCESS_FAIL_EXISTS_IN = new ErrorCode(1_030_101_008, "反审核失败，已存在对应的采购入库单");
 ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_009, "采购订单项({})超过最大允许退货数量({})");
     ErrorCode PURCHASE_ORDER_PROCESS_FAIL_EXISTS_RETURN = new ErrorCode(1_030_101_010, "反审核失败，已存在对应的采购退货单");
+    // L161：采购入库显式超量拦截（上限=订购量，已入=全部入库单累计，本次=相对已审核增量）
+    ErrorCode PURCHASE_ORDER_ITEM_IN_EXCEED = new ErrorCode(1_030_101_012, "采购订单项({})入库超限：上限({})，已入({})，本次({})，剩余({})");
     // L150：退货超退显式拦截（上限、已退合计、本次变动、可退剩余）
     ErrorCode PURCHASE_ORDER_ITEM_RETURN_EXCEED = new ErrorCode(1_030_101_011, "采购订单项({})退货超限：上限({})，已退({})，本次({})，可退剩余({})");
 
@@ -38,6 +40,8 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode PURCHASE_IN_NOT_APPROVE = new ErrorCode(1_030_102_006, "采购入库单未审核，无法操作");
     ErrorCode PURCHASE_IN_FAIL_PAYMENT_PRICE_EXCEED = new ErrorCode(1_030_102_007, "付款金额({})超过采购入库单总金额({})");
     ErrorCode PURCHASE_IN_PROCESS_FAIL_EXISTS_PAYMENT = new ErrorCode(1_030_102_008, "反审核失败，已存在对应的付款单");
+    // L160：采购入库明细的订单行归属/产品一致性
+    ErrorCode PURCHASE_IN_ORDER_ITEM_INVALID = new ErrorCode(1_030_102_009, "采购入库单明细订单行({})不属于订单({})或产品不一致");
 
     // ========== ERP 采购退货（1-030-103-000） ==========
     ErrorCode PURCHASE_RETURN_NOT_EXISTS = new ErrorCode(1_030_103_000, "采购退货单不存在");
@@ -49,6 +53,7 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode PURCHASE_RETURN_NOT_APPROVE = new ErrorCode(1_030_103_006, "采购退货单未审核，无法操作");
     ErrorCode PURCHASE_RETURN_FAIL_REFUND_PRICE_EXCEED = new ErrorCode(1_030_103_007, "退款金额({})超过采购退货单总金额({})");
     ErrorCode PURCHASE_RETURN_PROCESS_FAIL_EXISTS_REFUND = new ErrorCode(1_030_103_008, "反审核失败，已存在对应的退款单");
+    ErrorCode PURCHASE_RETURN_ORDER_ITEM_INVALID = new ErrorCode(1_030_103_009, "采购退货单明细订单行({})不属于订单({})或产品不一致");
 
     // ========== ERP 客户（1-030-200-000）==========
     ErrorCode CUSTOMER_NOT_EXISTS = new ErrorCode(1_020_200_000, "客户不存在");
@@ -70,6 +75,8 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_ORDER_CLOSED_FAIL_NOT_APPROVE = new ErrorCode(1_020_201_012, "只有已审核的订单才能关闭");
     // L151：退货超退显式拦截（上限、已退合计、本次变动、可退剩余）
     ErrorCode SALE_ORDER_ITEM_RETURN_EXCEED = new ErrorCode(1_020_201_013, "销售订单项({})退货超限：上限({})，已退({})，本次({})，可退剩余({})");
+    // L161：销售出库显式超量拦截（上限=订单数量，已出=全部出库单累计）
+    ErrorCode SALE_ORDER_ITEM_OUT_EXCEED = new ErrorCode(1_020_201_014, "销售订单项({})出库超限：上限({})，已出({})，本次({})，剩余({})");
     ErrorCode SALE_OUT_COUNT_POSITIVE = new ErrorCode(1_020_202_010, "销售出库单明细({})数量必须大于 0");
     ErrorCode SALE_RETURN_COUNT_POSITIVE = new ErrorCode(1_020_203_010, "销售退货单明细({})数量必须大于 0");
     ErrorCode SALE_ORDER_COUNT_POSITIVE = new ErrorCode(1_020_201_013, "销售订单明细({})数量必须大于 0");
@@ -94,6 +101,8 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_OUT_FAIL_RECEIPT_PRICE_EXCEED = new ErrorCode(1_020_202_007, "收款金额({})超过销售出库单总金额({})");
     ErrorCode SALE_OUT_PROCESS_FAIL_EXISTS_RECEIPT = new ErrorCode(1_020_202_008, "反审核失败，已存在对应的收款单");
     ErrorCode SALE_OUT_PROCESS_FAIL_EXISTS_SHIPMENT = new ErrorCode(1_020_202_009, "反审核失败，出库单({})存在未取消的发运单，请先取消发运单");
+    // L160：销售出库明细的订单行归属/产品一致性
+    ErrorCode SALE_OUT_ORDER_ITEM_INVALID = new ErrorCode(1_020_202_011, "销售出库单明细订单行({})不属于订单({})或产品不一致");
 
     // ========== ERP 销售发运单 1-020-205-000（拓普定制，规格书第⑨项） ==========
     ErrorCode SALE_SHIPMENT_NOT_EXISTS = new ErrorCode(1_020_205_000, "发运单不存在");
@@ -138,6 +147,7 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_RETURN_REFUND_CONFIRM_PENDING_REFUND_EXISTS = new ErrorCode(1_020_203_016, "售后({})存在待退款或失败可重试的退款单，不能确认退款完成");
     ErrorCode SALE_RETURN_REFUND_CONFIRM_NO_REFUND = new ErrorCode(1_020_203_017, "售后({})已退款金额为 0，不能确认退款完成");
     ErrorCode SALE_RETURN_TOTAL_PRICE_MISMATCH = new ErrorCode(1_020_203_018, "销售退货单表头总金额({})与明细合计({})不一致");
+    ErrorCode SALE_RETURN_ORDER_ITEM_INVALID = new ErrorCode(1_020_203_019, "销售退货单明细订单行({})不属于订单({})或产品不一致");
 
     // ========== ERP 售后退款单 1-020-204-000 ==========
     ErrorCode SALE_REFUND_NOT_EXISTS = new ErrorCode(1_020_204_000, "售后退款单不存在");
@@ -267,6 +277,9 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode INVOICE_RED_REFUND_NOT_SUCCESS = new ErrorCode(1_030_604_009, "退款单({})未处于退款成功状态，不允许红冲");
     ErrorCode INVOICE_RED_OVER_ORIGINAL = new ErrorCode(1_030_604_010, "红冲金额({})超过原票可红冲余额({})");
     ErrorCode INVOICE_STATUS_INVALID = new ErrorCode(1_030_604_011, "发票({})当前状态不允许该操作");
+    // L163：红冲退款单必须与原蓝票同一订单；已有红冲的蓝票禁止直接作废
+    ErrorCode INVOICE_RED_REFUND_ORDER_MISMATCH = new ErrorCode(1_030_604_012, "退款单({})与原蓝字发票({})不属于同一订单，不允许红冲");
+    ErrorCode INVOICE_VOID_HAS_RED = new ErrorCode(1_030_604_013, "蓝字发票({})已存在有效红字发票，请先处理红字后再作废");
 
     // ========== 原始订单（C2）1-030-605-000 ==========
     ErrorCode RAW_ORDER_NOT_EXISTS = new ErrorCode(1_030_605_000, "原始订单不存在");

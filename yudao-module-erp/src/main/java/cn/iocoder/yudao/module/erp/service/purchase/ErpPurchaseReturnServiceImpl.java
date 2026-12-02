@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.returns.ErpPurch
 import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnSaveReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpPurchaseReturnItemDO;
 import cn.iocoder.yudao.module.erp.dal.mysql.purchase.ErpPurchaseReturnItemMapper;
@@ -81,6 +82,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
         }
         // L150：先锁订单行，再写退货明细并重算，避免并发各自基于旧汇总通过校验
         purchaseOrderService.lockPurchaseOrderItems(Collections.singletonList(createReqVO.getOrderId()));
+        validatePurchaseReturnItemOwnership(createReqVO.getOrderId(), purchaseReturnItems);
 
         // 2.1 插入退货
         ErpPurchaseReturnDO purchaseReturn = BeanUtils.toBean(createReqVO, ErpPurchaseReturnDO.class, in -> in
@@ -115,6 +117,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
         // L150：锁新旧订单行并集（主键升序），再改明细/重算
         purchaseOrderService.lockPurchaseOrderItems(
                 List.of(updateReqVO.getOrderId(), purchaseReturn.getOrderId()));
+        validatePurchaseReturnItemOwnership(updateReqVO.getOrderId(), purchaseReturnItems);
 
         // 2.1 更新退货
         ErpPurchaseReturnDO updateObj = BeanUtils.toBean(updateReqVO, ErpPurchaseReturnDO.class)
@@ -202,6 +205,17 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
             throw exception(PURCHASE_RETURN_FAIL_REFUND_PRICE_EXCEED, refundPrice, purchaseReturn.getTotalPrice());
         }
         purchaseReturnMapper.updateById(new ErpPurchaseReturnDO().setId(id).setRefundPrice(refundPrice));
+    }
+
+    private void validatePurchaseReturnItemOwnership(Long orderId, List<ErpPurchaseReturnItemDO> items) {
+        Map<Long, ErpPurchaseOrderItemDO> orderItemMap = convertMap(
+                purchaseOrderService.getPurchaseOrderItemListByOrderId(orderId), ErpPurchaseOrderItemDO::getId);
+        items.forEach(item -> {
+            ErpPurchaseOrderItemDO orderItem = orderItemMap.get(item.getOrderItemId());
+            if (orderItem == null || !ObjectUtil.equal(orderItem.getProductId(), item.getProductId())) {
+                throw exception(PURCHASE_RETURN_ORDER_ITEM_INVALID, item.getOrderItemId(), orderId);
+            }
+        });
     }
 
     private List<ErpPurchaseReturnItemDO> validatePurchaseReturnItems(List<ErpPurchaseReturnSaveReqVO.Item> list) {

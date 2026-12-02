@@ -85,6 +85,9 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         if (purchaseInMapper.selectByNo(no) != null) {
             throw exception(PURCHASE_IN_NO_EXISTS);
         }
+        // L161：先锁订单全部行；L160：锁内校验明细归属与产品一致
+        purchaseOrderService.lockPurchaseOrderItems(Collections.singletonList(createReqVO.getOrderId()));
+        validatePurchaseInItemOwnership(createReqVO.getOrderId(), purchaseInItems);
 
         // 2.1 插入入库
         ErpPurchaseInDO purchaseIn = BeanUtils.toBean(createReqVO, ErpPurchaseInDO.class, in -> in
@@ -116,6 +119,10 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         // 1.4 校验订单项的有效性
         List<ErpPurchaseInItemDO> purchaseInItems = validatePurchaseInItems(updateReqVO.getItems());
 
+        // L161：锁新旧订单行并集；L160：锁内校验新明细归属
+        purchaseOrderService.lockPurchaseOrderItems(List.of(updateReqVO.getOrderId(), purchaseIn.getOrderId()));
+        validatePurchaseInItemOwnership(updateReqVO.getOrderId(), purchaseInItems);
+
         // 2.1 更新入库
         ErpPurchaseInDO updateObj = BeanUtils.toBean(updateReqVO, ErpPurchaseInDO.class)
                 .setOrderNo(purchaseOrder.getNo()).setSupplierId(purchaseOrder.getSupplierId());
@@ -146,6 +153,17 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         purchaseIn.setTotalPrice(purchaseIn.getTotalPrice().subtract(purchaseIn.getDiscountPrice()).add(otherPrice));
     }
 
+    private void validatePurchaseInItemOwnership(Long orderId, List<ErpPurchaseInItemDO> items) {
+        Map<Long, ErpPurchaseOrderItemDO> orderItemMap = convertMap(
+                purchaseOrderService.getPurchaseOrderItemListByOrderId(orderId), ErpPurchaseOrderItemDO::getId);
+        items.forEach(item -> {
+            ErpPurchaseOrderItemDO orderItem = orderItemMap.get(item.getOrderItemId());
+            if (orderItem == null || !ObjectUtil.equal(orderItem.getProductId(), item.getProductId())) {
+                throw exception(PURCHASE_IN_ORDER_ITEM_INVALID, item.getOrderItemId(), orderId);
+            }
+        });
+    }
+
     /**
      * 校验采购订单下「全部入库单」（含未审核）的累计入库数量未超过订单行订购量
      *
@@ -162,8 +180,12 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         for (ErpPurchaseOrderItemDO item : orderItems) {
             BigDecimal allCount = allCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
             if (allCount.compareTo(item.getCount()) > 0) {
-                throw exception(PURCHASE_ORDER_ITEM_IN_FAIL_PRODUCT_EXCEED,
-                        productService.getProduct(item.getProductId()).getName(), item.getCount());
+                BigDecimal inCount = item.getInCount() != null ? item.getInCount() : BigDecimal.ZERO;
+                BigDecimal delta = allCount.subtract(inCount);
+                BigDecimal remaining = item.getCount().subtract(inCount).max(BigDecimal.ZERO);
+                throw exception(PURCHASE_ORDER_ITEM_IN_EXCEED,
+                        productService.getProduct(item.getProductId()).getName(),
+                        item.getCount(), allCount, delta, remaining);
             }
         }
     }
@@ -203,6 +225,8 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         }
 
         // 2. 更新状态
+        // L161：审核/反审核会写 in_count，先锁订单全部行
+        purchaseOrderService.lockPurchaseOrderItems(Collections.singletonList(purchaseIn.getOrderId()));
         int updateCount = purchaseInMapper.updateByIdAndStatus(id, purchaseIn.getStatus(),
                 new ErpPurchaseInDO().setStatus(status));
         if (updateCount == 0) {
@@ -296,6 +320,8 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
                 throw exception(PURCHASE_IN_DELETE_FAIL_APPROVE, purchaseIn.getNo());
             }
         });
+        // L161：先锁原入库单关联订单的全部行
+        purchaseOrderService.lockPurchaseOrderItems(convertList(purchaseIns, ErpPurchaseInDO::getOrderId));
 
         // 2. 遍历删除，并记录操作日志
         purchaseIns.forEach(purchaseIn -> {

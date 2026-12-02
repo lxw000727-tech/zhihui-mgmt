@@ -192,3 +192,50 @@ CREATE TABLE erp_purchase_return_items (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+-- L162/L163：收付款聚合回写与开票并发测试所需表（列与生产表一致，风格同上）
+DROP TABLE IF EXISTS erp_finance_receipt;
+CREATE TABLE erp_finance_receipt (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32), status INT,
+    receipt_time DATETIME, finance_user_id BIGINT, customer_id BIGINT, account_id BIGINT,
+    total_price DECIMAL(24, 6), discount_price DECIMAL(24, 6), receipt_price DECIMAL(24, 6),
+    remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_finance_receipt_item;
+CREATE TABLE erp_finance_receipt_item (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, receipt_id BIGINT, biz_type INT, biz_id BIGINT,
+    biz_no VARCHAR(32), total_price DECIMAL(24, 6), receipted_price DECIMAL(24, 6),
+    receipt_price DECIMAL(24, 6), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_finance_payment;
+CREATE TABLE erp_finance_payment (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32), status INT,
+    payment_time DATETIME, finance_user_id BIGINT, supplier_id BIGINT, account_id BIGINT,
+    total_price DECIMAL(24, 6), discount_price DECIMAL(24, 6), payment_price DECIMAL(24, 6),
+    remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_finance_payment_item;
+CREATE TABLE erp_finance_payment_item (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, payment_id BIGINT, biz_type INT, biz_id BIGINT,
+    biz_no VARCHAR(32), total_price DECIMAL(24, 6), paid_price DECIMAL(24, 6),
+    payment_price DECIMAL(24, 6), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+DROP TABLE IF EXISTS erp_finance_invoice;
+CREATE TABLE erp_finance_invoice (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, invoice_type INT, invoice_no VARCHAR(64),
+    invoice_code VARCHAR(64), issue_date DATE, biz_type INT, biz_id BIGINT, biz_no VARCHAR(32),
+    order_id BIGINT, order_no VARCHAR(32), party_id BIGINT, party_name VARCHAR(255),
+    amount_without_tax DECIMAL(24, 6), tax_amount DECIMAL(24, 6), total_amount DECIMAL(24, 6),
+    is_red INT DEFAULT 0, original_invoice_id BIGINT, refund_id BIGINT, refund_no VARCHAR(32),
+    status INT DEFAULT 0, file_url VARCHAR(512), remark VARCHAR(255),
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);

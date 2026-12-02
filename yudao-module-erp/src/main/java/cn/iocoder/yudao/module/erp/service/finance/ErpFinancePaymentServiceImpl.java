@@ -18,6 +18,7 @@ import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
 import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
 import cn.iocoder.yudao.module.erp.enums.common.ErpBizTypeEnum;
 import cn.iocoder.yudao.module.erp.service.purchase.ErpPurchaseInService;
+import cn.iocoder.yudao.module.erp.service.purchase.ErpPurchaseOrderService;
 import cn.iocoder.yudao.module.erp.service.purchase.ErpPurchaseReturnService;
 import cn.iocoder.yudao.module.erp.service.purchase.ErpSupplierService;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -60,6 +62,8 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
     private ErpAccountService accountService;
     @Resource
     private ErpPurchaseInService purchaseInService;
+    @Resource
+    private ErpPurchaseOrderService purchaseOrderService;
     @Resource
     private ErpPurchaseReturnService purchaseReturnService;
 
@@ -197,6 +201,22 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
     }
 
     private void updatePurchasePrice(List<ErpFinancePaymentItemDO> paymentItems) {
+        // L162：先锁来源订单全部行，再重算聚合付款金额
+        List<Long> orderIds = new ArrayList<>();
+        paymentItems.forEach(paymentItem -> {
+            if (ErpBizTypeEnum.PURCHASE_IN.getType().equals(paymentItem.getBizType())) {
+                ErpPurchaseInDO purchaseIn = purchaseInService.getPurchaseIn(paymentItem.getBizId());
+                if (purchaseIn != null) {
+                    orderIds.add(purchaseIn.getOrderId());
+                }
+            } else if (ErpBizTypeEnum.PURCHASE_RETURN.getType().equals(paymentItem.getBizType())) {
+                ErpPurchaseReturnDO purchaseReturn = purchaseReturnService.getPurchaseReturn(paymentItem.getBizId());
+                if (purchaseReturn != null) {
+                    orderIds.add(purchaseReturn.getOrderId());
+                }
+            }
+        });
+        purchaseOrderService.lockPurchaseOrderItems(orderIds);
         paymentItems.forEach(paymentItem -> {
             BigDecimal totalPaymentPrice = financePaymentItemMapper.selectPaymentPriceSumByBizIdAndBizType(
                     paymentItem.getBizId(), paymentItem.getBizType());

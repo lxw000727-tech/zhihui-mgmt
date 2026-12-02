@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleRetur
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnSaveReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOrderItemDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleReturnItemDO;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleReturnItemMapper;
@@ -93,6 +94,7 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         }
         // L151：先锁订单行，再写退货明细并重算，避免并发各自基于旧汇总通过校验
         saleOrderService.lockSaleOrderItems(Collections.singletonList(createReqVO.getOrderId()));
+        validateSaleReturnItemOwnership(createReqVO.getOrderId(), saleReturnItems);
 
         // 2.1 插入退货
         Integer afterSaleType = ObjectUtil.defaultIfNull(createReqVO.getAfterSaleType(), 1);
@@ -140,6 +142,7 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         // L151：锁新旧订单行并集（主键升序），再改明细/重算
         saleOrderService.lockSaleOrderItems(
                 List.of(updateReqVO.getOrderId(), saleReturn.getOrderId()));
+        validateSaleReturnItemOwnership(updateReqVO.getOrderId(), saleReturnItems);
 
         // 2.1 更新退货
         ErpSaleReturnDO updateObj = BeanUtils.toBean(updateReqVO, ErpSaleReturnDO.class)
@@ -325,6 +328,17 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
     public void updateSaleReturnRefundFinished(Long id) {
         validateSaleReturnExists(id);
         saleReturnMapper.updateById(new ErpSaleReturnDO().setId(id).setRefundFinished(true));
+    }
+
+    private void validateSaleReturnItemOwnership(Long orderId, List<ErpSaleReturnItemDO> items) {
+        Map<Long, ErpSaleOrderItemDO> orderItemMap = convertMap(
+                saleOrderService.getSaleOrderItemListByOrderId(orderId), ErpSaleOrderItemDO::getId);
+        items.forEach(item -> {
+            ErpSaleOrderItemDO orderItem = orderItemMap.get(item.getOrderItemId());
+            if (orderItem == null || !ObjectUtil.equal(orderItem.getProductId(), item.getProductId())) {
+                throw exception(SALE_RETURN_ORDER_ITEM_INVALID, item.getOrderItemId(), orderId);
+            }
+        });
     }
 
     private List<ErpSaleReturnItemDO> validateSaleReturnItems(List<ErpSaleReturnSaveReqVO.Item> list) {

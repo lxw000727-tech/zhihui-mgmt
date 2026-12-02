@@ -330,6 +330,8 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Override
     public void updateSaleOrderOutCount(Long id, Map<Long, BigDecimal> outCountMap) {
         List<ErpSaleOrderItemDO> orderItems = saleOrderItemMapper.selectListByOrderId(id);
+        // L161：锁内显式超量校验（与写回同口径）；写回守卫保留兜底
+        validateSaleOutCountLimit(orderItems, outCountMap);
         // 1. 更新每个销售订单项
         orderItems.forEach(item -> {
             BigDecimal outCount = outCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
@@ -345,6 +347,21 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         // 2. 更新销售订单
         BigDecimal totalOutCount = getSumValue(outCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
         saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setOutCount(totalOutCount));
+    }
+
+    private void validateSaleOutCountLimit(List<ErpSaleOrderItemDO> orderItems,
+                                           Map<Long, BigDecimal> outCountMap) {
+        orderItems.forEach(item -> {
+            BigDecimal target = outCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
+            BigDecimal oldOut = item.getOutCount() != null ? item.getOutCount() : BigDecimal.ZERO;
+            if (target.compareTo(item.getCount()) > 0) {
+                BigDecimal delta = target.subtract(oldOut);
+                BigDecimal remaining = item.getCount().subtract(oldOut).max(BigDecimal.ZERO);
+                throw exception(SALE_ORDER_ITEM_OUT_EXCEED,
+                        productService.getProduct(item.getProductId()).getName(),
+                        item.getCount(), target, delta, remaining);
+            }
+        });
     }
 
     @Override

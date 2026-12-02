@@ -16,6 +16,8 @@ import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleRefundMapper;
 import cn.iocoder.yudao.module.erp.enums.finance.ErpFinanceInvoiceBizTypeEnum;
 import cn.iocoder.yudao.module.erp.enums.finance.ErpFinanceInvoiceStatusEnum;
 import cn.iocoder.yudao.module.erp.enums.finance.ErpFinanceInvoiceTypeEnum;
+import cn.iocoder.yudao.module.erp.service.purchase.ErpPurchaseOrderService;
+import cn.iocoder.yudao.module.erp.service.sale.ErpSaleOrderService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleRefundService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -60,6 +62,10 @@ public class ErpFinanceInvoiceServiceImpl implements ErpFinanceInvoiceService {
     private ErpSaleRefundMapper saleRefundMapper;
     @Resource
     private ErpSaleRefundService saleRefundService;
+    @Resource
+    private ErpSaleOrderService saleOrderService;
+    @Resource
+    private ErpPurchaseOrderService purchaseOrderService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -84,6 +90,8 @@ public class ErpFinanceInvoiceServiceImpl implements ErpFinanceInvoiceService {
 
         // 业务单据校验 + 带出单据号/订单/往来单位/单据金额
         BigDecimal bizAmount = fillBizInfo(invoice, reqVO.getPartyId(), reqVO.getPartyName());
+        // L163：锁来源订单全部行 + 来源单据行，再重算累计开票
+        lockInvoiceSource(invoice);
         // 累计（含本张）不得超单据金额；事务内实时汇总，避免并发超开
         BigDecimal accumulated = invoiceMapper.sumNormalTotalByBiz(invoice.getBizType(), invoice.getBizId());
         BigDecimal after = accumulated.add(reqVO.getTotalAmount());
@@ -107,8 +115,8 @@ public class ErpFinanceInvoiceServiceImpl implements ErpFinanceInvoiceService {
     @Transactional(rollbackFor = Exception.class)
     public Long createRedInvoice(ErpFinanceInvoiceRedReqVO reqVO) {
         validateTotalAmount(reqVO.getAmountWithoutTax(), reqVO.getTaxAmount(), reqVO.getTotalAmount());
-        // 1. 原蓝字发票校验
-        ErpFinanceInvoiceDO original = invoiceMapper.selectById(reqVO.getOriginalInvoiceId());
+        // 1. 原蓝字发票校验（L163：锁原发票行，红冲/作废互斥）
+        ErpFinanceInvoiceDO original = invoiceMapper.selectByIdForUpdate(reqVO.getOriginalInvoiceId());
         if (original == null) {
             throw exception(INVOICE_RED_ORIGINAL_INVALID, reqVO.getOriginalInvoiceId());
         }
@@ -125,6 +133,13 @@ public class ErpFinanceInvoiceServiceImpl implements ErpFinanceInvoiceService {
             throw exception(INVOICE_RED_REFUND_NOT_SUCCESS,
                     StrUtil.blankToDefault(refund.getNo(), String.valueOf(refund.getId())));
         }
+        // L163：退款单必须与原蓝票同一订单，禁止任意退款单给无关发票背书
+        if (!java.util.Objects.equals(refund.getOrderId(), original.getOrderId())) {
+            throw exception(INVOICE_RED_REFUND_ORDER_MISMATCH,
+                    StrUtil.blankToDefault(refund.getNo(), String.valueOf(refund.getId())), original.getInvoiceNo());
+        }
+        // L163：锁来源订单全部行 + 来源单据行，再重算已红冲余额
+        lockInvoiceSource(original);
         // 3. 可红冲余额 = 原票价税合计 − 已红冲（取绝对值累计）
         BigDecimal redAlready = sumRedAmount(original.getId());
         BigDecimal remaining = original.getTotalAmount().abs().subtract(redAlready);
@@ -172,13 +187,28 @@ public class ErpFinanceInvoiceServiceImpl implements ErpFinanceInvoiceService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void voidInvoice(Long id) {
-        ErpFinanceInvoiceDO invoice = getInvoice(id);
+        // L163：锁发票行 + 来源订单/单据，作废与红冲互斥
+        ErpFinanceInvoiceDO invoice = invoiceMapper.selectByIdForUpdate(id);
+        if (invoice == null) {
+            throw exception(INVOICE_NOT_EXISTS);
+        }
         if (ErpFinanceInvoiceStatusEnum.VOIDED.getStatus().equals(invoice.getStatus())) {
             throw exception(INVOICE_STATUS_INVALID, invoice.getInvoiceNo());
+        }
+        lockInvoiceSource(invoice);
+        // 蓝票已有有效红字时禁止直接作废（须先处理红字）
+        if (Integer.valueOf(0).equals(invoice.getIsRed())
+                && !invoiceMapper.selectNormalRedListByOriginalId(id).isEmpty()) {
+            throw exception(INVOICE_VOID_HAS_RED, invoice.getInvoiceNo());
         }
         int updated = invoiceMapper.updateStatusById(id, ErpFinanceInvoiceStatusEnum.VOIDED.getStatus());
         if (updated == 0) {
             throw exception(INVOICE_STATUS_INVALID, invoice.getInvoiceNo());
+        }
+        // 红字作废：若该退款单已无其它有效红字，回滚其红冲标记
+        if (Integer.valueOf(1).equals(invoice.getIsRed()) && invoice.getRefundId() != null
+                && invoiceMapper.selectNormalRedListByRefundId(invoice.getRefundId()).isEmpty()) {
+            saleRefundService.updateSaleRefundInvoiceRedFlag(invoice.getRefundId(), 0);
         }
         writebackBizInvoicePrice(invoice.getBizType(), invoice.getBizId());
     }
@@ -198,6 +228,23 @@ public class ErpFinanceInvoiceServiceImpl implements ErpFinanceInvoiceService {
     }
 
     // ==================== 内部方法 ====================
+
+    private void lockInvoiceSource(ErpFinanceInvoiceDO invoice) {
+        if (invoice.getOrderId() != null) {
+            if (ErpFinanceInvoiceBizTypeEnum.SALE_OUT.getType().equals(invoice.getBizType())) {
+                saleOrderService.lockSaleOrderItems(List.of(invoice.getOrderId()));
+            } else {
+                purchaseOrderService.lockPurchaseOrderItems(List.of(invoice.getOrderId()));
+            }
+        }
+        if (invoice.getBizId() != null) {
+            if (ErpFinanceInvoiceBizTypeEnum.SALE_OUT.getType().equals(invoice.getBizType())) {
+                saleOutMapper.selectByIdForUpdate(invoice.getBizId());
+            } else {
+                purchaseInMapper.selectByIdForUpdate(invoice.getBizId());
+            }
+        }
+    }
 
     private void validateTotalAmount(BigDecimal withoutTax, BigDecimal tax, BigDecimal total) {
         BigDecimal expect = withoutTax.add(tax).abs();

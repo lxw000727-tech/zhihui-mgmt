@@ -18,6 +18,7 @@ import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
 import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
 import cn.iocoder.yudao.module.erp.enums.common.ErpBizTypeEnum;
 import cn.iocoder.yudao.module.erp.service.sale.ErpCustomerService;
+import cn.iocoder.yudao.module.erp.service.sale.ErpSaleOrderService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleOutService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleReturnService;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -60,6 +62,8 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
     private ErpAccountService accountService;
     @Resource
     private ErpSaleOutService saleOutService;
+    @Resource
+    private ErpSaleOrderService saleOrderService;
     @Resource
     private ErpSaleReturnService saleReturnService;
 
@@ -197,6 +201,22 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
     }
 
     private void updateSalePrice(List<ErpFinanceReceiptItemDO> receiptItems) {
+        // L162：先锁来源订单全部行，再重算聚合收款金额，避免并发快照 SUM 整值覆盖
+        List<Long> orderIds = new ArrayList<>();
+        receiptItems.forEach(receiptItem -> {
+            if (ErpBizTypeEnum.SALE_OUT.getType().equals(receiptItem.getBizType())) {
+                ErpSaleOutDO saleOut = saleOutService.getSaleOut(receiptItem.getBizId());
+                if (saleOut != null) {
+                    orderIds.add(saleOut.getOrderId());
+                }
+            } else if (ErpBizTypeEnum.SALE_RETURN.getType().equals(receiptItem.getBizType())) {
+                ErpSaleReturnDO saleReturn = saleReturnService.getSaleReturn(receiptItem.getBizId());
+                if (saleReturn != null) {
+                    orderIds.add(saleReturn.getOrderId());
+                }
+            }
+        });
+        saleOrderService.lockSaleOrderItems(orderIds);
         receiptItems.forEach(receiptItem -> {
             // L78：退款聚合重算前先锁退货单行，串行化同一退货单的并发收款单回写，避免快照 SUM 后整值覆盖丢更新
             if (ErpBizTypeEnum.SALE_RETURN.getType().equals(receiptItem.getBizType())) {

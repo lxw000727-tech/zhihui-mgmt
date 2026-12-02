@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.out.ErpSaleOutPageRe
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.out.ErpSaleOutSaveReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
+import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOrderItemDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleShipmentDO;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleShipmentMapper;
@@ -94,6 +95,9 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         if (saleOutMapper.selectByNo(no) != null) {
             throw exception(SALE_OUT_NO_EXISTS);
         }
+        // L161：先锁订单全部行；L160：锁内校验明细归属与产品一致
+        saleOrderService.lockSaleOrderItems(Collections.singletonList(createReqVO.getOrderId()));
+        validateSaleOutItemOwnership(createReqVO.getOrderId(), saleOutItems);
 
         // 2.1 插入出库（批次号 = 该订单已有最大批次号 + 1）
         ErpSaleOutDO saleOut = BeanUtils.toBean(createReqVO, ErpSaleOutDO.class, in -> in
@@ -134,6 +138,10 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         }
         // 1.5 校验订单项的有效性
         List<ErpSaleOutItemDO> saleOutItems = validateSaleOutItems(updateReqVO.getItems());
+
+        // L161：锁新旧订单行并集；L160：锁内校验新明细归属
+        saleOrderService.lockSaleOrderItems(List.of(updateReqVO.getOrderId(), saleOut.getOrderId()));
+        validateSaleOutItemOwnership(updateReqVO.getOrderId(), saleOutItems);
 
         // 2.0 预占调整：释放旧明细占用，再按新明细重新占用（同一事务，失败整体回滚）
         List<ErpSaleOutItemDO> oldItems = saleOutItemMapper.selectListByOutId(updateReqVO.getId());
@@ -272,6 +280,17 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         }));
     }
 
+    private void validateSaleOutItemOwnership(Long orderId, List<ErpSaleOutItemDO> items) {
+        Map<Long, ErpSaleOrderItemDO> orderItemMap = convertMap(
+                saleOrderService.getSaleOrderItemListByOrderId(orderId), ErpSaleOrderItemDO::getId);
+        items.forEach(item -> {
+            ErpSaleOrderItemDO orderItem = orderItemMap.get(item.getOrderItemId());
+            if (orderItem == null || !ObjectUtil.equal(orderItem.getProductId(), item.getProductId())) {
+                throw exception(SALE_OUT_ORDER_ITEM_INVALID, item.getOrderItemId(), orderId);
+            }
+        });
+    }
+
     private void updateSaleOutItemList(Long id, List<ErpSaleOutItemDO> newList) {
         // 第一步，对比新老数据，获得添加、修改、删除的列表
         List<ErpSaleOutItemDO> oldList = saleOutItemMapper.selectListByOutId(id);
@@ -304,6 +323,8 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
                 throw exception(SALE_OUT_DELETE_FAIL_APPROVE, saleOut.getNo());
             }
         });
+        // L161：先锁原出库单关联订单的全部行
+        saleOrderService.lockSaleOrderItems(convertList(saleOuts, ErpSaleOutDO::getOrderId));
 
         // 2. 遍历删除，并记录操作日志
         saleOuts.forEach(saleOut -> {

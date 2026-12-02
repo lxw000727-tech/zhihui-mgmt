@@ -16,3 +16,8 @@ DELETE FROM erp_purchase_return;
 DELETE FROM erp_purchase_in_items;
 DELETE FROM erp_purchase_in;
 DELETE FROM erp_purchase_order_items;
+DELETE FROM erp_finance_invoice;
+DELETE FROM erp_finance_payment_item;
+DELETE FROM erp_finance_payment;
+DELETE FROM erp_finance_receipt_item;
+DELETE FROM erp_finance_receipt;

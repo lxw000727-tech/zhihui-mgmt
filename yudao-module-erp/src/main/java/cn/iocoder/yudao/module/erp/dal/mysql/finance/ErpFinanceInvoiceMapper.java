@@ -19,6 +19,15 @@ import java.util.List;
 @Mapper
 public interface ErpFinanceInvoiceMapper extends BaseMapperX<ErpFinanceInvoiceDO> {
 
+    /**
+     * 按编号锁定发票行（L163：红冲/作废互斥）
+     */
+    default ErpFinanceInvoiceDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<ErpFinanceInvoiceDO>()
+                .eq(ErpFinanceInvoiceDO::getId, id)
+                .last("FOR UPDATE"));
+    }
+
     default PageResult<ErpFinanceInvoiceDO> selectPage(ErpFinanceInvoicePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<ErpFinanceInvoiceDO>()
                 .eqIfPresent(ErpFinanceInvoiceDO::getInvoiceType, reqVO.getInvoiceType())
@@ -54,6 +63,16 @@ public interface ErpFinanceInvoiceMapper extends BaseMapperX<ErpFinanceInvoiceDO
     default List<ErpFinanceInvoiceDO> selectNormalRedListByOriginalId(Long originalInvoiceId) {
         return selectList(new LambdaQueryWrapperX<ErpFinanceInvoiceDO>()
                 .eq(ErpFinanceInvoiceDO::getOriginalInvoiceId, originalInvoiceId)
+                .eq(ErpFinanceInvoiceDO::getStatus, ErpFinanceInvoiceStatusEnum.NORMAL.getStatus()));
+    }
+
+    /**
+     * 指定退款单下未作废的红字发票（L163：红字作废时回滚红冲标记判断）
+     */
+    default List<ErpFinanceInvoiceDO> selectNormalRedListByRefundId(Long refundId) {
+        return selectList(new LambdaQueryWrapperX<ErpFinanceInvoiceDO>()
+                .eq(ErpFinanceInvoiceDO::getRefundId, refundId)
+                .eq(ErpFinanceInvoiceDO::getIsRed, 1)
                 .eq(ErpFinanceInvoiceDO::getStatus, ErpFinanceInvoiceStatusEnum.NORMAL.getStatus()));
     }
 

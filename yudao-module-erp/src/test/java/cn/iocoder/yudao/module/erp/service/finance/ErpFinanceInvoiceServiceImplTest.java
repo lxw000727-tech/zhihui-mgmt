@@ -11,6 +11,8 @@ import cn.iocoder.yudao.module.erp.dal.mysql.purchase.ErpPurchaseInMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleOutMapper;
 import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleRefundMapper;
 import cn.iocoder.yudao.module.erp.enums.finance.ErpFinanceInvoiceStatusEnum;
+import cn.iocoder.yudao.module.erp.service.purchase.ErpPurchaseOrderService;
+import cn.iocoder.yudao.module.erp.service.sale.ErpSaleOrderService;
 import cn.iocoder.yudao.module.erp.service.sale.ErpSaleRefundService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,6 +61,10 @@ class ErpFinanceInvoiceServiceImplTest {
     private ErpSaleRefundMapper saleRefundMapper;
     @Mock
     private ErpSaleRefundService saleRefundService;
+    @Mock
+    private ErpSaleOrderService saleOrderService;
+    @Mock
+    private ErpPurchaseOrderService purchaseOrderService;
 
     @InjectMocks
     private ErpFinanceInvoiceServiceImpl invoiceService;
@@ -127,6 +133,7 @@ class ErpFinanceInvoiceServiceImplTest {
         ErpPurchaseInDO purchaseIn = ErpPurchaseInDO.builder().id(2L).no("CGRK001")
                 .supplierId(7L).totalPrice(D1000).build();
         when(purchaseInMapper.selectById(2L)).thenReturn(purchaseIn);
+        when(purchaseInMapper.selectByIdForUpdate(2L)).thenReturn(purchaseIn);
         when(invoiceMapper.sumNormalTotalByBiz(anyInt(), anyLong())).thenReturn(new BigDecimal("999"));
         when(invoiceMapper.selectByInvoiceNo(anyString())).thenReturn(null);
 
@@ -142,6 +149,7 @@ class ErpFinanceInvoiceServiceImplTest {
     @DisplayName("红字：退款单不存在被拦截")
     void testCreateRed_refundMissing() {
         when(invoiceMapper.selectById(10L)).thenReturn(blueInvoice(10L, D1000));
+        when(invoiceMapper.selectByIdForUpdate(10L)).thenReturn(blueInvoice(10L, D1000));
         when(saleRefundMapper.selectById(99L)).thenReturn(null);
 
         assertServiceException(() -> invoiceService.createRedInvoice(redReq(10L, 99L, D100)),
@@ -152,6 +160,7 @@ class ErpFinanceInvoiceServiceImplTest {
     @DisplayName("红字：退款单未成功（待退款）被拦截")
     void testCreateRed_refundNotSuccess() {
         when(invoiceMapper.selectById(10L)).thenReturn(blueInvoice(10L, D1000));
+        when(invoiceMapper.selectByIdForUpdate(10L)).thenReturn(blueInvoice(10L, D1000));
         when(saleRefundMapper.selectById(99L)).thenReturn(ErpSaleRefundDO.builder()
                 .id(99L).no("TK001").status(0).build());
 
@@ -163,6 +172,7 @@ class ErpFinanceInvoiceServiceImplTest {
     @DisplayName("红字：超过原票可红冲余额被拦截")
     void testCreateRed_overOriginal() {
         when(invoiceMapper.selectById(10L)).thenReturn(blueInvoice(10L, D1000));
+        when(invoiceMapper.selectByIdForUpdate(10L)).thenReturn(blueInvoice(10L, D1000));
         when(saleRefundMapper.selectById(99L)).thenReturn(ErpSaleRefundDO.builder()
                 .id(99L).no("TK001").status(1).build());
         // 已红冲 900，余额 100
@@ -177,6 +187,7 @@ class ErpFinanceInvoiceServiceImplTest {
     @DisplayName("红字成功：金额按负数落库、退款单标记置 2、业务单据已开票额重算")
     void testCreateRed_success() {
         when(invoiceMapper.selectById(10L)).thenReturn(blueInvoice(10L, D1000));
+        when(invoiceMapper.selectByIdForUpdate(10L)).thenReturn(blueInvoice(10L, D1000));
         when(saleRefundMapper.selectById(99L)).thenReturn(ErpSaleRefundDO.builder()
                 .id(99L).no("TK001").status(1).build());
         when(invoiceMapper.selectNormalRedListByOriginalId(10L)).thenReturn(List.of());
@@ -206,6 +217,7 @@ class ErpFinanceInvoiceServiceImplTest {
     @DisplayName("作废发票：状态置 1 并重算业务单据已开票额")
     void testVoidInvoice() {
         when(invoiceMapper.selectById(10L)).thenReturn(blueInvoice(10L, D1000));
+        when(invoiceMapper.selectByIdForUpdate(10L)).thenReturn(blueInvoice(10L, D1000));
         when(invoiceMapper.updateStatusById(10L, ErpFinanceInvoiceStatusEnum.VOIDED.getStatus())).thenReturn(1);
         when(invoiceMapper.sumNormalTotalByBiz(anyInt(), anyLong())).thenReturn(BigDecimal.ZERO);
 
@@ -219,8 +231,10 @@ class ErpFinanceInvoiceServiceImplTest {
     // ==================== 造数工具 ====================
 
     private void givenSaleOut(Long id, String no, BigDecimal totalPrice) {
-        when(saleOutMapper.selectById(id)).thenReturn(ErpSaleOutDO.builder()
-                .id(id).no(no).orderId(500L).orderNo("XSDD001").customerId(77L).totalPrice(totalPrice).build());
+        ErpSaleOutDO saleOut = ErpSaleOutDO.builder()
+                .id(id).no(no).orderId(500L).orderNo("XSDD001").customerId(77L).totalPrice(totalPrice).build();
+        when(saleOutMapper.selectById(id)).thenReturn(saleOut);
+        when(saleOutMapper.selectByIdForUpdate(id)).thenReturn(saleOut);
     }
 
     private static ErpFinanceInvoiceDO blueInvoice(Long id, BigDecimal total) {
