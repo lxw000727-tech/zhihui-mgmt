@@ -13,9 +13,12 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 /**
  * 工具：采购订单查询
@@ -38,7 +41,7 @@ public class ErpPurchaseOrderQueryToolFunction
         private String supplierName;
 
         @JsonProperty(value = "status")
-        @JsonPropertyDescription("审批状态：10未审批 20审批中 21审批通过 22审批未通过，为空则查全部")
+        @JsonPropertyDescription("审核状态：10未审核 20已审核，为空则查全部")
         private Integer status;
 
         @JsonProperty(value = "limit")
@@ -64,22 +67,36 @@ public class ErpPurchaseOrderQueryToolFunction
         return TenantUtils.execute(tenantId, () -> {
             int limit = request.getLimit() == null ? 10 : Math.min(request.getLimit(), 50);
             StringBuilder where = new StringBuilder(" WHERE o.deleted = 0");
+            List<Object> args = new ArrayList<>();
             if (request.getSupplierName() != null && !request.getSupplierName().isEmpty()) {
-                where.append(" AND s.name LIKE '%").append(request.getSupplierName().replace("'", "")).append("%'");
+                where.append(" AND s.name LIKE ?");
+                args.add(ToolStatusUtils.likeContains(request.getSupplierName()));
             }
             if (request.getStatus() != null) {
-                where.append(" AND o.status = ").append(request.getStatus());
+                where.append(" AND o.status = ?");
+                args.add(request.getStatus());
             }
             String baseSql = " FROM erp_purchase_order o LEFT JOIN erp_supplier s ON s.id = o.supplier_id" + where;
-            Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class);
+            Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class, args.toArray());
+            List<Map<String, Object>> distribution = jdbcTemplate.queryForList(
+                    "SELECT o.status AS status, COUNT(*) AS cnt" + baseSql + " GROUP BY o.status", args.toArray());
             Map<String, Object> sum = jdbcTemplate.queryForMap(
-                    "SELECT COUNT(*) AS cnt, COALESCE(SUM(o.total_price),0) AS amount" + baseSql);
-            List<Map<String, Object>> orders = jdbcTemplate.queryForList(
+                    "SELECT COUNT(*) AS cnt, COALESCE(SUM(o.total_price),0) AS amount" + baseSql, args.toArray());
+            List<Map<String, Object>> rawOrders = jdbcTemplate.queryForList(
                     "SELECT o.no, o.order_time AS orderTime, s.name AS supplier, " +
                     "o.total_count AS totalQuantity, o.total_price AS totalAmount, o.status" + baseSql +
-                    " ORDER BY o.id DESC LIMIT " + limit);
-            String summary = String.format("共 %d 张采购订单，合计金额 %s 元。返回最近 %d 张",
-                    total, sum.get("amount"), orders.size());
+                    " ORDER BY o.id DESC LIMIT " + limit, args.toArray());
+            List<Map<String, Object>> orders = new ArrayList<>(rawOrders.size());
+            rawOrders.forEach(row -> {
+                Map<String, Object> copy = new LinkedHashMap<>(row);
+                copy.put("statusName", ToolStatusUtils.erpAuditStatusName(row.get("status")));
+                orders.add(copy);
+            });
+            String distText = distribution.stream()
+                    .map(row -> ToolStatusUtils.erpAuditStatusName(row.get("status")) + " " + row.get("cnt") + " 张")
+                    .collect(Collectors.joining("、"));
+            String summary = String.format("共 %d 张采购订单（全部匹配），其中 %s；合计金额 %s 元；以下返回最近 %d 张明细",
+                    total == null ? 0 : total, distText.isEmpty() ? "无" : distText, sum.get("amount"), orders.size());
             return new Response(total, summary, orders);
         });
     }

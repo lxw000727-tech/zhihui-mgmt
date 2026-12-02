@@ -13,6 +13,8 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -60,27 +62,38 @@ public class MesIqcQueryToolFunction
         return TenantUtils.execute(tenantId, () -> {
             int limit = request.getLimit() == null ? 10 : Math.min(request.getLimit(), 50);
             StringBuilder where = new StringBuilder(" WHERE deleted = 0");
+            List<Object> args = new ArrayList<>();
             if (request.getKeyword() != null && !request.getKeyword().isEmpty()) {
-                where.append(" AND (code LIKE '%").append(request.getKeyword().replace("'", ""))
-                        .append("%' OR source_doc_code LIKE '%").append(request.getKeyword().replace("'", "")).append("%')");
+                String pattern = ToolStatusUtils.likeContains(request.getKeyword());
+                where.append(" AND (code LIKE ? OR source_doc_code LIKE ?)");
+                args.add(pattern);
+                args.add(pattern);
             }
             String baseSql = " FROM mes_qc_iqc" + where;
-            Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class);
+            Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class, args.toArray());
             Map<String, Object> qualified = jdbcTemplate.queryForMap(
-                    "SELECT COALESCE(SUM(qualified_quantity),0) AS q, COALESCE(SUM(check_quantity),0) AS c" + baseSql);
-            List<Map<String, Object>> records = jdbcTemplate.queryForList(
+                    "SELECT COALESCE(SUM(qualified_quantity),0) AS q, COALESCE(SUM(check_quantity),0) AS c" + baseSql,
+                    args.toArray());
+            List<Map<String, Object>> rawRecords = jdbcTemplate.queryForList(
                     "SELECT code, source_doc_code AS sourceDoc, received_quantity AS received, " +
                     "check_quantity AS checked, qualified_quantity AS qualified, unqualified_quantity AS unqualified, status" +
-                    baseSql + " ORDER BY id DESC LIMIT " + limit);
+                    baseSql + " ORDER BY id DESC LIMIT " + limit, args.toArray());
+            List<Map<String, Object>> records = new ArrayList<>(rawRecords.size());
+            rawRecords.forEach(row -> {
+                Map<String, Object> copy = new LinkedHashMap<>(row);
+                copy.put("statusName", ToolStatusUtils.qcStatusName(row.get("status")));
+                records.add(copy);
+            });
             String summary;
             java.math.BigDecimal checked = (java.math.BigDecimal) qualified.get("c");
             java.math.BigDecimal qual = (java.math.BigDecimal) qualified.get("q");
             if (checked != null && checked.doubleValue() > 0) {
                 double rate = qual.doubleValue() * 100.0 / checked.doubleValue();
                 summary = String.format("共 %d 张IQC检验单，累计检验 %s 件，合格 %s 件，合格率 %.1f%%。返回最近 %d 张",
-                        total, checked, qual, rate, records.size());
+                        total == null ? 0 : total, checked, qual, rate, records.size());
             } else {
-                summary = String.format("共 %d 张IQC检验单，暂无检验数量数据。返回最近 %d 张", total, records.size());
+                summary = String.format("共 %d 张IQC检验单，暂无检验数量数据。返回最近 %d 张",
+                        total == null ? 0 : total, records.size());
             }
             return new Response(total, summary, records);
         });

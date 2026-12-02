@@ -13,9 +13,12 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 /**
  * 工具：MES 生产工单查询
@@ -34,7 +37,7 @@ public class MesWorkOrderQueryToolFunction
     public static class Request {
 
         @JsonProperty(value = "status")
-        @JsonPropertyDescription("工单状态：1已确认 2未开始 3进行中(在制) 4已完成 5已关闭，为空查全部")
+        @JsonPropertyDescription("工单状态：0草稿 1已确认 2已完成 3已取消，为空查全部")
         private Integer status;
 
         @JsonProperty(value = "keyword")
@@ -64,28 +67,39 @@ public class MesWorkOrderQueryToolFunction
         return TenantUtils.execute(tenantId, () -> {
             int limit = request.getLimit() == null ? 10 : Math.min(request.getLimit(), 50);
             StringBuilder where = new StringBuilder(" WHERE deleted = 0");
+            List<Object> args = new ArrayList<>();
             if (request.getStatus() != null) {
-                where.append(" AND status = ").append(request.getStatus());
+                where.append(" AND status = ?");
+                args.add(request.getStatus());
             }
             if (request.getKeyword() != null && !request.getKeyword().isEmpty()) {
-                where.append(" AND (code LIKE '%").append(request.getKeyword().replace("'", ""))
-                        .append("%' OR name LIKE '%").append(request.getKeyword().replace("'", "")).append("%')");
+                String pattern = ToolStatusUtils.likeContains(request.getKeyword());
+                where.append(" AND (code LIKE ? OR name LIKE ?)");
+                args.add(pattern);
+                args.add(pattern);
             }
             Long total = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM mes_pro_work_order" + where, Long.class);
-            // 各状态统计
+                    "SELECT COUNT(*) FROM mes_pro_work_order" + where, Long.class, args.toArray());
             List<Map<String, Object>> statusCount = jdbcTemplate.queryForList(
-                    "SELECT status, COUNT(*) AS cnt FROM mes_pro_work_order WHERE deleted = 0 GROUP BY status");
-            List<Map<String, Object>> workOrders = jdbcTemplate.queryForList(
+                    "SELECT status, COUNT(*) AS cnt FROM mes_pro_work_order" + where + " GROUP BY status",
+                    args.toArray());
+            List<Map<String, Object>> rawWorkOrders = jdbcTemplate.queryForList(
                     "SELECT code, name, quantity, quantity_produced AS produced, status, " +
                     "batch_code AS batchCode, request_date AS requestDate " +
-                    "FROM mes_pro_work_order" + where + " ORDER BY id DESC LIMIT " + limit);
+                    "FROM mes_pro_work_order" + where + " ORDER BY id DESC LIMIT " + limit, args.toArray());
+            List<Map<String, Object>> workOrders = new ArrayList<>(rawWorkOrders.size());
+            rawWorkOrders.forEach(row -> {
+                Map<String, Object> copy = new LinkedHashMap<>(row);
+                copy.put("statusName", ToolStatusUtils.workOrderStatusName(row.get("status")));
+                workOrders.add(copy);
+            });
+            String distText = statusCount.stream()
+                    .map(row -> ToolStatusUtils.workOrderStatusName(row.get("status")) + " " + row.get("cnt") + " 张")
+                    .collect(Collectors.joining("、"));
             String summary = String.format("共 %d 张工单%s。各状态分布：%s。返回最近 %d 张",
-                    total,
+                    total == null ? 0 : total,
                     request.getStatus() != null ? "（按状态过滤）" : "",
-                    statusCount.stream()
-                            .map(m -> "状态" + m.get("status") + ":" + m.get("cnt") + "张")
-                            .reduce((a, b) -> a + "，" + b).orElse("无"),
+                    distText.isEmpty() ? "无" : distText,
                     workOrders.size());
             return new Response(total, summary, workOrders);
         });

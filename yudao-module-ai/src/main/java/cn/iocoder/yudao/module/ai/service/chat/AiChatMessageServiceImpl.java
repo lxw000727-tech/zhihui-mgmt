@@ -217,7 +217,8 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
 
         // 4.2 创建 chat 需要的 Prompt
         Prompt prompt = buildPrompt(conversation, historyMessages, knowledgeSegments, webSearchResponse, model, promptReqVO);
-        ChatResponse chatResponse = chatModel.call(new Prompt(promptReqVO.getContent(), prompt.getOptions()));
+        // L158：必须发送 buildPrompt 构建的完整 Prompt（含系统提示/历史/知识库分段），不能另包简版丢弃上下文
+        ChatResponse chatResponse = chatModel.call(prompt);
 
         // 4.3 更新响应内容
         String newContent = AiUtils.getChatResponseContent(chatResponse);

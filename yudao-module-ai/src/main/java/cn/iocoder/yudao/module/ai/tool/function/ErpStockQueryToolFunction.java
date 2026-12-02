@@ -13,6 +13,7 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -64,22 +65,25 @@ public class ErpStockQueryToolFunction
         return TenantUtils.execute(tenantId, () -> {
             int limit = request.getLimit() == null ? 15 : Math.min(request.getLimit(), 50);
             StringBuilder where = new StringBuilder(" WHERE s.deleted = 0");
+            List<Object> args = new ArrayList<>();
             if (request.getProductName() != null && !request.getProductName().isEmpty()) {
-                where.append(" AND p.name LIKE '%").append(request.getProductName().replace("'", "")).append("%'");
+                where.append(" AND p.name LIKE ?");
+                args.add(ToolStatusUtils.likeContains(request.getProductName()));
             }
             if (request.getWarehouseName() != null && !request.getWarehouseName().isEmpty()) {
-                where.append(" AND w.name LIKE '%").append(request.getWarehouseName().replace("'", "")).append("%'");
+                where.append(" AND w.name LIKE ?");
+                args.add(ToolStatusUtils.likeContains(request.getWarehouseName()));
             }
             String baseSql = " FROM erp_stock s " +
                     "LEFT JOIN erp_product p ON p.id = s.product_id " +
-                    "LEFT JOIN erp_warehouse w ON w.id = s.warehouse_id" + where;
-            Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class);
+                    "LEFT JOIN erp_warehouse w ON w.id = s.warehouse_id " +
+                    "LEFT JOIN erp_product_unit u ON u.id = p.unit_id" + where;
+            Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class, args.toArray());
             java.math.BigDecimal sumCount = jdbcTemplate.queryForObject(
-                    "SELECT COALESCE(SUM(s.count),0)" + baseSql, java.math.BigDecimal.class);
+                    "SELECT COALESCE(SUM(s.count),0)" + baseSql, java.math.BigDecimal.class, args.toArray());
             List<Map<String, Object>> stocks = jdbcTemplate.queryForList(
                     "SELECT p.name AS product, w.name AS warehouse, s.count AS quantity, u.name AS unit" + baseSql +
-                            " LEFT JOIN erp_product_unit u ON u.id = p.unit_id" +
-                            " ORDER BY s.count DESC LIMIT " + limit);
+                            " ORDER BY s.count DESC LIMIT " + limit, args.toArray());
             String summary = String.format("共 %d 条库存记录，合计数量 %s。返回前 %d 条", total, sumCount, stocks.size());
             return new Response(total, summary, stocks);
         });
