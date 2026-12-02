@@ -10,7 +10,7 @@ import java.util.Set;
 /**
  * 多租户配置
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @ConfigurationProperties(prefix = "yudao.tenant")
 @Data

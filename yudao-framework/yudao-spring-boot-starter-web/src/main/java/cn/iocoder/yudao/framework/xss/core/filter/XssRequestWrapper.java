@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * Xss 请求 Wrapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class XssRequestWrapper extends HttpServletRequestWrapper {
 

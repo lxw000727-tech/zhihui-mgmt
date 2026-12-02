@@ -43,7 +43,7 @@ import static cn.iocoder.yudao.module.iot.gateway.protocol.coap.handler.upstream
  *     </li>
  * </ol>
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Slf4j
 @Disabled

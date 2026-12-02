@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link ImFacePackItemServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class ImFacePackItemServiceImplTest extends BaseMockitoUnitTest {
 

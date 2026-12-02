@@ -16,7 +16,7 @@ public class OaContactRespVO {
     @Schema(description = "创建人用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long ownerUserId;
 
-    @Schema(description = "创建人用户昵称", example = "芋道源码")
+    @Schema(description = "创建人用户昵称", example = "拓普 ERP")
     private String ownerUserName;
 
     @Schema(description = "分类编号", example = "1024")
@@ -37,13 +37,13 @@ public class OaContactRespVO {
     @Schema(description = "手机号码", example = "13800138000")
     private String mobile;
 
-    @Schema(description = "邮箱", example = "yudao@example.com")
+    @Schema(description = "邮箱", example = "tuopu@example.com")
     private String email;
 
     @Schema(description = "地址", example = "上海市浦东新区世纪大道 100 号")
     private String address;
 
-    @Schema(description = "公司名称", example = "芋道科技有限公司")
+    @Schema(description = "公司名称", example = "拓普科技有限公司")
     private String companyName;
 
     @Schema(description = "公司电话", example = "021-12345678")
@@ -61,7 +61,7 @@ public class OaContactRespVO {
     @Schema(description = "当前行的共享关系，仅我共享的列表返回")
     private Share share;
 
-    @Schema(description = "分享给当前用户的共享人昵称", example = "芋道源码")
+    @Schema(description = "分享给当前用户的共享人昵称", example = "拓普 ERP")
     private String sharerName;
 
     @Schema(description = "当前接收人的处理状态", example = "false")
@@ -89,7 +89,7 @@ public class OaContactRespVO {
         @Schema(description = "实际共享人昵称", example = "张三")
         private String creatorName;
 
-        @Schema(description = "共享接收人用户昵称", example = "芋道源码")
+        @Schema(description = "共享接收人用户昵称", example = "拓普 ERP")
         private String userName;
 
         @Schema(description = "共享接收人用户头像", example = "https://example.com/avatar.png")

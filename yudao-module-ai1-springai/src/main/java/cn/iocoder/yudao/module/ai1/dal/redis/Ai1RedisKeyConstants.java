@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.ai1.dal.redis;
 /**
  * AI1 Redis Key 枚举类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface Ai1RedisKeyConstants {
 

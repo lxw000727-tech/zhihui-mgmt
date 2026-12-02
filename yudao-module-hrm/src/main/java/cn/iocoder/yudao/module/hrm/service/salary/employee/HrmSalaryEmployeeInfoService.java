@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * HRM 员工薪资信息 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface HrmSalaryEmployeeInfoService {
 

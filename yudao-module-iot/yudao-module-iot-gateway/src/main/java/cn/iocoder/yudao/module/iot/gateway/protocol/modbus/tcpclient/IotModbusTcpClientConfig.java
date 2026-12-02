@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * IoT Modbus TCP Client 协议配置
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class IotModbusTcpClientConfig {

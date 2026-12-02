@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * Excel 字符串列表转换器
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class StringListConvert implements Converter<List<String>> {
 

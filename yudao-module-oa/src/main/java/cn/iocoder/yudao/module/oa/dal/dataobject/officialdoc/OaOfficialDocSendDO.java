@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * OA 公文发文 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "oa_official_doc_send", autoResultMap = true)
 @KeySequence("oa_official_doc_send_seq")

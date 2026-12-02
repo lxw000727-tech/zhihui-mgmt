@@ -7,7 +7,7 @@ import java.lang.annotation.*;
 /**
  * TDEngine 数据源
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)

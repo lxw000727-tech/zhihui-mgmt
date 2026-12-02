@@ -80,7 +80,7 @@ import static cn.iocoder.yudao.module.hrm.util.HrmExcelUtils.parseDate;
 /**
  * HRM 员工薪资信息 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

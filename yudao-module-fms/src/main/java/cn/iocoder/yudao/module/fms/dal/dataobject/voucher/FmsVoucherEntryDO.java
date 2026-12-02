@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * FMS 凭证分录 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "fms_voucher_entry", autoResultMap = true)
 @KeySequence("fms_voucher_entry_seq")

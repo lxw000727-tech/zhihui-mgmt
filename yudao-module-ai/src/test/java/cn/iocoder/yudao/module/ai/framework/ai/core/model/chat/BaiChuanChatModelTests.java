@@ -23,7 +23,7 @@ import static cn.iocoder.yudao.module.ai.util.AiUtils.validateApiKey;
 /**
  * {@link BaiChuanChatModel} 集成测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class BaiChuanChatModelTests {
 

@@ -43,7 +43,7 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 /**
  * 会员 User Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Valid

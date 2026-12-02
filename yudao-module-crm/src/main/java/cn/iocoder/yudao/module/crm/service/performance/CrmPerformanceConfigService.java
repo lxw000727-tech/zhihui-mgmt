@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * CRM 业绩目标设置 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface CrmPerformanceConfigService {
 

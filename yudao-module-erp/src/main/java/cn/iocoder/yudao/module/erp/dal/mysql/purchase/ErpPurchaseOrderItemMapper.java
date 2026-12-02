@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 /**
  * ERP 采购订单明项目 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ErpPurchaseOrderItemMapper extends BaseMapperX<ErpPurchaseOrderItemDO> {

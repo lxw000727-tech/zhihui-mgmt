@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * IM 会话读位置 Response VO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Schema(description = "管理后台 - IM 会话读位置 Response VO")
 @Data

@@ -72,7 +72,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmSalaryMonthRecordServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmSalaryMonthRecordServiceImpl.class)
 public class HrmSalaryMonthRecordServiceImplTest extends BaseDbUnitTest {

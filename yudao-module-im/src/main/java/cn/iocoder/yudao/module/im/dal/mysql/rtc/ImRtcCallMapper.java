@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * IM 通话记录 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ImRtcCallMapper extends BaseMapperX<ImRtcCallDO> {

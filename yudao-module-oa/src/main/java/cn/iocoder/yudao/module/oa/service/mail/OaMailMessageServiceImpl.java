@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.module.oa.enums.ErrorCodeConstants.*;
  *
  * 本地保存邮件索引；同步与写操作按账号加锁。远端操作不可回滚，失败后通过再次同步恢复索引。
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

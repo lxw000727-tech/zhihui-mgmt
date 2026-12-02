@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link ImConversationReadMapper} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class ImConversationReadMapperTest extends BaseDbUnitTest {
 

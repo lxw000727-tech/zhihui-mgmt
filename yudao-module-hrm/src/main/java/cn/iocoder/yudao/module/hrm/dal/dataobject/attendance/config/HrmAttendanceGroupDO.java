@@ -29,7 +29,7 @@ import java.util.List;
 /**
  * HRM 考勤组 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "hrm_attendance_group", autoResultMap = true)
 @KeySequence("hrm_attendance_group_seq")

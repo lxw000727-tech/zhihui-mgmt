@@ -13,7 +13,7 @@ import java.util.Set;
 /**
  * IM 内容类型枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @RequiredArgsConstructor

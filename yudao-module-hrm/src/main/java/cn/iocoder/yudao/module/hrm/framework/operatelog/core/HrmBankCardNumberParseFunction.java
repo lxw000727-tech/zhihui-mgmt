@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 /**
  * HRM 银行卡号脱敏的 {@link IParseFunction} 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class HrmBankCardNumberParseFunction implements IParseFunction {

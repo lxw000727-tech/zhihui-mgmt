@@ -21,7 +21,7 @@ import static java.util.Collections.singleton;
 /**
  * 印章 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

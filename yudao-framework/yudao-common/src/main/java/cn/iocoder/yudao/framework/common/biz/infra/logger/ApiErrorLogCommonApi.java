@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.Async;
 /**
  * API 错误日志的 API 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ApiErrorLogCommonApi {
 

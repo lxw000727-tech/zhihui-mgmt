@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 员工个人备忘 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_employee_personal_note")
 @KeySequence("hrm_employee_personal_note_seq")

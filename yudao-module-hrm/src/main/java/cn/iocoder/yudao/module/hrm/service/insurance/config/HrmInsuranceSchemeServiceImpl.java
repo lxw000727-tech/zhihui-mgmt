@@ -53,7 +53,7 @@ import static cn.iocoder.yudao.module.hrm.enums.LogRecordConstants.HRM_INSURANCE
 /**
  * HRM 社保方案 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

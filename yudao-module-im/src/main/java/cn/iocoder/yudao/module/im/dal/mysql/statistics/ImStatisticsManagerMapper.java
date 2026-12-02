@@ -13,7 +13,7 @@ import java.util.Map;
  * <p>
  * 独立于业务 Mapper：所有统计 SQL 集中在此，仅服务于 manager 看板，不被其它业务调用，保持各业务 Mapper / Service 不受统计需求污染。
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ImStatisticsManagerMapper {

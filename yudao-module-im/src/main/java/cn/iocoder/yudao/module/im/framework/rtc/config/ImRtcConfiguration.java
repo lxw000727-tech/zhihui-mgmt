@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * im 模块的 RTC 组件的 Configuration
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Configuration(proxyBeanMethods = false)
 public class ImRtcConfiguration {

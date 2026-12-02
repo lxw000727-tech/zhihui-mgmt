@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * IM 群成员 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ImGroupMemberMapper extends BaseMapperX<ImGroupMemberDO> {

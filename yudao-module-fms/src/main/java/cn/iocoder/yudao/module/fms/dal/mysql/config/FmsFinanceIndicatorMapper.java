@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * FMS 首页财务指标 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FmsFinanceIndicatorMapper extends BaseMapperX<FmsFinanceIndicatorDO> {

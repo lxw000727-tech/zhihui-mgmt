@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * FMS 账簿查询 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FmsLedgerQueryMapper extends BaseMapperX<FmsVoucherEntryDO> {

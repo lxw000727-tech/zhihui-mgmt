@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmSalaryTaxRuleServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmSalaryTaxRuleServiceImpl.class)
 public class HrmSalaryTaxRuleServiceImplTest extends BaseDbUnitTest {

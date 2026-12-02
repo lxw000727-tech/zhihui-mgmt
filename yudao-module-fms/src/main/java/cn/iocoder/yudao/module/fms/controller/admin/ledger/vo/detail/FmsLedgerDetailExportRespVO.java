@@ -10,7 +10,7 @@ import java.time.LocalDate;
 /**
  * FMS 明细账导出 Response VO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 @ExcelIgnoreUnannotated

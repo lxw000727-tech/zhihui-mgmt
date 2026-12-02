@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * OA 考勤 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaAttendanceMapper extends BaseMapperX<OaAttendanceDO> {

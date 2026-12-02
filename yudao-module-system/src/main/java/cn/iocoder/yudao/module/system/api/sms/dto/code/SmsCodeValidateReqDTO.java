@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 短信验证码的校验 Request DTO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class SmsCodeValidateReqDTO {

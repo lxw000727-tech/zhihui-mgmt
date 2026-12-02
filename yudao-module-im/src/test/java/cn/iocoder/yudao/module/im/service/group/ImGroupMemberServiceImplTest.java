@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link ImGroupMemberServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class ImGroupMemberServiceImplTest extends BaseMockitoUnitTest {
 

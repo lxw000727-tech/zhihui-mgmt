@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * IM 群 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ImGroupMapper extends BaseMapperX<ImGroupDO> {

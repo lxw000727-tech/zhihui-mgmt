@@ -14,7 +14,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 销售退货单 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("mes_wm_return_sales")
 @KeySequence("mes_wm_return_sales_seq")

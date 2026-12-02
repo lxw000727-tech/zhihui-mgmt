@@ -68,7 +68,7 @@ import static org.mockito.Mockito.*;
  *
  * 使用真实的 {@link DeepSeekChatModel} 和工具调用，仅 mock 底层的 {@link DeepSeekApi}
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class AiChatMessageServiceImplTest extends BaseMockitoUnitTest {
 

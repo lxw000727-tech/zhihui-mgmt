@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.crm.enums;
 /**
  * CRM 字典类型的枚举类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface DictTypeConstants {
 

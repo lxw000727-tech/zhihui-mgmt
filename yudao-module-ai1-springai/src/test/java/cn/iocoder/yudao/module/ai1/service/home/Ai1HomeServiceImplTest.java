@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * {@link Ai1HomeServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(Ai1HomeServiceImpl.class)
 public class Ai1HomeServiceImplTest extends BaseDbUnitTest {

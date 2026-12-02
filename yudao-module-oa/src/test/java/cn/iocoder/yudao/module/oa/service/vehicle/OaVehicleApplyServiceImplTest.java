@@ -38,7 +38,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaVehicleApplyServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import({OaVehicleApplyServiceImpl.class, OaVehicleApplyStatusListener.class})
 public class OaVehicleApplyServiceImplTest extends BaseDbUnitTest {

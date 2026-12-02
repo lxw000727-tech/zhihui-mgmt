@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * IM 私聊消息 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ImPrivateMessageService {
 

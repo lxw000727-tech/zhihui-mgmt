@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * HRM 考勤缺卡扣款方式
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

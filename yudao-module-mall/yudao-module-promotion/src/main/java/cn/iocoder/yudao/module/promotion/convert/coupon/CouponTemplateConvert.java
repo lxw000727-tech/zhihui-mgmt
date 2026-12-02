@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * 优惠劵模板 Convert
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface CouponTemplateConvert {

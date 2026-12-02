@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * 用户群群 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ImGroupService {
 

@@ -31,7 +31,7 @@ import static org.mockito.Mockito.verify;
 /**
  * {@link HrmEmployeeContractServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmEmployeeContractServiceImpl.class)
 public class HrmEmployeeContractServiceImplTest extends BaseDbUnitTest {

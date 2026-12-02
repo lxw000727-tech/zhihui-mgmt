@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * AI1 模型调用参数
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 @Accessors(chain = true)

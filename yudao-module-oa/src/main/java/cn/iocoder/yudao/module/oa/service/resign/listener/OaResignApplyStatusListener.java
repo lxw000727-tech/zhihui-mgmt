@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * 离职申请审批结果监听器
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class OaResignApplyStatusListener extends BpmProcessInstanceStatusEventListener {

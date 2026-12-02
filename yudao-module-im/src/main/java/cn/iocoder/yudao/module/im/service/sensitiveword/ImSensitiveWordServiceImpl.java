@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.module.im.enums.ErrorCodeConstants.SENSITIVE_WORD
  * <p>
  * 词库匹配交给 houbb sensitive-word 库（trie 树 + 全/半角 / 大小写 / 繁简体 / 数字风格规范化）
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

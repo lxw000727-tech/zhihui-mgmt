@@ -44,7 +44,7 @@ import static cn.iocoder.yudao.module.ai1.util.Ai1Utils.resolveSpringPlaceholder
  *
  * 注意：stdio 会在服务器上启动本地进程，与源工程行为一致，多租户不可信部署需自行评估
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Slf4j

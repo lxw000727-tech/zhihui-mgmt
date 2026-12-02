@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 /**
  * {@link Ai1SessionServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(Ai1SessionServiceImpl.class)
 public class Ai1SessionServiceImplTest extends BaseDbUnitTest {

@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link MesMdAutoCodeRecordServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @ExtendWith(MockitoExtension.class)
 public class MesMdAutoCodeRecordServiceImplTest {

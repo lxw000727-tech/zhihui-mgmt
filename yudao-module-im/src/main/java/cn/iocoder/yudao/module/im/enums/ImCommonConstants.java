@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.im.enums;
 /**
  * IM 通用常量
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ImCommonConstants {
 

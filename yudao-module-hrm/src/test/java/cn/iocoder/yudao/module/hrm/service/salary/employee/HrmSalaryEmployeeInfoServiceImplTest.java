@@ -54,7 +54,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmSalaryEmployeeInfoServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmSalaryEmployeeInfoServiceImpl.class)
 public class HrmSalaryEmployeeInfoServiceImplTest extends BaseDbUnitTest {

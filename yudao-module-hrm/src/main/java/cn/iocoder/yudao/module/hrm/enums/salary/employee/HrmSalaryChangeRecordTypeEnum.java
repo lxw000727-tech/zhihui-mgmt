@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * HRM 定薪调薪记录类型枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * OA 工作计划 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "oa_plan", autoResultMap = true)
 @KeySequence("oa_plan_seq")

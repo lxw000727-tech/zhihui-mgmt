@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * HRM 社保月度记录状态枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

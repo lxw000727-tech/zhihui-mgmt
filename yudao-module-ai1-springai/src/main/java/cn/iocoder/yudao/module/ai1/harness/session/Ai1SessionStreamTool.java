@@ -72,7 +72,7 @@ import java.util.function.Consumer;
  *    不使用 Spring Data 的 opsForStream，因为 Redisson 适配层在阻塞读取无数据时会抛 ClassCastException，
  *    且阻塞时长超过命令超时会占满连接池
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Slf4j

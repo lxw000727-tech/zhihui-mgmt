@@ -12,7 +12,7 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.FILE_PATH_I
 /**
  * 文件路径工具类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class FilePathUtils {
 

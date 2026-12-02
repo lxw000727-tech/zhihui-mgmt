@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * PMS 知识库分组 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface PmsKnowledgeGroupService {
 

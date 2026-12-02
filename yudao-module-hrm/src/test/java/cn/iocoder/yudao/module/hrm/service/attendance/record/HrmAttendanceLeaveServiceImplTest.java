@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmAttendanceLeaveServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmAttendanceLeaveServiceImpl.class)
 public class HrmAttendanceLeaveServiceImplTest extends BaseDbUnitTest {

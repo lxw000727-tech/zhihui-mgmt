@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * FMS 辅助核算类别 Response VO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Schema(description = "管理后台 - FMS 辅助核算类别 Response VO")
 @Data

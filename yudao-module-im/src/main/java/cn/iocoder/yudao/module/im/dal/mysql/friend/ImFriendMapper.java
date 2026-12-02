@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * IM 好友关系 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ImFriendMapper extends BaseMapperX<ImFriendDO> {

@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * HRM 团队工作台司龄区间枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

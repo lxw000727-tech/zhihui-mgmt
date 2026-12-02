@@ -40,7 +40,7 @@ import static org.mockito.Mockito.doThrow;
 /**
  * {@link OaContactServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaContactServiceImpl.class)
 public class OaContactServiceImplTest extends BaseDbUnitTest {

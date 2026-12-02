@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeLibraryTemplateServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(PmsKnowledgeLibraryTemplateServiceImpl.class)
 public class PmsKnowledgeLibraryTemplateServiceImplTest extends BaseDbUnitTest {

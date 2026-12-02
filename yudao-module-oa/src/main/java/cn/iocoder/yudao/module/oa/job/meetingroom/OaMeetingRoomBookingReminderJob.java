@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * OA 会议开始提醒与过期预定处理 Job
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class OaMeetingRoomBookingReminderJob implements JobHandler {

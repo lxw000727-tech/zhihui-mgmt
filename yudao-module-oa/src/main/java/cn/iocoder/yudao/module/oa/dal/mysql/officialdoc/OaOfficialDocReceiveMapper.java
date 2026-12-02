@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * OA 公文收文 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaOfficialDocReceiveMapper extends BaseMapperX<OaOfficialDocReceiveDO> {

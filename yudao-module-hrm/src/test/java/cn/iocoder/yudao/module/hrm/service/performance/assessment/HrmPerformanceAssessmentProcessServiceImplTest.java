@@ -76,7 +76,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmPerformanceAssessmentProcessServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmPerformanceAssessmentProcessServiceImpl.class)
 public class HrmPerformanceAssessmentProcessServiceImplTest extends BaseDbUnitTest {

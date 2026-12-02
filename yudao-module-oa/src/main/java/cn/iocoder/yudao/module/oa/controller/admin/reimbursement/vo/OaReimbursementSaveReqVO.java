@@ -32,7 +32,7 @@ public class OaReimbursementSaveReqVO {
     @NotNull(message = "证明人不能为空")
     private Long witnessUserId;
 
-    @Schema(description = "相关客户", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道科技有限公司")
+    @Schema(description = "相关客户", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普科技有限公司")
     @NotBlank(message = "相关客户不能为空")
     @Size(max = 255, message = "相关客户不能超过 255 个字符")
     private String customerName;

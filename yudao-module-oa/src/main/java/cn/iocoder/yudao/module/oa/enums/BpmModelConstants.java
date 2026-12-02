@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.oa.enums;
 /**
  * OA 流程模型标识
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface BpmModelConstants {
 

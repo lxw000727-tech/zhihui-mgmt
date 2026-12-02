@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.module.ai1.enums.Ai1ErrorCodeConstants.SESSION_ME
  *
  * 流式生成与下发委托 {@link Ai1SessionStreamTool}；本类只负责会话校验与消息落库
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

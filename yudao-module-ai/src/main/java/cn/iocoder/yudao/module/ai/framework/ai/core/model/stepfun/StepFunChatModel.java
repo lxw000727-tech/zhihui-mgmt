@@ -12,7 +12,7 @@ import reactor.core.publisher.Flux;
 /**
  * 阶跃星辰 {@link ChatModel} 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Slf4j
 @RequiredArgsConstructor

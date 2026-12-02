@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * IM 通话参与者 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ImRtcParticipantMapper extends BaseMapperX<ImRtcParticipantDO> {

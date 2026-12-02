@@ -50,7 +50,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 /**
  * {@link HrmRecruitPostServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmRecruitPostServiceImpl.class)
 public class HrmRecruitPostServiceImplTest extends BaseDbUnitTest {

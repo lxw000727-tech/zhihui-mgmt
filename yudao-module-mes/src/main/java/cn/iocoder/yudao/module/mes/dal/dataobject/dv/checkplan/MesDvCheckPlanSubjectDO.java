@@ -10,7 +10,7 @@ import lombok.*;
 /**
  * MES 点检保养方案项目 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("mes_dv_check_plan_subject")
 @KeySequence("mes_dv_check_plan_subject_seq")

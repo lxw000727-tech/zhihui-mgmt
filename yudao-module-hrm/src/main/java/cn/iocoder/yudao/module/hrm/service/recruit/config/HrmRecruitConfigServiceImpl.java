@@ -23,7 +23,7 @@ import static cn.iocoder.yudao.module.hrm.enums.LogRecordConstants.HRM_RECRUIT_E
 /**
  * HRM 招聘设置 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

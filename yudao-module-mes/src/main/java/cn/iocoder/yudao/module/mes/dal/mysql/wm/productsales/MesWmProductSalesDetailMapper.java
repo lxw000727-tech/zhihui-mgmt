@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * MES 销售出库明细 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MesWmProductSalesDetailMapper extends BaseMapperX<MesWmProductSalesDetailDO> {

@@ -29,7 +29,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaSealServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaSealServiceImpl.class)
 public class OaSealServiceImplTest extends BaseDbUnitTest {

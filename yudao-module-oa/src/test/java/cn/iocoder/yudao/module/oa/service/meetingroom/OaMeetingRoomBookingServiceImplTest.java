@@ -39,7 +39,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaMeetingRoomBookingServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import({OaMeetingRoomBookingServiceImpl.class, OaMeetingRoomBookingStatusListener.class})
 public class OaMeetingRoomBookingServiceImplTest extends BaseDbUnitTest {

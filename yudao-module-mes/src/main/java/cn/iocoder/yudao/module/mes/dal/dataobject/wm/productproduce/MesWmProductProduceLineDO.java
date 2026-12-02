@@ -15,7 +15,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 生产入库单行 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("mes_wm_product_produce_line")
 @KeySequence("mes_wm_product_produce_line_seq")

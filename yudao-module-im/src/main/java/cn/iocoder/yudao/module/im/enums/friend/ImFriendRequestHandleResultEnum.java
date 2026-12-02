@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * IM 好友申请处理结果枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @RequiredArgsConstructor
 @Getter

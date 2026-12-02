@@ -10,7 +10,7 @@ import lombok.*;
 /**
  * IM 表情包项 DO（系统表情包内的单张表情图）
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("im_face_pack_item")
 @KeySequence("im_face_pack_item_seq")

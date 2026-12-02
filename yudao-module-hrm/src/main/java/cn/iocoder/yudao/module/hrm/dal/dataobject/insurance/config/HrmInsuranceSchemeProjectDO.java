@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 /**
  * HRM 社保方案项目 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_insurance_scheme_project")
 @KeySequence("hrm_insurance_scheme_project_seq")

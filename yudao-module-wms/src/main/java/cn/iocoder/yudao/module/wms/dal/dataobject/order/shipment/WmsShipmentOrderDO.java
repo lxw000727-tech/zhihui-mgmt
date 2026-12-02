@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * WMS 出库单 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("wms_shipment_order")
 @KeySequence("wms_shipment_order_seq")

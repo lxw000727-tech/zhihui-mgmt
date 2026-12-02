@@ -15,7 +15,7 @@ import java.util.List;
  *
  * 「我的」系列方法按登录用户校验归属，避免越权访问他人会话
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface Ai1SessionService {
 

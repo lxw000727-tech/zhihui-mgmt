@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * IM 频道消息 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ImChannelMessageService {
 

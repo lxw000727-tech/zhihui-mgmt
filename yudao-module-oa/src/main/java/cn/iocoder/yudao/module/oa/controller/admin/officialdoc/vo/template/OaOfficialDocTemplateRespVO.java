@@ -15,7 +15,7 @@ public class OaOfficialDocTemplateRespVO {
     @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "公司行政发文模板")
     private String name;
 
-    @Schema(description = "红头名称", example = "芋道科技有限公司文件")
+    @Schema(description = "红头名称", example = "拓普科技有限公司文件")
     private String authorityName;
 
     @Schema(description = "红头字号", example = "32")

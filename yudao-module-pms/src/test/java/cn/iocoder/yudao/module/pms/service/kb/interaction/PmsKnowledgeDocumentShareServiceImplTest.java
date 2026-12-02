@@ -38,7 +38,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeDocumentShareServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(PmsKnowledgeDocumentShareServiceImpl.class)
 public class PmsKnowledgeDocumentShareServiceImplTest extends BaseDbUnitTest {

@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link DeptDataPermissionRule} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
 

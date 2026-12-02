@@ -44,7 +44,7 @@ import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.SALARY_SLIP_A
 /**
  * HRM 工资条 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

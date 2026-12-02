@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * IMAP 协议能力枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * OA 投票记录 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_vote_record")
 @KeySequence("oa_vote_record_seq")

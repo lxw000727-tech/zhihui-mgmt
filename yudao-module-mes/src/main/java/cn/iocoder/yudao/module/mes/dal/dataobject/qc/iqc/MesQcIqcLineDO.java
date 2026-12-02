@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 /**
  * MES 来料检验单行 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("mes_qc_iqc_line")
 @KeySequence("mes_qc_iqc_line_seq")

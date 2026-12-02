@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 考勤打卡记录 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_attendance_clock")
 @KeySequence("hrm_attendance_clock_seq")

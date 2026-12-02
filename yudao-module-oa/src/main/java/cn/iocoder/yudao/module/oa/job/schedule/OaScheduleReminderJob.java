@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * OA 日程提醒 Job
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class OaScheduleReminderJob implements JobHandler {

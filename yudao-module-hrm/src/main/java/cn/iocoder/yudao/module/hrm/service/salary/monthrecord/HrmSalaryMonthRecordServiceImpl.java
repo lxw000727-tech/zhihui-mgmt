@@ -85,7 +85,7 @@ import static cn.iocoder.yudao.module.hrm.util.HrmExcelUtils.parseAmount;
 /**
  * HRM 月度工资 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

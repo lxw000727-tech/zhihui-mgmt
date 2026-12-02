@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * 监听 system 模块的 {@link AdminUserProfileUpdateMessage} 消息，向「资料被改的人」的所有好友推送 FRIEND_INFO_UPDATED 通知
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Slf4j
 @Component

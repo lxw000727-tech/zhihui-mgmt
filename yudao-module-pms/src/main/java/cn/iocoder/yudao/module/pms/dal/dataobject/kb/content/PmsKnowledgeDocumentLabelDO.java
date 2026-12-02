@@ -11,7 +11,7 @@ import lombok.ToString;
 /**
  * PMS 知识库文档标签 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("pms_knowledge_document_label")
 @KeySequence("pms_knowledge_document_label_seq")

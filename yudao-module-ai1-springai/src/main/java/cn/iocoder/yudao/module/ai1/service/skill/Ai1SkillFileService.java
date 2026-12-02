@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * AI1 SKILL 内容文件 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface Ai1SkillFileService {
 

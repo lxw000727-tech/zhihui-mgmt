@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link IotProductServiceImpl} 的产品表结构同步单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(IotProductServiceImpl.class)
 public class IotProductSyncTest extends BaseDbUnitTest {

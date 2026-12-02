@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * MES 检验结果明细记录 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MesQcIndicatorResultDetailMapper extends BaseMapperX<MesQcIndicatorResultDetailDO> {

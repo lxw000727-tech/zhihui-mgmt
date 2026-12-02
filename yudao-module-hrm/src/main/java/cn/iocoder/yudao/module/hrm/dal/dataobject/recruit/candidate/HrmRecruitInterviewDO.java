@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * HRM 招聘面试记录 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "hrm_recruit_interview", autoResultMap = true)
 @KeySequence("hrm_recruit_interview_seq")

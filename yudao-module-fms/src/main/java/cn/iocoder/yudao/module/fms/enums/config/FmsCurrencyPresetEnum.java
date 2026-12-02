@@ -11,7 +11,7 @@ import java.util.Arrays;
 /**
  * FMS 预置币别枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

@@ -18,7 +18,7 @@ public class Ai1SessionRespVO {
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long userId;
 
-    @Schema(description = "用户昵称", example = "芋道源码")
+    @Schema(description = "用户昵称", example = "拓普 ERP")
     private String userNickname;
 
     @Schema(description = "标题", requiredMode = Schema.RequiredMode.REQUIRED, example = "三体舰队的航速")

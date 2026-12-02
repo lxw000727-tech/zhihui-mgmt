@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * IM 好友申请记录 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ImFriendRequestMapper extends BaseMapperX<ImFriendRequestDO> {

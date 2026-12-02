@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * 企业邮箱协议 Client
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface OaMailMessageClient {
 

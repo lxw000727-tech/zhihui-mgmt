@@ -15,7 +15,7 @@ public class OaTaskReceiverRespVO {
     @Schema(description = "接收人用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long userId;
 
-    @Schema(description = "接收人昵称", example = "芋道")
+    @Schema(description = "接收人昵称", example = "拓普")
     private String userName;
 
     @Schema(description = "接收人部门名称", example = "研发部")

@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link OaNoteServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaNoteServiceImpl.class)
 public class OaNoteServiceImplTest extends BaseDbUnitTest {

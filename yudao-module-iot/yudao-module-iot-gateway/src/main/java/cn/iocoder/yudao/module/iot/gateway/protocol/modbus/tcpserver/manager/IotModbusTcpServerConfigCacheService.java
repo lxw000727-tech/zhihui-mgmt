@@ -23,7 +23,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * IoT Modbus TCP Server 配置缓存：认证时按需加载，断连时清理，定时刷新已连接设备
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @RequiredArgsConstructor
 @Slf4j

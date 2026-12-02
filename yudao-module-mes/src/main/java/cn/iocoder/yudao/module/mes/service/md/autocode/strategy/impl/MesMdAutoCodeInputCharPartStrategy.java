@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * MES 编码规则 - 输入字符策略
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class MesMdAutoCodeInputCharPartStrategy implements MesMdAutoCodePartStrategy {

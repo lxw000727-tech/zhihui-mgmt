@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * WMS 出库单明细 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface WmsShipmentOrderDetailMapper extends BaseMapperX<WmsShipmentOrderDetailDO> {

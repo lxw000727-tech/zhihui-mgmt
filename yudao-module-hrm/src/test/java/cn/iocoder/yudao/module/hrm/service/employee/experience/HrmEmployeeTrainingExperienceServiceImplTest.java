@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verify;
 /**
  * {@link HrmEmployeeTrainingExperienceServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmEmployeeTrainingExperienceServiceImpl.class)
 public class HrmEmployeeTrainingExperienceServiceImplTest extends BaseDbUnitTest {

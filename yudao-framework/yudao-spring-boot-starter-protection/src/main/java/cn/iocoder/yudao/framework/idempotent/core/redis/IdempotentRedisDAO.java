@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * 幂等 Redis DAO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @AllArgsConstructor
 public class IdempotentRedisDAO {

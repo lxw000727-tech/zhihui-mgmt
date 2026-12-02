@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 质检指标 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MesQcIndicatorMapper extends BaseMapperX<MesQcIndicatorDO> {

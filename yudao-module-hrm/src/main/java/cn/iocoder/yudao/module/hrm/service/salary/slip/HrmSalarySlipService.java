@@ -17,7 +17,7 @@ import java.util.Set;
 /**
  * HRM 工资条 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface HrmSalarySlipService {
 

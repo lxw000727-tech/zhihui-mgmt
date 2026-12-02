@@ -12,7 +12,7 @@ import java.util.Arrays;
  *
  * 对应字典 mes_wm_outsource_issue_status
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

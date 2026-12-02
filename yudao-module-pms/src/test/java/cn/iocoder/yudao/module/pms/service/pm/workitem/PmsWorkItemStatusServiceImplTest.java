@@ -47,7 +47,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsWorkItemStatusServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import({PmsWorkItemStatusServiceImpl.class, PmsWorkItemBoardServiceImpl.class, PmsWorkItemServiceImpl.class})
 public class PmsWorkItemStatusServiceImplTest extends BaseDbUnitTest {

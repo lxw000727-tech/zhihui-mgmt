@@ -34,7 +34,7 @@ import java.util.function.Predicate;
  * 模型按 providerId:modelId 缓存复用（编号全局唯一，无需再区分租户），缓存使用 Guava Cache 按容量淘汰最久未访问的模型；
  * Provider、模型的配置变更时，由对应 Service 调用 {@link #evictByProviderId}、{@link #evictByModelId} 显式失效
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Slf4j

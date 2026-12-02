@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link HrmSalaryOptionServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmSalaryOptionServiceImpl.class)
 public class HrmSalaryOptionServiceImplTest extends BaseDbUnitTest {

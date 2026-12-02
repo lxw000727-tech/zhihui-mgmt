@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.module.oa.enums.ErrorCodeConstants.*;
 /**
  * 企业邮箱远端操作：保持账号隔离，禁止下载外链和隐式全文件夹清除。
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Slf4j

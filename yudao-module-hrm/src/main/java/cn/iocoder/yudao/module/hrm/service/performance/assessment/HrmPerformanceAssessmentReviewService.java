@@ -14,7 +14,7 @@ import cn.iocoder.yudao.module.hrm.dal.dataobject.performance.plan.HrmPerformanc
 /**
  * HRM 绩效评分 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface HrmPerformanceAssessmentReviewService {
 

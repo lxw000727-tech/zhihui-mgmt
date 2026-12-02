@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.infra.api.config;
 /**
  * 参数配置 API 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ConfigApi {
 

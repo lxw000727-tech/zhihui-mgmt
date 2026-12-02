@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  *
  * 申请人使用 {@link BaseDO#getCreator()}，申请时间使用 {@link BaseDO#getCreateTime()}
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_regular_apply")
 @KeySequence("oa_regular_apply_seq")

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * OA 任务反馈日志 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaTaskLogMapper extends BaseMapperX<OaTaskLogDO> {

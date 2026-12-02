@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * HRM 考勤节假日类型
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

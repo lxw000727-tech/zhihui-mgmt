@@ -10,7 +10,7 @@ import jakarta.validation.Valid;
  *
  * 提供用户的登录、登出的能力
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface AdminAuthService {
 

@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * IM 实时通话 Service
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ImRtcCallService {
 

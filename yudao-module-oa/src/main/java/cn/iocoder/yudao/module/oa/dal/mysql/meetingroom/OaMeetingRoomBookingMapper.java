@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * OA 会议室预定 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaMeetingRoomBookingMapper extends BaseMapperX<OaMeetingRoomBookingDO> {

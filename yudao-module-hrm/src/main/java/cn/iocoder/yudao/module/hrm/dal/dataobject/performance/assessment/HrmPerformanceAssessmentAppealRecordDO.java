@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * HRM 员工绩效考核申诉记录 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_performance_assessment_appeal_record")
 @KeySequence("hrm_performance_assessment_appeal_record_seq")

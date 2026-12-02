@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * MES 检验结果明细 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface MesQcIndicatorResultDetailService {
 

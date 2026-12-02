@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 /**
  * PMS 知识库 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("pms_knowledge_library")
 @KeySequence("pms_knowledge_library_seq")

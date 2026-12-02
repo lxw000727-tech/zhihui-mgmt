@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * OA 投票记录 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaVoteRecordMapper extends BaseMapperX<OaVoteRecordDO> {

@@ -15,7 +15,7 @@ import lombok.ToString;
 /**
  * FMS 报表模板 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("fms_report_template")
 @KeySequence("fms_report_template_seq")

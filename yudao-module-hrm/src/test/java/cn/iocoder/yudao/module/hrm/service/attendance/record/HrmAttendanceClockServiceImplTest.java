@@ -40,7 +40,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmAttendanceClockServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmAttendanceClockServiceImpl.class)
 public class HrmAttendanceClockServiceImplTest extends BaseDbUnitTest {

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * MES 编码规则组成 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MesMdAutoCodePartMapper extends BaseMapperX<MesMdAutoCodePartDO> {

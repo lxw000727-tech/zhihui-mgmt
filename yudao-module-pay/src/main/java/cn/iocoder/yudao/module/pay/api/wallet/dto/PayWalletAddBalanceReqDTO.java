@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * 钱包余额增加 Request DTO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class PayWalletAddBalanceReqDTO {

@@ -44,7 +44,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link MesQcIpqcServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(MesQcIpqcServiceImpl.class)
 public class MesQcIpqcServiceImplTest extends BaseDbUnitTest {

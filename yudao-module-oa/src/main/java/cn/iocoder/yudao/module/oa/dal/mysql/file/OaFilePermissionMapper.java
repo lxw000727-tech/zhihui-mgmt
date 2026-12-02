@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * OA 云盘共享权限 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaFilePermissionMapper extends BaseMapperX<OaFilePermissionDO> {

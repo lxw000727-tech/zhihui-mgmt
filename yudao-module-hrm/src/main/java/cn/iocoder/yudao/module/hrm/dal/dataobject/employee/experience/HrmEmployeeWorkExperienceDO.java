@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 员工工作经历 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_employee_work_experience")
 @KeySequence("hrm_employee_work_experience_seq")

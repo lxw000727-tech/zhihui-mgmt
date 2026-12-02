@@ -7,7 +7,7 @@ import org.springframework.beans.factory.config.BeanPostProcessor;
 /**
  * 多租户的 RabbitMQ 初始化器
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class TenantRabbitMQInitializer implements BeanPostProcessor {
 

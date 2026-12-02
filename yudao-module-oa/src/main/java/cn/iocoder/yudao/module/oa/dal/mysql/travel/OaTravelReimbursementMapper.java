@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OA 出差报销 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaTravelReimbursementMapper extends BaseMapperX<OaTravelReimbursementDO> {

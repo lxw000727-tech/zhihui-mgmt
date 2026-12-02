@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaDiscussionServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaDiscussionServiceImpl.class)
 public class OaDiscussionServiceImplTest extends BaseDbUnitTest {

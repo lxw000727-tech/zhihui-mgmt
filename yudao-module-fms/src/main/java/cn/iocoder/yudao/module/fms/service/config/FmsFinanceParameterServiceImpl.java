@@ -37,7 +37,7 @@ import static cn.iocoder.yudao.module.fms.enums.LogRecordConstants.FMS_FINANCE_P
 /**
  * FMS 财务参数 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 /**
  * FMS 余额方向枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

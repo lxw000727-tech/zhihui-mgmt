@@ -19,7 +19,7 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @EqualsAndHashCode(callSuper = true)
 public class OaPlanReportPageReqVO extends PageParam {
 
-    @Schema(description = "成员昵称", example = "芋道")
+    @Schema(description = "成员昵称", example = "拓普")
     private String userName;
 
     @Schema(description = "计划类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")

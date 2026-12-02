@@ -10,7 +10,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * API 访问日志的 API 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

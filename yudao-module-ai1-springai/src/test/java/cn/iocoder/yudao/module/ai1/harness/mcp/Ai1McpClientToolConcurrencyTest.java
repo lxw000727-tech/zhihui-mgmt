@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link Ai1McpClientTool} 的并发单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class Ai1McpClientToolConcurrencyTest {
 

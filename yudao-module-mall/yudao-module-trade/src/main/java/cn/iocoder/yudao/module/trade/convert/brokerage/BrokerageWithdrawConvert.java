@@ -14,7 +14,7 @@ import java.util.Optional;
 /**
  * 佣金提现 Convert
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface BrokerageWithdrawConvert {

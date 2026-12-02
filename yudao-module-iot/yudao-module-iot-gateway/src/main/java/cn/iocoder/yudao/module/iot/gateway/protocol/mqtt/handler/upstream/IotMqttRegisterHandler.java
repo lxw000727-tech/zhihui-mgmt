@@ -19,7 +19,7 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
 /**
  * IoT 网关 MQTT 设备注册处理器：处理设备动态注册消息（一型一密）
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Slf4j
 public class IotMqttRegisterHandler extends IotMqttAbstractHandler {

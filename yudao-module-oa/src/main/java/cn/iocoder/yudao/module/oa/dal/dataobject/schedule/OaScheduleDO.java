@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 /**
  * OA 日程 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_schedule")
 @KeySequence("oa_schedule_seq")

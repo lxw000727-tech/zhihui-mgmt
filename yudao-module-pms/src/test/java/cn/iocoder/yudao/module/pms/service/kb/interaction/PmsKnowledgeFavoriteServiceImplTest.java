@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeFavoriteServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(PmsKnowledgeFavoriteServiceImpl.class)
 public class PmsKnowledgeFavoriteServiceImplTest extends BaseDbUnitTest {

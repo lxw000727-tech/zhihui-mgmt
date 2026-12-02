@@ -12,7 +12,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * OA 笔记目录 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface OaNoteCategoryService {
 

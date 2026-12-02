@@ -39,7 +39,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OaWorkReportServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import({OaWorkReportServiceImpl.class, ValidationAutoConfiguration.class})
 public class OaWorkReportServiceImplTest extends BaseDbUnitTest {

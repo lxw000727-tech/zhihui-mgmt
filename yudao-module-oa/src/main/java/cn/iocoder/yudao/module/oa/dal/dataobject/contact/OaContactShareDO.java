@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * OA 联系人关联 DO，creator 为实际共享人，userId 为持有人
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_contact_share")
 @KeySequence("oa_contact_share_seq")

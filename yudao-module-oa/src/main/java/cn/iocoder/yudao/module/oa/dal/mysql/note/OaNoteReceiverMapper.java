@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * OA 笔记接收人 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaNoteReceiverMapper extends BaseMapperX<OaNoteReceiverDO> {

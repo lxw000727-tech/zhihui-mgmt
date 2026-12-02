@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * FMS 辅助核算项目 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FmsAuxiliaryItemMapper extends BaseMapperX<FmsAuxiliaryItemDO> {

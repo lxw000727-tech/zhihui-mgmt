@@ -87,7 +87,7 @@ import static cn.iocoder.yudao.module.fms.enums.LogRecordConstants.FMS_SUBJECT_U
 /**
  * FMS 会计科目 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

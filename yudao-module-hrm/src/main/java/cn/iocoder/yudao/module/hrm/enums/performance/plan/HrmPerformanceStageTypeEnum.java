@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * HRM 绩效阶段类型枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

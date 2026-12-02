@@ -54,7 +54,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OaAttendanceServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import({OaAttendanceServiceImpl.class, OaProperties.class})
 public class OaAttendanceServiceImplTest extends BaseDbUnitTest {

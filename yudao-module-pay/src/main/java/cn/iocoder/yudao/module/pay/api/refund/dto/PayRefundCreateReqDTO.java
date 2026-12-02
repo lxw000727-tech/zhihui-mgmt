@@ -11,7 +11,7 @@ import org.hibernate.validator.constraints.Length;
 /**
  * 退款单创建 Request DTO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class PayRefundCreateReqDTO {

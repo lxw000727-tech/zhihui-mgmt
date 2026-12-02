@@ -40,7 +40,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OaPlanServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaPlanServiceImpl.class)
 public class OaPlanServiceImplTest extends BaseDbUnitTest {

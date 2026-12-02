@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.oa.dal.dataobject.regular.OaRegularApplyDO;
 /**
  * 转正申请 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface OaRegularApplyService {
 

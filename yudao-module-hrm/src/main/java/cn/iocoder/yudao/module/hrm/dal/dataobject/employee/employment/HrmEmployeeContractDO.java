@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * HRM 员工合同 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "hrm_employee_contract", autoResultMap = true)
 @KeySequence("hrm_employee_contract_seq")

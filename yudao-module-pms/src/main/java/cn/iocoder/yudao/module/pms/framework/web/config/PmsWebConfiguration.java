@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * PMS 模块的 Web 配置
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Configuration(proxyBeanMethods = false)
 public class PmsWebConfiguration {

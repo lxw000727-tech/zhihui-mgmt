@@ -11,7 +11,7 @@ import lombok.ToString;
 /**
  * OA 投票选项 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_vote_option")
 @KeySequence("oa_vote_option_seq")

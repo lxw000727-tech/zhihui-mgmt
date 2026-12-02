@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 /**
  * 地名的 {@link IParseFunction} 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component("hrmAreaParseFunction")
 public class HrmAreaParseFunction implements IParseFunction {

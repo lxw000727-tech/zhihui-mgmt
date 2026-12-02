@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 考勤请假 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_attendance_leave")
 @KeySequence("hrm_attendance_leave_seq")

@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * HRM 员工绩效考核 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "hrm_performance_assessment", autoResultMap = true)
 @KeySequence("hrm_performance_assessment_seq")

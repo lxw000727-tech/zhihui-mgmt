@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * OA 日程参与人 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_schedule_participant")
 @KeySequence("oa_schedule_participant_seq")

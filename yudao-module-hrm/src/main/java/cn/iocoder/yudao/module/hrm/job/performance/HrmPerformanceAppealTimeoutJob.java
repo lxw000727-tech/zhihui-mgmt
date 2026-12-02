@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * HRM 绩效申诉超期处理 Job
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class HrmPerformanceAppealTimeoutJob implements JobHandler {

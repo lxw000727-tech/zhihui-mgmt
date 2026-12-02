@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link ImChannelMessageServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class ImChannelMessageServiceImplTest extends BaseMockitoUnitTest {
 

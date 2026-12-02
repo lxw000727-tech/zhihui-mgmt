@@ -13,6 +13,6 @@
  * +--------+                 +-------------+                   +---------+
  * </pre>
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 package cn.iocoder.yudao.module.iot.gateway.protocol.emqx;

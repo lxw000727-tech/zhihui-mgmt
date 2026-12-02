@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.API_CONFIG_PLA
 /**
  * Spring AI 工具类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class AiUtils {
 

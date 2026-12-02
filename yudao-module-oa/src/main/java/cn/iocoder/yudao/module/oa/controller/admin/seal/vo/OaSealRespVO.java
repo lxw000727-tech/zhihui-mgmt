@@ -36,7 +36,7 @@ public class OaSealRespVO {
     @Schema(description = "保管部门编号", example = "1024", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long keeperDeptId;
 
-    @Schema(description = "保管人", example = "芋道")
+    @Schema(description = "保管人", example = "拓普")
     private String keeperName;
 
     @Schema(description = "保管部门", example = "研发部门")

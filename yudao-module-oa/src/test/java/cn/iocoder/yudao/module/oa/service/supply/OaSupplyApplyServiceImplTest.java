@@ -35,7 +35,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaSupplyApplyServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import({OaSupplyApplyServiceImpl.class, ValidationAutoConfiguration.class})
 public class OaSupplyApplyServiceImplTest extends BaseDbUnitTest {

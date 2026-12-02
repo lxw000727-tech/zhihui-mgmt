@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * IM 通话参与者角色枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @RequiredArgsConstructor
 @Getter

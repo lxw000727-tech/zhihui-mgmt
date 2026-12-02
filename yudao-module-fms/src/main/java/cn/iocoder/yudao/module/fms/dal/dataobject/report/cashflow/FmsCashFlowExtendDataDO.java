@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 /**
  * FMS 现金流量表扩展数据 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("fms_cash_flow_extend_data")
 @KeySequence("fms_cash_flow_extend_data_seq")

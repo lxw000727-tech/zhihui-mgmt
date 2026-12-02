@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * ERP 销售订单明项目 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ErpSaleOrderItemMapper extends BaseMapperX<ErpSaleOrderItemDO> {

@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 /**
  * HRM 员工绩效考核指标评分 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_performance_assessment_quota_score")
 @KeySequence("hrm_performance_assessment_quota_score_seq")

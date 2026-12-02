@@ -15,7 +15,7 @@ import lombok.ToString;
 /**
  * FMS 辅助核算项目 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("fms_auxiliary_item")
 @KeySequence("fms_auxiliary_item_seq")

@@ -35,7 +35,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link Ai1SessionMessageServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(Ai1SessionMessageServiceImpl.class)
 public class Ai1SessionMessageServiceImplTest extends BaseDbUnitTest {

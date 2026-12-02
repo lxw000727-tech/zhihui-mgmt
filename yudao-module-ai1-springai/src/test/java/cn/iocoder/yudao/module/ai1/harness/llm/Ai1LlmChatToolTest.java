@@ -28,7 +28,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link Ai1LlmChatTool} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class Ai1LlmChatToolTest extends BaseMockitoUnitTest {
 

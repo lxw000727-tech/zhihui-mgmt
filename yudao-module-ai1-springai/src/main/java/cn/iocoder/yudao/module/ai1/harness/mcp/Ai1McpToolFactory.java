@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
  *
  * 工具挂到 ChatClient 后，由 Spring AI 的工具调用机制统一驱动；与 {@link Ai1McpClientTool} 同包
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Slf4j

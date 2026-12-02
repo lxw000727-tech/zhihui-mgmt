@@ -7,7 +7,7 @@ import java.util.Collection;
 /**
  * PMS 知识浏览记录 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface PmsKnowledgeViewRecordService {
 

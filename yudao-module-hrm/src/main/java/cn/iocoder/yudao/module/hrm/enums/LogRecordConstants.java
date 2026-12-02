@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.hrm.enums;
 /**
  * HRM 操作日志常量
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface LogRecordConstants {
 

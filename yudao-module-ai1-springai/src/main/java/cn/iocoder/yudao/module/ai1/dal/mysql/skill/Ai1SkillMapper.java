@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * AI1 SKILL Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface Ai1SkillMapper extends BaseMapperX<Ai1SkillDO> {

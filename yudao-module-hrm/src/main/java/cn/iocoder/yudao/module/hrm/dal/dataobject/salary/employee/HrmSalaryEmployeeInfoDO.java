@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * HRM 员工薪资信息 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "hrm_salary_employee_info", autoResultMap = true)
 @KeySequence("hrm_salary_employee_info_seq")

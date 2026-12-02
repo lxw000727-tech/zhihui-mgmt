@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 员工证书 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_employee_certificate")
 @KeySequence("hrm_employee_certificate_seq")

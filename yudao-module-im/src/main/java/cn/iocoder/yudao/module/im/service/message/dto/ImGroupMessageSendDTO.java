@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * IM 群聊消息发送 DTO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class ImGroupMessageSendDTO {

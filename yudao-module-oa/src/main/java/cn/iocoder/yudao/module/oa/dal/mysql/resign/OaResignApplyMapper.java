@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OA 离职申请 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaResignApplyMapper extends BaseMapperX<OaResignApplyDO> {

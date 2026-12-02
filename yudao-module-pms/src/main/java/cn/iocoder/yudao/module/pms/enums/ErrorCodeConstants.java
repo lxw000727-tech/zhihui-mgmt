@@ -7,7 +7,7 @@ import cn.iocoder.yudao.framework.common.exception.ErrorCode;
  *
  * PMS 系统，使用 1-053-000-000 段
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ErrorCodeConstants {
 

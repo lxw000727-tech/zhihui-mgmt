@@ -24,7 +24,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaFilePermissionServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaFilePermissionServiceImpl.class)
 public class OaFilePermissionServiceImplTest extends BaseDbUnitTest {

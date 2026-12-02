@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * MES 到货通知单状态枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * AI1 知识文档向量化状态的枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

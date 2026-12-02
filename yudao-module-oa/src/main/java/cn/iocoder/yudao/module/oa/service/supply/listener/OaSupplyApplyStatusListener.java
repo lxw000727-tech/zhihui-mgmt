@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * 用品申请审批结果监听器
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class OaSupplyApplyStatusListener extends BpmProcessInstanceStatusEventListener {

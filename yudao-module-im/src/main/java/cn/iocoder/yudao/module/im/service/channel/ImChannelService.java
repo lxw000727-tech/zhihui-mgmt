@@ -15,7 +15,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * IM 频道 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface ImChannelService {
 

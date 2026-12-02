@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * {@link PmsWorkItemActivityServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(PmsWorkItemActivityServiceImpl.class)
 public class PmsWorkItemActivityServiceImplTest extends BaseDbUnitTest {

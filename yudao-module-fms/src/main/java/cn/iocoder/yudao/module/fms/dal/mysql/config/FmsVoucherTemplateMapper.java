@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * FMS 凭证模板 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FmsVoucherTemplateMapper extends BaseMapperX<FmsVoucherTemplateDO> {

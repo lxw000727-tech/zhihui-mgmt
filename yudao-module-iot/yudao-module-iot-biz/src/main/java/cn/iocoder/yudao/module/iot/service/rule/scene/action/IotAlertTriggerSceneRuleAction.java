@@ -34,7 +34,7 @@ import java.util.Map;
 /**
  * IoT 告警触发的 {@link IotSceneRuleAction} 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Slf4j

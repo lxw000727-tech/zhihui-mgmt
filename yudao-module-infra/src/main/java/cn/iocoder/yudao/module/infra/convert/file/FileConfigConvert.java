@@ -9,7 +9,7 @@ import org.mapstruct.factory.Mappers;
 /**
  * 文件配置 Convert
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FileConfigConvert {

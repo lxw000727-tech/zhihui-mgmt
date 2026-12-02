@@ -11,7 +11,7 @@ import java.util.Arrays;
  *
  * 未读邮件为虚拟入口，自定义目录使用数据库编号。
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

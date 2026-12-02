@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * 默认禁用，使用 -Dai1.integration.redis=true 启用；ai1.integration.redis.address 可指定独立 Redis
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @EnabledIfSystemProperty(named = "ai1.integration.redis", matches = "true")
 public class Ai1RedisBlockingReadIntegrationTest {

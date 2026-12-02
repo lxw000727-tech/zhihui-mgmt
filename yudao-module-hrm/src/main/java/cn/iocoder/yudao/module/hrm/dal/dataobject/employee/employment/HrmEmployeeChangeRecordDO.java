@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 员工异动记录 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_employee_change_record")
 @KeySequence("hrm_employee_change_record_seq")

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * IM 群聊消息 WebSocket 统一推送通知
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class ImGroupMessageNotification {

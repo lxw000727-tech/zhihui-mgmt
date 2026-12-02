@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * FMS 会计科目 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FmsSubjectMapper extends BaseMapperX<FmsSubjectDO> {

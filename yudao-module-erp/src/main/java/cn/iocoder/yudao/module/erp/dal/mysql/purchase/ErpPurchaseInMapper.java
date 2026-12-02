@@ -18,7 +18,7 @@ import java.util.Objects;
 /**
  * ERP 采购入库 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ErpPurchaseInMapper extends BaseMapperX<ErpPurchaseInDO> {

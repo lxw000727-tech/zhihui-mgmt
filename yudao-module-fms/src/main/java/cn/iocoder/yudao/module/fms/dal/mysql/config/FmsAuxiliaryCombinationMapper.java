@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * FMS 辅助核算组合 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FmsAuxiliaryCombinationMapper extends BaseMapperX<FmsAuxiliaryCombinationDO> {

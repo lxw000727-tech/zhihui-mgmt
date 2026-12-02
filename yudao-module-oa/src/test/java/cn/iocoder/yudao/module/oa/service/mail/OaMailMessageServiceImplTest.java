@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaMailMessageServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import({OaMailMessageServiceImpl.class, OaMailFolderServiceImpl.class})
 public class OaMailMessageServiceImplTest extends BaseDbUnitTest {

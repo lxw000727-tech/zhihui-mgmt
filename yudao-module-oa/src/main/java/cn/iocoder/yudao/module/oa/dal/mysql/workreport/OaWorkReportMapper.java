@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 /**
  * OA 工作汇报 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaWorkReportMapper extends BaseMapperX<OaWorkReportDO> {

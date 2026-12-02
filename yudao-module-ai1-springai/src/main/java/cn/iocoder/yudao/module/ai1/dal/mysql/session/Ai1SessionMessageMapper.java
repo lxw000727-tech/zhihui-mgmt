@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * AI1 会话消息 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface Ai1SessionMessageMapper extends BaseMapperX<Ai1SessionMessageDO> {

@@ -6,9 +6,9 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 
 /**
- * 芋道 IoT 全局配置类
+ * 拓普 IoT 全局配置类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Data

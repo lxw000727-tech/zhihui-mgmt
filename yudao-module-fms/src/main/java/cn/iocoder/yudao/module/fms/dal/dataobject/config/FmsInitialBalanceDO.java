@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * FMS 科目期初余额 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "fms_initial_balance", autoResultMap = true)
 @KeySequence("fms_initial_balance_seq")

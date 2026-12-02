@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * OA 讨论回复 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_discussion_reply")
 @KeySequence("oa_discussion_reply_seq")

@@ -24,7 +24,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaDiscussionVoteServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaDiscussionVoteServiceImpl.class)
 public class OaDiscussionVoteServiceImplTest extends BaseDbUnitTest {

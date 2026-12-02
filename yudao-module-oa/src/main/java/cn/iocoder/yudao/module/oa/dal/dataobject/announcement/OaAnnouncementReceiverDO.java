@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * OA 公告接收关系 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_announcement_receiver")
 @KeySequence("oa_announcement_receiver_seq")

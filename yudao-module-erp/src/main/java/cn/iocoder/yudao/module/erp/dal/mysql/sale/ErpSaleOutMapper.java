@@ -18,7 +18,7 @@ import java.util.Objects;
 /**
  * ERP 销售出库 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ErpSaleOutMapper extends BaseMapperX<ErpSaleOutDO> {

@@ -16,7 +16,7 @@ import lombok.ToString;
 /**
  * HRM 员工工资卡 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_employee_salary_card")
 @KeySequence("hrm_employee_salary_card_seq")

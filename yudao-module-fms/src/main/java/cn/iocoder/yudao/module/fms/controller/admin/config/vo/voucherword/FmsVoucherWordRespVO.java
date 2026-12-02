@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * FMS 凭证字 Response VO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Schema(description = "管理后台 - FMS 凭证字 Response VO")
 @Data

@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.module.im.enums.ErrorCodeConstants.GROUP_MEMBER_N
 /**
  * 群成员 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Slf4j
 @Service

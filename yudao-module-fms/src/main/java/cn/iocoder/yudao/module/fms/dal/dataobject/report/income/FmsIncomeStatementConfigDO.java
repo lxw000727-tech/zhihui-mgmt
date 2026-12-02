@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * FMS 利润表配置 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("fms_income_statement_config")
 @KeySequence("fms_income_statement_config_seq")

@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * HRM 定薪调薪记录生效 Job
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class HrmSalaryChangeJob implements JobHandler {

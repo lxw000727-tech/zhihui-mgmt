@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * OA 云盘共享权限 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "oa_file_permission", autoResultMap = true)
 @KeySequence("oa_file_permission_seq")

@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * HRM 工资条 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "hrm_salary_slip", autoResultMap = true)
 @KeySequence("hrm_salary_slip_seq")

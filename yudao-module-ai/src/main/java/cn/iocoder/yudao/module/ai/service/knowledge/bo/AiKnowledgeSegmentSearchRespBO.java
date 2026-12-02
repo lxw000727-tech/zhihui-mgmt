@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * AI 知识库段落搜索 Response BO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class AiKnowledgeSegmentSearchRespBO {

@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * AI1 MCP 服务 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "ai1_mcp", autoResultMap = true)
 @KeySequence("ai1_mcp_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

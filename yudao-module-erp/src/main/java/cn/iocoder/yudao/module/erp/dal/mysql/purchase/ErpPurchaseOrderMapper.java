@@ -20,7 +20,7 @@ import java.util.Objects;
 /**
  * ERP 采购订单 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ErpPurchaseOrderMapper extends BaseMapperX<ErpPurchaseOrderDO> {

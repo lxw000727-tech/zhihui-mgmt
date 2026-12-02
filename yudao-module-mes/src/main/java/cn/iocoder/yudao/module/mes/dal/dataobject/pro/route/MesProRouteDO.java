@@ -9,7 +9,7 @@ import lombok.*;
 /**
  * MES 工艺路线 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("mes_pro_route")
 @KeySequence("mes_pro_route_seq")

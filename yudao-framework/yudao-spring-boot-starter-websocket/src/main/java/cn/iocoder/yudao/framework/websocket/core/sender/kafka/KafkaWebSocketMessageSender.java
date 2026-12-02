@@ -11,7 +11,7 @@ import java.util.concurrent.ExecutionException;
 /**
  * 基于 Kafka 的 {@link WebSocketMessageSender} 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Slf4j
 public class KafkaWebSocketMessageSender extends AbstractWebSocketMessageSender {

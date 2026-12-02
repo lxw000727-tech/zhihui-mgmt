@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link ImFriendRequestServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
 

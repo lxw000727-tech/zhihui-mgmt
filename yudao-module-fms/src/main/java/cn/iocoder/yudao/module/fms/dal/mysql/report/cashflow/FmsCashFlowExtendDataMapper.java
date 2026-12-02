@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * FMS 现金流量表扩展数据 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FmsCashFlowExtendDataMapper extends BaseMapperX<FmsCashFlowExtendDataDO> {

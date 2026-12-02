@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * CRM 业绩目标对象类型枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

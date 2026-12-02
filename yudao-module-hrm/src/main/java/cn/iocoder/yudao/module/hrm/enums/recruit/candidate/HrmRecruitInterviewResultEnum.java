@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * HRM 招聘面试结果枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

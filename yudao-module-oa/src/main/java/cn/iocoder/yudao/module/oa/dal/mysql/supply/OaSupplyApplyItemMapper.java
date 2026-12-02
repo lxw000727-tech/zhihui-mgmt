@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * OA 用品申请明细 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaSupplyApplyItemMapper extends BaseMapperX<OaSupplyApplyItemDO> {

@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.module.im.enums.ErrorCodeConstants.FACE_PACK_NOT_
 /**
  * IM 表情包 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

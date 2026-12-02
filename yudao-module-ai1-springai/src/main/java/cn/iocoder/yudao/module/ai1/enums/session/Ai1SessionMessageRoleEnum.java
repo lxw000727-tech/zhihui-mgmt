@@ -7,7 +7,7 @@ import lombok.Getter;
 /**
  * AI1 会话消息角色的枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

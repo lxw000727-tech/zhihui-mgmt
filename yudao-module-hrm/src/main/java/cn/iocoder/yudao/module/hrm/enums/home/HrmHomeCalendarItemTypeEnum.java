@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * HRM 首页日历事项类型枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

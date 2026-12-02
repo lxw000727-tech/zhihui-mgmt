@@ -14,7 +14,7 @@ import lombok.*;
  *
  * 向量存储在 Milvus 集合 {collectionPrefix}{id}（默认 knowledge_base_{id}）中，按知识库隔离
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("ai1_knowledge_base")
 @KeySequence("ai1_knowledge_base_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

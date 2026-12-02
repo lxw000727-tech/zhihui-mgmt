@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsProjectGroupServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(PmsProjectGroupServiceImpl.class)
 public class PmsProjectGroupServiceImplTest extends BaseDbUnitTest {

@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * FMS 结转取数时间枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

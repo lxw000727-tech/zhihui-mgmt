@@ -16,7 +16,7 @@ import java.time.temporal.TemporalAdjusters;
 /**
  * 工作汇报类型枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

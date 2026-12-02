@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * HRM 招聘面试结果的 {@link IParseFunction} 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Slf4j

@@ -9,7 +9,7 @@ import lombok.Data;
 /**
  * FMS 辅助核算项目创建或修改 Request VO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Schema(description = "管理后台 - FMS 辅助核算项目创建或修改 Request VO")
 @Data

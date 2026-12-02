@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * Redis MQ 操作模板类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @AllArgsConstructor
 public class RedisMQTemplate {

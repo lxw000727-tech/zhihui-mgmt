@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link Ai1KnowledgeBaseServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(Ai1KnowledgeBaseServiceImpl.class)
 public class Ai1KnowledgeBaseServiceImplTest extends BaseDbUnitTest {

@@ -13,7 +13,7 @@ import lombok.ToString;
 /**
  * PMS 项目成员 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("pms_project_member")
 @KeySequence("pms_project_member_seq")

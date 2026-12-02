@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * API 错误日志
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class ApiErrorLogCreateReqDTO {

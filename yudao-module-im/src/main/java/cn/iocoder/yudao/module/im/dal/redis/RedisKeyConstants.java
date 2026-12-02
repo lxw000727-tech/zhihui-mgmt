@@ -4,7 +4,7 @@ package cn.iocoder.yudao.module.im.dal.redis;
 /**
  * IM Redis Key 枚举类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface RedisKeyConstants {
 

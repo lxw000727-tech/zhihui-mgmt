@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 工具类型 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MesTmToolTypeMapper extends BaseMapperX<MesTmToolTypeDO> {

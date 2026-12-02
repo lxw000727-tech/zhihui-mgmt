@@ -27,7 +27,7 @@ public class OaReimbursementRespVO {
     @Schema(description = "证明人用户编号", example = "1024")
     private Long witnessUserId;
 
-    @Schema(description = "相关客户", example = "芋道科技有限公司")
+    @Schema(description = "相关客户", example = "拓普科技有限公司")
     private String customerName;
 
     @Schema(description = "报销方式", example = "1")

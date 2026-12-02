@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * FMS 现金流量表配置 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface FmsCashFlowStatementConfigMapper extends BaseMapperX<FmsCashFlowStatementConfigDO> {

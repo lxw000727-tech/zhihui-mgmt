@@ -12,7 +12,7 @@ import jakarta.annotation.Resource;
 /**
  * 针对 {@link MailSendMessage} 的消费者
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 @Slf4j

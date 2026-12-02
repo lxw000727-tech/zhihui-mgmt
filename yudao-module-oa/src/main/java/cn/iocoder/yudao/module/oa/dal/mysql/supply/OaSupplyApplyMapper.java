@@ -14,7 +14,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OA 用品领用申请 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaSupplyApplyMapper extends BaseMapperX<OaSupplyApplyDO> {

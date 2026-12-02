@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * HRM 员工绩效考核动作记录 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "hrm_performance_assessment_action_record", autoResultMap = true)
 @KeySequence("hrm_performance_assessment_action_record_seq")

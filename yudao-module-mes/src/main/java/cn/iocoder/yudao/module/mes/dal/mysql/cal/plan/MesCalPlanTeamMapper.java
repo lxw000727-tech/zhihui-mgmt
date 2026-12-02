@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * MES 计划班组关联 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MesCalPlanTeamMapper extends BaseMapperX<MesCalPlanTeamDO> {

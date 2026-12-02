@@ -34,7 +34,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaOfficialDocReceiveServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaOfficialDocReceiveServiceImpl.class)
 public class OaOfficialDocReceiveServiceImplTest extends BaseDbUnitTest {

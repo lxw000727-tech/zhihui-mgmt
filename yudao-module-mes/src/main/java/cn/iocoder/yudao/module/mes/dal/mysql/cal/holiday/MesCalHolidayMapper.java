@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * MES 假期设置 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MesCalHolidayMapper extends BaseMapperX<MesCalHolidayDO> {

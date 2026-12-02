@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 用户收件地址 Response DTO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class MemberAddressRespDTO {

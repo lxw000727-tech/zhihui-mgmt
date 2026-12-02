@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 计划班次 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MesCalPlanShiftMapper extends BaseMapperX<MesCalPlanShiftDO> {

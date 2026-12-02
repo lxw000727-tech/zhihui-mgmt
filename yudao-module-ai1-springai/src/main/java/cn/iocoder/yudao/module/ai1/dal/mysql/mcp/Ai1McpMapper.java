@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * AI1 MCP 服务 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface Ai1McpMapper extends BaseMapperX<Ai1McpDO> {

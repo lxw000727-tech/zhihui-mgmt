@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmInsuranceMonthRecordServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmInsuranceMonthRecordServiceImpl.class)
 public class HrmInsuranceMonthRecordServiceImplTest extends BaseDbUnitTest {

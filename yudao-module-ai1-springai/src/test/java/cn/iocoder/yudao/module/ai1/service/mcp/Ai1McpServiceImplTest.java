@@ -30,7 +30,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 /**
  * {@link Ai1McpServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(Ai1McpServiceImpl.class)
 public class Ai1McpServiceImplTest extends BaseDbUnitTest {

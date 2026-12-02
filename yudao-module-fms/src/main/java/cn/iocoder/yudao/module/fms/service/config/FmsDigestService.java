@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * FMS 常用摘要 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface FmsDigestService {
 

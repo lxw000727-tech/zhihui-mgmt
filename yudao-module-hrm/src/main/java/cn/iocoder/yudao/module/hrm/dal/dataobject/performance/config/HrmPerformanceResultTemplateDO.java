@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * HRM 绩效结果模板 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName(value = "hrm_performance_result_template", autoResultMap = true)
 @KeySequence("hrm_performance_result_template_seq")

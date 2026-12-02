@@ -36,7 +36,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link Ai1McpClientTool} 的故障恢复单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class Ai1McpClientToolRecoveryTest extends BaseMockitoUnitTest {
 

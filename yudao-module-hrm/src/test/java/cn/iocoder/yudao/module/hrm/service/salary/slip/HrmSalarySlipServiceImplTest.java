@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmSalarySlipServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmSalarySlipServiceImpl.class)
 public class HrmSalarySlipServiceImplTest extends BaseDbUnitTest {

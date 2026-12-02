@@ -51,7 +51,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link PayTransferServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import({PayTransferServiceImpl.class, PayNoRedisDAO.class, PayTransferLockRedisDAO.class})
 public class PayTransferServiceTest extends BaseDbAndRedisUnitTest {

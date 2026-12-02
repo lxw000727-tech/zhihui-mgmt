@@ -24,7 +24,7 @@ import static cn.iocoder.yudao.module.im.enums.ErrorCodeConstants.FACE_USER_ITEM
 /**
  * IM 用户私有表情 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

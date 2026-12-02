@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.oa.enums;
 /**
  * OA 消息模板常量
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface MessageTemplateConstants {
 

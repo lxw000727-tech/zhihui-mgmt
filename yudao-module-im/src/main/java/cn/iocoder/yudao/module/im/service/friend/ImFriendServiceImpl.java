@@ -44,7 +44,7 @@ import static cn.iocoder.yudao.module.im.enums.ErrorCodeConstants.FRIEND_NOT_FRI
 /**
  * IM 好友关系 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Slf4j
 @Service

@@ -14,7 +14,7 @@ import java.util.Set;
 /**
  * HRM 预置薪资项目编码枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

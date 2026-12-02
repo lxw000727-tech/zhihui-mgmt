@@ -16,7 +16,7 @@ import lombok.ToString;
 /**
  * HRM 员工材料附件 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("hrm_employee_file")
 @KeySequence("hrm_employee_file_seq")

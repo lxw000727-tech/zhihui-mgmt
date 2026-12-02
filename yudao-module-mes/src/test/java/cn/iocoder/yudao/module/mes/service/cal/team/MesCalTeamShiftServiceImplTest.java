@@ -28,7 +28,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link MesCalTeamShiftServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(MesCalTeamShiftServiceImpl.class)
 public class MesCalTeamShiftServiceImplTest extends BaseDbUnitTest {

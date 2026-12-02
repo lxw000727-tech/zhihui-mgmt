@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link TradeBargainActivityPriceCalculator} 的单元测试
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class TradeBargainActivityPriceCalculatorTest extends BaseMockitoUnitTest {
 

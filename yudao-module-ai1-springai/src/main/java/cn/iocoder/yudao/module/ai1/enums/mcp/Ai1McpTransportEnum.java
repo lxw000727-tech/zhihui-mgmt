@@ -12,7 +12,7 @@ import java.util.Arrays;
  *
  * 取值与 MCP 配置 JSON 中的 transport 字段一致
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

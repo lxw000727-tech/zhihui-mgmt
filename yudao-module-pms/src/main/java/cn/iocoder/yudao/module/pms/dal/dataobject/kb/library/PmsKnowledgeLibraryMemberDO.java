@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * PMS 知识库成员 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("pms_knowledge_library_member")
 @KeySequence("pms_knowledge_library_member_seq")

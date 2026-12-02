@@ -36,7 +36,7 @@ public class PmsWorkbenchWorkItemRespVO {
     @Schema(description = "负责人用户编号", example = "1024")
     private Long assigneeUserId;
 
-    @Schema(description = "负责人姓名", example = "芋道源码")
+    @Schema(description = "负责人姓名", example = "拓普 ERP")
     private String assigneeUserName;
 
     @Schema(description = "创建人用户编号", example = "2048")

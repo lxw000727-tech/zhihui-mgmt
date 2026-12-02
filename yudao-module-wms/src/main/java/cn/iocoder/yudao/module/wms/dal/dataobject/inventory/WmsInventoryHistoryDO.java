@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 /**
  * WMS 库存流水 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("wms_inventory_history")
 @KeySequence("wms_inventory_history_seq")

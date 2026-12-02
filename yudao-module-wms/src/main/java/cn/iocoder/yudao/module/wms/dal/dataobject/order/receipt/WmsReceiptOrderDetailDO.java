@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 /**
  * WMS 入库单明细 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("wms_receipt_order_detail")
 @KeySequence("wms_receipt_order_detail_seq")

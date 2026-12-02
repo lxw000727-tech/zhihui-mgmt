@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 企业邮箱文件夹 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaMailFolderMapper extends BaseMapperX<OaMailFolderDO> {

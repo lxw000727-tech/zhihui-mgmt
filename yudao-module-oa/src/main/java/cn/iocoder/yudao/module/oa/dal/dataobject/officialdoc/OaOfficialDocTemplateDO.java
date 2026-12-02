@@ -13,7 +13,7 @@ import lombok.ToString;
 /**
  * OA 套红模板 DO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @TableName("oa_official_doc_template")
 @KeySequence("oa_official_doc_template_seq")

@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OA 印章 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaSealMapper extends BaseMapperX<OaSealDO> {

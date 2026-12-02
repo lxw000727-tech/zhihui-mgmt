@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * WMS 商品分类 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface WmsItemCategoryMapper extends BaseMapperX<WmsItemCategoryDO> {

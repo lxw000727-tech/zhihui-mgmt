@@ -16,7 +16,7 @@ public class OaAnnouncementRespVO {
     @Schema(description = "发布人用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long publisherUserId;
 
-    @Schema(description = "发布人用户昵称", example = "芋道源码")
+    @Schema(description = "发布人用户昵称", example = "拓普 ERP")
     private String publisherUserName;
 
     @Schema(description = "发布人部门编号", example = "1")

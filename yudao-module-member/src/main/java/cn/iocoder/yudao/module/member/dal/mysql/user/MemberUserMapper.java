@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
 /**
  * 会员 User Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {

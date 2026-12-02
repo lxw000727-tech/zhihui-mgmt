@@ -10,7 +10,7 @@ import jakarta.annotation.Resource;
 /**
  * 交易订单的自动收货 Job
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Component
 public class TradeOrderAutoReceiveJob implements JobHandler {

@@ -12,7 +12,7 @@ import jakarta.validation.Valid;
  * 请假申请 Service 接口
  *
  * @author jason
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface BpmOALeaveService {
 

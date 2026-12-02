@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * OA 讨论回复 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface OaDiscussionReplyMapper extends BaseMapperX<OaDiscussionReplyDO> {

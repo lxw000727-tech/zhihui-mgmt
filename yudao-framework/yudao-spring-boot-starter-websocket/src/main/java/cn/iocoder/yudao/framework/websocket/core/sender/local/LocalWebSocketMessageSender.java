@@ -9,7 +9,7 @@ import cn.iocoder.yudao.framework.websocket.core.session.WebSocketSessionManager
  *
  * 注意：仅仅适合单机场景！！！
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public class LocalWebSocketMessageSender extends AbstractWebSocketMessageSender {
 

@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * IM 表情包项 Mapper
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ImFacePackItemMapper extends BaseMapperX<ImFacePackItemDO> {

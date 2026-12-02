@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 字典数据 API 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface DictDataCommonApi {
 

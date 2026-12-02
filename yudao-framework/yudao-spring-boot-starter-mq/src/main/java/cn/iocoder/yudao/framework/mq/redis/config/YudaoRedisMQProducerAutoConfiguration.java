@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Redis 消息队列 Producer 配置类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Slf4j
 @AutoConfiguration(after = YudaoRedisAutoConfiguration.class)

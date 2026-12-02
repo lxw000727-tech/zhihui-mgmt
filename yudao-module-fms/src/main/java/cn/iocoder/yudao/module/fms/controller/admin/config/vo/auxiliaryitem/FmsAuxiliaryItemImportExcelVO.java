@@ -8,7 +8,7 @@ import lombok.Data;
 /**
  * FMS 辅助核算项目 Excel 导入 VO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class FmsAuxiliaryItemImportExcelVO {

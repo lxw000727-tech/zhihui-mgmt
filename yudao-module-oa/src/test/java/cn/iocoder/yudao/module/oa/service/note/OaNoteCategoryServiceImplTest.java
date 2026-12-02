@@ -22,7 +22,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 /**
  * {@link OaNoteCategoryServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaNoteCategoryServiceImpl.class)
 public class OaNoteCategoryServiceImplTest extends BaseDbUnitTest {

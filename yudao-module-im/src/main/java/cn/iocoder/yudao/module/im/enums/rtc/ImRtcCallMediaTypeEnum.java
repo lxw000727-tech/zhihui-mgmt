@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * IM 通话媒体类型枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @RequiredArgsConstructor
 @Getter

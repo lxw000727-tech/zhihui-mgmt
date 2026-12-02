@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * FMS 会计制度枚举
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Getter
 @AllArgsConstructor

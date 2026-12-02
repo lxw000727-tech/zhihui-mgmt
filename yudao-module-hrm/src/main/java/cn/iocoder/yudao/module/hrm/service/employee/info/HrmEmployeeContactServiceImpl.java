@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.module.hrm.enums.LogRecordConstants.*;
 /**
  * HRM 员工联系人 Service 实现类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Service
 @Validated

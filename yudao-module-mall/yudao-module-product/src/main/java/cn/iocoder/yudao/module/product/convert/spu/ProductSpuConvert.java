@@ -19,7 +19,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * 商品 SPU Convert
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Mapper
 public interface ProductSpuConvert {

@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.oa.dal.dataobject.supply.OaSupplyApplyItemDO;
 /**
  * 用品领用发放 Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface OaSupplyIssueService {
 

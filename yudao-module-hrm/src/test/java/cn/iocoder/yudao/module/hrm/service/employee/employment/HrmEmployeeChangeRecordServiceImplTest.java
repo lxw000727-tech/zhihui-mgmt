@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * {@link HrmEmployeeChangeRecordServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(HrmEmployeeChangeRecordServiceImpl.class)
 public class HrmEmployeeChangeRecordServiceImplTest extends BaseDbUnitTest {

@@ -34,7 +34,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaOvertimeApplyServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(OaOvertimeApplyServiceImpl.class)
 public class OaOvertimeApplyServiceImplTest extends BaseDbUnitTest {

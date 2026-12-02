@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * 用户信息 Response DTO
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Data
 public class MemberUserRespDTO {

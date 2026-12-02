@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * AI1 SKILL Service 接口
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 public interface Ai1SkillService {
 

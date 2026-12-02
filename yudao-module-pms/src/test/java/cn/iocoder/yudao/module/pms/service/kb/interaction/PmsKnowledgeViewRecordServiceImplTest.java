@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeViewRecordServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author 拓普 ERP
  */
 @Import(PmsKnowledgeViewRecordServiceImpl.class)
 public class PmsKnowledgeViewRecordServiceImplTest extends BaseDbUnitTest {
