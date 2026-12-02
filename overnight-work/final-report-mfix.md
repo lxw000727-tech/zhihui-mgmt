@@ -71,7 +71,7 @@
 - 标准 jar：`E:\xm\yudao-vue-pro\yudao-server\target\yudao-server.jar`，396,036,532 字节，2026-12-02 19:27。
 - 外部构建副本仅用于避开 48082 的 jar 占用；构建日志 `/tmp/mfix-build.log`（BUILD SUCCESS）。
 - 远端：`myhub`（`ssh://git@ssh.github.com:443/lxw000727-tech/tuopu.git`）的 `main`。
-- 推送：`f95f4cff..b31a64ed  snapshot -> main`，推送后远端 HEAD = `b31a64edfc03d53213383563b0949a4d87e5d9ba`。
+- 推送：`f95f4cff..b31a64ed  snapshot -> main`，推送后远端 HEAD = `4baf45b66eaaf92510375acb578c573aa9f9c015`（代码 `dcf22390` + 报告 `b31a64ed` + 回填 `4baf45b6`）。
 - 工作区：`git status` 干净。
 
 ## 五、遗留说明
