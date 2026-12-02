@@ -14,4 +14,4 @@
 - 19:26 只读 SQL 复核计数/金额；超额请求 0 落库；停止 48083（48082 PID 13520 未动）。
 - 19:27 新 jar 覆盖标准路径 `yudao-server/target/yudao-server.jar`；48082 登录探针正常。
 - 19:28 提交 `dcf22390`；报告 `overnight-work/final-report-mfix.md`、进度本文件提交 `b31a64ed`。
-- 19:29 `git push myhub snapshot:main` 成功（`f95f4cff..b31a64ed`），远端 main HEAD=`4baf45b6`，工作区干净。
+- 19:29 `git push myhub snapshot:main` 成功；代码 `dcf22390`，远端最终 HEAD 以 `git ls-remote myhub refs/heads/main` 为准，工作区干净。
