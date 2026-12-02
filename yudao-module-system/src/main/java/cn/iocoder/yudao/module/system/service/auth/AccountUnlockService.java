@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.service.auth;
 
+import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.system.enums.logger.LoginResultEnum;
 import jakarta.annotation.Resource;
@@ -61,7 +62,8 @@ public class AccountUnlockService {
     /**
      * 判断账号是否处于锁定状态
      *
-     * @param tenantId 租户编号（计数键的一部分），为 null 时按「无租户」精确匹配，避免与任意租户串号
+     * @param tenantId 租户编号（计数键的一部分）；L138 起必须非空，为 null 时显式拒绝（fail-fast，
+     *                 避免 SQL 中 tenant_id = NULL 永不匹配的隐式语义）
      * @param username 用户名
      * @param userId   该租户下该用户名的用户编号；仅作精确性校验，为 null 时按用户名匹配（兼容无用户编号的调用场景）
      */
@@ -84,6 +86,8 @@ public class AccountUnlockService {
      * 基线 = max(上次成功登录, 上次解锁, 窗口起点)；因此成功登录后计数自动清零。
      */
     private int countPasswordFailures(Long tenantId, String username, Long userId, int window) {
+        // L138：租户必须非空，显式 fail-fast（与 L128 口径一致）；SQL 中 tenant_id = NULL 永不匹配，语义不直观
+        Assert.notNull(tenantId, "tenantId 不能为空");
         LocalDateTime windowStart = LocalDateTime.now().minusMinutes(window);
         // 基线：上次成功登录 / 上次解锁 与 窗口起点 取较晚者；无基线时用窗口起点
         LocalDateTime baseline = jdbcTemplate.queryForObject(

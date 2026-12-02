@@ -225,6 +225,15 @@ class AccountUnlockServiceLockTest extends BaseDbUnitTest {
         assertEquals(30, accountUnlockService.getWindowMinutes());
     }
 
+    @Test
+    @DisplayName("L138：null 租户显式拒绝（fail-fast），不再依赖 SQL 永不匹配语义")
+    void testNullTenantFailFast() {
+        assertThrows(IllegalArgumentException.class,
+                () -> accountUnlockService.isLocked(null, USERNAME, USER_ID_A));
+        assertThrows(IllegalArgumentException.class,
+                () -> accountUnlockService.isCaptchaRequired(null, USERNAME, USER_ID_A));
+    }
+
     // ==================== 夹具 ====================
 
     private void seed(long tenantId, String username, Long userId, int result, LocalDateTime createTime) {
