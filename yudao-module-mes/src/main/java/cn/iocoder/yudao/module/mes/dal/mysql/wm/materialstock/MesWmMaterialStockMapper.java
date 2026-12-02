@@ -23,12 +23,14 @@ public interface MesWmMaterialStockMapper extends BaseMapperX<MesWmMaterialStock
 
     /**
      * 按物料汇总现存量，返回启用安全库存的物料（安全库存取 mes_md_item.min_stock）
+     *
+     * L145：仅统计启用状态的物料（CommonStatusEnum.ENABLE = 0），停用物料即使配置了安全库存也不预警
      */
     @Select("SELECT i.id AS itemId, i.code AS itemCode, i.name AS itemName, " +
             "i.min_stock AS safetyStock, COALESCE(SUM(s.quantity), 0) AS stockQuantity " +
             "FROM mes_md_item i " +
             "LEFT JOIN mes_wm_material_stock s ON s.item_id = i.id AND s.deleted = 0 AND s.tenant_id = i.tenant_id " +
-            "WHERE i.deleted = 0 AND i.safe_stock_flag = 1 AND i.min_stock IS NOT NULL " +
+            "WHERE i.deleted = 0 AND i.status = 0 AND i.safe_stock_flag = 1 AND i.min_stock IS NOT NULL " +
             "GROUP BY i.id, i.code, i.name, i.min_stock")
     List<MesWmMaterialStockAlertBO> selectSafetyStockAlertList();
 
