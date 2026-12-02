@@ -7,7 +7,7 @@ package cn.iocoder.yudao.module.ai.tool.function;
  * 因此无法直接 import ErpAuditStatus / MesProWorkOrderStatusEnum / MesQcStatusEnum。
  * 这里集中维护与枚举原文一致的状态名（单点，不散落到各工具）；未知值返回原码并标 UNKNOWN。
  */
-final class ToolStatusUtils {
+public final class ToolStatusUtils {
 
     private ToolStatusUtils() {
     }
@@ -24,17 +24,20 @@ final class ToolStatusUtils {
         };
     }
 
-    static String workOrderStatusName(Object status) {
+    public static String workOrderStatusName(Object status) {
         Integer value = toInteger(status);
         if (value == null) {
-            return "UNKNOWN";
+            return "未知状态（" + status + "）";
         }
+        // 与 MES 定版 MesOrderStatusConstants 六值对齐：0草稿/1已确认/2审批中/3已审批/4已完成/5已取消
         return switch (value) {
-            case 0 -> "草稿"; // MesProWorkOrderStatusEnum.PREPARE
-            case 1 -> "已确认"; // MesProWorkOrderStatusEnum.CONFIRMED
-            case 2 -> "已完成"; // MesProWorkOrderStatusEnum.FINISHED
-            case 3 -> "已取消"; // MesProWorkOrderStatusEnum.CANCELED
-            default -> value + "(UNKNOWN)";
+            case 0 -> "草稿";
+            case 1 -> "已确认";
+            case 2 -> "审批中";
+            case 3 -> "已审批";
+            case 4 -> "已完成";
+            case 5 -> "已取消";
+            default -> "未知状态（" + value + "）";
         };
     }
 

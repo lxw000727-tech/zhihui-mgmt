@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.system.api.dept;
 
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.datapermission.core.annotation.DataPermission;
 import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dept.DeptDO;
 import cn.iocoder.yudao.module.system.service.dept.DeptService;
@@ -16,6 +17,7 @@ import java.util.List;
  * @author 拓普 ERP
  */
 @Service
+@DataPermission(enable = false) // 跨模块按 id 获取部门用于数据拼接，忽略数据权限；避免非管理员上下文下部门查询被拦截
 public class DeptApiImpl implements DeptApi {
 
     @Resource

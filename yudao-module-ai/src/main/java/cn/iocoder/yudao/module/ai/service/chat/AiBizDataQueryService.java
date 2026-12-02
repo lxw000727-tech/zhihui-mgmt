@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.ai.service.chat;
 
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.ai.dal.mysql.biz.AiBizDataQueryMapper;
+import cn.iocoder.yudao.module.ai.tool.function.ToolStatusUtils;
 import cn.iocoder.yudao.module.system.api.dept.DeptApi;
 import cn.iocoder.yudao.module.system.api.permission.PermissionApi;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
@@ -64,25 +66,47 @@ public class AiBizDataQueryService {
         put("SALE", "erp_sale_order_query");
     }};
 
-    /** 业务上下游矩阵：部门名 → 可查询业务域 */
+    /** 业务上下游矩阵：真实部门名（租户 1 组织树实测） → 可查询业务域
+     *
+     * L169：完整名单，不依赖关键词匹配；NONE 部门显式配置空集。
+     * 未直接命中的部门沿 parent 链继承最近祖先的域；全链未命中才 DENY。
+     */
     private static final Map<String, Set<String>> DEPT_MATRIX = new LinkedHashMap<>() {{
-        put("总经办", Set.of("STOCK", "WORK_ORDER", "QC", "PURCHASE", "SALE", "EQUIPMENT"));
-        put("生产部", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
-        put("针刺车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
-        put("复合车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
-        put("模压车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
-        put("总装车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
-        put("试制车间", Set.of("STOCK", "WORK_ORDER", "QC", "EQUIPMENT"));
-        put("质检部", Set.of("WORK_ORDER", "QC", "PURCHASE", "STOCK"));
-        put("采购部", Set.of("PURCHASE", "STOCK", "QC"));
-        put("销售部", Set.of("SALE", "STOCK", "WORK_ORDER"));
-        put("仓储部", Set.of("STOCK", "WORK_ORDER", "PURCHASE", "SALE"));
-        put("计划部", Set.of("WORK_ORDER", "STOCK", "PURCHASE", "SALE"));
-        put("财务部", Set.of("PURCHASE", "SALE", "STOCK"));
-        put("设备部", Set.of("EQUIPMENT", "WORK_ORDER"));
-        put("技术部", Set.of("WORK_ORDER"));
-        put("产品部", Set.of("WORK_ORDER"));
+        // 根节点：非业务实体，显式 NONE
+        put("平湖拓普特种织物有限公司", Set.of());
+        // 总经理室：全域
+        put("总经理室", Set.of("STOCK", "WORK_ORDER", "QC", "PURCHASE", "SALE", "EQUIPMENT"));
+        // 销售部及其子组
+        put("销售部", Set.of("SALE"));
+        put("大客户组", Set.of("SALE"));
+        put("内勤组", Set.of("SALE"));
+        // 采购部
+        put("采购部", Set.of("PURCHASE"));
+        // 仓储物流部及其子组
+        put("仓储物流部", Set.of("STOCK"));
+        put("原料仓", Set.of("STOCK"));
+        put("半成品仓", Set.of("STOCK"));
+        put("成品仓", Set.of("STOCK"));
+        put("发运组", Set.of("STOCK"));
+        // 生产部及车间
+        put("生产部", Set.of("WORK_ORDER"));
+        put("一车间", Set.of("WORK_ORDER"));
+        put("二车间", Set.of("WORK_ORDER"));
+        // 设备相关部门（直接命中优先于生产部祖先继承）
+        put("设备维修组", Set.of("EQUIPMENT"));
+        // 质量部及检验组
+        put("质量部", Set.of("QC"));
+        put("来料检验组", Set.of("QC"));
+        put("过程检验组", Set.of("QC"));
+        put("成品检验组", Set.of("QC"));
+        // 规则未覆盖部门：显式归域（报告说明建议）
+        put("计划部", Set.of("WORK_ORDER")); // 生产计划，建议归生产工单域
+        put("技术部", Set.of("WORK_ORDER")); // 工艺技术支持生产，建议归生产工单域
+        // 无直接业务域部门：显式 NONE
+        put("财务部", Set.of());
         put("人力资源部", Set.of());
+        put("信息部", Set.of());
+        put("安环部", Set.of());
     }};
 
     /** 查询结果类型 */
@@ -107,22 +131,23 @@ public class AiBizDataQueryService {
         // 2. 用户身份与部门
         String deptName;
         String nickname;
+        Long deptId = null;
         try {
             var user = adminUserApi.getUser(userId);
             if (user == null) {
                 return new BizQueryResult(Type.NONE, null, null);
             }
             nickname = StrUtil.blankToDefault(user.getNickname(), String.valueOf(userId));
-            DeptRespDTO dept = user.getDeptId() != null ? deptApi.getDept(user.getDeptId()) : null;
+            deptId = user.getDeptId();
+            DeptRespDTO dept = deptId != null ? deptApi.getDept(deptId) : null;
             deptName = dept != null ? dept.getName() : "未知部门";
         } catch (Exception ex) {
             log.warn("[query][获取用户({})信息失败]", userId, ex);
             return new BizQueryResult(Type.NONE, null, null);
         }
-        boolean isGM = isGM(userId, deptName);
 
-        // 3. 上下游矩阵校验
-        Set<String> allowed = isGM ? DOMAIN_LABELS.keySet() : DEPT_MATRIX.getOrDefault(deptName, Set.of());
+        // 3. 上下游矩阵校验（直接命中 → 祖先继承 → DENY）
+        Set<String> allowed = allowedDomains(userId, deptName, deptId);
         if (!allowed.contains(domain)) {
             String allowDesc = allowed.isEmpty() ? "暂无" : String.join("、", allowed.stream().map(DOMAIN_LABELS::get).toList());
             String text = "**抱歉，您当前所属部门【" + deptName + "】不在【" + DOMAIN_LABELS.get(domain)
@@ -184,7 +209,59 @@ public class AiBizDataQueryService {
             }
         } catch (Exception ignore) {
         }
-        return "总经办".equals(deptName);
+        return "总经理室".equals(deptName);
+    }
+
+    /**
+     * L169：解析用户可查询域集合。总经理全域；否则从所在部门沿 parent 链向上找第一个矩阵命中项。
+     * 全链未命中才 DENY，并输出部门 id+name 警告，便于发现漏映射。
+     */
+    private Set<String> allowedDomains(Long userId, String deptName, Long deptId) {
+        if (isGM(userId, deptName)) {
+            return DOMAIN_LABELS.keySet();
+        }
+        return resolveDeptDomains(deptId, deptName);
+    }
+
+    /**
+     * 包级可见：完整矩阵部门名单（完整性测试断言“真实部门全部显式列名”）。
+     */
+    static Set<String> mappedDeptNames() {
+        return java.util.Collections.unmodifiableSet(DEPT_MATRIX.keySet());
+    }
+
+    /**
+     * 包级可见，供完整性测试遍历真实部门树；生产逻辑与测试共用同一解析器。
+     */
+    Set<String> resolveDeptDomains(Long deptId, String deptName) {
+        java.util.Set<Long> visited = new java.util.HashSet<>();
+        Long currentId = deptId;
+        String currentName = deptName;
+        while (currentId != null && visited.add(currentId)) {
+            Set<String> domains = DEPT_MATRIX.get(currentName);
+            if (domains != null) {
+                return domains;
+            }
+            DeptRespDTO parent;
+            try {
+                parent = deptApi.getDept(currentId);
+            } catch (Exception ex) {
+                log.warn("[resolveDeptDomains][查询部门({})父级失败]", currentId, ex);
+                break;
+            }
+            if (parent == null || parent.getParentId() == null || parent.getParentId() == 0L
+                    || parent.getParentId().equals(currentId)) {
+                break;
+            }
+            currentId = parent.getParentId();
+            DeptRespDTO parentDept = deptApi.getDept(currentId);
+            if (parentDept == null) {
+                break;
+            }
+            currentName = parentDept.getName();
+        }
+        log.warn("[resolveDeptDomains][部门未映射，按 DENY 处理] deptId={} deptName={}", deptId, deptName);
+        return Set.of();
     }
 
     /** 执行指定域的查询并格式化为文本 */
@@ -205,7 +282,7 @@ public class AiBizDataQueryService {
             case "WORK_ORDER" -> {
                 sb.append("工单状态分布：\n");
                 for (Map<String, Object> row : bizMapper.workOrderCountByStatus()) {
-                    sb.append("  ").append(workOrderStatusName(row.get("status"))).append("：")
+                    sb.append("  ").append(ToolStatusUtils.workOrderStatusName(row.get("status"))).append("：")
                       .append(row.get("cnt")).append(" 张\n");
                 }
                 sb.append("\n最近工单：\n");
@@ -301,18 +378,6 @@ public class AiBizDataQueryService {
         sb.append("\n数据出处：只读 SQL · ").append(source).append("\n");
     }
 
-    /** MES 工单状态名 */
-    private String workOrderStatusName(Object status) {
-        if (status == null) return "未知";
-        return switch (String.valueOf(status)) {
-            case "0" -> "草稿";
-            case "1" -> "已确认";
-            case "2" -> "已完成";
-            case "3" -> "已取消";
-            default -> "状态" + status;
-        };
-    }
-
     /** ERP 单据状态名 */
     private String erpStatusName(Object status) {
         if (status == null) return "未知";
@@ -349,11 +414,12 @@ public class AiBizDataQueryService {
                 return result;
             }
             String deptName = "";
-            if (user.getDeptId() != null) {
-                DeptRespDTO dept = deptApi.getDept(user.getDeptId());
+            Long deptId = user.getDeptId();
+            if (deptId != null) {
+                DeptRespDTO dept = deptApi.getDept(deptId);
                 deptName = dept != null ? dept.getName() : "";
             }
-            Set<String> allowed = isGM(userId, deptName) ? DOMAIN_LABELS.keySet() : DEPT_MATRIX.getOrDefault(deptName, Set.of());
+            Set<String> allowed = allowedDomains(userId, deptName, deptId);
             for (String d : allowed) {
                 String tool = DOMAIN_TOOLS.get(d);
                 if (tool != null) {
@@ -391,10 +457,12 @@ public class AiBizDataQueryService {
         try {
             String q = question == null ? null
                     : question.substring(0, Math.min(question.length(), 500));
+            // L170：审计租户取当前登录租户，禁止写死 1（JdbcTemplate 绕过租户拦截器）
+            Long tenantId = TenantContextHolder.getRequiredTenantId();
             jdbcTemplate.update(
                     "INSERT INTO ai_query_audit(user_id, username, dept_name, domain, audit_type, question, creator, updater, deleted, tenant_id) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, 'system', 'system', 0, 1)",
-                    userId, nickname, deptName, domain, auditType, q);
+                    "VALUES (?, ?, ?, ?, ?, ?, 'system', 'system', 0, ?)",
+                    userId, nickname, deptName, domain, auditType, q, tenantId);
         } catch (Exception ex) {
             log.warn("[insertAudit][AI查询审计写入失败 userId({})]", userId, ex);
         }

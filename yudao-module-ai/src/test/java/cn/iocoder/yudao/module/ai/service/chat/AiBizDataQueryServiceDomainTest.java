@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.ai.service.chat;
 
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
 import cn.iocoder.yudao.module.ai.dal.mysql.biz.AiBizDataQueryMapper;
 import cn.iocoder.yudao.module.system.api.dept.DeptApi;
@@ -7,6 +8,8 @@ import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
 import cn.iocoder.yudao.module.system.api.permission.PermissionApi;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -46,10 +49,20 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     @Mock
     private JdbcTemplate jdbcTemplate;
 
+    @BeforeEach
+    void setUpTenant() {
+        TenantContextHolder.setTenantId(1L);
+    }
+
+    @AfterEach
+    void tearDownTenant() {
+        TenantContextHolder.clear();
+    }
+
     @Test
-    @DisplayName("STOCK：生产部可查，返回库存数据并写审计")
+    @DisplayName("STOCK：原料仓可查，返回库存数据并写审计")
     void testStockAllowed() {
-        mockUser(9601L, 3001L, "生产部");
+        mockUser(9601L, 3001L, "原料仓");
         when(bizMapper.stockSummary()).thenReturn(List.of(Map.of("物料种类", 12, "总数量", 345)));
         when(bizMapper.stockTopItems()).thenReturn(List.of(Map.of("物料名称", "PP纺粘无纺布", "库存数量", 100)));
 
@@ -75,9 +88,9 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     }
 
     @Test
-    @DisplayName("QC：质检部可查，返回检验数据并写审计")
+    @DisplayName("QC：质量部可查，返回检验数据并写审计")
     void testQcAllowed() {
-        mockUser(9602L, 3002L, "质检部");
+        mockUser(9602L, 3002L, "质量部");
         when(bizMapper.iqcSummary()).thenReturn(List.of(Map.of("检验单总数", 3, "合格数", 28, "不良数", 2)));
         when(bizMapper.iqcRecent()).thenReturn(List.of(Map.of("检验单号", "IQC001", "status", 1)));
 
@@ -103,9 +116,9 @@ class AiBizDataQueryServiceDomainTest extends BaseMockitoUnitTest {
     }
 
     @Test
-    @DisplayName("EQUIPMENT：设备部可查，返回设备数据并写审计")
+    @DisplayName("EQUIPMENT：设备维修组可查，返回设备数据并写审计")
     void testEquipmentAllowed() {
-        mockUser(9604L, 3004L, "设备部");
+        mockUser(9604L, 3004L, "设备维修组");
         when(bizMapper.equipmentSummary()).thenReturn(List.of(Map.of("设备台账总数", 20, "维修单总数", 3)));
 
         AiBizDataQueryService.BizQueryResult result = service.query("设备台账和维修情况", 9604L);

@@ -16,3 +16,16 @@
 - 19:56 实链③：出库 25 并发 finish → `[0,1040714007]`，事务表仅 1 条（失败单 0 条）；停止 48083。
 - 19:57 ERP **183 F0/E0**、AI **125 F0/E0**；新 jar 覆盖标准路径。
 - 19:58 提交 `d9396d82`；报告 `out/overnight-work/final-report-mesfix.md`，准备推送。
+## AI 智询修复批（L169/L170/AI-3/AI-6）
+
+- 20:20 确认基线 HEAD `9dbe73df`；导出 tenant 1 部门树（25 节点）与 29 个角色编码。
+- 20:25 L169：DEPT_MATRIX 改为 25 个真实部门显式名单；新增祖先继承与 DENY 警告；isGM 兜底改「总经理室」。
+- 20:28 L170：审计 tenant_id 改 `TenantContextHolder.getRequiredTenantId()`；扫描 AI 模块仅 1 处 JdbcTemplate 写。
+- 20:30 AI-3：ToolStatusUtils 工单六值；AiBizDataQueryService 删除本地旧映射。
+- 20:32 AI-6：fin_admin→fin_manager、hr_admin→hr_staff、ps_admin→plan_manager；FUND/PROFIT/AMOUNT 改角色白名单，确保 fin_accountant 被拒。
+- 20:34 AI 测试首轮 7F1E；修既有 domain 测试的旧部门名与租户上下文，补矩阵/审计/状态工具测试；AI **133 F0/E0**。
+- 20:40 48083 首跑发现非管理员 `DeptApi.getDept` 被数据权限拦截抛 NPE；给 `DeptApiImpl` 加 `@DataPermission(enable=false)` 后恢复。
+- 20:48 冒烟：zhangwei SALE 通/采购拒；sunying 采购通；wangfang 库存通；zhoujian 工单通；zhouhui 利润放行、linjing 拒绝；审计行 16–26 均 tenant_id=1。
+- 20:49 退货范围：zhangwei 1 条（creator=9506），admin 10 条；SQL 日志证实数据权限拦截器覆盖 AI 查询。
+- 20:50 ERP **183 F0/E0**、MES **230 F0/E0**、system **521 E85/F0（基线不变）**；停止 48083。
+- 20:53 新 jar 覆盖标准路径；报告 `out/overnight-work/final-report-aifix2.md`，准备提交推送。

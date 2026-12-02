@@ -48,11 +48,23 @@ class AiSensitiveGuardTest extends BaseMockitoUnitTest {
     }
 
     @Test
-    @DisplayName("金额汇总：财务部提问 → 放行")
+    @DisplayName("金额汇总：财务经理角色提问 → 放行")
     void testAmountAllowedForFinance() {
-        mockUser(9510L, 20010L, "财务部", "财务甲");
+        mockUser(9510L, 20022L, "财务部", "财务甲");
+        when(permissionApi.hasAnyRoles(9510L, "fin_manager")).thenReturn(true);
 
         assertNull(guard.check("库存总金额是多少", 9510L));
+    }
+
+    @Test
+    @DisplayName("金额汇总：同部门财务会计（fin_accountant）→ 仍拒绝（职责分离）")
+    void testAmountBlockedForFinanceAccountant() {
+        mockUser(9527L, 20022L, "财务部", "林静");
+
+        AiSensitiveGuard.SensitiveNotice notice = guard.check("库存总金额是多少", 9527L);
+
+        assertNotNull(notice);
+        assertEquals("AMOUNT", notice.category());
     }
 
     @Test
