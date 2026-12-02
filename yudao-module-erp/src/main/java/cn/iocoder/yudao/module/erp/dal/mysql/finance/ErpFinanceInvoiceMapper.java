@@ -25,7 +25,9 @@ public interface ErpFinanceInvoiceMapper extends BaseMapperX<ErpFinanceInvoiceDO
                 .likeIfPresent(ErpFinanceInvoiceDO::getInvoiceNo, reqVO.getInvoiceNo())
                 .eqIfPresent(ErpFinanceInvoiceDO::getBizType, reqVO.getBizType())
                 .eqIfPresent(ErpFinanceInvoiceDO::getBizId, reqVO.getBizId())
-                .likeIfPresent(ErpFinanceInvoiceDO::getBizNo, reqVO.getBizNo())
+                .eqIfPresent(ErpFinanceInvoiceDO::getBizNo, reqVO.getBizNo())
+                // 往来方：销项为客户、进项为供应商，统一存 party_id
+                .eqIfPresent(ErpFinanceInvoiceDO::getPartyId, reqVO.getCounterpartyId())
                 .eqIfPresent(ErpFinanceInvoiceDO::getIsRed, reqVO.getIsRed())
                 .eqIfPresent(ErpFinanceInvoiceDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(ErpFinanceInvoiceDO::getIssueDate, reqVO.getIssueDate())

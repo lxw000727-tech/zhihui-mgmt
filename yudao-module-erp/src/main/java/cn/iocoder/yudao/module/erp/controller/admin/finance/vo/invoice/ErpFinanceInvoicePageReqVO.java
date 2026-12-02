@@ -29,6 +29,9 @@ public class ErpFinanceInvoicePageReqVO extends PageParam {
     @Schema(description = "业务单据号", example = "XSCK20261201000001")
     private String bizNo;
 
+    @Schema(description = "往来方编号（销项=客户编号，进项=供应商编号；对应 party_id）", example = "6056")
+    private Long counterpartyId;
+
     @Schema(description = "是否红字：0 蓝字 1 红字", example = "0")
     private Integer isRed;
 
