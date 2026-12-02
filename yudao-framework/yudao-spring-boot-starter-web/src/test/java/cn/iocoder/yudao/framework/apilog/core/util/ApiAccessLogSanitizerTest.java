@@ -37,6 +37,7 @@ class ApiAccessLogSanitizerTest {
     @ValueSource(strings = {"password", "oldPassword", "newPassword", "confirmPassword",
             "old_password", "new_password", "confirm_password",
             "token", "accessToken", "refreshToken", "access_token", "refresh_token",
+            "apiKey", "api_key", "API_KEY",
             "authorization", "cookie", "secret", "PASSWORD"})
     @DisplayName("敏感键清单逐项脱敏，键名不区分大小写")
     void testSensitiveKeys_eachMasked(String key) {
@@ -62,6 +63,23 @@ class ApiAccessLogSanitizerTest {
         String r1 = ApiAccessLogSanitizer.sanitizeJson(brokenJson);
         String r2 = ApiAccessLogSanitizer.sanitizeJson(form);
 
+        assertFalse(r1.contains(PASSWORD), r1);
+        assertFalse(r2.contains(PASSWORD), r2);
+    }
+
+    @Test
+    @DisplayName("L140：apiKey / api_key 在树掩码与正则兜底（JSON 缺括号/表单）均脱敏")
+    void testApiKey_rawFallback_masked() {
+        String body = "{\"name\":\"百炼\",\"apiKey\":\"" + PASSWORD + "\"}";
+        String brokenJson = "{\"name\":\"百炼\",\"api_key\":\"" + PASSWORD + "\"";
+        String form = "name=bailian&api_key=" + PASSWORD + "&platform=TongYi";
+
+        String tree = ApiAccessLogSanitizer.sanitizeJson(body);
+        String r1 = ApiAccessLogSanitizer.sanitizeJson(brokenJson);
+        String r2 = ApiAccessLogSanitizer.sanitizeJson(form);
+
+        assertFalse(tree.contains(PASSWORD), tree);
+        assertTrue(tree.contains("\"apiKey\":\"***\""), tree);
         assertFalse(r1.contains(PASSWORD), r1);
         assertFalse(r2.contains(PASSWORD), r2);
     }
@@ -101,12 +119,14 @@ class ApiAccessLogSanitizerTest {
         query.put("Password", "x"); // 大小写不敏感
         query.put("token", "t");
         query.put("old_password", "o");
+        query.put("apiKey", "k");
+        query.put("api_key", "k2");
         query.put("myField", "f");
 
         Map<String, Object> result = ApiAccessLogSanitizer.sanitizeMap(query, "myField");
 
         assertEquals(java.util.Set.of("username"), result.keySet());
-        assertEquals(5, query.size(), "入参不应被修改");
+        assertEquals(7, query.size(), "入参不应被修改");
     }
 
     @Test

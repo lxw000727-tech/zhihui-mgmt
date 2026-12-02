@@ -39,6 +39,8 @@ public final class ApiAccessLogSanitizer {
             "old_password", "new_password", "confirm_password",
             // 令牌类：同理补齐 snake_case（OAuth2/接口常见 access_token、refresh_token）
             "token", "accesstoken", "refreshtoken", "access_token", "refresh_token",
+            // API 密钥类：AiApiKey 请求字段为 apiKey（lower 后 apikey），兼容 api_key 写法（L140）
+            "apikey", "api_key",
             "authorization", "cookie", "secret");
 
     private static final String KEY_ALTERNATION = String.join("|", SENSITIVE_KEYS);
