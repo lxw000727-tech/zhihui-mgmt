@@ -83,3 +83,13 @@
 - 00:36 单测：HrPayrollServiceTest 3 条、PostServiceImplTest 新增 2 条全绿；system 526/E85（DIFF=0）、ERP 183、MES 230、AI 141。
 - 00:40 48083：zhangwei 两 update-default → 业务 403；admin 测试仓库/账户 → 200；luodan 提交 2099-12 → 1030001007 整月拦截。
 - 00:47 停止 48083，标准 jar 覆盖（396,059,766 B）；报告 `out/overnight-work/final-report-platfix.md`，准备提交推送。
+
+## 库存对账巡检批
+
+- 01:10 实测基线 `be6fd1b6`（平台薪酬批 E 已推送，提示词 373e505d 为 E 前）；48082 PID 40860 未动。
+- 01:12 读盘：台账 erp_stock(count/reserved_count)、流水 erp_stock_record(count 正入负出)、未完成出库状态 ERP PROCESS(10)、发运单不参与预占。
+- 01:18 新增差异表 erp_stock_recon_diff + SQL；服务按启用租户遍历、两项核对、差异只落表 + warn；单租户 try/catch。
+- 01:20 接 Spring @Scheduled（无 Xxl-Job），cron 默认 `0 30 2 * * ?`；手动 POST /erp/stock-recon/run、分页 GET /erp/stock-recon/page。
+- 01:26 48083：正常 run tenants=4 checked=44 diff=0；改 tenant1 台账 7217/8010 5282→5283，run diff=1 并落表；恢复 5282 后连跑两次均 diff=0，历史记录按批次保留；tenant100 零差异记录。
+- 01:27 有差异单测/失败继续单测 3 条通过；ERP 186、AI 141、MES 230、system 526/E85（DIFF=0）；停止 48083，标准 jar 覆盖。
+- 01:28 报告 `out/overnight-work/final-report-recon.md`，准备提交推送。

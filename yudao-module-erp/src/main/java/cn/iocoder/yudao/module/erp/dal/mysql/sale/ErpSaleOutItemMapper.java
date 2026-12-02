@@ -53,4 +53,23 @@ public interface ErpSaleOutItemMapper extends BaseMapperX<ErpSaleOutItemDO> {
         return convertMap(result, obj -> (Long) obj.get("order_item_id"), obj -> (BigDecimal) obj.get("sum_count"));
     }
 
+    /**
+     * 按产品 + 仓库汇总指定出库单明细数量（预占口径）
+     */
+    default Map<String, BigDecimal> selectProductWarehouseCountSumMapByOutIds(Collection<Long> outIds) {
+        if (CollUtil.isEmpty(outIds)) {
+            return Collections.emptyMap();
+        }
+        List<Map<String, Object>> result = selectMaps(new QueryWrapper<ErpSaleOutItemDO>()
+                .select("product_id, warehouse_id, SUM(count) AS sum_count")
+                .groupBy("product_id, warehouse_id")
+                .in("out_id", outIds));
+        Map<String, BigDecimal> map = new java.util.LinkedHashMap<>();
+        for (Map<String, Object> row : result) {
+            map.put(row.get("product_id") + ":" + row.get("warehouse_id"),
+                    (BigDecimal) row.get("sum_count"));
+        }
+        return map;
+    }
+
 }

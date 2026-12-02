@@ -77,6 +77,10 @@ public interface ErpSaleOutMapper extends BaseMapperX<ErpSaleOutDO> {
         return selectList(ErpSaleOutDO::getOrderId, orderId);
     }
 
+    default List<ErpSaleOutDO> selectListByStatus(Integer status) {
+        return selectList(ErpSaleOutDO::getStatus, status);
+    }
+
     /**
      * 按编号查询出库单，并对订单行加 FOR UPDATE 行锁（拓普定制：发运建单守恒复查串行化用）
      */
