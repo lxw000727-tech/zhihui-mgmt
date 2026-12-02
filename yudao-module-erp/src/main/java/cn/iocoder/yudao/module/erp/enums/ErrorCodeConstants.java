@@ -148,6 +148,8 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_REFUND_RETURN_CLOSED = new ErrorCode(1_020_204_009, "售后({})已关闭，不能再发起退款");
     // L75：退款环节已收口（累计达上限自动置位或人工确认）后不再允许新建退款单
     ErrorCode SALE_REFUND_RETURN_FINISHED = new ErrorCode(1_020_204_010, "售后({})退款已收口（累计退款已达应退上限或已人工确认完成），不能再新建退款单");
+    // L144：执行退款前结算账户缺失/无效，阻断抢占与额度占用
+    ErrorCode SALE_REFUND_ACCOUNT_INVALID = new ErrorCode(1_020_204_011, "退款单({})结算账户缺失或无效，请先在退款单上指定有效结算账户");
 
     // ========== ERP 仓库 1-030-400-000 ==========
     ErrorCode WAREHOUSE_NOT_EXISTS = new ErrorCode(1_030_400_000, "仓库不存在");

@@ -142,11 +142,12 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         try {
             self.doExecuteSaleRefund(id);
         } catch (ServiceException ex) {
-            // 抢占失败的语义（已成功/已取消/状态不允许/不存在）不标记失败，直接透出
+            // 抢占失败的语义（已成功/已取消/状态不允许/不存在/账户无效）不标记失败，直接透出
             if (SALE_REFUND_ALREADY_SUCCESS.getCode().equals(ex.getCode())
                     || SALE_REFUND_ALREADY_CANCELED.getCode().equals(ex.getCode())
                     || SALE_REFUND_EXECUTE_STATUS_FAIL.getCode().equals(ex.getCode())
-                    || SALE_REFUND_NOT_EXISTS.getCode().equals(ex.getCode())) {
+                    || SALE_REFUND_NOT_EXISTS.getCode().equals(ex.getCode())
+                    || SALE_REFUND_ACCOUNT_INVALID.getCode().equals(ex.getCode())) {
                 throw ex;
             }
             // 其余执行失败：回滚后标记失败可重试（独立事务），再透出原始异常
@@ -168,6 +169,8 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         if (refund == null) {
             throw exception(SALE_REFUND_NOT_EXISTS);
         }
+        // L144：执行抢占前校验结算账户，缺失/无效直接拒绝，不占用额度、不落库
+        validateRefundAccount(refund);
         int updateCount = saleRefundMapper.updateStatusByStatusIn(id,
                 Arrays.asList(ErpSaleRefundDO.STATUS_WAIT, ErpSaleRefundDO.STATUS_FAIL_RETRYABLE),
                 new ErpSaleRefundDO().setStatus(ErpSaleRefundDO.STATUS_SUCCESS));
@@ -221,6 +224,24 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
      * 收款项业务类型 = SALE_RETURN、金额为负数，复用既有"收款单 → 回写退货单已退款"链路；
      * receiptedPrice 记录本次冲抵前的累计已退款金额
      */
+    /**
+     * L144：执行退款前校验结算账户（建单允许为空，执行时必须有效）
+     */
+    private void validateRefundAccount(ErpSaleRefundDO refund) {
+        if (refund.getAccountId() == null) {
+            throw exception(SALE_REFUND_ACCOUNT_INVALID, refund.getNo());
+        }
+        try {
+            accountService.validateAccount(refund.getAccountId());
+        } catch (ServiceException ex) {
+            if (ACCOUNT_NOT_EXISTS.getCode().equals(ex.getCode())
+                    || ACCOUNT_NOT_ENABLE.getCode().equals(ex.getCode())) {
+                throw exception(SALE_REFUND_ACCOUNT_INVALID, refund.getNo());
+            }
+            throw ex;
+        }
+    }
+
     private Long createOffsetReceipt(ErpSaleRefundDO refund, BigDecimal refundedBefore) {
         ErpFinanceReceiptSaveReqVO createReqVO = new ErpFinanceReceiptSaveReqVO();
         createReqVO.setCustomerId(refund.getCustomerId());

@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.erp.dal.mysql.sale.ErpSaleReturnMapper;
 import cn.iocoder.yudao.module.erp.dal.redis.no.ErpNoRedisDAO;
 import cn.iocoder.yudao.module.erp.api.mes.ErpSaleReturnReceivedCapProvider;
 import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
+import cn.iocoder.yudao.module.erp.service.finance.ErpAccountService;
 import cn.iocoder.yudao.module.erp.service.finance.ErpFinanceReceiptService;
 import cn.iocoder.yudao.module.erp.service.product.ErpProductService;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,6 +65,8 @@ class ErpSaleRefundExecuteStateMachineTest extends BaseMockitoUnitTest {
     private ErpSaleReturnService saleReturnService;
     @Mock
     private ErpFinanceReceiptService financeReceiptService;
+    @Mock
+    private ErpAccountService accountService;
     @Mock
     private ErpSaleReturnReceivedCapProvider receivedCapProvider;
 
@@ -139,6 +142,40 @@ class ErpSaleRefundExecuteStateMachineTest extends BaseMockitoUnitTest {
 
         verifyNoInteractions(financeReceiptService);
         verify(saleRefundMapper, never()).updateById(any(ErpSaleRefundDO.class));
+    }
+
+    // ==================== L144：执行前账户校验 ====================
+
+    @Test
+    @DisplayName("L144：执行时 accountId=null → SALE_REFUND_ACCOUNT_INVALID，不抢占、不建收款单")
+    void testExecute_accountNullBlocked() {
+        when(saleRefundMapper.selectById(REFUND_ID))
+                .thenReturn(refund(ErpSaleRefundDO.STATUS_WAIT, "40").setAccountId(null));
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> saleRefundService.executeSaleRefund(REFUND_ID));
+
+        assertEquals(SALE_REFUND_ACCOUNT_INVALID.getCode(), ex.getCode());
+        verify(saleRefundMapper, never()).updateStatusByStatusIn(anyLong(), any(), any());
+        verify(saleRefundMapper, never()).updateById(any(ErpSaleRefundDO.class));
+        verifyNoInteractions(accountService, financeReceiptService);
+    }
+
+    @Test
+    @DisplayName("L144：执行时账户不存在/未启用 → SALE_REFUND_ACCOUNT_INVALID，不抢占、不建收款单")
+    void testExecute_accountInvalidBlocked() {
+        when(saleRefundMapper.selectById(REFUND_ID))
+                .thenReturn(refund(ErpSaleRefundDO.STATUS_WAIT, "40").setAccountId(999L));
+        doThrow(new ServiceException(ACCOUNT_NOT_EXISTS)).when(accountService).validateAccount(999L);
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> saleRefundService.executeSaleRefund(REFUND_ID));
+
+        assertEquals(SALE_REFUND_ACCOUNT_INVALID.getCode(), ex.getCode());
+        verify(accountService).validateAccount(999L);
+        verify(saleRefundMapper, never()).updateStatusByStatusIn(anyLong(), any(), any());
+        verify(saleRefundMapper, never()).updateById(any(ErpSaleRefundDO.class));
+        verifyNoInteractions(financeReceiptService);
     }
 
     // ==================== 三、幂等 ====================
