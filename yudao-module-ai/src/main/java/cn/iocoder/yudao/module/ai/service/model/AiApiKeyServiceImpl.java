@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.ai.controller.admin.model.vo.apikey.AiApiKeyPageR
 import cn.iocoder.yudao.module.ai.controller.admin.model.vo.apikey.AiApiKeySaveReqVO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiApiKeyDO;
 import cn.iocoder.yudao.module.ai.dal.mysql.model.AiApiKeyMapper;
+import cn.iocoder.yudao.module.ai.util.AiApiKeyUtils;
+import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -41,9 +43,13 @@ public class AiApiKeyServiceImpl implements AiApiKeyService {
     @Override
     public void updateApiKey(AiApiKeySaveReqVO updateReqVO) {
         // 校验存在
-        validateApiKeyExists(updateReqVO.getId());
+        AiApiKeyDO existing = validateApiKeyExists(updateReqVO.getId());
         // 更新
         AiApiKeyDO updateObj = BeanUtils.toBean(updateReqVO, AiApiKeyDO.class);
+        // 防回写污染：详情/列表返回的是掩码，前端编辑保存会原样回传；空值或掩码一律保留库内真实密钥
+        if (StrUtil.isBlank(updateReqVO.getApiKey()) || AiApiKeyUtils.isMasked(updateReqVO.getApiKey())) {
+            updateObj.setApiKey(existing.getApiKey());
+        }
         apiKeyMapper.updateById(updateObj);
     }
 

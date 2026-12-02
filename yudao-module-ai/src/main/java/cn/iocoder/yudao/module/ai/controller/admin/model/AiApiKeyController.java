@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.ai.controller.admin.model.vo.apikey.AiApiKeySaveR
 import cn.iocoder.yudao.module.ai.controller.admin.model.vo.model.AiModelRespVO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiApiKeyDO;
 import cn.iocoder.yudao.module.ai.service.model.AiApiKeyService;
+import cn.iocoder.yudao.module.ai.util.AiApiKeyUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -62,7 +63,9 @@ public class AiApiKeyController {
     @PreAuthorize("@ss.hasPermission('ai:api-key:query')")
     public CommonResult<AiApiKeyRespVO> getApiKey(@RequestParam("id") Long id) {
         AiApiKeyDO apiKey = apiKeyService.getApiKey(id);
-        return success(BeanUtils.toBean(apiKey, AiApiKeyRespVO.class));
+        // 密钥一律掩码返回；真实值只保留在库内与服务端调用链
+        return success(BeanUtils.toBean(apiKey, AiApiKeyRespVO.class,
+                vo -> vo.setApiKey(AiApiKeyUtils.mask(vo.getApiKey()))));
     }
 
     @GetMapping("/page")
@@ -70,7 +73,8 @@ public class AiApiKeyController {
     @PreAuthorize("@ss.hasPermission('ai:api-key:query')")
     public CommonResult<PageResult<AiApiKeyRespVO>> getApiKeyPage(@Valid AiApiKeyPageReqVO pageReqVO) {
         PageResult<AiApiKeyDO> pageResult = apiKeyService.getApiKeyPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, AiApiKeyRespVO.class));
+        return success(BeanUtils.toBean(pageResult, AiApiKeyRespVO.class,
+                vo -> vo.setApiKey(AiApiKeyUtils.mask(vo.getApiKey()))));
     }
 
     @GetMapping("/simple-list")
