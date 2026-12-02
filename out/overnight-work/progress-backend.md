@@ -41,3 +41,13 @@
 - 21:18 AI **138 F0/E0**、ERP **183 F0/E0**、MES **230 F0/E0**。
 - 21:20 修复后实测：tenant100=3、tenant1=36，与对照 SQL 一致；缺失上下文抛 1040010002。
 - 21:22 外部副本打包 jar；报告 `out/overnight-work/final-report-l195.md`，准备提交推送。
+
+## L196 小修批（日期数组参数绑定 400）
+
+- 21:25 基线 `f1ecc40a`；复现：采购 orderTime / 发运 createTime 传纯日期、ISO Z、毫秒均报 String→LocalDateTime 400；完整 `yyyy-MM-dd HH:mm:ss` 正常。
+- 21:28 根因：字段注解只支持单一 pattern，框架无全局宽松 String→LocalDateTime 转换器；数组元素无兜底。
+- 21:30 新增 `StringToLocalDateTimeConverter` 并在 `YudaoWebAutoConfiguration` 注册全局 converter，兼容日期/日期时间/ISO Z/偏移/毫秒/秒时间戳。
+- 21:34 重建临时 jar，48083 验证：采购/发运四种格式全部 200；发运范围内 1/范围外 0，采购范围内 4/范围外 0；对照 infra 日志筛选 31 条仍正常。
+- 21:38 全量扫描 109 个 PageReqVO / 124 个 LocalDateTime[] 字段，逐字段请求：123 个 200/0；仅 BPM 因模块禁用 501（非绑定失败）。
+- 21:40 ERP 183、AI 138、MES 230 全绿；framework-web converter 单测 2 条通过。
+- 21:42 标准 jar 覆盖（396,056,451 B）；报告 `out/overnight-work/final-report-l196.md`，准备提交推送。

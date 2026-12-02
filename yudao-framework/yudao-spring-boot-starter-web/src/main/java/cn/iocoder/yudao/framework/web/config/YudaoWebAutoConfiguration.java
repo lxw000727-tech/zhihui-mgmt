@@ -3,6 +3,7 @@ package cn.iocoder.yudao.framework.web.config;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.biz.infra.logger.ApiErrorLogCommonApi;
 import cn.iocoder.yudao.framework.common.enums.WebFilterOrderEnum;
+import cn.iocoder.yudao.framework.web.core.convert.StringToLocalDateTimeConverter;
 import cn.iocoder.yudao.framework.web.core.filter.CacheRequestBodyFilter;
 import cn.iocoder.yudao.framework.web.core.filter.DemoFilter;
 import cn.iocoder.yudao.framework.web.core.handler.GlobalExceptionHandler;
@@ -22,11 +23,13 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
 import org.springframework.util.AntPathMatcher;
+import org.springframework.format.FormatterRegistry;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.util.Map;
@@ -41,6 +44,17 @@ public class YudaoWebAutoConfiguration {
      */
     @Value("${spring.application.name}")
     private String applicationName;
+
+    @Bean
+    public WebMvcConfigurer localDateTimeParamConverter() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addFormatters(FormatterRegistry registry) {
+                // L196：全局兼容前端日期范围常见的日期/日期时间/ISO/时间戳格式
+                registry.addConverter(StringToLocalDateTimeConverter.INSTANCE);
+            }
+        };
+    }
 
     @Bean
     public WebMvcRegistrations webMvcRegistrations(WebProperties webProperties) {
