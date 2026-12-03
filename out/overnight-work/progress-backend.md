@@ -130,3 +130,10 @@
 - 11:42 L200 薪酬编辑改条件更新（id+草稿），并发生成捕获唯一键冲突；生产库索引改为 uk_tenant_month_user(tenant_id,month,user_id)，SQL 落盘。
 - 11:44 L199 文件模块上行接口只读审计：upload/presigned/create 仅登录无权限串，下载 PermitAll；按授权变更约束不改代码，报告附录记录。
 - 11:46 四模块全量：ERP 195、AI 146、MES 230、system 528，全部 F0/E0；报告 `final-report-smalltail.md`，准备第五部分提交推送。
+
+## 链收官
+
+- 11:50 七批链末提交 ee394890 已推送并 ls-remote 回读；四模块 195/146/230/528 全 F0/E0。
+- 11:53 仓内直接 package 因 48082 占用 jar 出现 rename 失败并产出薄 jar；改用 git archive 到 `E:\xm\yudao-build-ee394890` 仓外构建。
+- 12:00 仓外构建 exit 0，fat jar 396,084,206 字节，SHA-256 09706e7c... 已回拷 `yudao-server/target/yudao-server.jar`；48082 PID 40860 未动，48083 未监听。
+- 12:01 报告 `final-report-chain-finale.md` 落盘，准备最终提交推送。
