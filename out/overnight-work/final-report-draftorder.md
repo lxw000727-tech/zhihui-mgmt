@@ -1,11 +1,11 @@
 # AI 起草办单试点批最终报告（后端部分，护栏已落地版·重跑）
 
 - 开工 HEAD：`884b5fbf`（L199 收尾）
-- 本批提交：`eaeb543c`（步骤1/2）、`f7587ffc`（沿用会话模型）、`e494846f`（默认无优惠修正）、报告提交见文末
+- 本批提交：`eaeb543c`（步骤1/2）、`f7587ffc`（沿用会话模型）、`e494846f`（默认无优惠修正）、`14747e6b`（L199 空目录默认）、`7f222837`（mode 仅超管）、报告提交见文末
 - 验证实例：**48085**（已停止）；48082 未重启；租户 1；未写租户 100。
 - 测试基线：ERP 195、AI 164、MES 230、system 528（F0/E0）。
 
-## 一、步骤 0：护栏核验 + 默认 50 行补测
+## 一、步骤 0：护栏核验 + 三项补测
 
 ### 1.1 护栏仍在
 
@@ -21,6 +21,22 @@
   - 返回 `orders` **50 行**
   - `truncated=true`，`truncatedNote="已截断，共 56 行，返回前 50 行"`
 - 结论：默认 50 行截断行为实测通过，护栏二遗留关项；未用调低配置冒充。
+
+### 1.3 L199 遗留补测（关项）
+
+- 业务角色 zhangwei(9506, sale_staff)：
+  - `POST /infra/file/create` → `code=0`，返回文件 id 2339；
+  - `GET /infra/file/presigned-url?name=l199.png&directory=avatar` → `code=0`，返回上传签名 URL（临时 master=28 MinIO，测后恢复 master=4）。
+- 三个独立权限串分别生效：upload 成功（前批已证）、presigned-url 成功、create 成功，互不共用。
+- 前端盘点：`UploadFile/UploadImg/UploadImgs` 的 `directory` 默认 undefined，`useUpload` 在 client 模式会以空目录调用 presigned-url；确认存在该回归风险。
+- 修复：后端在目录为空时使用白名单内安全默认 `attachment`（配置 `yudao.file.presigned.default-directory`），仍走白名单与规范化校验并打日志。实测空目录返回 `attachment/20261203/l199.png`，`code=0`；非白名单/../仍拒绝。
+
+### 1.4 双路 `mode` 诊断参数定性 + 小修
+
+- 现状：`GET /ai/knowledge/segment/search?mode=vector|keyword|fused`，客户端可控，会改变走的召回路径（但仍经过 rerank，只读、无写操作）。
+- 接口本身要求 `ai:knowledge:query`；租户 1 仅 super_admin 持有，普通角色调用直接 403（实测 zhangwei 403）。
+- 小修：控制器增加 `super_admin` 校验，非超管即使有权限也强制按默认 fused 检索（`AiKnowledgeSegmentController.java:137`）；实测 admin `mode=vector` 返回 `[]`、默认 fused 返回 `[241]`。
+- 定性：诊断能力保留给超管，普通客户端不可改变检索行为；无敏感信息额外泄露（分数原本就返回）。登记为低风险技术债，不删除参数。
 
 ## 二、步骤 1/2：AI 起草与提交
 
@@ -72,12 +88,15 @@
 
 | 套件 | 本批收尾 | 开工基线 | 增量 |
 | --- | --- | --- | --- |
-| AI | **169 F0/E0/S85** | 164 | +5（草稿服务 4 条 + 相关调整） |
+| AI | **169 F0/E0/S85** | 164 | +5；相对任务参考 146 累计 +23（护栏/双路批增量） |
 | ERP | **195 F0/E0** | 195 | 0 |
 | MES | **230 F0/E0** | 230 | 0 |
 | system | **528 F0/E0/S8** | 528 | 0；E 恒 0 |
 
-L195 租户隔离、L194 重排、矩阵权限冒烟：本批未改相关逻辑；AI 全量回归通过，正常问答（销售分布）实测通过。
+- L195 租户隔离复测：临时 JUnit 以 tenant 100 调销售订单工具，返回 total=3，与库内 tenant100 实际 3 行一致，未混入 tenant1 的 36 行。
+- L194 重排复测：KB 搜索“销售退货流程”返回 `242(0.4588) / 243(0.1546) / 241(0.1419)`，重排后顺序正常。
+- 矩阵权限冒烟：zhangwei 问“采购订单列表”→ 明确拒绝（大客户组不在采购上下游范围，仅可查销售订单），留痕正常。
+- 正常问答：销售分布 12/24 合计 36，`code=0`。
 
 ## 六、改动文件（文件:行）
 
@@ -98,4 +117,5 @@ L195 租户隔离、L194 重排、矩阵权限冒烟：本批未改相关逻辑�
 3. 提交权限复用手工建单 `erp:sale-order:create`；未新增权限串。
 4. 审计复用 `system_operate_log`；diff 查询按草稿 id 或操作日志 type/bizId。
 5. 48083/48084 被既有进程占用，本批使用 48085 并已停止；48082 未重启。
-6. 标准 jar：`yudao-server/target/yudao-server.jar`，396,137,390 字节，SHA-256 `bc36936b6ebded72b9c8121702fa9e79e03611467db4972b3d02733846e23a95`。
+6. 标准 jar：`yudao-server/target/yudao-server.jar`，396,137,928 字节，SHA-256 `44af37085b29b7b46004898949bdf2f63e145715839a01549f180969cf0dd02c`。
+7. 本批代码 HEAD `7f222837`；报告提交后以 `git ls-remote myhub refs/heads/main` 回读为准。

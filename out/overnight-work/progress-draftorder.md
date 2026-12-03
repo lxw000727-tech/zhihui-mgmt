@@ -8,3 +8,7 @@
 - 待办：临时实例全链路实测、报告、四模块回归、推送。- 21:35 实链路：draft id=2（客户6057/产品7217/10@100）→ 人工改 12 提交 → 正式单 15111 ttotal_price=1200，diff `items[0].count ai=10 human=12`；重复提交 duplicated=true。
 - 21:40 非法：客户不存在 1040012000；数量 -5 → 1020201013；单价 -100 → 1020201015；他人查/提交 1040012007；无权限提交 403；审计 system_operate_log tenant_id=1（CREATE/SUBMIT/DENY）。
 - 21:45 AI 169、ERP 195、MES 230、system 528；jar 396,137,390 B SHA-256 bc36936b...；48085 已停止。
+- 复测补充：L199 presigned/create 业务角色 zhangwei 均 code=0；空目录默认 attachment（白名单内）实测成功；非法目录仍 1001003005。
+- mode：接口需 ai:knowledge:query（tenant1 仅超管），新增 super_admin 门禁；admin vector=[]、fused=[241]，zhangwei 403；定性低风险技术债。
+- 步骤4：L195 tenant100 销售工具 total=3 与库一致；L194 KB 242/243/241；矩阵 zhangwei 采购拒绝；销售分布 12/24。
+- 收尾：AI 169、ERP 195、MES 230、system 528；jar 396,137,928 B SHA-256 44af3708...；48085 已停止。
