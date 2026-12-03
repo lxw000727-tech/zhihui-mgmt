@@ -109,3 +109,8 @@
 - 11:20 新增 3 条归一化绕过用例，AiSensitiveGuardTest 9 条全绿；类目与放行口径未变。
 - 11:25 双路检索/FULLTEXT/重建索引因验证环境 FULLTEXT 索引与表结构变更风险，按 40 分钟卡点规则跳过；报告 `final-report-dualretrieval.md` 记录未完成项。
 - 本部分提交见 git log。
+
+## 第三部分 BGE-M3 探针
+
+- 11:30 开始；读取第一部分报告：召回@5=98.33% ≥85%，按门槛规则停批。
+- 未调用硅基流动、未创建探针模型/影子向量；报告 `final-report-bgem3.md`。
