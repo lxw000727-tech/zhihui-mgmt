@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.ai.service.knowledge.AiKnowledgeDocumentService;
 import cn.iocoder.yudao.module.ai.service.knowledge.AiKnowledgeSegmentService;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchReqBO;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchRespBO;
+import cn.iocoder.yudao.module.system.api.permission.PermissionApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -29,6 +30,7 @@ import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - AI 知识库段落")
 @RestController
@@ -38,6 +40,8 @@ public class AiKnowledgeSegmentController {
 
     @Resource
     private AiKnowledgeSegmentService segmentService;
+    @Resource
+    private PermissionApi permissionApi;
     @Resource
     private AiKnowledgeDocumentService documentService;
 
@@ -130,6 +134,11 @@ public class AiKnowledgeSegmentController {
     @PreAuthorize("@ss.hasPermission('ai:knowledge:query')")
     public CommonResult<List<AiKnowledgeSegmentSearchRespVO>> searchKnowledgeSegment(
             @Valid AiKnowledgeSegmentSearchReqVO reqVO) {
+        // mode 为内部诊断参数：仅 super_admin 可用，其他角色一律按默认 fused 检索，防止客户端改变检索行为
+        if (cn.hutool.core.util.StrUtil.isNotBlank(reqVO.getMode())
+                && !permissionApi.hasAnyRoles(getLoginUserId(), "super_admin")) {
+            reqVO.setMode(null);
+        }
         // 1. 搜索段落
         List<AiKnowledgeSegmentSearchRespBO> segments = segmentService
                 .searchKnowledgeSegment(BeanUtils.toBean(reqVO, AiKnowledgeSegmentSearchReqBO.class));
