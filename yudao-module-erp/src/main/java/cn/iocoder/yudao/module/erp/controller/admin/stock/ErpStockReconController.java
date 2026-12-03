@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.erp.controller.admin.stock.vo.recon.ErpStockReconDiffPageReqVO;
+import cn.iocoder.yudao.module.erp.controller.admin.stock.vo.recon.ErpStockReconDisposeReqVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.stock.ErpStockReconDiffDO;
 import cn.iocoder.yudao.module.erp.service.stock.ErpStockReconService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,6 +44,14 @@ public class ErpStockReconController {
     public CommonResult<PageResult<ErpStockReconDiffDO>> getDiffPage(
             @Valid ErpStockReconDiffPageReqVO reqVO) {
         return success(stockReconService.getDiffPage(reqVO));
+    }
+
+    @PutMapping("/disposition")
+    @Operation(summary = "处置库存对账差异（只改差异记录，不改库存）")
+    @PreAuthorize("@ss.hasPermission('erp:stock:query')")
+    public CommonResult<Boolean> dispose(@Valid @RequestBody ErpStockReconDisposeReqVO reqVO) {
+        stockReconService.dispose(reqVO.getId(), reqVO.getStatus(), reqVO.getRemark());
+        return success(true);
     }
 
 }

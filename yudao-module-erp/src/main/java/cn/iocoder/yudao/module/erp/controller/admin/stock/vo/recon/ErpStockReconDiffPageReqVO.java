@@ -24,4 +24,7 @@ public class ErpStockReconDiffPageReqVO extends PageParam {
     @Schema(description = "仓库编号")
     private Long warehouseId;
 
+    @Schema(description = "处置状态：0待处理 1已确认 2已忽略")
+    private Integer status;
+
 }

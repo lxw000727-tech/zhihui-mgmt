@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.erp.service.stock;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.biz.system.logger.OperateLogCommonApi;
+import cn.iocoder.yudao.framework.common.biz.system.logger.dto.OperateLogCreateReqDTO;
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.erp.controller.admin.stock.vo.recon.ErpStockReconDiffPageReqVO;
@@ -15,6 +18,11 @@ import cn.iocoder.yudao.module.erp.dal.mysql.stock.ErpStockRecordMapper;
 import cn.iocoder.yudao.module.erp.enums.ErpAuditStatus;
 import cn.iocoder.yudao.module.system.dal.dataobject.tenant.TenantDO;
 import cn.iocoder.yudao.module.system.service.tenant.TenantService;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.STOCK_RECON_DIFF_NOT_EXISTS;
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.STOCK_RECON_DIFF_STATUS_INVALID;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -50,6 +58,8 @@ public class ErpStockReconServiceImpl implements ErpStockReconService {
     private ErpStockReconDiffMapper reconDiffMapper;
     @Resource
     private TenantService tenantService;
+    @Resource
+    private OperateLogCommonApi operateLogApi;
 
     @Override
     public ReconSummary runOnce() {
@@ -84,6 +94,39 @@ public class ErpStockReconServiceImpl implements ErpStockReconService {
     @Override
     public PageResult<ErpStockReconDiffDO> getDiffPage(ErpStockReconDiffPageReqVO reqVO) {
         return reconDiffMapper.selectPage(reqVO);
+    }
+
+    @Override
+    public void dispose(Long id, Integer status, String remark) {
+        if (status == null || (status != 1 && status != 2)) {
+            throw exception(STOCK_RECON_DIFF_STATUS_INVALID);
+        }
+        ErpStockReconDiffDO diff = reconDiffMapper.selectById(id);
+        if (diff == null) {
+            throw exception(STOCK_RECON_DIFF_NOT_EXISTS);
+        }
+        Long userId = getLoginUserId();
+        LocalDateTime now = LocalDateTime.now();
+        if (reconDiffMapper.dispose(id, status, userId, now, remark) == 0) {
+            throw exception(STOCK_RECON_DIFF_STATUS_INVALID);
+        }
+        try {
+            OperateLogCreateReqDTO logDTO = new OperateLogCreateReqDTO();
+            logDTO.setUserId(userId);
+            logDTO.setUserType(UserTypeEnum.ADMIN.getValue());
+            logDTO.setType("ERP_STOCK_RECON_DISPOSE");
+            logDTO.setSubType(status == 1 ? "CONFIRM" : "IGNORE");
+            logDTO.setBizId(id);
+            logDTO.setAction("库存对账差异处置：" + (status == 1 ? "已确认" : "已忽略"));
+            logDTO.setExtra("{\"remark\":\"" + (remark == null ? "" : remark.replace("\"", "")) + "\"}");
+            logDTO.setRequestMethod("PUT");
+            logDTO.setRequestUrl("/erp/stock-recon/disposition");
+            logDTO.setUserIp("127.0.0.1");
+            logDTO.setUserAgent("AI-ERP");
+            operateLogApi.createOperateLogAsync(logDTO);
+        } catch (Exception ex) {
+            log.warn("[dispose][对账处置审计写入失败 id({})]", id, ex);
+        }
     }
 
     /** 单租户核对（调用方已置于该租户上下文） */

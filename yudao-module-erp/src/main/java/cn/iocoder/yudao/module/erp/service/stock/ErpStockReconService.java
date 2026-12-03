@@ -24,6 +24,11 @@ public interface ErpStockReconService {
     PageResult<ErpStockReconDiffDO> getDiffPage(ErpStockReconDiffPageReqVO reqVO);
 
     /**
+     * 处置差异记录：只能从「待处理」流转到「已确认/已忽略」，只改差异表本身。
+     */
+    void dispose(Long id, Integer status, String remark);
+
+    /**
      * 巡检汇总
      */
     record ReconSummary(String batchNo, int tenantCount, int checkedCount, int diffCount,

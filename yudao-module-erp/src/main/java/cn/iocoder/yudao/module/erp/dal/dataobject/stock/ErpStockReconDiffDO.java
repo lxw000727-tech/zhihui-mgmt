@@ -63,5 +63,10 @@ public class ErpStockReconDiffDO extends BaseDO {
      * 备注
      */
     private String remark;
+    /** 处置状态：0 待处理 / 1 已确认 / 2 已忽略 */
+    private Integer status;
+    private Long handlerId;
+    private LocalDateTime handleTime;
+    private String handleRemark;
 
 }
