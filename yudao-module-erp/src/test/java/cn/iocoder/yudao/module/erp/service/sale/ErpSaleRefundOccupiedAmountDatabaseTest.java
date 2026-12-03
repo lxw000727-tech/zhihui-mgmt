@@ -58,6 +58,8 @@ class ErpSaleRefundOccupiedAmountDatabaseTest extends BaseDbUnitTest {
     private ErpSaleOutMapper saleOutMapper;
 
     @MockitoBean
+    private ErpSaleOrderService saleOrderService;
+    @MockitoBean
     private ErpNoRedisDAO noRedisDAO;
     @MockitoBean
     private ErpAccountService accountService;

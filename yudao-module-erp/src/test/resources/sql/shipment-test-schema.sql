@@ -114,7 +114,7 @@ CREATE TABLE erp_sale_return (
 );
 DROP TABLE IF EXISTS erp_sale_refund;
 CREATE TABLE erp_sale_refund (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32) NOT NULL, return_id BIGINT NOT NULL,
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32) NOT NULL, return_id BIGINT, refund_type INT NOT NULL DEFAULT 1, reason VARCHAR(255), after_sale_id BIGINT,
     return_no VARCHAR(32), order_id BIGINT, order_no VARCHAR(32), customer_id BIGINT, account_id BIGINT,
     refund_price DECIMAL(24, 6) NOT NULL, status INT NOT NULL DEFAULT 0, fail_reason VARCHAR(512),
     receipt_id BIGINT, refund_time DATETIME, invoice_red_flag INT NOT NULL DEFAULT 0, remark VARCHAR(255),

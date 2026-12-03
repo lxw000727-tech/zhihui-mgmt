@@ -592,7 +592,7 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
             capAmount = capAmount.add(unitPrice.multiply(usableQuantity));
             remainingQuantityMap.put(barCode, remainingQuantity.subtract(usableQuantity));
         }
-        return capAmount.min(cashCap);
+        return capAmount;
     }
 
     // ==================== 拓普定制 L119：列表页 cap 口径（批量，与预览同一公式） ====================

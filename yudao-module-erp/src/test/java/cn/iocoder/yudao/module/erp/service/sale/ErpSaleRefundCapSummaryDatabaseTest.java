@@ -65,6 +65,8 @@ class ErpSaleRefundCapSummaryDatabaseTest extends BaseDbUnitTest {
     private ErpSaleOutMapper saleOutMapper;
 
     @MockitoBean
+    private ErpSaleOrderService saleOrderService;
+    @MockitoBean
     private ErpSaleReturnReceivedCapProvider receivedCapProvider;
     @MockitoBean
     private ErpSaleReturnService saleReturnService;
