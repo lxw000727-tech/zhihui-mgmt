@@ -9,7 +9,7 @@ CREATE TABLE erp_sale_order (
     total_tax_price DECIMAL(24, 6), discount_percent DECIMAL(24, 6), discount_price DECIMAL(24, 6),
     deposit_price DECIMAL(24, 6), file_url VARCHAR(512), remark VARCHAR(255),
     out_count DECIMAL(24, 6), return_count DECIMAL(24, 6), closed BOOLEAN, closed_time DATETIME,
-    delivery_status INT DEFAULT 0, sign_status INT DEFAULT 0,
+    delivery_status INT DEFAULT 0, sign_status INT DEFAULT 0, ai_draft BOOLEAN DEFAULT FALSE,
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
