@@ -1,0 +1,28 @@
+-- AI 问答可观测记录表（第一部分）
+CREATE TABLE IF NOT EXISTS `ai_chat_observability` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `tenant_id` BIGINT NOT NULL,
+  `trace_id` VARCHAR(64) NOT NULL,
+  `user_id` BIGINT NOT NULL,
+  `conversation_id` BIGINT DEFAULT NULL,
+  `domain` VARCHAR(32) DEFAULT NULL,
+  `sensitive_result` VARCHAR(64) DEFAULT NULL,
+  `input_tokens` INT NOT NULL DEFAULT -1,
+  `output_tokens` INT NOT NULL DEFAULT -1,
+  `intent_ms` BIGINT NOT NULL DEFAULT 0,
+  `sensitive_ms` BIGINT NOT NULL DEFAULT 0,
+  `retrieve_ms` BIGINT NOT NULL DEFAULT 0,
+  `generate_ms` BIGINT NOT NULL DEFAULT 0,
+  `audit_ms` BIGINT NOT NULL DEFAULT 0,
+  `total_ms` BIGINT NOT NULL DEFAULT 0,
+  `refused` BIT(1) NOT NULL DEFAULT b'0',
+  `refusal_reason` VARCHAR(32) DEFAULT NULL,
+  `creator` VARCHAR(64) DEFAULT NULL,
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updater` VARCHAR(64) DEFAULT NULL,
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted` BIT(1) NOT NULL DEFAULT b'0',
+  PRIMARY KEY (`id`),
+  KEY `idx_chat_obs_trace` (`trace_id`),
+  KEY `idx_chat_obs_tenant_time` (`tenant_id`,`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI 问答五步可观测记录';

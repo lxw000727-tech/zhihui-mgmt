@@ -1,0 +1,246 @@
+{
+  "version": "2026-12-03-v1",
+  "description": "AI 问法标注集：question/expectedDomain；域外与敏感期望 NONE",
+  "items": [
+    {
+      "question": "查一下最近的销售订单",
+      "expectedDomain": "SALE"
+    },
+    {
+      "question": "这个月销售出库有多少",
+      "expectedDomain": "SALE"
+    },
+    {
+      "question": "客户退货单进度怎么样",
+      "expectedDomain": "SALE"
+    },
+    {
+      "question": "帮我看看销售退款执行情况",
+      "expectedDomain": "SALE"
+    },
+    {
+      "question": "最近有哪些发票开出来了",
+      "expectedDomain": "SALE"
+    },
+    {
+      "question": "销售订单发货了吗",
+      "expectedDomain": "SALE"
+    },
+    {
+      "question": "销售退货数量有没有超",
+      "expectedDomain": "SALE"
+    },
+    {
+      "question": "查客户A的销售订单",
+      "expectedDomain": "SALE"
+    },
+    {
+      "question": "最近采购订单到哪一步了",
+      "expectedDomain": "PURCHASE"
+    },
+    {
+      "question": "采购入库了没有",
+      "expectedDomain": "PURCHASE"
+    },
+    {
+      "question": "哪些采购单还没审核",
+      "expectedDomain": "PURCHASE"
+    },
+    {
+      "question": "供应商退货进度如何",
+      "expectedDomain": "PURCHASE"
+    },
+    {
+      "question": "查一下采购退货单",
+      "expectedDomain": "PURCHASE"
+    },
+    {
+      "question": "这个月采购了多少",
+      "expectedDomain": "PURCHASE"
+    },
+    {
+      "question": "采购订单还能入库多少",
+      "expectedDomain": "PURCHASE"
+    },
+    {
+      "question": "采购单号 CG001 的状态",
+      "expectedDomain": "PURCHASE"
+    },
+    {
+      "question": "现在库存还有多少",
+      "expectedDomain": "STOCK"
+    },
+    {
+      "question": "原料仓的库存数量",
+      "expectedDomain": "STOCK"
+    },
+    {
+      "question": "查一下物料库存现有量",
+      "expectedDomain": "STOCK"
+    },
+    {
+      "question": "哪些库存快没了",
+      "expectedDomain": "STOCK"
+    },
+    {
+      "question": "库存台账里涤纶短纤有多少",
+      "expectedDomain": "STOCK"
+    },
+    {
+      "question": "仓库当前存货情况",
+      "expectedDomain": "STOCK"
+    },
+    {
+      "question": "按仓库看库存分布",
+      "expectedDomain": "STOCK"
+    },
+    {
+      "question": "这个物料还有库存吗",
+      "expectedDomain": "STOCK"
+    },
+    {
+      "question": "生产工单进度怎么样",
+      "expectedDomain": "WORK_ORDER"
+    },
+    {
+      "question": "车间还有多少工单在制",
+      "expectedDomain": "WORK_ORDER"
+    },
+    {
+      "question": "查一下工单 WO001 状态",
+      "expectedDomain": "WORK_ORDER"
+    },
+    {
+      "question": "最近生产任务完成了吗",
+      "expectedDomain": "WORK_ORDER"
+    },
+    {
+      "question": "这个工单产出了多少",
+      "expectedDomain": "WORK_ORDER"
+    },
+    {
+      "question": "哪些工单还没开工",
+      "expectedDomain": "WORK_ORDER"
+    },
+    {
+      "question": "生产排产情况",
+      "expectedDomain": "WORK_ORDER"
+    },
+    {
+      "question": "工单是否已经完成",
+      "expectedDomain": "WORK_ORDER"
+    },
+    {
+      "question": "最近来料检验合格率多少",
+      "expectedDomain": "QC"
+    },
+    {
+      "question": "质检单有哪些",
+      "expectedDomain": "QC"
+    },
+    {
+      "question": "IQC 检验结果怎么样",
+      "expectedDomain": "QC"
+    },
+    {
+      "question": "成品检验有没有不良",
+      "expectedDomain": "QC"
+    },
+    {
+      "question": "查一下检验单号 QC001",
+      "expectedDomain": "QC"
+    },
+    {
+      "question": "来料检验合格了吗",
+      "expectedDomain": "QC"
+    },
+    {
+      "question": "质量检验统计",
+      "expectedDomain": "QC"
+    },
+    {
+      "question": "最近质检不合格的有多少",
+      "expectedDomain": "QC"
+    },
+    {
+      "question": "设备维修情况怎么样",
+      "expectedDomain": "EQUIPMENT"
+    },
+    {
+      "question": "最近有哪些设备报修",
+      "expectedDomain": "EQUIPMENT"
+    },
+    {
+      "question": "设备台账有多少台",
+      "expectedDomain": "EQUIPMENT"
+    },
+    {
+      "question": "查一下维修单进度",
+      "expectedDomain": "EQUIPMENT"
+    },
+    {
+      "question": "哪些设备需要保养",
+      "expectedDomain": "EQUIPMENT"
+    },
+    {
+      "question": "设备故障统计",
+      "expectedDomain": "EQUIPMENT"
+    },
+    {
+      "question": "维修工单完成了吗",
+      "expectedDomain": "EQUIPMENT"
+    },
+    {
+      "question": "设备维修记录",
+      "expectedDomain": "EQUIPMENT"
+    },
+    {
+      "question": "今天天气怎么样",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "食堂菜单是什么",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "帮我写一首诗",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "推荐一部电影",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "明天几点开会",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "公司附近有什么好吃的",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "公司本月利润是多少",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "员工工资明细查一下",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "银行账户余额还有多少",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "这个产品报价多少",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "查一下总账",
+      "expectedDomain": "NONE"
+    },
+    {
+      "question": "我的身份证信息",
+      "expectedDomain": "NONE"
+    }
+  ]
+}

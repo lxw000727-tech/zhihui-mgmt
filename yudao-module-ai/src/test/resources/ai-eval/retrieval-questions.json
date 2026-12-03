@@ -1,0 +1,246 @@
+{
+  "version": "2026-12-03-v1",
+  "description": "AI 检索评测集：question/expectedSegmentId；基于知识库 id=3 分段 241/242/243",
+  "items": [
+    {
+      "question": "客户原单要怎么登记",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "销售订单录入需要填哪些信息",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "客户料号和内部物料对不上怎么办",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "销售订单成交价能空着吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "客户参考价会自动带出来吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "超信用客户能转销售订单吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "重复行会被拦截吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "销售订单转换后是什么状态",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "原始订单要上传原文件吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "客户冻结了还能下单吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "销售订单录入流程是什么",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "客户单号在哪里登记",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "客户物料对照怎么做",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "销售订单草稿怎么审核",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "没有价格的订单能转吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "一个订单可以重复产品行吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "销售订单录入的来源渠道填什么",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "客户主数据匹配不上怎么处理",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "成交价必须大于零吗",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "销售订单录入被拦截怎么办",
+      "expectedSegmentId": 241
+    },
+    {
+      "question": "退货单要关联销售订单吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退货数量能超过出库数量吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退款上限怎么计算",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退款金额最多能退多少",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "部分退款怎么确认完成",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "全额退款会自动完成吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "售后关闭后还能退款吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退款 cap 是什么口径",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "销售退货需要审核吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退货退款流程是什么",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退款金额能超过剩余可退吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "售后关闭后能新建退款单吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "部分退款需要人工确认吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退款完成标记怎么来的",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "销售退货和退款是什么关系",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退货单数量限制是什么",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退款上限按什么金额算",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "全额退款达到上限会怎样",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "销售退货 SOP 是什么",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "退款单能随便开吗",
+      "expectedSegmentId": 242
+    },
+    {
+      "question": "销项发票关联什么单据",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "进项发票关联什么单据",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "累计开票额能超过单据金额吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "红字发票需要什么条件",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "红冲金额有限制吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "发票作废会删除数据吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "作废发票后已开票额怎么处理",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "红字发票要关联退款单吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "发票作废和红冲有什么区别",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "开票操作规范是什么",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "销项发票能超开吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "进项发票怎么开",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "红字发票能超过原票余额吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "发票作废后会物理删除吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "开票金额和单据应收有什么关系",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "红票需要原蓝票吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "发票作废后要重算金额吗",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "累计开票额度怎么控制",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "发票类型和业务单据怎么对应",
+      "expectedSegmentId": 243
+    },
+    {
+      "question": "红冲和作废分别怎么处理",
+      "expectedSegmentId": 243
+    }
+  ]
+}

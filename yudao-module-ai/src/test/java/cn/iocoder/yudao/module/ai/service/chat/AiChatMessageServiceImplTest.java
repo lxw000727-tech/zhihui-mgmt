@@ -116,6 +116,8 @@ public class AiChatMessageServiceImplTest extends BaseMockitoUnitTest {
     @Mock
     private AiBizDataQueryService bizDataQueryService;
     @Mock
+    private AiChatObservabilityService observabilityService;
+    @Mock
     private AiUserCreateHandler userCreateHandler;
 
     @BeforeEach

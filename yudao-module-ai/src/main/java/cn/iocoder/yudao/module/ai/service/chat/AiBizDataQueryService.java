@@ -174,6 +174,11 @@ public class AiBizDataQueryService {
         }
     }
 
+    /** 供可观测/评测使用：返回命中的业务域，未命中返回 null */
+    public String classifyDomain(String content) {
+        return StrUtil.isBlank(content) ? null : detectDomain(content);
+    }
+
     /** 意图识别：问题 → 业务域 */
     private String detectDomain(String content) {
         String lower = content.toLowerCase();

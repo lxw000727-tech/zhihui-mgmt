@@ -93,3 +93,12 @@
 - 01:26 48083：正常 run tenants=4 checked=44 diff=0；改 tenant1 台账 7217/8010 5282→5283，run diff=1 并落表；恢复 5282 后连跑两次均 diff=0，历史记录按批次保留；tenant100 零差异记录。
 - 01:27 有差异单测/失败继续单测 3 条通过；ERP 186、AI 141、MES 230、system 526/E85（DIFF=0）；停止 48083，标准 jar 覆盖。
 - 01:28 报告 `out/overnight-work/final-report-recon.md`，准备提交推送。
+
+## 第一部分 AI 评测与可观测
+
+- 10:50 开工基线实测：HEAD 0fdef1bf；erp186/ai141/mes230/system526(E85/F0/S8)。
+- 10:55 五步 traceId 日志（INTENT/SENSITIVE/RETRIEVE/GENERATE/AUDIT）+ ai_chat_observability 表/落数；token 取真实 usage。
+- 11:00 评测集 60 域问法 + 60 检索对落 test resources；域准确率 95.00%（57/60）。
+- 11:01 48083 检索实测 recall@5=98.33%、recall@10=98.33%；五步日志样例与观测行落库。
+- 11:05 拒答探针：SENSITIVE 2/2、OUT_OF_DOMAIN 2/2、NO_BASIS 2/2（代码已记 NO_BASIS）；AI 142 F0/E0，其余模块不回退。
+- 11:07 报告 `final-report-aieval.md`；准备第一部分提交推送。

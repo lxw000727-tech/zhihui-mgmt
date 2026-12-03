@@ -115,6 +115,8 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
 
     @Resource
     private AiBizDataQueryService bizDataQueryService;
+    @Resource
+    private AiChatObservabilityService observabilityService;
 
     @Resource
     private cn.iocoder.yudao.module.ai.service.chat.AiUserCreateHandler userCreateHandler;
@@ -169,10 +171,29 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         AiModelDO model = modalService.validateModel(conversation.getModelId());
         ChatModel chatModel = modalService.getChatModel(model.getId());
 
+        // 1.25 可观测：同一 traceId 贯穿五步
+        String traceId = UUID.randomUUID().toString().replace("-", "");
+        long startMs = System.currentTimeMillis();
+        long t = startMs;
+        String domain = bizDataQueryService.classifyDomain(sendReqVO.getContent());
+        long intentMs = System.currentTimeMillis() - t;
+        log.info("[ai-trace][{}] step=INTENT cost={}ms domain={}", traceId, intentMs, domain);
+        t = System.currentTimeMillis();
+
         // 1.3 敏感会话拦截：命中敏感口径时，返回定向提示并留痕，不进入模型调用
         AiSensitiveGuard.SensitiveNotice notice = sensitiveGuard.check(sendReqVO.getContent(), userId);
+        long sensitiveMs = System.currentTimeMillis() - t;
+        log.info("[ai-trace][{}] step=SENSITIVE cost={}ms result={}", traceId, sensitiveMs,
+                notice == null ? "PASS" : notice.category());
         if (notice != null) {
-            return buildSensitiveRefusal(sendReqVO, conversation, model, userId, notice);
+            long auditStart = System.currentTimeMillis();
+            AiChatMessageSendRespVO refusal = buildSensitiveRefusal(sendReqVO, conversation, model, userId, notice);
+            long auditMs = System.currentTimeMillis() - auditStart;
+            log.info("[ai-trace][{}] step=AUDIT cost={}ms type=SENSITIVE_REFUSAL", traceId, auditMs);
+            log.info("[ai-trace][{}] step=GENERATE cost=0ms modelId={}", traceId, model.getId());
+            observabilityService.record(traceId, userId, conversation.getId(), domain, notice.category(),
+                    -1, -1, intentMs, sensitiveMs, 0, 0, auditMs, true, "SENSITIVE");
+            return refusal;
         }
         // 1.35 新增用户意图：返回待确认表单卡片（高危操作需人工确认后才建号）
         AiChatMessageCard userCreateCard = userCreateHandler.detectForm(sendReqVO.getContent(), model);
@@ -181,11 +202,21 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         }
 
         // 1.4 业务数据查询：按上下游矩阵拉取实时数据，注入 Prompt 上下文
+        t = System.currentTimeMillis();
         AiBizDataQueryService.BizQueryResult bizResult = bizDataQueryService.query(sendReqVO.getContent(), userId);
         AiChatMessageSendReqVO promptReqVO = sendReqVO;
         if (bizResult.type() == AiBizDataQueryService.Type.DENY) {
-            return buildSensitiveRefusal(sendReqVO, conversation, model, userId,
+            long retrieveMs = System.currentTimeMillis() - t;
+            log.info("[ai-trace][{}] step=RETRIEVE cost={}ms type=BIZ_DENY domain={}", traceId, retrieveMs, domain);
+            long auditStart = System.currentTimeMillis();
+            AiChatMessageSendRespVO refusal = buildSensitiveRefusal(sendReqVO, conversation, model, userId,
                     new AiSensitiveGuard.SensitiveNotice("BIZ_SCOPE", bizResult.text()));
+            long auditMs = System.currentTimeMillis() - auditStart;
+            log.info("[ai-trace][{}] step=AUDIT cost={}ms type=OUT_OF_DOMAIN_REFUSAL", traceId, auditMs);
+            log.info("[ai-trace][{}] step=GENERATE cost=0ms modelId={}", traceId, model.getId());
+            observabilityService.record(traceId, userId, conversation.getId(), domain, "BIZ_SCOPE",
+                    -1, -1, intentMs, sensitiveMs, retrieveMs, 0, auditMs, true, "OUT_OF_DOMAIN");
+            return refusal;
         }
         if (bizResult.type() == AiBizDataQueryService.Type.DATA) {
             promptReqVO = BeanUtils.toBean(sendReqVO, AiChatMessageSendReqVO.class);
@@ -196,6 +227,9 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         // 2.1 知识库召回
         List<AiKnowledgeSegmentSearchRespBO> knowledgeSegments = recallKnowledgeSegment(
                 sendReqVO.getContent(), conversation);
+        long retrieveMs = System.currentTimeMillis() - t;
+        log.info("[ai-trace][{}] step=RETRIEVE cost={}ms segments={} type={}", traceId, retrieveMs,
+                knowledgeSegments.size(), bizResult.type());
 
         // 2.2 联网搜索
         AiWebSearchResponse webSearchResponse = Boolean.TRUE.equals(sendReqVO.getUseSearch()) && webSearchClient != null ?
@@ -218,7 +252,12 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         // 4.2 创建 chat 需要的 Prompt
         Prompt prompt = buildPrompt(conversation, historyMessages, knowledgeSegments, webSearchResponse, model, promptReqVO);
         // L158：必须发送 buildPrompt 构建的完整 Prompt（含系统提示/历史/知识库分段），不能另包简版丢弃上下文
+        t = System.currentTimeMillis();
         ChatResponse chatResponse = chatModel.call(prompt);
+        long generateMs = System.currentTimeMillis() - t;
+        int[] tokens = extractTokens(chatResponse);
+        log.info("[ai-trace][{}] step=GENERATE cost={}ms modelId={} inputTokens={} outputTokens={}",
+                traceId, generateMs, model.getId(), tokens[0], tokens[1]);
 
         // 4.3 更新响应内容
         String newContent = AiUtils.getChatResponseContent(chatResponse);
@@ -226,6 +265,7 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         chatMessageMapper.updateById(new AiChatMessageDO().setId(assistantMessage.getId())
                 .setContent(newContent).setReasoningContent(newReasoningContent));
         // 4.4 响应结果
+        long auditStart = System.currentTimeMillis();
         Map<Long, AiKnowledgeDocumentDO> documentMap = knowledgeDocumentService.getKnowledgeDocumentMap(
                 convertSet(knowledgeSegments, AiKnowledgeSegmentSearchRespBO::getDocumentId));
         List<AiChatMessageRespVO.KnowledgeSegment> segments = BeanUtils.toBean(knowledgeSegments,
@@ -233,6 +273,14 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                     AiKnowledgeDocumentDO document = documentMap.get(segment.getDocumentId());
                     segment.setDocumentName(document != null ? document.getName() : null);
                 });
+        long auditMs = System.currentTimeMillis() - auditStart;
+        log.info("[ai-trace][{}] step=AUDIT cost={}ms type=CHAT_DONE", traceId, auditMs);
+        // NO_BASIS：无业务数据命中且知识库召回为空；敏感/域外拒绝在前面分支单独记录
+        boolean noBasis = knowledgeSegments.isEmpty()
+                && bizResult.type() == AiBizDataQueryService.Type.NONE;
+        observabilityService.record(traceId, userId, conversation.getId(), domain, "PASS",
+                tokens[0], tokens[1], intentMs, sensitiveMs, retrieveMs, generateMs, auditMs,
+                noBasis, noBasis ? "NO_BASIS" : null);
         return new AiChatMessageSendRespVO()
                 .setSend(BeanUtils.toBean(userMessage, AiChatMessageSendRespVO.Message.class))
                 .setReceive(BeanUtils.toBean(assistantMessage, AiChatMessageSendRespVO.Message.class)
@@ -788,6 +836,16 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                 .setSend(BeanUtils.toBean(userMessage, AiChatMessageSendRespVO.Message.class))
                 .setReceive(BeanUtils.toBean(assistantMessage, AiChatMessageSendRespVO.Message.class)
                         .setContent(notice.content()));
+    }
+
+
+    private int[] extractTokens(ChatResponse response) {
+        try {
+            var usage = response.getMetadata().getUsage();
+            return new int[]{usage.getPromptTokens(), usage.getCompletionTokens()};
+        } catch (Exception ex) {
+            return new int[]{-1, -1};
+        }
     }
 
 }
