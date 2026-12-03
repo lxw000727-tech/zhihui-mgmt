@@ -10,10 +10,12 @@ import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftConte
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftCreateReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftRespVO;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftSubmitReqVO;
+import cn.iocoder.yudao.module.ai.dal.dataobject.chat.AiChatConversationDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiModelDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.sale.AiSaleOrderDraftDO;
 import cn.iocoder.yudao.module.ai.dal.mysql.sale.AiSaleOrderDraftMapper;
 import cn.iocoder.yudao.module.ai.enums.model.AiModelTypeEnum;
+import cn.iocoder.yudao.module.ai.service.chat.AiChatConversationService;
 import cn.iocoder.yudao.module.ai.service.model.AiModelService;
 import cn.iocoder.yudao.module.ai.util.AiUtils;
 import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
@@ -60,6 +62,8 @@ public class AiSaleOrderDraftService {
     @Resource
     private AiModelService modelService;
     @Resource
+    private AiChatConversationService chatConversationService;
+    @Resource
     private OperateLogCommonApi operateLogApi;
     @Resource
     private PermissionApi permissionApi;
@@ -70,8 +74,9 @@ public class AiSaleOrderDraftService {
 
     @Transactional(rollbackFor = Exception.class)
     public AiSaleOrderDraftRespVO createDraft(AiSaleOrderDraftCreateReqVO reqVO, Long userId) {
-        // 1. 模型抽取 JSON（复用现有 ChatModel 配置，不另起对话引擎）
-        AiSaleOrderDraftContent content = extract(reqVO.getContent());
+        // 1. 模型抽取 JSON（优先沿用来源会话模型，未传会话时用默认对话模型）
+        Long modelId = resolveModelId(reqVO.getConversationId());
+        AiSaleOrderDraftContent content = extract(reqVO.getContent(), modelId);
         // 2. 客户/产品匹配系统已有主数据 + 手工建单同一套校验
         resolveAndValidate(content);
         // 3. 落草稿（AI 标记，绝不生成正式订单）
@@ -119,9 +124,19 @@ public class AiSaleOrderDraftService {
 
     // ==================== 抽取与主数据匹配 ====================
 
-    private AiSaleOrderDraftContent extract(String content) {
+    private Long resolveModelId(Long conversationId) {
+        if (conversationId != null) {
+            AiChatConversationDO conversation = chatConversationService.getChatConversation(conversationId);
+            if (conversation != null && conversation.getModelId() != null) {
+                return conversation.getModelId();
+            }
+        }
+        return modelService.getRequiredDefaultModel(AiModelTypeEnum.CHAT.getType()).getId();
+    }
+
+    private AiSaleOrderDraftContent extract(String content, Long modelId) {
         try {
-            AiModelDO model = modelService.getRequiredDefaultModel(AiModelTypeEnum.CHAT.getType());
+            AiModelDO model = modelService.getModel(modelId);
             ChatModel chatModel = modelService.getChatModel(model.getId());
             String promptText = "你是销售订单信息抽取器。请从用户原话中抽取客户、产品行、备注，严格只输出 JSON，不要解释。\n"
                     + "JSON 格式：{\"customerName\":\"客户全称\",\"items\":[{\"productName\":\"产品名称或编码\","

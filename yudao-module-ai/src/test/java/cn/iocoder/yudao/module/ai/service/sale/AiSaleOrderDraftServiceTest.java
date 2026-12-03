@@ -66,6 +66,7 @@ class AiSaleOrderDraftServiceTest extends BaseMockitoUnitTest {
         TenantContextHolder.setTenantId(1L);
         AiModelDO model = new AiModelDO().setId(6L).setModel("qwen").setPlatform(AiPlatformEnum.TONG_YI.getPlatform());
         lenient().when(modelService.getRequiredDefaultModel(anyInt())).thenReturn(model);
+        lenient().when(modelService.getModel(6L)).thenReturn(model);
         lenient().when(modelService.getChatModel(6L)).thenReturn(chatModel);
         lenient().when(chatModel.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(
                 new Generation(new AssistantMessage(modelJson)))));
