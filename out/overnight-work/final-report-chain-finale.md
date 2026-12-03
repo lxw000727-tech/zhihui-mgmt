@@ -4,7 +4,8 @@
 - 链开工 HEAD：`373e505d`（L194 重排收尾）
 - 七批首提交：`be6fd1b6`（platfix）
 - 七批末提交：`ee394890`（第五部分）
-- 远端 HEAD：`ee394890078e6eecca9eef11a0e50931947fedb4`（`git ls-remote myhub refs/heads/main` 已回读确认）
+- 收官文档提交：`92d2a514`（本报告 + 进度）
+- 远端 HEAD：`92d2a514c8fc17732038840955aa623f2dd712e6`（`git ls-remote myhub refs/heads/main` 已回读确认）
 
 ## 一、七批 HEAD 链与一句话结论
 
