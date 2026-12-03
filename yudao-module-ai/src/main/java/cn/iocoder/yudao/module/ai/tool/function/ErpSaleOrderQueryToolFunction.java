@@ -67,7 +67,9 @@ public class ErpSaleOrderQueryToolFunction
             StringBuilder where = new StringBuilder(" WHERE o.deleted = 0 AND o.tenant_id = ?");
             List<Object> args = new ArrayList<>();
             args.add(tenantId);
-            ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "o.dept_id");
+            if (dataScopeUtils != null) {
+                ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "o.dept_id");
+            }
             if (request.getCustomerName() != null && !request.getCustomerName().isEmpty()) {
                 where.append(" AND c.name LIKE ?");
                 args.add(ToolStatusUtils.likeContains(request.getCustomerName()));

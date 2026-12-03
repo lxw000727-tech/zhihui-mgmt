@@ -65,7 +65,9 @@ public class ErpStockQueryToolFunction
             StringBuilder where = new StringBuilder(" WHERE s.deleted = 0 AND s.tenant_id = ?");
             List<Object> args = new ArrayList<>();
             args.add(tenantId);
-            ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "s.dept_id");
+            if (dataScopeUtils != null) {
+                ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "s.dept_id");
+            }
             if (request.getProductName() != null && !request.getProductName().isEmpty()) {
                 where.append(" AND p.name LIKE ?");
                 args.add(ToolStatusUtils.likeContains(request.getProductName()));

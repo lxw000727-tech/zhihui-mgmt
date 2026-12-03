@@ -62,7 +62,9 @@ public class MesIqcQueryToolFunction
             StringBuilder where = new StringBuilder(" WHERE deleted = 0 AND tenant_id = ?");
             List<Object> args = new ArrayList<>();
             args.add(tenantId);
-            ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "dept_id");
+            if (dataScopeUtils != null) {
+                ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "dept_id");
+            }
             if (request.getKeyword() != null && !request.getKeyword().isEmpty()) {
                 String pattern = ToolStatusUtils.likeContains(request.getKeyword());
                 where.append(" AND (code LIKE ? OR source_doc_code LIKE ?)");

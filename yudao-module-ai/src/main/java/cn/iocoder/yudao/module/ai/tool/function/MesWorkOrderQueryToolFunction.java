@@ -67,7 +67,9 @@ public class MesWorkOrderQueryToolFunction
             StringBuilder where = new StringBuilder(" WHERE deleted = 0 AND tenant_id = ?");
             List<Object> args = new ArrayList<>();
             args.add(tenantId);
-            ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "dept_id");
+            if (dataScopeUtils != null) {
+                ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "dept_id");
+            }
             if (request.getStatus() != null) {
                 where.append(" AND status = ?");
                 args.add(request.getStatus());
