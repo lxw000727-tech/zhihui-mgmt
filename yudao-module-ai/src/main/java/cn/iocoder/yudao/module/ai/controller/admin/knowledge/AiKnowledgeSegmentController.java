@@ -83,6 +83,15 @@ public class AiKnowledgeSegmentController {
         return success(true);
     }
 
+    @PostMapping("/reindex")
+    @Operation(summary = "全量重建知识库段落向量（可重跑，重建期间旧向量可用）")
+    @Parameter(name = "knowledgeId", description = "知识库编号", required = true, example = "3")
+    @PreAuthorize("@ss.hasPermission('ai:knowledge:update')")
+    public CommonResult<Boolean> reindexKnowledgeSegment(@RequestParam("knowledgeId") Long knowledgeId) {
+        segmentService.reindexKnowledgeSegmentByKnowledgeId(knowledgeId);
+        return success(true);
+    }
+
     @DeleteMapping("/delete")
     @Operation(summary = "删除段落")
     @Parameter(name = "id", description = "段落编号", required = true, example = "1024")

@@ -69,4 +69,14 @@ public class AiKnowledgeSegmentDO extends BaseDO {
      */
     private Integer status;
 
+    /**
+     * 重嵌时使用的 embedding 模型（全量重建时回写）
+     */
+    private String embeddingModel;
+
+    /**
+     * 重嵌时使用的模型配置版本（当前取模型配置编号，便于区分同一模型的不同配置）
+     */
+    private String embeddingVersion;
+
 }
