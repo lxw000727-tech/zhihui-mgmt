@@ -1,0 +1,24 @@
+# 权限深化 + 业务闭环补齐（合并马拉松）进度
+
+- 开工 HEAD：`8df564a1`（七批链已收官；远端 main 一致）
+- 七批结论一句话：platfix 权限/薪酬/OA 收口；对账巡检只告警落差异表；AI 评测五步观测+98.33%基线；DFA 升级（双路当批跳过，后已补）；BGE-M3 门槛停批；起草办单门禁未过当批跳过（后已重跑）；尾巴小修+system 85E 清零。
+- 四模块实测基线（2026-12-03）：ERP **195** F0/E0、AI **169** F0/E0/S85、MES **230** F0/E0、system **528** F0/E0/S8。
+- 阶段0：默认 CHAT 模型读取点 6 处（AiChatConversationServiceImpl:60、AiMindMapServiceImpl:130、AiWriteServiceImpl:113、AiSaleOrderDraftService:134、AiModelService:65/Impl:101）；已将 ai_model id=6 sort 改 0（id=4 保留但非默认，标记不可用/不可回滚）；备份 out/overnight-work/backup-ai-model-marathon-20261203.sql。实测无会话起草 code=0（draft id=3）、有会话问答 code=0。
+- 阶段1：docs/field-level-isolation-design.md（22 个实施字段 + 2 个银行字段盘点未施工）。
+- 阶段2：薪酬 8 金额字段 @SensitiveAmount；L200 软删草稿复活/已提交拒绝/有效行幂等；单测 8 条。
+- 阶段3：采购 7 + 销售 7 价格字段隔离；导出 SensitiveFieldMasker。
+- 阶段4：五工具 dept_id 范围（本人+下级，super_admin/gm 全范围）；单测 3 条。
+- 阶段5：对账差异 status/handler/handle_time/handle_remark + PUT /disposition；单测 2 条。
+- 阶段6：①在途已有实现（ErpStockController:109/123、ErpPurchaseOrderServiceImpl:381，MRP 已用 transit）；②退款仍强依赖退货单（ErpSaleRefundSaveReqVO.returnId @NotNull、ServiceImpl 锁定 saleReturn）；③售后此前无独立载体（阶段9已补）。
+- 阶段7：按核查①改为验证并关闭（待实测）。
+- 阶段8：跳过（无退货退款需新表+资金上限合并，40 分钟未完成设计/实现；记录缺什么）。
+- 阶段9：售后记录表/接口已实现（待实测）。
+- 阶段2实测（48085）：hr_staff 9531/fin_manager 9526/fin_cashier 9530 薪酬 page 明文；sale_staff 9506 与 sys_admin 9532 均 403（无 payroll 查询权限）；序列化单测覆盖无权 "***"/有权明文。
+- 阶段3实测：admin 销售订单 15111 totalPrice=1200/itemPrice=100 明文；pur_staff 9512 查采购单 11063 因部门数据范围返回 null；非授权角色接口 403。字段级掩码单测覆盖。
+- 阶段4实测：zhangwei(大客户组) 销售工具返回 1 张；zhaopeng(销售部，含下级) 返回 2 张；admin 全范围 37 张，与 dept 分布 20004=1、20003 子树=2、全部=37 一致。
+- 阶段5实测：造差异 id=2 待处理→已确认；id=3 待处理→已忽略；已处置再处置返回 1030606001；审计 ERP_STOCK_RECON_DISPOSE tenant=1。
+- 阶段6：①已有完整实现（ErpStockController:109/123、ErpPurchaseOrderServiceImpl:381；MRP 已用采购在途）；②退款仍强依赖退货单（ErpSaleRefundSaveReqVO.returnId @NotNull，ServiceImpl 锁 saleReturn）；③售后此前无独立载体。
+- 阶段7：验证关闭：stock page 7218 transitCount=395，transit-detail 8 行合计 395（300+40+40+2+5+3+1+4），与 count-inCount 口径一致；聚合/状态边界已有 ErpPurchaseTransitAggregationTest。
+- 阶段8：跳过：独立退款需新表/生命周期/与退货退款 cap 合并，40 分钟内未完成安全实现，未写代码。
+- 阶段9实测：订单15111建质量索赔 id=1 → 处理中 → 已关闭；关闭后再流转 1030607001；page 按订单返回 status=2。
+- 阶段10：85 error 已为 0（七批已清零）；建议级台账 3 项见总报告；最终 ERP 197、AI 172、MES 230、system 533（F0/E0/S8）。
