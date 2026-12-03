@@ -5,7 +5,7 @@
 - 七批首提交：`be6fd1b6`（platfix）
 - 七批末提交：`ee394890`（第五部分）
 - 收官文档提交：`92d2a514`（本报告 + 进度）
-- 远端 HEAD：`92d2a514c8fc17732038840955aa623f2dd712e6`（`git ls-remote myhub refs/heads/main` 已回读确认）
+- 远端：`myhub refs/heads/main` 已 `ls-remote` 回读，确认包含 `ee394890`；本报告回填后以远端最新回读为准
 
 ## 一、七批 HEAD 链与一句话结论
 
