@@ -98,13 +98,12 @@ public class AiToolCallGuard {
             String toolName = safeToolName();
             if (round > properties.getMaxToolRounds()) {
                 context.limitHit.set(true);
-                if (context.limitAudited.compareAndSet(false, true)) {
-                    auditService.recordLimit(context.tenantId, context.traceId, context.userId,
-                            context.conversationId, toolName, round, properties.getMaxToolRounds());
-                    log.warn("[tool-call-limit][trace({}) user({}) conversation({}) tool({}) round({}) max({})]",
-                            context.traceId, context.userId, context.conversationId, toolName, round,
-                            properties.getMaxToolRounds());
-                }
+                // 每次超限调用都落审计，round 记录实际调用序号
+                auditService.recordLimit(context.tenantId, context.traceId, context.userId,
+                        context.conversationId, toolName, round, properties.getMaxToolRounds());
+                log.warn("[tool-call-limit][trace({}) user({}) conversation({}) tool({}) round({}) max({})]",
+                        context.traceId, context.userId, context.conversationId, toolName, round,
+                        properties.getMaxToolRounds());
                 return "{\"error\":\"TOOL_CALL_LIMIT\",\"round\":" + round
                         + ",\"maxRounds\":" + properties.getMaxToolRounds()
                         + ",\"message\":\"" + LIMIT_MESSAGE + "\"}";
@@ -130,7 +129,6 @@ public class AiToolCallGuard {
         private final Long conversationId;
         private final AtomicInteger rounds = new AtomicInteger();
         private final AtomicBoolean limitHit = new AtomicBoolean();
-        private final AtomicBoolean limitAudited = new AtomicBoolean();
 
         private RequestContext(Long tenantId, String traceId, Long userId, Long conversationId) {
             this.tenantId = tenantId;
