@@ -283,6 +283,9 @@ yudao:
 yudao:
   captcha:
     enable: true # 登录验证码安全默认值：保持开启。本地开发由 application-local.yaml 覆盖为 false，禁止反向改默认值
+  file:
+    presigned:
+      allowed-directories: avatar,attachment,knowledge,editor-default,editor-default-image,editor-default-video,erp,mes,mall # L199 前端直传目录白名单
   info:
     version: 1.0.0
     base-package: cn.iocoder.yudao

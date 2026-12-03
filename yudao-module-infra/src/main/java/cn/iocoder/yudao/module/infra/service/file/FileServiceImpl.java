@@ -22,8 +22,12 @@ import cn.iocoder.yudao.module.infra.framework.file.core.utils.FileTypeUtils;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -38,6 +42,12 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
  */
 @Service
 public class FileServiceImpl implements FileService {
+
+    /**
+     * L199：前端直传允许的目录白名单（逗号分隔，可在 application.yaml 覆盖）
+     */
+    @Value("${yudao.file.presigned.allowed-directories:avatar,attachment,knowledge,editor-default,editor-default-image,editor-default-video,erp,mes,mall}")
+    private String allowedDirectories;
 
     /**
      * 允许上传的文件类型，可按业务需要调整
@@ -136,6 +146,43 @@ public class FileServiceImpl implements FileService {
         return url;
     }
 
+    /**
+     * L199：presigned-url 的 directory 只允许配置白名单内的相对目录。
+     */
+    String validatePresignedDirectory(String directory) {
+        if (StrUtil.isBlank(directory)) {
+            throw exception(FILE_DIRECTORY_NOT_ALLOWED);
+        }
+        String normalized = directory.trim();
+        // 解码最多两次，覆盖 %2e%2e / %252e%252e 等编码绕过
+        for (int i = 0; i < 2; i++) {
+            try {
+                normalized = URLDecoder.decode(normalized, StandardCharsets.UTF_8);
+            } catch (Exception ex) {
+                throw exception(FILE_DIRECTORY_NOT_ALLOWED);
+            }
+        }
+        if (normalized.isEmpty() || normalized.contains("\\") || normalized.indexOf('\0') >= 0
+                || normalized.startsWith("/") || normalized.startsWith("\\")
+                || normalized.contains("..") || normalized.contains(":") || normalized.contains("%")) {
+            throw exception(FILE_DIRECTORY_NOT_ALLOWED);
+        }
+        for (String segment : normalized.split("/")) {
+            if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) {
+                throw exception(FILE_DIRECTORY_NOT_ALLOWED);
+            }
+        }
+        Set<String> allowed = Arrays.stream(allowedDirectories.split(","))
+                .map(String::trim).filter(StrUtil::isNotEmpty).collect(java.util.stream.Collectors.toSet());
+        String finalDirectory = normalized;
+        boolean matched = allowed.stream().anyMatch(dir -> finalDirectory.equals(dir)
+                || finalDirectory.startsWith(dir + "/"));
+        if (!matched) {
+            throw exception(FILE_DIRECTORY_NOT_ALLOWED);
+        }
+        return normalized;
+    }
+
     @VisibleForTesting
     String generateUploadPath(String name, String directory) {
         // 1.1 处理 name 和 directory 的合法性
@@ -180,10 +227,12 @@ public class FileServiceImpl implements FileService {
     @Override
     @SneakyThrows
     public FilePresignedUrlRespVO presignPutUrl(String name, String directory) {
-        // 1.1 生成上传的 path，需要保证唯一
-        String path = generateUploadPath(name, directory);
-        // 1.2 前端直传无法读取文件内容，此处仅校验文件名类型
+        // 1.0 先校验文件名类型（前端直传无法读取文件内容，只能按扩展名）
         validateFileType(name);
+        // 1.1 L199：目录白名单 + 规范化拦截（空/根/.. /URL 编码/反斜杠/绝对路径一律拒绝）
+        String safeDirectory = validatePresignedDirectory(directory);
+        // 1.2 生成上传的 path，需要保证唯一
+        String path = generateUploadPath(name, safeDirectory);
 
         // 2. 获取文件预签名地址
         FileClient fileClient = fileConfigService.getMasterFileClient();
