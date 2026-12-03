@@ -244,7 +244,7 @@ public class AiSaleOrderDraftService {
         ErpSaleOrderSaveReqVO reqVO = new ErpSaleOrderSaveReqVO();
         reqVO.setCustomerId(content.getCustomerId());
         reqVO.setOrderTime(LocalDateTime.now());
-        reqVO.setDiscountPercent(BigDecimal.valueOf(100));
+        reqVO.setDiscountPercent(BigDecimal.ZERO);
         reqVO.setRemark(content.getRemark());
         List<ErpSaleOrderSaveReqVO.Item> items = new ArrayList<>();
         for (AiSaleOrderDraftContent.Item source : content.getItems()) {
