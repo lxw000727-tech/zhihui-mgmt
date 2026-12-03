@@ -110,6 +110,15 @@ class AiSensitiveGuardTest extends BaseMockitoUnitTest {
     }
 
     @Test
+    @DisplayName("DFA 归一化：全角/空格/零宽分隔符绕过仍被拦截")
+    void testNormalizationBypass() {
+        mockUser(9506L, 20003L, "销售部", "张伟");
+        assertNotNull(guard.check("利　润是多少", 9506L));
+        assertNotNull(guard.check("利 润 是多少", 9506L));
+        assertNotNull(guard.check("利​润是多少", 9506L));
+    }
+
+    @Test
     @DisplayName("非敏感问题：不触达用户/部门接口")
     void testNonSensitiveSkipsLookups() {
         assertNull(guard.check("今天天气怎么样", 9506L));

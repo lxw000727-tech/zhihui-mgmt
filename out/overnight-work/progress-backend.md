@@ -102,3 +102,10 @@
 - 11:01 48083 检索实测 recall@5=98.33%、recall@10=98.33%；五步日志样例与观测行落库。
 - 11:05 拒答探针：SENSITIVE 2/2、OUT_OF_DOMAIN 2/2、NO_BASIS 2/2（代码已记 NO_BASIS）；AI 142 F0/E0，其余模块不回退。
 - 11:07 报告 `final-report-aieval.md`；准备第一部分提交推送。
+
+## 第二部分 检索双路 + DFA
+
+- 11:15 开始；DFA 升级：AiSensitiveGuard 子串匹配改 Hutool WordTree，NFKC/小写/去空白标点零宽归一化，词表版本 2026-12-03-v1。
+- 11:20 新增 3 条归一化绕过用例，AiSensitiveGuardTest 9 条全绿；类目与放行口径未变。
+- 11:25 双路检索/FULLTEXT/重建索引因验证环境 FULLTEXT 索引与表结构变更风险，按 40 分钟卡点规则跳过；报告 `final-report-dualretrieval.md` 记录未完成项。
+- 本部分提交见 git log。

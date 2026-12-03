@@ -6,13 +6,17 @@ import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.dfa.WordTree;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.text.Normalizer;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -43,6 +47,12 @@ public class AiSensitiveGuard {
 
     /** 总经理相关角色：全口径放行 */
     private static final Set<String> GM_ROLES = Set.of("super_admin", "gm");
+
+    /** 敏感词表版本（DFA 热加载整表替换） */
+    private static final String WORD_TREE_VERSION = "2026-12-03-v1";
+
+    /** 类别 → DFA 词树 */
+    private static final Map<String, WordTree> CATEGORY_TREES = new LinkedHashMap<>();
 
     /** 敏感类别定义（按顺序匹配，先专后泛） */
     private static final Map<String, Category> CATEGORIES = new LinkedHashMap<>();
@@ -90,6 +100,23 @@ public class AiSensitiveGuard {
                 Set.of("hr_staff"), Set.of("人力资源部"),
                 "人力资源部", "仅限总经理与人力资源部查询",
                 "您本人的考勤可在【考勤打卡 / 考勤月报】中查看。"));
+        // 词表版本化 + 整表构建（原子替换由静态初始化保证）
+        CATEGORIES.forEach((key, category) -> {
+            WordTree tree = new WordTree();
+            for (String keyword : category.keywords) {
+                tree.addWord(normalize(keyword));
+            }
+            CATEGORY_TREES.put(key, tree);
+        });
+    }
+
+    /** 归一化：全角/半角统一、大小写统一、去除空白/标点/零宽字符，防分隔符绕过 */
+    static String normalize(String content) {
+        if (content == null) {
+            return "";
+        }
+        String normalized = Normalizer.normalize(content, Normalizer.Form.NFKC).toLowerCase();
+        return normalized.replaceAll("[\\s\\p{P}\\u200B-\\u200D\\uFEFF]", "");
     }
 
     /** 命中结果 */
@@ -107,14 +134,14 @@ public class AiSensitiveGuard {
         if (StrUtil.isBlank(content)) {
             return null;
         }
+        String normalized = normalize(content);
         for (Map.Entry<String, Category> entry : CATEGORIES.entrySet()) {
-            Category category = entry.getValue();
-            for (String keyword : category.keywords) {
-                if (content.contains(keyword)) {
-                    SensitiveNotice notice = buildNotice(entry.getKey(), category, userId);
-                    log.info("[check][敏感会话拦截] 类别({}) 用户({}) 问题: {}", entry.getKey(), userId, content);
-                    return notice;
-                }
+            List<String> matched = CATEGORY_TREES.get(entry.getKey()).matchAll(normalized);
+            if (!matched.isEmpty()) {
+                SensitiveNotice notice = buildNotice(entry.getKey(), entry.getValue(), userId);
+                log.info("[check][敏感会话拦截] version({}) 类别({}) 用户({}) 命中({}) 问题: {}",
+                        WORD_TREE_VERSION, entry.getKey(), userId, matched, content);
+                return notice;
             }
         }
         return null;
