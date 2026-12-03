@@ -48,7 +48,7 @@ public class ErpStockReconController {
 
     @PutMapping("/disposition")
     @Operation(summary = "处置库存对账差异（只改差异记录，不改库存）")
-    @PreAuthorize("@ss.hasPermission('erp:stock:query')")
+    @PreAuthorize("@ss.hasPermission('erp:stock-recon:dispose')")
     public CommonResult<Boolean> dispose(@Valid @RequestBody ErpStockReconDisposeReqVO reqVO) {
         stockReconService.dispose(reqVO.getId(), reqVO.getStatus(), reqVO.getRemark());
         return success(true);
