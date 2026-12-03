@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.erp.controller.admin.sale.vo.order;
 
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
+import cn.iocoder.yudao.module.system.framework.sensitive.SensitiveAmount;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -49,21 +50,26 @@ public class ErpSaleOrderRespVO {
     private BigDecimal totalCount;
     @Schema(description = "最终合计价格", requiredMode = Schema.RequiredMode.REQUIRED, example = "24906")
     @ExcelProperty("最终合计价格")
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALE_PRICE)
     private BigDecimal totalPrice;
 
     @Schema(description = "合计产品价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALE_PRICE)
     private BigDecimal totalProductPrice;
 
     @Schema(description = "合计税额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALE_PRICE)
     private BigDecimal totalTaxPrice;
 
     @Schema(description = "优惠率，百分比", requiredMode = Schema.RequiredMode.REQUIRED, example = "99.88")
     private BigDecimal discountPercent;
 
     @Schema(description = "优惠金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALE_PRICE)
     private BigDecimal discountPrice;
 
     @Schema(description = "定金金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALE_PRICE)
     private BigDecimal depositPrice;
 
     @Schema(description = "附件地址", example = "https://www.iocoder.cn")
@@ -122,6 +128,7 @@ public class ErpSaleOrderRespVO {
         private Long productUnitId;
 
         @Schema(description = "产品单价", example = "100.00")
+        @SensitiveAmount(SensitiveAmount.SensitiveType.SALE_PRICE)
         private BigDecimal productPrice;
 
         @Schema(description = "产品数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "100.00")
@@ -132,6 +139,7 @@ public class ErpSaleOrderRespVO {
         private BigDecimal taxPercent;
 
         @Schema(description = "税额，单位：元", example = "100.00")
+        @SensitiveAmount(SensitiveAmount.SensitiveType.SALE_PRICE)
         private BigDecimal taxPrice;
 
         @Schema(description = "备注", example = "随便")
