@@ -148,3 +148,13 @@
 - 13:20 48084 默认配置回归：销售分布 12/24、KB 两题引用原文、语料外拒答、客户过滤查询正常；停止 48084。
 - 13:30 提交 1be1958b/2e91b7f4/59792761/4e37832f/e6e3ba40；AI 159、ERP 195、MES 230、system 528 全部 F0/E0；jar 396,096,627 B SHA-256 0f188138... 已回拷。
 - 13:35 报告 `out/overnight-work/final-report-guardrails.md`，准备最终推送。
+
+## 双路检索实施批（诊断先行）
+
+- 开工实测：远端 HEAD `bae6f5af`（与 myhub/main 一致），工作区干净。
+- 四模块实测基线：ERP 195 F0/E0、AI 159 F0/E0/S85、MES 230 F0/E0、system 528 F0/E0/S8。
+- 评测基线读取 `final-report-aieval.md`：检索集 `yudao-module-ai/src/test/resources/ai-eval/retrieval-questions.json`（60 题，KB id=3，分段 241/242/243，期望分段 top5/top10）；纯向量+重排 recall@5/@10 均 98.33%。
+- 13:40 步骤0 诊断：MySQL 8.4.5；ai_knowledge_segment ENGINE=InnoDB、utf8mb4_unicode_ci、tenant1 仅 3 行；ngram_token_size=2；root 具备 INDEX/ALTER/CREATE；PROCESSLIST 无长事务（INNODB_TRX=0）；error log 无 ngram/FT/lock wait 历史报错。结论：环境完全支持 ngram FULLTEXT，上次「大表索引变更风险」不成立。
+- 13:41 备份：out/overnight-work/backup-ai_knowledge_segment-20261203.sql（含 CREATE+数据）。
+- 13:42 影子表 ai_knowledge_segment_ftshadow（3 行）：ADD FULLTEXT ft_content WITH PARSER ngram 成功，耗时 498ms；MATCH('销售订单')=3、MATCH('开票')=1。
+- 13:43 正表建索引 ft_content(content) WITH PARSER ngram 成功，耗时 523ms；SHOW INDEX 确认 FULLTEXT；回滚语句见 out/overnight-work/dualretrieval-fulltext.sql。
