@@ -27,10 +27,12 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.PAYROLL_DELETED_NOT_REVIVABLE;
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.PAYROLL_STATUS_CHANGED;
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.PAYROLL_USER_DISABLED;
 
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 
 /**
@@ -113,47 +115,75 @@ public class HrPayrollServiceImpl implements HrPayrollService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void generateMonth(String month) {
-        if (payrollMapper.selectCountByMonthAndStatus(month, null) > 0) {
-            throw new ServiceException(1_030_001_001, "该月工资表已存在，请勿重复生成");
-        }
-        // 仅启用（在职）员工；停用账号不生成工资行
+        // L200：按用户 upsert；有效行幂等跳过，软删草稿行复活，已提交/已发放软删行拒绝复活
+        Long tenantId = TenantContextHolder.getTenantId() != null ? TenantContextHolder.getTenantId() : 0L;
         List<AdminUserDO> users = userService.getUserListByStatus(CommonStatusEnum.ENABLE.getStatus());
         for (AdminUserDO u : users) {
-            double[] band = null;
-            String postName = "";
-            if (u.getPostIds() != null && !u.getPostIds().isEmpty()) {
-                PostDO post = postMapper.selectById(u.getPostIds().iterator().next());
-                postName = post != null ? post.getName() : "";
-            }
-            for (Map.Entry<String, double[]> entry : SALARY_BANDS.entrySet()) {
-                if (postName.equals(entry.getKey())) {
-                    band = entry.getValue();
-                    break;
+            HrPayrollDO payroll = buildPayroll(month, u);
+            HrPayrollDO existing = payrollMapper.selectByMonthAndUserIncludingDeleted(tenantId, month, u.getId());
+            if (existing == null) {
+                try {
+                    payrollMapper.insert(payroll);
+                } catch (org.springframework.dao.DuplicateKeyException ex) {
+                    // 并发：重查分流；软删草稿复活，有效行幂等返回
+                    existing = payrollMapper.selectByMonthAndUserIncludingDeleted(tenantId, month, u.getId());
+                    if (existing == null) {
+                        throw new ServiceException(1_030_001_001, "该月工资表已存在，请勿重复生成");
+                    }
+                    handleExisting(existing, payroll);
                 }
+                continue;
             }
-            if (band == null && postName.contains("主管")) {
-                band = new double[]{8800, 10500, 1600};
-            }
-            if (band == null) {
-                band = new double[]{4600, 6200, 800}; // 普通员工默认带
-            }
-            HrPayrollDO payroll = new HrPayrollDO();
-            payroll.setMonth(month);
-            payroll.setUserId(u.getId());
-            payroll.setBaseSalary(BigDecimal.valueOf(band[0]));
-            payroll.setPostAllowance(BigDecimal.valueOf(band[2]));
-            payroll.setOvertimePay(BigDecimal.ZERO);
-            payroll.setAttendanceDeduction(BigDecimal.ZERO);
-            fillCalcFields(payroll);
-            payroll.setStatus(HrPayrollStatusEnum.DRAFT.getStatus());
-            payroll.setRemark("");
-            try {
-                payrollMapper.insert(payroll);
-            } catch (org.springframework.dao.DuplicateKeyException ex) {
-                // L200：并发生成时唯一键 (tenant_id, month, user_id) 兜底，返回友好业务异常
-                throw new ServiceException(1_030_001_001, "该月工资表已存在，请勿重复生成");
+            handleExisting(existing, payroll);
+        }
+    }
+
+    private void handleExisting(HrPayrollDO existing, HrPayrollDO fresh) {
+        if (!Boolean.TRUE.equals(existing.getDeleted())) {
+            // 有效行已存在：幂等跳过，不覆盖人工已核算数据
+            return;
+        }
+        if (!HrPayrollStatusEnum.DRAFT.getStatus().equals(existing.getStatus())) {
+            throw exception(PAYROLL_DELETED_NOT_REVIVABLE,
+                    existing.getUserId(), existing.getStatus());
+        }
+        fresh.setId(existing.getId());
+        if (payrollMapper.reviveDeletedDraft(fresh) == 0) {
+            throw exception(PAYROLL_DELETED_NOT_REVIVABLE,
+                    existing.getUserId(), existing.getStatus());
+        }
+    }
+
+    private HrPayrollDO buildPayroll(String month, AdminUserDO u) {
+        double[] band = null;
+        String postName = "";
+        if (u.getPostIds() != null && !u.getPostIds().isEmpty()) {
+            PostDO post = postMapper.selectById(u.getPostIds().iterator().next());
+            postName = post != null ? post.getName() : "";
+        }
+        for (Map.Entry<String, double[]> entry : SALARY_BANDS.entrySet()) {
+            if (postName.equals(entry.getKey())) {
+                band = entry.getValue();
+                break;
             }
         }
+        if (band == null && postName.contains("主管")) {
+            band = new double[]{8800, 10500, 1600};
+        }
+        if (band == null) {
+            band = new double[]{4600, 6200, 800};
+        }
+        HrPayrollDO payroll = new HrPayrollDO();
+        payroll.setMonth(month);
+        payroll.setUserId(u.getId());
+        payroll.setBaseSalary(BigDecimal.valueOf(band[0]));
+        payroll.setPostAllowance(BigDecimal.valueOf(band[2]));
+        payroll.setOvertimePay(BigDecimal.ZERO);
+        payroll.setAttendanceDeduction(BigDecimal.ZERO);
+        fillCalcFields(payroll);
+        payroll.setStatus(HrPayrollStatusEnum.DRAFT.getStatus());
+        payroll.setRemark("");
+        return payroll;
     }
 
     @Override
@@ -166,7 +196,6 @@ public class HrPayrollServiceImpl implements HrPayrollService {
         if (!HrPayrollStatusEnum.DRAFT.getStatus().equals(payroll.getStatus())) {
             throw new ServiceException(1_030_001_003, "仅草稿状态可编辑");
         }
-        // L200：只更新可编辑字段，且带「仍为草稿」条件，避免与提交/复核并发时把状态改回草稿
         HrPayrollDO updateObj = new HrPayrollDO();
         updateObj.setId(reqVO.getId());
         updateObj.setBaseSalary(reqVO.getBaseSalary());

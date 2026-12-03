@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.controller.admin.payroll.vo;
 
+import cn.iocoder.yudao.module.system.framework.sensitive.SensitiveAmount;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -30,13 +31,21 @@ public class HrPayrollPageRespVO {
     @Schema(description = "职务", example = "部门经理")
     private String postName;
 
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALARY)
     private BigDecimal baseSalary;
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALARY)
     private BigDecimal postAllowance;
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALARY)
     private BigDecimal overtimePay;
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALARY)
     private BigDecimal attendanceDeduction;
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALARY)
     private BigDecimal grossSalary;
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALARY)
     private BigDecimal socialInsurance;
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALARY)
     private BigDecimal incomeTax;
+    @SensitiveAmount(SensitiveAmount.SensitiveType.SALARY)
     private BigDecimal netSalary;
 
     @Schema(description = "状态：0草稿 1待财务复核 2待发放 3已发放")

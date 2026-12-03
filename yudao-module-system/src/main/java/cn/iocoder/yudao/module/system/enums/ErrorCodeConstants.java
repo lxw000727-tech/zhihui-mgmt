@@ -183,5 +183,6 @@ public interface ErrorCodeConstants {
     // ========== 员工薪酬 1-030-001-000 ==========
     ErrorCode PAYROLL_STATUS_CHANGED = new ErrorCode(1_030_001_006, "工资状态已变更，请刷新后重试");
     ErrorCode PAYROLL_USER_DISABLED = new ErrorCode(1_030_001_007, "工资表存在非启用账号({})，请恢复账号或删除对应工资行后再操作");
+    ErrorCode PAYROLL_DELETED_NOT_REVIVABLE = new ErrorCode(1_030_001_008, "账号({})存在已提交/已发放的历史工资行（状态 {}），不能复活，请先反审或作废");
 
 }
