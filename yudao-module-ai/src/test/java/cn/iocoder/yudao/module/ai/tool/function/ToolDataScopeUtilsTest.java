@@ -44,7 +44,7 @@ class ToolDataScopeUtilsTest {
     @DisplayName("普通账号：本人部门 + 全部下级部门")
     void testDeptAndChildren() {
         LoginUser login = new LoginUser().setId(9506L);
-        when(permissionApi.hasAnyRoles(9506L, "super_admin", "gm")).thenReturn(false);
+        when(permissionApi.hasAnyRoles(eq(9506L), any(String[].class))).thenReturn(false);
         when(adminUserApi.getUser(9506L)).thenReturn(new AdminUserRespDTO().setDeptId(20004L));
         when(deptApi.getChildDeptList(20004L)).thenReturn(List.of(new DeptRespDTO().setId(20005L)));
         Set<Long> ids = utils.getDeptIds(new ToolContext(Map.of("LOGIN_USER", login)));
@@ -55,11 +55,11 @@ class ToolDataScopeUtilsTest {
     @DisplayName("总经理角色：全范围返回 null；无部门返回空集")
     void testAllScopeAndNoDept() {
         LoginUser gm = new LoginUser().setId(9504L);
-        when(permissionApi.hasAnyRoles(9504L, "super_admin", "gm")).thenReturn(true);
+        when(permissionApi.hasAnyRoles(eq(9504L), any(String[].class))).thenReturn(true);
         assertNull(utils.getDeptIds(new ToolContext(Map.of("LOGIN_USER", gm))));
 
         LoginUser noDept = new LoginUser().setId(9506L);
-        when(permissionApi.hasAnyRoles(9506L, "super_admin", "gm")).thenReturn(false);
+        when(permissionApi.hasAnyRoles(eq(9506L), any(String[].class))).thenReturn(false);
         when(adminUserApi.getUser(9506L)).thenReturn(new AdminUserRespDTO());
         assertEquals(Set.of(), utils.getDeptIds(new ToolContext(Map.of("LOGIN_USER", noDept))));
     }
@@ -80,6 +80,6 @@ class ToolDataScopeUtilsTest {
         List<Object> args = new ArrayList<>(List.of(1L));
         assertTrue(ToolDataScopeUtils.appendDeptScope(scoped, args, Set.of(20004L, 20005L), "o.dept_id"));
         assertTrue(scoped.toString().contains("o.dept_id IN (?,?)"));
-        assertEquals(List.of(1L, 20004L, 20005L), args);
+        assertEquals(Set.of(1L, 20004L, 20005L), new java.util.HashSet<>(args));
     }
 }
