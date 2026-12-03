@@ -25,6 +25,7 @@ public class AiSaleOrderDraftRespVO {
     public static class SubmitResult {
         private Long draftId;
         private Long orderId;
+        private String orderNo;
         private Boolean duplicated;
     }
 }

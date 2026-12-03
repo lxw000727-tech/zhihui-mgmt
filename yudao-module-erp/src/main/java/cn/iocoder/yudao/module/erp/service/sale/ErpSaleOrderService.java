@@ -34,6 +34,9 @@ public interface ErpSaleOrderService {
      */
     void validateSaleOrderForDraft(@Valid ErpSaleOrderSaveReqVO reqVO);
 
+    /** 草稿提交生成正式单后，服务端置 AI 来源标记 */
+    void markAiDraft(Long id);
+
     /**
      * 更新销售订单
      *

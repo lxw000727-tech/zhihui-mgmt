@@ -8,6 +8,9 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftContent;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftCreateReqVO;
+import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftPageReqVO;
+import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftPageRespVO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftRespVO;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftSubmitReqVO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.chat.AiChatConversationDO;
@@ -96,6 +99,28 @@ public class AiSaleOrderDraftService {
         return toResp(draft, parseDraft(draft.getDraftJson()));
     }
 
+    public PageResult<AiSaleOrderDraftPageRespVO> getDraftPage(AiSaleOrderDraftPageReqVO reqVO, Long userId) {
+        boolean admin = permissionApi.hasAnyRoles(userId, "super_admin");
+        PageResult<AiSaleOrderDraftDO> page = admin
+                ? draftMapper.selectPageAdmin(reqVO)
+                : draftMapper.selectPage(reqVO, userId);
+        List<AiSaleOrderDraftPageRespVO> rows = new ArrayList<>(page.getList().size());
+        for (AiSaleOrderDraftDO draft : page.getList()) {
+            rows.add(toPageResp(draft));
+        }
+        return new PageResult<>(rows, page.getTotal());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteDraft(Long id, Long userId) {
+        AiSaleOrderDraftDO draft = getAndCheckOwner(id, userId);
+        if (!Integer.valueOf(0).equals(draft.getStatus())) {
+            throw exception(AI_DRAFT_DELETE_SUBMITTED);
+        }
+        draftMapper.deleteById(id);
+        recordAudit(id, "DELETE", "删除 AI 销售订单草稿", Map.of("sourceText", draft.getSourceText()));
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public AiSaleOrderDraftRespVO.SubmitResult submitDraft(AiSaleOrderDraftSubmitReqVO reqVO, Long userId) {
         AiSaleOrderDraftDO draft = getAndCheckOwner(reqVO.getId(), userId);
@@ -116,6 +141,8 @@ public class AiSaleOrderDraftService {
         }
         // 复用销售订单 create：同一套校验、权限、单号、事务
         Long orderId = saleOrderService.createSaleOrder(buildSaleOrderReq(humanContent));
+        // 草稿提交生成的正式单由服务端置 AI 来源标记（手工建单不受影响）
+        saleOrderService.markAiDraft(orderId);
         draftMapper.markSubmitted(draft.getId(), orderId, diff);
         recordAudit(draft.getId(), "SUBMIT", "AI 草稿提交为正式销售订单", Map.of(
                 "orderId", orderId, "diff", diff));
@@ -368,6 +395,38 @@ public class AiSaleOrderDraftService {
         }
     }
 
+    private AiSaleOrderDraftPageRespVO toPageResp(AiSaleOrderDraftDO draft) {
+        AiSaleOrderDraftPageRespVO vo = new AiSaleOrderDraftPageRespVO();
+        vo.setId(draft.getId());
+        vo.setCreateTime(draft.getCreateTime());
+        vo.setStatus(draft.getStatus());
+        vo.setSubmittedOrderId(draft.getSubmittedOrderId());
+        if (draft.getSubmittedOrderId() != null) {
+            var order = saleOrderService.getSaleOrder(draft.getSubmittedOrderId());
+            vo.setSubmittedOrderNo(order != null ? order.getNo() : null);
+        }
+        vo.setSourceSummary(StrUtil.maxLength(StrUtil.blankToDefault(draft.getSourceText(), ""), 100));
+        try {
+            AiSaleOrderDraftContent content = parseDraft(draft.getDraftJson());
+            vo.setCustomerId(content.getCustomerId());
+            vo.setCustomerName(content.getCustomerName());
+            vo.setItemCount(content.getItems() != null ? content.getItems().size() : 0);
+            BigDecimal total = BigDecimal.ZERO;
+            if (content.getItems() != null) {
+                for (AiSaleOrderDraftContent.Item item : content.getItems()) {
+                    if (item.getCount() != null && item.getPrice() != null) {
+                        total = total.add(item.getCount().multiply(item.getPrice()));
+                    }
+                }
+            }
+            vo.setTotalAmount(total);
+        } catch (Exception ex) {
+            vo.setItemCount(0);
+            vo.setTotalAmount(BigDecimal.ZERO);
+        }
+        return vo;
+    }
+
     private AiSaleOrderDraftContent parseDraft(String json) {
         try {
             return MAPPER.readValue(json, AiSaleOrderDraftContent.class);
@@ -387,10 +446,14 @@ public class AiSaleOrderDraftService {
         return resp;
     }
 
-    private static AiSaleOrderDraftRespVO.SubmitResult submitResult(Long draftId, Long orderId, boolean duplicated) {
+    private AiSaleOrderDraftRespVO.SubmitResult submitResult(Long draftId, Long orderId, boolean duplicated) {
         AiSaleOrderDraftRespVO.SubmitResult result = new AiSaleOrderDraftRespVO.SubmitResult();
         result.setDraftId(draftId);
         result.setOrderId(orderId);
+        if (orderId != null) {
+            var order = saleOrderService.getSaleOrder(orderId);
+            result.setOrderNo(order != null ? order.getNo() : null);
+        }
         result.setDuplicated(duplicated);
         return result;
     }

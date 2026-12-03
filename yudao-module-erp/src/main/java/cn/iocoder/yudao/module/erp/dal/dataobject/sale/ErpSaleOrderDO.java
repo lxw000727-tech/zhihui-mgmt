@@ -121,6 +121,8 @@ public class ErpSaleOrderDO extends BaseDO {
      * 是否已关闭（终态：关闭后不可再创建出库单/退货单/生成工单）
      */
     private Boolean closed;
+    /** 是否 AI 起草生成的正式单 */
+    private Boolean aiDraft;
     /**
      * 关闭时间
      */

@@ -133,6 +133,12 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     }
 
     @Override
+    public void markAiDraft(Long id) {
+        saleOrderMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<ErpSaleOrderDO>()
+                .set("ai_draft", true).eq("id", id));
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSaleOrder(ErpSaleOrderSaveReqVO updateReqVO) {
         // 1.0 L164：金额字段非负（优惠率、定金、表头金额、明细单价/税率）

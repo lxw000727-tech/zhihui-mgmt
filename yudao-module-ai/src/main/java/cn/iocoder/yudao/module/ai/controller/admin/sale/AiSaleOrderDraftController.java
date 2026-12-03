@@ -1,7 +1,10 @@
 package cn.iocoder.yudao.module.ai.controller.admin.sale;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftCreateReqVO;
+import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftPageReqVO;
+import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftPageRespVO;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftRespVO;
 import cn.iocoder.yudao.module.ai.controller.admin.sale.vo.AiSaleOrderDraftSubmitReqVO;
 import cn.iocoder.yudao.module.ai.service.sale.AiSaleOrderDraftService;
@@ -40,6 +43,20 @@ public class AiSaleOrderDraftController {
     @Parameter(name = "id", description = "草稿编号", required = true)
     public CommonResult<AiSaleOrderDraftRespVO> getDraft(@RequestParam("id") Long id) {
         return success(draftService.getDraft(id, getLoginUserId()));
+    }
+
+    @GetMapping("/page")
+    @Operation(summary = "AI 销售订单草稿分页（普通用户仅本人，super_admin 全部）")
+    public CommonResult<PageResult<AiSaleOrderDraftPageRespVO>> getDraftPage(@Valid AiSaleOrderDraftPageReqVO reqVO) {
+        return success(draftService.getDraftPage(reqVO, getLoginUserId()));
+    }
+
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除未提交的 AI 销售订单草稿")
+    @Parameter(name = "id", description = "草稿编号", required = true)
+    public CommonResult<Boolean> deleteDraft(@RequestParam("id") Long id) {
+        draftService.deleteDraft(id, getLoginUserId());
+        return success(true);
     }
 
     @PostMapping("/submit")

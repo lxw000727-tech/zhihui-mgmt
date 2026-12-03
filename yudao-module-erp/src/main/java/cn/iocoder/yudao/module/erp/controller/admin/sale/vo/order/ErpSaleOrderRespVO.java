@@ -111,6 +111,9 @@ public class ErpSaleOrderRespVO {
 
     @Schema(description = "是否已关闭", example = "false")
     private Boolean closed;
+    @Schema(description = "是否由 AI 起草生成")
+    @ExcelProperty("AI起草")
+    private Boolean aiDraft;
 
     @Data
     public static class Item {

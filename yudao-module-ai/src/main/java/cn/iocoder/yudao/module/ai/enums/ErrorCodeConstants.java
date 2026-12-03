@@ -80,6 +80,7 @@ public interface ErrorCodeConstants {
     ErrorCode AI_DRAFT_NOT_EXISTS = new ErrorCode(1_040_012_006, "AI 销售订单草稿不存在");
     ErrorCode AI_DRAFT_FORBIDDEN = new ErrorCode(1_040_012_007, "无权访问他人的 AI 销售订单草稿");
     ErrorCode AI_DRAFT_ALREADY_SUBMITTING = new ErrorCode(1_040_012_008, "草稿正在提交中，请勿重复操作");
+    ErrorCode AI_DRAFT_DELETE_SUBMITTED = new ErrorCode(1_040_012_009, "已提交的 AI 销售订单草稿不能删除");
 
     // ========== AI 审计 1-040-013-000 ==========
     ErrorCode AUDIT_DATE_RANGE_INVALID = new ErrorCode(1_040_013_000, "审计日期区间不合法，跨度不能超过 {} 天");
