@@ -29,6 +29,8 @@ import cn.iocoder.yudao.module.ai.enums.model.AiPlatformEnum;
 import cn.iocoder.yudao.module.ai.framework.ai.core.webserch.AiWebSearchClient;
 import cn.iocoder.yudao.module.ai.framework.ai.core.webserch.AiWebSearchRequest;
 import cn.iocoder.yudao.module.ai.framework.ai.core.webserch.AiWebSearchResponse;
+import cn.iocoder.yudao.module.ai.service.chat.guard.AiChatQuotaService;
+import cn.iocoder.yudao.module.ai.service.chat.guard.AiToolCallGuard;
 import cn.iocoder.yudao.module.ai.service.knowledge.AiKnowledgeDocumentService;
 import cn.iocoder.yudao.module.ai.service.knowledge.AiKnowledgeSegmentService;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchReqBO;
@@ -158,8 +160,15 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
     @Resource
     private ToolCallbackResolver toolCallbackResolver;
 
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.chat.guard.AiToolCallGuard toolCallGuard;
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.chat.guard.AiChatQuotaService chatQuotaService;
+
     @Transactional(rollbackFor = Exception.class)
     public AiChatMessageSendRespVO sendMessage(AiChatMessageSendReqVO sendReqVO, Long userId) {
+        // 0. 护栏三：每用户每日配额（发起一次问答计 1 次，超限直接业务异常）
+        chatQuotaService.checkAndIncrement(TenantContextHolder.getTenantId(), userId);
         // 1.1 校验对话存在
         AiChatConversationDO conversation = chatConversationService
                 .validateChatConversationExists(sendReqVO.getConversationId());
@@ -249,11 +258,19 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                 userId, conversation.getRoleId(), MessageType.ASSISTANT, "", sendReqVO.getUseContext(),
                 knowledgeSegments, null, webSearchResponse);
 
-        // 4.2 创建 chat 需要的 Prompt
-        Prompt prompt = buildPrompt(conversation, historyMessages, knowledgeSegments, webSearchResponse, model, promptReqVO);
-        // L158：必须发送 buildPrompt 构建的完整 Prompt（含系统提示/历史/知识库分段），不能另包简版丢弃上下文
-        t = System.currentTimeMillis();
-        ChatResponse chatResponse = chatModel.call(prompt);
+        // 4.2 创建 chat 需要的 Prompt（护栏一/二：包装工具回调并在当前问答内计数/截断）
+        AiToolCallGuard.RequestContext guardContext = toolCallGuard.begin(
+                TenantContextHolder.getTenantId(), traceId, userId, conversation.getId());
+        Prompt prompt;
+        ChatResponse chatResponse;
+        try {
+            prompt = buildPrompt(conversation, historyMessages, knowledgeSegments, webSearchResponse, model, promptReqVO);
+            // L158：必须发送 buildPrompt 构建的完整 Prompt（含系统提示/历史/知识库分段），不能另包简版丢弃上下文
+            t = System.currentTimeMillis();
+            chatResponse = chatModel.call(prompt);
+        } finally {
+            toolCallGuard.end();
+        }
         long generateMs = System.currentTimeMillis() - t;
         int[] tokens = extractTokens(chatResponse);
         log.info("[ai-trace][{}] step=GENERATE cost={}ms modelId={} inputTokens={} outputTokens={}",
@@ -262,6 +279,10 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         // 4.3 更新响应内容
         String newContent = AiUtils.getChatResponseContent(chatResponse);
         String newReasoningContent = AiUtils.getChatResponseReasoningContent(chatResponse);
+        if (toolCallGuard.wasLimitHit(guardContext)) {
+            newContent = StrUtil.blankToDefault(newContent, "")
+                    + "\n\n（系统提示：本次工具调用已达上限，以上回答基于已获取的数据。）";
+        }
         chatMessageMapper.updateById(new AiChatMessageDO().setId(assistantMessage.getId())
                 .setContent(newContent).setReasoningContent(newReasoningContent));
         // 4.4 响应结果
@@ -291,6 +312,8 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
     @Override
     public Flux<CommonResult<AiChatMessageSendRespVO>> sendChatMessageStream(AiChatMessageSendReqVO sendReqVO,
             Long userId) {
+        // 0. 护栏三：每用户每日配额（流式同样计 1 次）
+        chatQuotaService.checkAndIncrement(TenantContextHolder.getTenantId(), userId);
         // 1.1 校验对话存在
         AiChatConversationDO conversation = chatConversationService
                 .validateChatConversationExists(sendReqVO.getConversationId());
@@ -349,9 +372,18 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                 userId, conversation.getRoleId(), MessageType.ASSISTANT, "", sendReqVO.getUseContext(),
                 knowledgeSegments, null, webSearchResponse);
 
-        // 4.2 构建 Prompt，并进行调用
-        Prompt prompt = buildPrompt(conversation, historyMessages, knowledgeSegments, webSearchResponse, model, promptReqVO);
-        Flux<ChatResponse> streamResponse = chatModel.stream(prompt);
+        // 4.2 构建 Prompt，并进行调用（护栏一/二同样生效）
+        String streamTraceId = UUID.randomUUID().toString().replace("-", "");
+        AiToolCallGuard.RequestContext streamGuard = toolCallGuard.begin(
+                TenantContextHolder.getTenantId(), streamTraceId, userId, conversation.getId());
+        Prompt prompt;
+        Flux<ChatResponse> streamResponse;
+        try {
+            prompt = buildPrompt(conversation, historyMessages, knowledgeSegments, webSearchResponse, model, promptReqVO);
+            streamResponse = chatModel.stream(prompt);
+        } finally {
+            toolCallGuard.end();
+        }
 
         // 4.3 流式返回
         StringBuffer contentBuffer = new StringBuffer();
@@ -392,6 +424,9 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                             .setReasoningContent(StrUtil.nullToDefault(newReasoningContent, "")) // 避免 null 的 情况
                             .setSegments(cacheSegments.get()).setWebSearchPages(cacheWebSearchPages.get()))); // 知识库 + 联网搜索
         }).doOnComplete(() -> {
+            if (toolCallGuard.wasLimitHit(streamGuard)) {
+                contentBuffer.append("\n\n（系统提示：本次工具调用已达上限，以上回答基于已获取的数据。）");
+            }
             // 忽略租户，因为 Flux 异步无法透传租户
             TenantUtils.executeIgnore(() -> chatMessageMapper.updateById(
                     new AiChatMessageDO().setId(assistantMessage.getId()).setContent(contentBuffer.toString())
@@ -553,7 +588,7 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                 });
             });
         }
-        return toolCallbacks;
+        return toolCallGuard.wrapAll(toolCallbacks);
     }
 
     /**

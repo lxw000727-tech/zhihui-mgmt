@@ -31,6 +31,8 @@ public interface ErrorCodeConstants {
     // ========== API 聊天消息 1-040-004-000 ==========
     ErrorCode CHAT_MESSAGE_NOT_EXIST = new ErrorCode(1_040_004_000, "消息不存在!");
     ErrorCode CHAT_STREAM_ERROR = new ErrorCode(1_040_004_001, "对话生成异常!");
+    // 护栏三：每用户每日问答配额
+    ErrorCode CHAT_DAILY_QUOTA_EXCEED = new ErrorCode(1_040_004_002, "今日 AI 调用次数已达上限（{} 次），次日恢复");
 
     // ========== API 绘画 1-040-005-000 ==========
     ErrorCode IMAGE_NOT_EXISTS = new ErrorCode(1_040_005_000, "图片不存在!");

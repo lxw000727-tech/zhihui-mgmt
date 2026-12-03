@@ -119,9 +119,16 @@ public class AiChatMessageServiceImplTest extends BaseMockitoUnitTest {
     private AiChatObservabilityService observabilityService;
     @Mock
     private AiUserCreateHandler userCreateHandler;
+    @Mock
+    private cn.iocoder.yudao.module.ai.service.chat.guard.AiChatQuotaService chatQuotaService;
+    @Mock
+    private cn.iocoder.yudao.module.ai.service.chat.guard.AiToolCallGuard toolCallGuard;
 
     @BeforeEach
     public void setUp() {
+        // 护栏：默认放行配额，工具包装原样返回
+        lenient().when(toolCallGuard.wrapAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        lenient().when(toolCallGuard.begin(any(), any(), any(), any())).thenReturn(null);
         // 拓普定制新增依赖：默认无敏感命中、无业务数据域命中，保持既有用例语义
         lenient().when(bizDataQueryService.query(any(), any())).thenReturn(
                 new AiBizDataQueryService.BizQueryResult(AiBizDataQueryService.Type.NONE, null, null));
