@@ -29,21 +29,21 @@ public class ErpSaleAfterSaleController {
 
     @PostMapping("/create")
     @Operation(summary = "创建售后/索赔记录（只记录，不触发库存/资金）")
-    @PreAuthorize("@ss.hasPermission('erp:sale-order:update')")
+    @PreAuthorize("@ss.hasPermission('erp:sale-after-sale:create')")
     public CommonResult<Long> create(@Valid @RequestBody ErpSaleAfterSaleCreateReqVO reqVO) {
         return success(afterSaleService.create(reqVO));
     }
 
     @GetMapping("/page")
     @Operation(summary = "售后记录分页（按订单/客户/状态）")
-    @PreAuthorize("@ss.hasPermission('erp:sale-order:query')")
+    @PreAuthorize("@ss.hasPermission('erp:sale-after-sale:query')")
     public CommonResult<PageResult<ErpSaleAfterSaleDO>> page(@Valid ErpSaleAfterSalePageReqVO reqVO) {
         return success(afterSaleService.getPage(reqVO));
     }
 
     @PutMapping("/update-status")
     @Operation(summary = "售后记录状态流转：待处理→处理中→已关闭")
-    @PreAuthorize("@ss.hasPermission('erp:sale-order:update')")
+    @PreAuthorize("@ss.hasPermission('erp:sale-after-sale:update')")
     public CommonResult<Boolean> updateStatus(@Valid @RequestBody ErpSaleAfterSaleUpdateStatusReqVO reqVO) {
         afterSaleService.updateStatus(reqVO.getId(), reqVO.getStatus(), reqVO.getResult());
         return success(true);
