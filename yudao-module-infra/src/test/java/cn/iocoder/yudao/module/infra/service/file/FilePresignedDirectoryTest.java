@@ -22,6 +22,7 @@ class FilePresignedDirectoryTest extends BaseMockitoUnitTest {
         fileService = new FileServiceImpl();
         ReflectionTestUtils.setField(fileService, "allowedDirectories",
                 "avatar,attachment,knowledge,editor-default,editor-default-image,editor-default-video,erp,mes,mall");
+        ReflectionTestUtils.setField(fileService, "defaultDirectory", "attachment");
     }
 
     @Test
@@ -35,8 +36,6 @@ class FilePresignedDirectoryTest extends BaseMockitoUnitTest {
     @Test
     @DisplayName("空、根、..、编码绕过、反斜杠、绝对路径、白名单外一律拒绝")
     void testRejected() {
-        assertRejected(null);
-        assertRejected("  ");
         assertRejected("/");
         assertRejected("../etc");
         assertRejected("avatar/../../etc");
@@ -46,6 +45,13 @@ class FilePresignedDirectoryTest extends BaseMockitoUnitTest {
         assertRejected("/etc/passwd");
         assertRejected("C:/temp");
         assertRejected("other-dir");
+    }
+
+    @Test
+    @DisplayName("client 模式空目录：使用安全默认 attachment，仍经过白名单校验")
+    void testBlankUsesSafeDefault() {
+        assertEquals("attachment", fileService.validatePresignedDirectory(null));
+        assertEquals("attachment", fileService.validatePresignedDirectory("  "));
     }
 
     private void assertRejected(String directory) {

@@ -286,6 +286,7 @@ yudao:
   file:
     presigned:
       allowed-directories: avatar,attachment,knowledge,editor-default,editor-default-image,editor-default-video,erp,mes,mall # L199 前端直传目录白名单
+      default-directory: attachment # client 模式未传 directory 时的安全默认目录
   info:
     version: 1.0.0
     base-package: cn.iocoder.yudao

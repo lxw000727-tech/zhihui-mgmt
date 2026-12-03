@@ -22,6 +22,7 @@ import cn.iocoder.yudao.module.infra.framework.file.core.utils.FileTypeUtils;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -41,6 +42,7 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
  * @author 拓普 ERP
  */
 @Service
+@Slf4j
 public class FileServiceImpl implements FileService {
 
     /**
@@ -48,6 +50,12 @@ public class FileServiceImpl implements FileService {
      */
     @Value("${yudao.file.presigned.allowed-directories:avatar,attachment,knowledge,editor-default,editor-default-image,editor-default-video,erp,mes,mall}")
     private String allowedDirectories;
+
+    /**
+     * L199 补测：client 模式前端未传 directory 时的安全默认目录（仍走白名单校验）
+     */
+    @Value("${yudao.file.presigned.default-directory:attachment}")
+    private String defaultDirectory;
 
     /**
      * 允许上传的文件类型，可按业务需要调整
@@ -151,7 +159,9 @@ public class FileServiceImpl implements FileService {
      */
     String validatePresignedDirectory(String directory) {
         if (StrUtil.isBlank(directory)) {
-            throw exception(FILE_DIRECTORY_NOT_ALLOWED);
+            // client 模式前端大量调用点未传 directory：使用安全默认目录，不无校验放行
+            log.info("[validatePresignedDirectory][directory 为空，使用安全默认目录({})]", defaultDirectory);
+            directory = defaultDirectory;
         }
         String normalized = directory.trim();
         // 解码最多两次，覆盖 %2e%2e / %252e%252e 等编码绕过
