@@ -158,3 +158,7 @@
 - 13:41 备份：out/overnight-work/backup-ai_knowledge_segment-20261203.sql（含 CREATE+数据）。
 - 13:42 影子表 ai_knowledge_segment_ftshadow（3 行）：ADD FULLTEXT ft_content WITH PARSER ngram 成功，耗时 498ms；MATCH('销售订单')=3、MATCH('开票')=1。
 - 13:43 正表建索引 ft_content(content) WITH PARSER ngram 成功，耗时 523ms；SHOW INDEX 确认 FULLTEXT；回滚语句见 out/overnight-work/dualretrieval-fulltext.sql。
+- 19:50 步骤2：新增 RetrievalService/Vector/Keyword/RRF，融合后接 rerank；三路 mode 实测 vector/keyword/fused 均有输出；关键词专项“重复行会被拦截吗”vector=[]、keyword=[241]、fused=[241]。
+- 19:55 步骤3：reindex 入口 POST /ai/knowledge/segment/reindex；先建新向量再删旧；KB3 重建 9,542ms，期间 8 次检索全部 3 条；前后向量数 3→3；embedding_model/version 回填 text-embedding-v3 / 3。
+- 19:57 步骤4：60 题评测 vector 98.33%（59/60），fused 100%（60/60）；KB 两题引用原文、语料外拒答；AI 164、ERP 195、MES 230、system 528 全 F0/E0。
+- 19:59 报告 final-report-dualimpl.md，jar 396,105,938 B SHA-256 a53038d7... 已回拷；停止 48085。
