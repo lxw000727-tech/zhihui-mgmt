@@ -137,3 +137,14 @@
 - 11:53 仓内直接 package 因 48082 占用 jar 出现 rename 失败并产出薄 jar；改用 git archive 到 `E:\xm\yudao-build-ee394890` 仓外构建。
 - 12:00 仓外构建 exit 0，fat jar 396,084,206 字节，SHA-256 09706e7c... 已回拷 `yudao-server/target/yudao-server.jar`；48082 PID 40860 未动，48083 未监听。
 - 12:01 报告 `final-report-chain-finale.md` 落盘，准备最终提交推送。
+
+## AI 工具调用四项护栏批
+
+- 开工基线：远端 HEAD `49536ffe`（与 myhub/main 一致），工作区干净；四模块上次实测 ERP 195 / AI 146 / MES 230 / system 528（F0/E0），本批以重跑数字为准。
+- 口径：护栏一按工具回调次数计轮（并行多工具各计 1）；护栏二单工具 50 行/12000 字符；护栏三 Redis 每日 200 次/用户；护栏四逐工具复核原生 SQL。
+- 12:30 护栏一/二：AiToolCallGuard 包装工具回调，第 6 次返回 TOOL_CALL_LIMIT；AiToolResultTruncator 50 行/12000 字符；真实库销售工具 36 行→10 行标注，审计表落 trace guard-live-1796274782048（round 6/max 5）。
+- 12:40 护栏三：Redis 键 ai:quota:{tenant}:{day}:{user}，默认 200；48084 配额=3 实测第 4 次 code=1040004002，恢复 200 后 admin 正常，9506 不受影响。
+- 12:50 护栏四：五工具 LIMIT 改 ?，SQL 全参数化；特殊字符用例通过；租户 100 销售工具 total=3 与库内一致（tenant1=36 未混入）。
+- 13:20 48084 默认配置回归：销售分布 12/24、KB 两题引用原文、语料外拒答、客户过滤查询正常；停止 48084。
+- 13:30 提交 1be1958b/2e91b7f4/59792761/4e37832f/e6e3ba40；AI 159、ERP 195、MES 230、system 528 全部 F0/E0；jar 396,096,627 B SHA-256 0f188138... 已回拷。
+- 13:35 报告 `out/overnight-work/final-report-guardrails.md`，准备最终推送。
