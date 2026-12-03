@@ -32,6 +32,8 @@ public class AiToolCallGuard {
     private AiGuardrailProperties properties;
     @Resource
     private AiToolCallAuditService auditService;
+    @Resource
+    private AiToolResultTruncator truncator;
     public RequestContext begin(Long tenantId, String traceId, Long userId, Long conversationId) {
         RequestContext context = new RequestContext(tenantId, traceId, userId, conversationId);
         CURRENT.set(context);
@@ -107,7 +109,8 @@ public class AiToolCallGuard {
                         + ",\"maxRounds\":" + properties.getMaxToolRounds()
                         + ",\"message\":\"" + LIMIT_MESSAGE + "\"}";
             }
-            return toolContext != null ? delegate.call(toolInput, toolContext) : delegate.call(toolInput);
+            String result = toolContext != null ? delegate.call(toolInput, toolContext) : delegate.call(toolInput);
+            return truncator != null ? truncator.truncate(result) : result;
         }
 
         private String safeToolName() {
