@@ -168,6 +168,12 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_REFUND_RETURN_FINISHED = new ErrorCode(1_020_204_010, "售后({})退款已收口（累计退款已达应退上限或已人工确认完成），不能再新建退款单");
     // L144：执行退款前结算账户缺失/无效，阻断抢占与额度占用
     ErrorCode SALE_REFUND_ACCOUNT_INVALID = new ErrorCode(1_020_204_011, "退款单({})结算账户缺失或无效，请先在退款单上指定有效结算账户");
+    ErrorCode SALE_REFUND_TYPE_INVALID = new ErrorCode(1_020_204_012, "退款类型({})不合法，仅支持 1 退货退款 / 2 独立退款");
+    ErrorCode SALE_REFUND_RETURN_REQUIRED = new ErrorCode(1_020_204_013, "退货退款必须指定销售退货单（returnId）");
+    ErrorCode SALE_REFUND_STANDALONE_RETURN_FORBIDDEN = new ErrorCode(1_020_204_014, "独立退款不能指定销售退货单（returnId）");
+    ErrorCode SALE_REFUND_ORDER_REQUIRED = new ErrorCode(1_020_204_015, "独立退款必须指定销售订单（orderId）");
+    ErrorCode SALE_REFUND_REASON_REQUIRED = new ErrorCode(1_020_204_016, "独立退款必须填写退款原因");
+    ErrorCode SALE_REFUND_NO_SALE_OUT = new ErrorCode(1_020_204_017, "订单({})没有销售出库单，无法通过现有资金通道执行独立退款");
 
     // ========== ERP 仓库 1-030-400-000 ==========
     ErrorCode WAREHOUSE_NOT_EXISTS = new ErrorCode(1_030_400_000, "仓库不存在");

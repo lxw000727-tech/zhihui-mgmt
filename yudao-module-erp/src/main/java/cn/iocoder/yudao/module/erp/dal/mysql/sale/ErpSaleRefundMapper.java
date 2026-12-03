@@ -31,6 +31,7 @@ public interface ErpSaleRefundMapper extends BaseMapperX<ErpSaleRefundDO> {
                 .likeIfPresent(ErpSaleRefundDO::getNo, reqVO.getNo())
                 .likeIfPresent(ErpSaleRefundDO::getReturnNo, reqVO.getReturnNo())
                 .eqIfPresent(ErpSaleRefundDO::getCustomerId, reqVO.getCustomerId())
+                .eqIfPresent(ErpSaleRefundDO::getRefundType, reqVO.getRefundType())
                 .eqIfPresent(ErpSaleRefundDO::getStatus, reqVO.getStatus())
                 .eqIfPresent(ErpSaleRefundDO::getInvoiceRedFlag, reqVO.getInvoiceRedFlag())
                 .orderByDesc(ErpSaleRefundDO::getId));
@@ -84,6 +85,38 @@ public interface ErpSaleRefundMapper extends BaseMapperX<ErpSaleRefundDO> {
         return sum != null ? new BigDecimal(sum.toString()) : BigDecimal.ZERO;
     }
 
+
+    /**
+     * 订单维度占用中退款合计（待退款/失败可重试，type 1+2），执行校验可排除自身。
+     */
+    default BigDecimal selectPendingRefundPriceSumByOrderId(Long orderId, Long excludeRefundId) {
+        List<Map<String, Object>> result = selectMaps(new QueryWrapper<ErpSaleRefundDO>()
+                .select("SUM(refund_price) AS refund_price_sum")
+                .eq("order_id", orderId)
+                .in("status", List.of(ErpSaleRefundDO.STATUS_WAIT, ErpSaleRefundDO.STATUS_FAIL_RETRYABLE))
+                .ne(excludeRefundId != null, "id", excludeRefundId));
+        if (CollUtil.isEmpty(result) || result.get(0) == null) {
+            return BigDecimal.ZERO;
+        }
+        Object sum = result.get(0).get("refund_price_sum");
+        return sum != null ? new BigDecimal(sum.toString()) : BigDecimal.ZERO;
+    }
+
+    /**
+     * 批量订单维度占用中退款合计（type 1+2，待退款/失败可重试）。
+     */
+    default Map<Long, BigDecimal> selectPendingRefundPriceSumMapByOrderIds(Collection<Long> orderIds) {
+        if (CollUtil.isEmpty(orderIds)) {
+            return Collections.emptyMap();
+        }
+        List<Map<String, Object>> rows = selectMaps(new QueryWrapper<ErpSaleRefundDO>()
+                .select("order_id", "SUM(refund_price) AS refund_price_sum")
+                .in("order_id", orderIds)
+                .in("status", List.of(ErpSaleRefundDO.STATUS_WAIT, ErpSaleRefundDO.STATUS_FAIL_RETRYABLE))
+                .groupBy("order_id"));
+        return convertMap(rows, row -> Long.valueOf(row.get("order_id").toString()),
+                row -> new BigDecimal(row.get("refund_price_sum").toString()));
+    }
     /**
      * 批量汇总各退货单下未取消退款单的金额合计（L119 列表页占用额），一次 GROUP BY，查询次数与行数无关
      *

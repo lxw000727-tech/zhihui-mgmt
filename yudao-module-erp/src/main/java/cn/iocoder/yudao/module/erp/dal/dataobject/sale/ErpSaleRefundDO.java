@@ -65,6 +65,18 @@ public class ErpSaleRefundDO extends BaseDO {
     @TableId
     private Long id;
     /**
+     * 退款类型：1 退货退款；2 独立退款
+     */
+    private Integer refundType;
+    /**
+     * 独立退款原因（type=2 必填）
+     */
+    private String reason;
+    /**
+     * 关联售后记录编号（仅引用，不联动状态）
+     */
+    private Long afterSaleId;
+    /**
      * 退款单号
      */
     private String no;

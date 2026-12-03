@@ -24,6 +24,7 @@ public class ErpSaleRefundRespVO {
     private String no;
 
     @Schema(description = "销售退货单编号", example = "1024")
+    private Integer refundType;
     private Long returnId;
 
     @Schema(description = "销售退货单号", example = "XSTH20261128001")
@@ -63,6 +64,8 @@ public class ErpSaleRefundRespVO {
     private Integer invoiceRedFlag;
 
     @Schema(description = "备注")
+    private String reason;
+    private Long afterSaleId;
     private String remark;
 
     @Schema(description = "创建时间")
