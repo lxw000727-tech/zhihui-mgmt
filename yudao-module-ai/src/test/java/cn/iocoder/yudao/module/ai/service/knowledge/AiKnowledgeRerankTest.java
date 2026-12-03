@@ -4,6 +4,10 @@ import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeSegmentDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiModelDO;
 import cn.iocoder.yudao.module.ai.dal.mysql.knowledge.AiKnowledgeSegmentMapper;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KeywordRetrievalService;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalHit;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RrfFusionService;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.VectorRetrievalService;
 import cn.iocoder.yudao.module.ai.service.model.AiModelService;
 import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
 import com.alibaba.cloud.ai.document.DocumentWithScore;
@@ -15,8 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.VectorStore;
 
 import java.util.List;
 
@@ -25,7 +27,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * L194：知识库重排接线（反事实顺序 + 降级兜底）
+ * L194 + 双路：融合后重排接线（反事实顺序 + 降级兜底）
  */
 class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
 
@@ -41,7 +43,11 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
     @Mock
     private AiModelService modelService;
     @Mock
-    private VectorStore vectorStore;
+    private VectorRetrievalService vectorRetrievalService;
+    @Mock
+    private KeywordRetrievalService keywordRetrievalService;
+    @Mock
+    private RrfFusionService rrfFusionService;
     @Mock
     private RerankModel rerankModel;
 
@@ -55,20 +61,27 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
         knowledge = new AiKnowledgeDO().setId(KNOWLEDGE_ID).setTopK(3).setSimilarityThreshold(0.5)
                 .setEmbeddingModelId(1L);
         lenient().when(knowledgeService.validateKnowledgeExists(KNOWLEDGE_ID)).thenReturn(knowledge);
-        lenient().when(modelService.getOrCreateVectorStore(eq(1L), any())).thenReturn(vectorStore);
         AiModelDO config = new AiModelDO().setId(8L).setModel("gte-rerank-v2");
         lenient().when(modelService.getEnabledRerankModel()).thenReturn(config);
         lenient().when(modelService.getRerankModel(config)).thenReturn(rerankModel);
 
-        docA = Document.builder().id("a").text("A").score(0.9).build();
-        docB = Document.builder().id("b").text("B").score(0.8).build();
-        docC = Document.builder().id("c").text("C").score(0.7).build();
-        lenient().when(vectorStore.similaritySearch(any(SearchRequest.class)))
-                .thenReturn(List.of(docA, docB, docC));
-        lenient().when(segmentMapper.selectListByVectorIds(anyList())).thenReturn(List.of(
-                new AiKnowledgeSegmentDO().setId(1L).setVectorId("a"),
-                new AiKnowledgeSegmentDO().setId(2L).setVectorId("b"),
-                new AiKnowledgeSegmentDO().setId(3L).setVectorId("c")));
+        lenient().when(vectorRetrievalService.retrieve(any(), anyString(), anyInt())).thenReturn(List.of(
+                new RetrievalHit(1L, 0.9, 1, "VECTOR"),
+                new RetrievalHit(2L, 0.8, 2, "VECTOR"),
+                new RetrievalHit(3L, 0.7, 3, "VECTOR")));
+        lenient().when(keywordRetrievalService.retrieve(any(), anyString(), anyInt())).thenReturn(List.of());
+        lenient().when(rrfFusionService.fuse(anyList(), anyList(), anyInt())).thenReturn(List.of(
+                new RetrievalHit(1L, 0.016, 1, "RRF"),
+                new RetrievalHit(2L, 0.015, 2, "RRF"),
+                new RetrievalHit(3L, 0.014, 3, "RRF")));
+        lenient().when(segmentMapper.selectByIds(any())).thenReturn(List.of(
+                new AiKnowledgeSegmentDO().setId(1L).setContent("A"),
+                new AiKnowledgeSegmentDO().setId(2L).setContent("B"),
+                new AiKnowledgeSegmentDO().setId(3L).setContent("C")));
+
+        docA = Document.builder().id("1").text("A").score(0.9).build();
+        docB = Document.builder().id("2").text("B").score(0.8).build();
+        docC = Document.builder().id("3").text("C").score(0.7).build();
     }
 
     @Test
@@ -86,8 +99,8 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
     }
 
     @Test
-    @DisplayName("降级：重排抛异常时返回向量原序 A,B,C，且不抛错")
-    void testRerankFailureFallsBackToVectorOrder() {
+    @DisplayName("降级：重排抛异常时返回融合原序 A,B,C，且不抛错")
+    void testRerankFailureFallsBackToFusedOrder() {
         when(rerankModel.call(any())).thenThrow(new RuntimeException("rerank timeout"));
 
         var result = assertDoesNotThrow(() -> service.searchKnowledgeSegment(request()));
@@ -107,7 +120,6 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
 
     private static DocumentWithScore withScore(Document document, double score) {
         DocumentWithScore result = new DocumentWithScore();
-        // DashScope 的 output 文档保留原向量分，重排分只在 DocumentWithScore.score 上
         result.setDocument(document);
         result.setScore(score);
         return result;

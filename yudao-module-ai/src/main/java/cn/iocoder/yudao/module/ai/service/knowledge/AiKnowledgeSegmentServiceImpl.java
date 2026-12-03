@@ -20,6 +20,7 @@ import cn.iocoder.yudao.module.ai.dal.mysql.knowledge.AiKnowledgeSegmentMapper;
 import cn.iocoder.yudao.module.ai.enums.AiDocumentSplitStrategyEnum;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchReqBO;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchRespBO;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalHit;
 import cn.iocoder.yudao.module.ai.service.knowledge.splitter.MarkdownQaSplitter;
 import cn.iocoder.yudao.module.ai.service.knowledge.splitter.SemanticTextSplitter;
 import cn.iocoder.yudao.module.ai.service.model.AiModelService;
@@ -43,6 +44,7 @@ import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.*;
 
 /**
@@ -78,6 +80,12 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     private AiKnowledgeDocumentService knowledgeDocumentService;
     @Resource
     private AiModelService modelService;
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.VectorRetrievalService vectorRetrievalService;
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KeywordRetrievalService keywordRetrievalService;
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RrfFusionService rrfFusionService;
 
     @Resource
     private TokenCountEstimator tokenCountEstimator;
@@ -198,27 +206,37 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         if (CollUtil.isEmpty(segments)) {
             return;
         }
-        // 2.2 遍历所有段落，重新索引
+        // 2.2 遍历所有段落，先写新向量并切换 vector_id，再删旧向量：
+        // 重建期间检索始终有旧向量可用，不会出现“先删后建”的空窗
         for (AiKnowledgeSegmentDO segment : segments) {
-            // 删除旧的向量
-            deleteVectorStore(vectorStore, segment);
-            // 重新创建向量
+            String oldVectorId = segment.getVectorId();
             writeVectorStore(vectorStore, segment, new Document(segment.getContent()));
+            if (StrUtil.isNotEmpty(oldVectorId) && !oldVectorId.equals(segment.getVectorId())) {
+                vectorStore.delete(List.of(oldVectorId));
+            }
         }
         log.info("[reindexKnowledgeSegmentByKnowledgeId][知识库({}) 重新索引完成，共处理 {} 个段落]",
                 knowledgeId, segments.size());
     }
 
     private void writeVectorStore(VectorStore vectorStore, AiKnowledgeSegmentDO segmentDO, Document segment) {
-        // 1. 向量存储
+        // 1. 向量存储（元数据补记 embedding 模型名 + 配置版本，便于重建追踪）
+        AiKnowledgeDO knowledge = knowledgeService.validateKnowledgeExists(segmentDO.getKnowledgeId());
+        AiModelDO embeddingModel = modelService.getModel(knowledge.getEmbeddingModelId());
+        String modelName = embeddingModel != null ? embeddingModel.getModel() : knowledge.getEmbeddingModel();
+        String modelVersion = embeddingModel != null ? String.valueOf(embeddingModel.getId()) : null;
         // 为什么要 toString 呢？因为部分 VectorStore 实现，不支持 Long 类型，例如说 QdrantVectorStore
         segment.getMetadata().put(VECTOR_STORE_METADATA_KNOWLEDGE_ID, segmentDO.getKnowledgeId().toString());
         segment.getMetadata().put(VECTOR_STORE_METADATA_DOCUMENT_ID, segmentDO.getDocumentId().toString());
         segment.getMetadata().put(VECTOR_STORE_METADATA_SEGMENT_ID, segmentDO.getId().toString());
+        segment.getMetadata().put("embeddingModel", modelName);
+        segment.getMetadata().put("embeddingVersion", modelVersion);
         vectorStore.add(List.of(segment));
 
-        // 2. 更新向量 ID
-        segmentMapper.updateById(new AiKnowledgeSegmentDO().setId(segmentDO.getId()).setVectorId(segment.getId()));
+        // 2. 更新向量 ID 与模型/版本快照（先切新 ID 再删旧向量，保证重建期间可检索）
+        segmentDO.setVectorId(segment.getId()).setEmbeddingModel(modelName).setEmbeddingVersion(modelVersion);
+        segmentMapper.updateById(new AiKnowledgeSegmentDO().setId(segmentDO.getId()).setVectorId(segment.getId())
+                .setEmbeddingModel(modelName).setEmbeddingVersion(modelVersion));
     }
 
     private void deleteVectorStore(VectorStore vectorStore, AiKnowledgeSegmentDO segmentDO) {
@@ -237,49 +255,12 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     public List<AiKnowledgeSegmentSearchRespBO> searchKnowledgeSegment(AiKnowledgeSegmentSearchReqBO reqBO) {
         // 1. 校验
         AiKnowledgeDO knowledge = knowledgeService.validateKnowledgeExists(reqBO.getKnowledgeId());
-
-        // 2. 检索
-        List<Document> documents = searchDocument(knowledge, reqBO);
-        if (CollUtil.isEmpty(documents)) {
-            return ListUtil.empty();
-        }
-
-        // 3.1 段落召回
-        List<AiKnowledgeSegmentDO> segments = segmentMapper
-                .selectListByVectorIds(convertList(documents, Document::getId));
-        if (CollUtil.isEmpty(segments)) {
-            return ListUtil.empty();
-        }
-        // 3.2 增加召回次数
-        segmentMapper.updateRetrievalCountIncrByIds(convertList(segments, AiKnowledgeSegmentDO::getId));
-
-        // 4. 构建结果
-        List<AiKnowledgeSegmentSearchRespBO> result = convertList(segments, segment -> {
-            Document document = CollUtil.findOne(documents, // 找到对应的文档
-                    doc -> Objects.equals(doc.getId(), segment.getVectorId()));
-            if (document == null) {
-                return null;
-            }
-            return BeanUtils.toBean(segment, AiKnowledgeSegmentSearchRespBO.class)
-                    .setScore(document.getScore());
-        });
-        result.sort((o1, o2) -> Double.compare(o2.getScore(), o1.getScore())); // 按照分数降序排序
-        return result;
-    }
-
-    /**
-     * 基于 Embedding + Rerank Model，检索知识库中的文档
-     *
-     * @param knowledge 知识库
-     * @param reqBO 检索请求
-     * @return 文档列表
-     */
-    private List<Document> searchDocument(AiKnowledgeDO knowledge, AiKnowledgeSegmentSearchReqBO reqBO) {
-        VectorStore vectorStore = getVectorStoreById(knowledge);
         Integer topK = ObjUtil.defaultIfNull(reqBO.getTopK(), knowledge.getTopK());
-        Double similarityThreshold = ObjUtil.defaultIfNull(reqBO.getSimilarityThreshold(), knowledge.getSimilarityThreshold());
+        if (topK == null || topK <= 0) {
+            topK = 10;
+        }
 
-        // 0. 取启用的重排模型配置（无配置或构建失败则走纯向量检索）
+        // 2. 重排配置（无配置或构建失败则只做双路 + RRF，不阻断检索）
         AiModelDO rerankConfig = null;
         RerankModel rerankModel = null;
         try {
@@ -288,46 +269,90 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
                 rerankModel = modelService.getRerankModel(rerankConfig);
             }
         } catch (Exception ex) {
-            log.warn("[searchDocument][知识库({})重排模型初始化失败，降级为向量检索] err={}",
+            log.warn("[searchKnowledgeSegment][知识库({})重排模型初始化失败，降级为双路融合] err={}",
                     knowledge.getId(), ex.toString());
         }
         boolean rerankEnabled = rerankModel != null;
+        int candidateK = rerankEnabled ? topK * RERANK_RETRIEVAL_FACTOR : topK;
 
-        // 1. 向量检索
-        int searchTopK = rerankEnabled ? topK * RERANK_RETRIEVAL_FACTOR : topK;
-        // 相似度阈值沿用知识库配置，始终作用于向量召回；重排只负责在候选内排序与取 topK
-        double searchSimilarityThreshold = similarityThreshold;
-        SearchRequest.Builder searchRequestBuilder = SearchRequest.builder()
-                .query(reqBO.getContent())
-                .topK(searchTopK).similarityThreshold(searchSimilarityThreshold)
-                .filterExpression(new FilterExpressionBuilder()
-                        .eq(VECTOR_STORE_METADATA_KNOWLEDGE_ID, reqBO.getKnowledgeId().toString()).build());
-        List<Document> documents = vectorStore.similaritySearch(searchRequestBuilder.build());
-        if (CollUtil.isEmpty(documents)) {
-            return documents;
+        // 3. 双路召回：向量（阈值只作用于该路）+ 关键词（FULLTEXT，编号走精确子串）
+        List<RetrievalHit> vectorHits = vectorRetrievalService.retrieve(knowledge, reqBO.getContent(), candidateK);
+        List<RetrievalHit> keywordHits = keywordRetrievalService.retrieve(knowledge, reqBO.getContent(), candidateK);
+        log.info("[searchKnowledgeSegment][知识库({}) 双路召回] vector={} keyword={}",
+                knowledge.getId(), vectorHits.size(), keywordHits.size());
+        if (CollUtil.isEmpty(vectorHits) && CollUtil.isEmpty(keywordHits)) {
+            return ListUtil.empty();
+        }
+        List<RetrievalHit> fusedHits = rrfFusionService.fuse(vectorHits, keywordHits, candidateK);
+
+        // 4. 按融合顺序取段落
+        List<Long> segmentIds = convertList(fusedHits, RetrievalHit::segmentId);
+        Map<Long, AiKnowledgeSegmentDO> segmentMap = convertMap(
+                segmentMapper.selectByIds(segmentIds), AiKnowledgeSegmentDO::getId);
+        List<Document> candidates = new ArrayList<>();
+        for (RetrievalHit hit : fusedHits) {
+            AiKnowledgeSegmentDO segment = segmentMap.get(hit.segmentId());
+            if (segment == null) {
+                continue;
+            }
+            candidates.add(Document.builder().id(String.valueOf(segment.getId())).text(segment.getContent())
+                    .metadata(Map.of(VECTOR_STORE_METADATA_KNOWLEDGE_ID, String.valueOf(knowledge.getId()),
+                            VECTOR_STORE_METADATA_SEGMENT_ID, String.valueOf(segment.getId())))
+                    .score(hit.score()).build());
+        }
+        if (candidates.isEmpty()) {
+            return ListUtil.empty();
         }
 
-        // 2. Rerank 重排序（失败只告警，返回重排前候选原序，不打断问答）
+        // 5. 融合后接现有 rerank；失败保持融合顺序（L194 口径：阈值不回套重排分）
         if (rerankEnabled) {
             try {
-                RerankResponse rerankResponse = rerankModel.call(new RerankRequest(reqBO.getContent(), documents,
+                RerankResponse rerankResponse = rerankModel.call(new RerankRequest(reqBO.getContent(), candidates,
                         DashScopeRerankOptions.builder().withTopN(topK).withModel(rerankConfig.getModel()).build()));
-                documents = convertList(rerankResponse.getResults(), documentWithScore -> {
+                List<Document> reranked = convertList(rerankResponse.getResults(), documentWithScore -> {
                     if (documentWithScore.getScore() == null) {
                         return null;
                     }
-                    // DashScope 的 output 文档不带重排分数，需显式覆盖为 rerank score，
-                    // 否则后续排序仍按向量分，重排等于没生效
                     Document output = documentWithScore.getOutput();
                     return Document.builder().id(output.getId()).text(output.getText())
                             .metadata(output.getMetadata()).score(documentWithScore.getScore()).build();
                 });
+                if (CollUtil.isNotEmpty(reranked)) {
+                    candidates = reranked;
+                }
             } catch (Exception ex) {
-                log.warn("[searchDocument][知识库({})重排失败，返回向量候选原序] err={}",
+                log.warn("[searchKnowledgeSegment][知识库({})重排失败，返回融合候选原序] err={}",
                         knowledge.getId(), ex.toString());
             }
         }
-        return documents;
+
+        // 6. 构建结果（按候选顺序，取 topK）
+        List<AiKnowledgeSegmentSearchRespBO> result = new ArrayList<>();
+        for (Document document : candidates) {
+            if (result.size() >= topK) {
+                break;
+            }
+            Long segmentId = parseSegmentId(document.getId());
+            AiKnowledgeSegmentDO segment = segmentId != null ? segmentMap.get(segmentId) : null;
+            if (segment == null) {
+                continue;
+            }
+            result.add(BeanUtils.toBean(segment, AiKnowledgeSegmentSearchRespBO.class)
+                    .setScore(document.getScore() != null ? document.getScore() : 0D));
+        }
+        // 7. 增加召回次数
+        if (CollUtil.isNotEmpty(result)) {
+            segmentMapper.updateRetrievalCountIncrByIds(convertList(result, AiKnowledgeSegmentSearchRespBO::getId));
+        }
+        return result;
+    }
+
+    private static Long parseSegmentId(String id) {
+        try {
+            return id != null ? Long.valueOf(id) : null;
+        } catch (NumberFormatException ex) {
+            return null;
+        }
     }
 
     @Override
