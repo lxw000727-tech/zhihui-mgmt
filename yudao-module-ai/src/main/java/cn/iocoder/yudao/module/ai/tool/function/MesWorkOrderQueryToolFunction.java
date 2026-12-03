@@ -30,6 +30,8 @@ public class MesWorkOrderQueryToolFunction
 
     @Resource
     private JdbcTemplate jdbcTemplate;
+    @Resource
+    private ToolDataScopeUtils dataScopeUtils;
 
     @Data
     @JsonClassDescription("查询MES生产工单。可按工单状态过滤，返回工单列表与统计（如：今天有多少工单在制）")
@@ -65,6 +67,7 @@ public class MesWorkOrderQueryToolFunction
             StringBuilder where = new StringBuilder(" WHERE deleted = 0 AND tenant_id = ?");
             List<Object> args = new ArrayList<>();
             args.add(tenantId);
+            ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "dept_id");
             if (request.getStatus() != null) {
                 where.append(" AND status = ?");
                 args.add(request.getStatus());

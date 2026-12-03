@@ -30,6 +30,8 @@ public class ErpPurchaseOrderQueryToolFunction
 
     @Resource
     private JdbcTemplate jdbcTemplate;
+    @Resource
+    private ToolDataScopeUtils dataScopeUtils;
 
     @Data
     @JsonClassDescription("查询ERP采购订单。可按供应商名称、审批状态过滤，返回订单列表与汇总")
@@ -65,6 +67,7 @@ public class ErpPurchaseOrderQueryToolFunction
             StringBuilder where = new StringBuilder(" WHERE o.deleted = 0 AND o.tenant_id = ?");
             List<Object> args = new ArrayList<>();
             args.add(tenantId);
+            ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "o.dept_id");
             if (request.getSupplierName() != null && !request.getSupplierName().isEmpty()) {
                 where.append(" AND s.name LIKE ?");
                 args.add(ToolStatusUtils.likeContains(request.getSupplierName()));

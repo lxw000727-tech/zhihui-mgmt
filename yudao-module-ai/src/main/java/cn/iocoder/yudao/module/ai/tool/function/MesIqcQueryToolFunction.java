@@ -29,6 +29,8 @@ public class MesIqcQueryToolFunction
 
     @Resource
     private JdbcTemplate jdbcTemplate;
+    @Resource
+    private ToolDataScopeUtils dataScopeUtils;
 
     @Data
     @JsonClassDescription("查询MES来料检验(IQC)记录。可按检验单号、物料关键词过滤，返回检验结果与合格率统计")
@@ -60,6 +62,7 @@ public class MesIqcQueryToolFunction
             StringBuilder where = new StringBuilder(" WHERE deleted = 0 AND tenant_id = ?");
             List<Object> args = new ArrayList<>();
             args.add(tenantId);
+            ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "dept_id");
             if (request.getKeyword() != null && !request.getKeyword().isEmpty()) {
                 String pattern = ToolStatusUtils.likeContains(request.getKeyword());
                 where.append(" AND (code LIKE ? OR source_doc_code LIKE ?)");

@@ -30,6 +30,8 @@ public class ErpSaleOrderQueryToolFunction
 
     @Resource
     private JdbcTemplate jdbcTemplate;
+    @Resource
+    private ToolDataScopeUtils dataScopeUtils;
 
     @Data
     @JsonClassDescription("查询ERP销售订单。可按客户名称、订单状态过滤，返回最近的订单列表与汇总统计")
@@ -65,6 +67,7 @@ public class ErpSaleOrderQueryToolFunction
             StringBuilder where = new StringBuilder(" WHERE o.deleted = 0 AND o.tenant_id = ?");
             List<Object> args = new ArrayList<>();
             args.add(tenantId);
+            ToolDataScopeUtils.appendDeptScope(where, args, dataScopeUtils.getDeptIds(toolContext), "o.dept_id");
             if (request.getCustomerName() != null && !request.getCustomerName().isEmpty()) {
                 where.append(" AND c.name LIKE ?");
                 args.add(ToolStatusUtils.likeContains(request.getCustomerName()));
