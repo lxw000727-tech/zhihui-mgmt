@@ -308,4 +308,12 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode RAW_ORDER_FILE_IMMUTABLE = new ErrorCode(1_030_605_017, "原始订单附件不可修改：如需更正请重新接收新版本");
     ErrorCode RAW_ORDER_CREDIT_LIMIT_EXCEEDED = new ErrorCode(1_030_605_018, "客户({})信用额度不足：额度 {}，已用 {}，本次 {}");
     ErrorCode RAW_ORDER_DUPLICATE_ITEM = new ErrorCode(1_030_605_019, "转换请求中原始订单行({})重复出现，请合并数量后重新提交");
+
+    // ========== 库存对账处置 1-030-606-000 ==========
+    ErrorCode STOCK_RECON_DIFF_NOT_EXISTS = new ErrorCode(1_030_606_000, "对账差异记录不存在");
+    ErrorCode STOCK_RECON_DIFF_STATUS_INVALID = new ErrorCode(1_030_606_001, "对账差异当前状态不允许该处置");
+
+    // ========== 售后记录 1-030-607-000 ==========
+    ErrorCode AFTER_SALE_ORDER_NOT_EXISTS = new ErrorCode(1_030_607_000, "销售订单({})不存在");
+    ErrorCode AFTER_SALE_STATUS_INVALID = new ErrorCode(1_030_607_001, "售后记录当前状态不允许该流转");
 }
