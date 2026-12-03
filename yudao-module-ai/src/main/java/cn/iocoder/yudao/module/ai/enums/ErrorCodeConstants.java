@@ -70,4 +70,15 @@ public interface ErrorCodeConstants {
     ErrorCode WORKFLOW_NOT_EXISTS = new ErrorCode(1_040_011_000, "工作流不存在");
     ErrorCode WORKFLOW_CODE_EXISTS = new ErrorCode(1_040_011_001, "工作流标识已存在");
 
+    // ========== AI 销售订单草稿 1-040-012-000 ==========
+    ErrorCode AI_DRAFT_CUSTOMER_NOT_FOUND = new ErrorCode(1_040_012_000, "客户({})在系统中不存在，请先维护客户");
+    ErrorCode AI_DRAFT_CUSTOMER_AMBIGUOUS = new ErrorCode(1_040_012_001, "客户({})匹配到多条记录，请提供更精确的名称");
+    ErrorCode AI_DRAFT_PRODUCT_NOT_FOUND = new ErrorCode(1_040_012_002, "产品({})在系统中不存在，请先维护产品");
+    ErrorCode AI_DRAFT_PRODUCT_AMBIGUOUS = new ErrorCode(1_040_012_003, "产品({})匹配到多条记录，请提供更精确的名称");
+    ErrorCode AI_DRAFT_EMPTY_ITEMS = new ErrorCode(1_040_012_004, "AI 未识别到产品明细，请补充产品、数量和单价");
+    ErrorCode AI_DRAFT_EXTRACT_FAIL = new ErrorCode(1_040_012_005, "AI 草稿解析失败，请换一种说法重试");
+    ErrorCode AI_DRAFT_NOT_EXISTS = new ErrorCode(1_040_012_006, "AI 销售订单草稿不存在");
+    ErrorCode AI_DRAFT_FORBIDDEN = new ErrorCode(1_040_012_007, "无权访问他人的 AI 销售订单草稿");
+    ErrorCode AI_DRAFT_ALREADY_SUBMITTING = new ErrorCode(1_040_012_008, "草稿正在提交中，请勿重复操作");
+
 }

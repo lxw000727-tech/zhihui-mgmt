@@ -28,6 +28,13 @@ public interface ErpSaleOrderService {
     Long createSaleOrder(@Valid ErpSaleOrderSaveReqVO createReqVO);
 
     /**
+     * AI 草稿校验：复用手工建单的同一套校验链，但不落正式单
+     *
+     * @param reqVO 草稿内容
+     */
+    void validateSaleOrderForDraft(@Valid ErpSaleOrderSaveReqVO reqVO);
+
+    /**
      * 更新销售订单
      *
      * @param updateReqVO 更新信息

@@ -116,6 +116,23 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     }
 
     @Override
+    public void validateSaleOrderForDraft(ErpSaleOrderSaveReqVO reqVO) {
+        // 与手工建单保持同一套校验链（金额非负、数量正数、客户/账户/销售员、表头总额）
+        validateSaleOrderAmounts(reqVO);
+        List<ErpSaleOrderItemDO> items = validateSaleOrderItems(reqVO.getItems());
+        customerService.validateCustomer(reqVO.getCustomerId());
+        if (reqVO.getAccountId() != null) {
+            accountService.validateAccount(reqVO.getAccountId());
+        }
+        if (reqVO.getSaleUserId() != null) {
+            adminUserApi.validateUser(reqVO.getSaleUserId());
+        }
+        ErpSaleOrderDO order = BeanUtils.toBean(reqVO, ErpSaleOrderDO.class);
+        calculateTotalPrice(order, items);
+        validateHeaderTotalPrice(reqVO.getTotalPrice(), order.getTotalPrice());
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSaleOrder(ErpSaleOrderSaveReqVO updateReqVO) {
         // 1.0 L164：金额字段非负（优惠率、定金、表头金额、明细单价/税率）
