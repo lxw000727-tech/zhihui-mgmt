@@ -211,6 +211,11 @@ spring:
 
 yudao:
   ai:
+    guardrails: # 工具调用四项护栏（启动时读取，不支持热更新）
+      max-tool-rounds: 5 # 单次问答工具调用次数上限
+      max-tool-rows: 50 # 单个工具返回行数上限
+      max-tool-chars: 12000 # 单个工具返回字符数上限
+      daily-quota: 200 # 每用户每自然日问答次数上限
     gemini: # 谷歌 Gemini
       enable: true
       api-key: ${GEMINI_API_KEY:sk-xxxx}
