@@ -276,10 +276,14 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         int candidateK = rerankEnabled ? topK * RERANK_RETRIEVAL_FACTOR : topK;
 
         // 3. 双路召回：向量（阈值只作用于该路）+ 关键词（FULLTEXT，编号走精确子串）
-        List<RetrievalHit> vectorHits = vectorRetrievalService.retrieve(knowledge, reqBO.getContent(), candidateK);
-        List<RetrievalHit> keywordHits = keywordRetrievalService.retrieve(knowledge, reqBO.getContent(), candidateK);
-        log.info("[searchKnowledgeSegment][知识库({}) 双路召回] vector={} keyword={}",
-                knowledge.getId(), vectorHits.size(), keywordHits.size());
+        // mode 为验收诊断参数：vector 仅向量、keyword 仅关键词、空/fused 双路
+        String mode = StrUtil.blankToDefault(reqBO.getMode(), "fused");
+        List<RetrievalHit> vectorHits = "keyword".equalsIgnoreCase(mode) ? ListUtil.empty()
+                : vectorRetrievalService.retrieve(knowledge, reqBO.getContent(), candidateK);
+        List<RetrievalHit> keywordHits = "vector".equalsIgnoreCase(mode) ? ListUtil.empty()
+                : keywordRetrievalService.retrieve(knowledge, reqBO.getContent(), candidateK);
+        log.info("[searchKnowledgeSegment][知识库({}) 双路召回] mode={} vector={} keyword={}",
+                knowledge.getId(), mode, vectorHits.size(), keywordHits.size());
         if (CollUtil.isEmpty(vectorHits) && CollUtil.isEmpty(keywordHits)) {
             return ListUtil.empty();
         }

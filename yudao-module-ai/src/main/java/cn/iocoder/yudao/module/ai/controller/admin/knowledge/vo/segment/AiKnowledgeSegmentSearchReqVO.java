@@ -24,4 +24,7 @@ public class AiKnowledgeSegmentSearchReqVO {
     @Schema(description = "相似度阈值", example = "0.7")
     private Double similarityThreshold;
 
+    @Schema(description = "检索路（诊断用）：vector 仅向量、keyword 仅关键词、空/fused 双路 RRF 融合", example = "fused")
+    private String mode;
+
 }

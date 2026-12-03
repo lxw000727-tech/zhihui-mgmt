@@ -36,4 +36,9 @@ public class AiKnowledgeSegmentSearchReqBO {
      */
     private Double similarityThreshold;
 
+    /**
+     * 检索路（诊断用）：vector / keyword / 空或 fused
+     */
+    private String mode;
+
 }
