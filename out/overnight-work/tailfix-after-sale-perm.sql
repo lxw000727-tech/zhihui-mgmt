@@ -31,5 +31,5 @@ SELECT r.id, m.id, 'system', NOW(), 'system', NOW(), 0, 1
 FROM `system_role` r
 JOIN `system_menu` m ON m.`permission` IN ('erp:sale-after-sale:create','erp:sale-after-sale:update') AND m.`deleted` = b'0'
 WHERE r.`tenant_id` = 1 AND r.`deleted` = 0
-  AND r.`code` IN ('super_admin','sale_manager','sale_clerk')
+  AND r.`code` IN ('super_admin','sale_manager','sale_clerk','sale_staff')
   AND NOT EXISTS (SELECT 1 FROM `system_role_menu` rm WHERE rm.`tenant_id`=1 AND rm.`role_id`=r.id AND rm.`menu_id`=m.id);
