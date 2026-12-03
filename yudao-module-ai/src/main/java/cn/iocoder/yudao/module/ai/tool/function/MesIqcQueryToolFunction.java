@@ -71,10 +71,11 @@ public class MesIqcQueryToolFunction
             Map<String, Object> qualified = jdbcTemplate.queryForMap(
                     "SELECT COALESCE(SUM(qualified_quantity),0) AS q, COALESCE(SUM(check_quantity),0) AS c" + baseSql,
                     args.toArray());
+            args.add(limit);
             List<Map<String, Object>> rawRecords = jdbcTemplate.queryForList(
                     "SELECT code, source_doc_code AS sourceDoc, received_quantity AS received, " +
                     "check_quantity AS checked, qualified_quantity AS qualified, unqualified_quantity AS unqualified, status" +
-                    baseSql + " ORDER BY id DESC LIMIT " + limit, args.toArray());
+                    baseSql + " ORDER BY id DESC LIMIT ?", args.toArray());
             List<Map<String, Object>> records = new ArrayList<>(rawRecords.size());
             rawRecords.forEach(row -> {
                 Map<String, Object> copy = new LinkedHashMap<>(row);

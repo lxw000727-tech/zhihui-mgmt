@@ -77,10 +77,11 @@ public class ErpSaleOrderQueryToolFunction
             Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class, args.toArray());
             List<Map<String, Object>> distribution = jdbcTemplate.queryForList(
                     "SELECT o.status AS status, COUNT(*) AS cnt" + baseSql + " GROUP BY o.status", args.toArray());
+            args.add(limit);
             List<Map<String, Object>> rawOrders = jdbcTemplate.queryForList(
                     "SELECT o.no AS orderNo, o.order_time AS orderDate, c.name AS customer, " +
                     "o.total_count AS totalQuantity, o.total_price AS totalAmount, o.status" + baseSql +
-                    " ORDER BY o.id DESC LIMIT " + limit, args.toArray());
+                    " ORDER BY o.id DESC LIMIT ?", args.toArray());
             List<Map<String, Object>> orders = new ArrayList<>(rawOrders.size());
             rawOrders.forEach(row -> {
                 Map<String, Object> copy = new LinkedHashMap<>(row);

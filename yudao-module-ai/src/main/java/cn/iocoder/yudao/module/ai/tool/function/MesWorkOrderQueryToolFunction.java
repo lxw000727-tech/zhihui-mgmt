@@ -80,10 +80,11 @@ public class MesWorkOrderQueryToolFunction
             List<Map<String, Object>> statusCount = jdbcTemplate.queryForList(
                     "SELECT status, COUNT(*) AS cnt FROM mes_pro_work_order" + where + " GROUP BY status",
                     args.toArray());
+            args.add(limit);
             List<Map<String, Object>> rawWorkOrders = jdbcTemplate.queryForList(
                     "SELECT code, name, quantity, quantity_produced AS produced, status, " +
                     "batch_code AS batchCode, request_date AS requestDate " +
-                    "FROM mes_pro_work_order" + where + " ORDER BY id DESC LIMIT " + limit, args.toArray());
+                    "FROM mes_pro_work_order" + where + " ORDER BY id DESC LIMIT ?", args.toArray());
             List<Map<String, Object>> workOrders = new ArrayList<>(rawWorkOrders.size());
             rawWorkOrders.forEach(row -> {
                 Map<String, Object> copy = new LinkedHashMap<>(row);

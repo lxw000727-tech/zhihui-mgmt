@@ -78,9 +78,10 @@ public class ErpStockQueryToolFunction
             Long total = jdbcTemplate.queryForObject("SELECT COUNT(*)" + baseSql, Long.class, args.toArray());
             java.math.BigDecimal sumCount = jdbcTemplate.queryForObject(
                     "SELECT COALESCE(SUM(s.count),0)" + baseSql, java.math.BigDecimal.class, args.toArray());
+            args.add(limit);
             List<Map<String, Object>> stocks = jdbcTemplate.queryForList(
                     "SELECT p.name AS product, w.name AS warehouse, s.count AS quantity, u.name AS unit" + baseSql +
-                            " ORDER BY s.count DESC LIMIT " + limit, args.toArray());
+                            " ORDER BY s.count DESC LIMIT ?", args.toArray());
             String summary = String.format("共 %d 条库存记录，合计数量 %s。返回前 %d 条", total, sumCount, stocks.size());
             return new Response(total, summary, stocks);
         });

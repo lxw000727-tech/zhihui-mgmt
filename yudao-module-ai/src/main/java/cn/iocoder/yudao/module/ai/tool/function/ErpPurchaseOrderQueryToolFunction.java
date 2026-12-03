@@ -79,10 +79,11 @@ public class ErpPurchaseOrderQueryToolFunction
                     "SELECT o.status AS status, COUNT(*) AS cnt" + baseSql + " GROUP BY o.status", args.toArray());
             Map<String, Object> sum = jdbcTemplate.queryForMap(
                     "SELECT COUNT(*) AS cnt, COALESCE(SUM(o.total_price),0) AS amount" + baseSql, args.toArray());
+            args.add(limit);
             List<Map<String, Object>> rawOrders = jdbcTemplate.queryForList(
                     "SELECT o.no, o.order_time AS orderTime, s.name AS supplier, " +
                     "o.total_count AS totalQuantity, o.total_price AS totalAmount, o.status" + baseSql +
-                    " ORDER BY o.id DESC LIMIT " + limit, args.toArray());
+                    " ORDER BY o.id DESC LIMIT ?", args.toArray());
             List<Map<String, Object>> orders = new ArrayList<>(rawOrders.size());
             rawOrders.forEach(row -> {
                 Map<String, Object> copy = new LinkedHashMap<>(row);
