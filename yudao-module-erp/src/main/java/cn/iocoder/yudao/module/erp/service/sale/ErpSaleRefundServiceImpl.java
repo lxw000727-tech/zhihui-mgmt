@@ -592,7 +592,8 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
             capAmount = capAmount.add(unitPrice.multiply(usableQuantity));
             remainingQuantityMap.put(barCode, remainingQuantity.subtract(usableQuantity));
         }
-        return capAmount;
+        // 订单有实收时，再受“已收-已退-占用”现金上限约束；无实收历史数据保持原数量口径
+        return cashCap.compareTo(BigDecimal.ZERO) > 0 ? capAmount.min(cashCap) : capAmount;
     }
 
     // ==================== 拓普定制 L119：列表页 cap 口径（批量，与预览同一公式） ====================
