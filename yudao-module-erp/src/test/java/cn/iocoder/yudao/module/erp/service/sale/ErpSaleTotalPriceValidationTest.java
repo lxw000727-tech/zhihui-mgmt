@@ -2,16 +2,20 @@ package cn.iocoder.yudao.module.erp.service.sale;
 
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
+import cn.iocoder.yudao.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.List;
 
+import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_ORDER_AMOUNT_NEGATIVE;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_ORDER_TOTAL_PRICE_MISMATCH;
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_RETURN_TOTAL_PRICE_MISMATCH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * E2/L118 建单总额一致性校验：表头 totalPrice vs 明细合计（容差 0.01）
@@ -54,6 +58,45 @@ class ErpSaleTotalPriceValidationTest extends BaseMockitoUnitTest {
         ServiceException ex = assertThrows(ServiceException.class, () -> ErpSaleOrderServiceImpl.validateHeaderTotalPrice(
                 new BigDecimal("700.60"), new BigDecimal("678.00")));
         assertEquals(SALE_ORDER_TOTAL_PRICE_MISMATCH.getCode(), ex.getCode());
+    }
+
+    // ==================== L164 金额非负 ====================
+
+    @Test
+    @DisplayName("L164 销售订单：优惠率为负 → SALE_ORDER_AMOUNT_NEGATIVE")
+    void testSaleOrder_negativeDiscount() {
+        ErpSaleOrderSaveReqVO reqVO = new ErpSaleOrderSaveReqVO();
+        reqVO.setDiscountPercent(new BigDecimal("-1"));
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> ErpSaleOrderServiceImpl.validateSaleOrderAmounts(reqVO));
+        assertEquals(SALE_ORDER_AMOUNT_NEGATIVE.getCode(), ex.getCode());
+        assertTrue(ex.getMessage().contains("优惠率"));
+    }
+
+    @Test
+    @DisplayName("L164 销售订单：明细单价为负 → SALE_ORDER_AMOUNT_NEGATIVE")
+    void testSaleOrder_negativeItemPrice() {
+        ErpSaleOrderSaveReqVO reqVO = new ErpSaleOrderSaveReqVO();
+        ErpSaleOrderSaveReqVO.Item item = new ErpSaleOrderSaveReqVO.Item();
+        item.setProductPrice(new BigDecimal("-0.01"));
+        reqVO.setItems(List.of(item));
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> ErpSaleOrderServiceImpl.validateSaleOrderAmounts(reqVO));
+        assertEquals(SALE_ORDER_AMOUNT_NEGATIVE.getCode(), ex.getCode());
+        assertTrue(ex.getMessage().contains("产品单价"));
+    }
+
+    @Test
+    @DisplayName("L164 销售订单：零/空金额通过，不误伤")
+    void testSaleOrder_zeroAmountsPass() {
+        ErpSaleOrderSaveReqVO reqVO = new ErpSaleOrderSaveReqVO();
+        reqVO.setDiscountPercent(BigDecimal.ZERO);
+        reqVO.setDepositPrice(BigDecimal.ZERO);
+        ErpSaleOrderSaveReqVO.Item item = new ErpSaleOrderSaveReqVO.Item();
+        item.setProductPrice(BigDecimal.ZERO);
+        item.setTaxPercent(BigDecimal.ZERO);
+        reqVO.setItems(List.of(item));
+        assertDoesNotThrow(() -> ErpSaleOrderServiceImpl.validateSaleOrderAmounts(reqVO));
     }
 
     // ==================== 销售退货 ====================

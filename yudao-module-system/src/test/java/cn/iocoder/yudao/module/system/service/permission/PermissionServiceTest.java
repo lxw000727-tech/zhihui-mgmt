@@ -56,6 +56,10 @@ public class PermissionServiceTest extends BaseDbUnitTest {
     private DeptService deptService;
     @MockitoBean
     private AdminUserService userService;
+    @MockitoBean
+    private ProtectedAccountGuard protectedAccountGuard;
+    @MockitoBean
+    private PermissionGrantGuard permissionGrantGuard;
 
     @Test
     public void testHasAnyPermissions_superAdmin() {

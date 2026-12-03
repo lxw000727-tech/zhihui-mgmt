@@ -36,6 +36,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.PURCHASE_ORDER_ITEM_RETURN_EXCEED;
 import static org.junit.jupiter.api.Assertions.*;
@@ -119,6 +121,7 @@ class ErpPurchaseReturnConcurrencyTest extends BaseDbUnitTest {
         ServiceException ex = assertThrows(ServiceException.class,
                 () -> purchaseReturnService.createPurchaseReturn(req(orderId, 1)));
         assertEquals(PURCHASE_ORDER_ITEM_RETURN_EXCEED.getCode(), ex.getCode());
+        assertReturnExceedMessage(ex, "采购订单项(测试产品)", "100", "1", "100", "0");
         assertMoney("100", orderItem(orderId).getReturnCount());
         assertEquals(2, purchaseReturnMapper.selectListByOrderId(orderId).size());
     }
@@ -244,6 +247,19 @@ class ErpPurchaseReturnConcurrencyTest extends BaseDbUnitTest {
     private static void assertMoney(String expected, BigDecimal actual) {
         assertNotNull(actual);
         assertEquals(0, new BigDecimal(expected).compareTo(actual), "expected " + expected + " but was " + actual);
+    }
+
+    /** L152：退货超限文案必须按「此前已退 / 本次 / 上限 / 可退剩余」顺序给出正确数字 */
+    private static void assertReturnExceedMessage(ServiceException ex, String prefix, String prior, String delta,
+                                                  String limit, String remaining) {
+        Matcher matcher = Pattern.compile("退货超限：此前已退\\(([^)]*)\\)，本次\\(([^)]*)\\)，上限\\(([^)]*)\\)，可退剩余\\(([^)]*)\\)")
+                .matcher(ex.getMessage());
+        assertTrue(matcher.find(), () -> "message=" + ex.getMessage());
+        assertTrue(ex.getMessage().startsWith(prefix), () -> "message=" + ex.getMessage());
+        assertMoney(prior, new BigDecimal(matcher.group(1)));
+        assertMoney(delta, new BigDecimal(matcher.group(2)));
+        assertMoney(limit, new BigDecimal(matcher.group(3)));
+        assertMoney(remaining, new BigDecimal(matcher.group(4)));
     }
 
     private List<Throwable> race(Runnable... actions) throws Exception {

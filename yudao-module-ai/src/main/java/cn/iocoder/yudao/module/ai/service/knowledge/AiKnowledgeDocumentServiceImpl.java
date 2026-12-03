@@ -7,6 +7,7 @@ import cn.hutool.http.HttpUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.document.AiKnowledgeDocumentCreateListReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.document.AiKnowledgeDocumentPageReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.document.AiKnowledgeDocumentUpdateReqVO;
@@ -69,7 +70,8 @@ public class AiKnowledgeDocumentServiceImpl implements AiKnowledgeDocumentServic
         knowledgeDocumentMapper.insert(documentDO);
 
         // 4. 文档切片入库（异步）
-        knowledgeSegmentService.createKnowledgeSegmentBySplitContentAsync(documentDO.getId(), content);
+        knowledgeSegmentService.createKnowledgeSegmentBySplitContentAsync(
+                TenantContextHolder.getTenantId(), documentDO.getId(), content);
         return documentDO.getId();
     }
 
@@ -97,7 +99,8 @@ public class AiKnowledgeDocumentServiceImpl implements AiKnowledgeDocumentServic
 
         // 4. 批量创建文档切片（异步）
         documentDOs.forEach(documentDO -> knowledgeSegmentService
-                .createKnowledgeSegmentBySplitContentAsync(documentDO.getId(), documentDO.getContent()));
+                .createKnowledgeSegmentBySplitContentAsync(TenantContextHolder.getTenantId(),
+                        documentDO.getId(), documentDO.getContent()));
         return convertList(documentDOs, AiKnowledgeDocumentDO::getId);
     }
 
@@ -127,7 +130,8 @@ public class AiKnowledgeDocumentServiceImpl implements AiKnowledgeDocumentServic
             // 删除旧的文档切片
             knowledgeSegmentService.deleteKnowledgeSegmentByDocumentId(reqVO.getId());
             // 重新创建文档切片
-            knowledgeSegmentService.createKnowledgeSegmentBySplitContentAsync(reqVO.getId(), oldDocument.getContent());
+            knowledgeSegmentService.createKnowledgeSegmentBySplitContentAsync(
+                    TenantContextHolder.getTenantId(), reqVO.getId(), oldDocument.getContent());
         }
     }
 
@@ -142,7 +146,8 @@ public class AiKnowledgeDocumentServiceImpl implements AiKnowledgeDocumentServic
 
         // 3. 处理文档切片
         if (CommonStatusEnum.isEnable(reqVO.getStatus())) {
-            knowledgeSegmentService.createKnowledgeSegmentBySplitContentAsync(reqVO.getId(), document.getContent());
+            knowledgeSegmentService.createKnowledgeSegmentBySplitContentAsync(
+                    TenantContextHolder.getTenantId(), reqVO.getId(), document.getContent());
         } else {
             knowledgeSegmentService.deleteKnowledgeSegmentByDocumentId(reqVO.getId());
         }

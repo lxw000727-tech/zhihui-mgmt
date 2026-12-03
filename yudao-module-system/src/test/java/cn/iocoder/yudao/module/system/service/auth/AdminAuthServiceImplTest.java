@@ -9,7 +9,10 @@ import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindReqDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserRespDTO;
 import cn.iocoder.yudao.module.system.controller.admin.auth.vo.*;
 import cn.iocoder.yudao.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
+import cn.iocoder.yudao.module.system.dal.dataobject.permission.RoleDO;
 import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
+import cn.iocoder.yudao.module.system.service.permission.PermissionService;
+import cn.iocoder.yudao.module.system.service.permission.RoleService;
 import cn.iocoder.yudao.module.system.enums.logger.LoginLogTypeEnum;
 import cn.iocoder.yudao.module.system.enums.logger.LoginResultEnum;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
@@ -29,6 +32,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.List;
+import java.util.Set;
+
 import static cn.hutool.core.util.RandomUtil.randomEle;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertPojoEquals;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
@@ -47,6 +53,12 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @MockitoBean
     private AdminUserService userService;
+    @MockitoBean
+    private PermissionService permissionService;
+    @MockitoBean
+    private RoleService roleService;
+    @MockitoBean
+    private AccountUnlockService accountUnlockService;
     @MockitoBean
     private CaptchaService captchaService;
     @MockitoBean
@@ -68,6 +80,13 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         // 注入一个 Validator 对象
         ReflectUtil.setFieldValue(authService, "validator",
                 Validation.buildDefaultValidatorFactory().getValidator());
+        // 拓普定制：登录要求至少一个启用的非 viewer 管理角色，默认给普通管理角色
+        RoleDO role = new RoleDO();
+        role.setId(1L);
+        role.setCode("admin");
+        role.setStatus(CommonStatusEnum.ENABLE.getStatus());
+        lenient().when(permissionService.getUserRoleIdListByUserId(anyLong())).thenReturn(Set.of(1L));
+        lenient().when(roleService.getRoleListFromCache(any())).thenReturn(List.of(role));
     }
 
     @Test

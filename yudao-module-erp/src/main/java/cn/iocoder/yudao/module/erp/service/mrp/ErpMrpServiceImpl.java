@@ -170,7 +170,8 @@ public class ErpMrpServiceImpl implements ErpMrpService {
                 .build();
         mrpRunMapper.insert(run);
         // 同一需求范围重复运算：先作废历史批次的待确认建议，避免重复下单
-        voidPreviousPendingSuggestions(run.getId(), demandScope);
+        // L165：按订单号集合判断重叠，覆盖「先按 A+B 算、再单独按 A 重算」等子集场景
+        voidPreviousPendingSuggestions(run.getId(), scopeOrderNos);
 
         // ========== 4. BOM 图校验 + 逐层净算与展开 ==========
         Map<String, List<ErpProductBomComponentDTO>> bomCache = discoverBom(grossByCode.keySet());
@@ -417,15 +418,33 @@ public class ErpMrpServiceImpl implements ErpMrpService {
                         .collect(Collectors.toSet()));
     }
 
-    private void voidPreviousPendingSuggestions(Long currentRunId, String demandScope) {
-        if (StrUtil.isEmpty(demandScope)) {
+    private void voidPreviousPendingSuggestions(Long currentRunId, Collection<String> currentOrderNos) {
+        if (CollUtil.isEmpty(currentOrderNos)) {
             return;
         }
-        List<Long> priorRunIds = mrpRunMapper.selectListByDemandScope(demandScope).stream()
-                .map(ErpMrpRunDO::getId).filter(id -> !id.equals(currentRunId)).toList();
-        if (CollUtil.isNotEmpty(priorRunIds)) {
-            mrpSuggestionMapper.updateStatusToVoidedByRunIds(priorRunIds);
+        Set<String> scope = new HashSet<>(currentOrderNos);
+        List<Long> pendingIds = mrpSuggestionMapper.selectListByStatus(
+                        ErpMrpSuggestionStatusEnum.PENDING.getStatus()).stream()
+                .filter(s -> !Objects.equals(s.getRunId(), currentRunId))
+                .filter(s -> intersects(s.getSourceOrderNos(), scope))
+                .map(ErpMrpSuggestionDO::getId)
+                .toList();
+        if (CollUtil.isNotEmpty(pendingIds)) {
+            mrpSuggestionMapper.updateStatusToVoidedByIds(pendingIds);
         }
+    }
+
+    /** 判断建议的来源订单串是否与本次需求范围有交集 */
+    private static boolean intersects(String sourceOrderNos, Set<String> currentOrderNos) {
+        if (StrUtil.isBlank(sourceOrderNos)) {
+            return false;
+        }
+        for (String orderNo : sourceOrderNos.split(",")) {
+            if (currentOrderNos.contains(orderNo.trim())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -128,6 +128,18 @@ class ErpFinanceInvoiceServiceImplTest {
     }
 
     @Test
+    @DisplayName("L164 负数金额：不含税金额为负直接拦截（红字票由系统取负落库）")
+    void testCreateBlue_negativeAmount() {
+        ErpFinanceInvoiceSaveReqVO reqVO = blueReq("INV-NEG", new BigDecimal("-113"), 1L);
+        reqVO.setAmountWithoutTax(new BigDecimal("-100"));
+        reqVO.setTaxAmount(new BigDecimal("-13"));
+        reqVO.setTotalAmount(new BigDecimal("-113"));
+
+        assertServiceException(() -> invoiceService.createBlueInvoice(reqVO),
+                INVOICE_AMOUNT_NEGATIVE, "不含税金额");
+    }
+
+    @Test
     @DisplayName("进项累计超入库金额：拦截")
     void testCreateBlue_inputOverPurchaseIn() {
         ErpPurchaseInDO purchaseIn = ErpPurchaseInDO.builder().id(2L).no("CGRK001")

@@ -147,11 +147,17 @@ public class HrPayrollServiceImpl implements HrPayrollService {
             fillCalcFields(payroll);
             payroll.setStatus(HrPayrollStatusEnum.DRAFT.getStatus());
             payroll.setRemark("");
-            payrollMapper.insert(payroll);
+            try {
+                payrollMapper.insert(payroll);
+            } catch (org.springframework.dao.DuplicateKeyException ex) {
+                // L200：并发生成时唯一键 (tenant_id, month, user_id) 兜底，返回友好业务异常
+                throw new ServiceException(1_030_001_001, "该月工资表已存在，请勿重复生成");
+            }
         }
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void updatePayroll(HrPayrollUpdateReqVO reqVO) {
         HrPayrollDO payroll = payrollMapper.selectById(reqVO.getId());
         if (payroll == null) {
@@ -160,13 +166,21 @@ public class HrPayrollServiceImpl implements HrPayrollService {
         if (!HrPayrollStatusEnum.DRAFT.getStatus().equals(payroll.getStatus())) {
             throw new ServiceException(1_030_001_003, "仅草稿状态可编辑");
         }
-        payroll.setBaseSalary(reqVO.getBaseSalary());
-        payroll.setPostAllowance(reqVO.getPostAllowance());
-        payroll.setOvertimePay(reqVO.getOvertimePay());
-        payroll.setAttendanceDeduction(reqVO.getAttendanceDeduction());
-        payroll.setRemark(reqVO.getRemark());
-        fillCalcFields(payroll);
-        payrollMapper.updateById(payroll);
+        // L200：只更新可编辑字段，且带「仍为草稿」条件，避免与提交/复核并发时把状态改回草稿
+        HrPayrollDO updateObj = new HrPayrollDO();
+        updateObj.setId(reqVO.getId());
+        updateObj.setBaseSalary(reqVO.getBaseSalary());
+        updateObj.setPostAllowance(reqVO.getPostAllowance());
+        updateObj.setOvertimePay(reqVO.getOvertimePay());
+        updateObj.setAttendanceDeduction(reqVO.getAttendanceDeduction());
+        updateObj.setRemark(reqVO.getRemark());
+        fillCalcFields(updateObj);
+        int updated = payrollMapper.update(updateObj, new UpdateWrapper<HrPayrollDO>()
+                .eq("id", reqVO.getId())
+                .eq("status", HrPayrollStatusEnum.DRAFT.getStatus()));
+        if (updated == 0) {
+            throw exception(PAYROLL_STATUS_CHANGED);
+        }
     }
 
     @Override

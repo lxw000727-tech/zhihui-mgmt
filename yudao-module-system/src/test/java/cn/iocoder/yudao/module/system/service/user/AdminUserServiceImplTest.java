@@ -31,6 +31,7 @@ import cn.iocoder.yudao.module.system.service.dept.DeptService;
 import cn.iocoder.yudao.module.system.service.dept.PostService;
 import cn.iocoder.yudao.module.system.service.oauth2.OAuth2TokenService;
 import cn.iocoder.yudao.module.system.service.permission.PermissionService;
+import cn.iocoder.yudao.module.system.service.permission.ProtectedAccountGuard;
 import cn.iocoder.yudao.module.system.service.permission.RoleService;
 import cn.iocoder.yudao.module.system.service.tenant.TenantService;
 import jakarta.annotation.Resource;
@@ -80,6 +81,8 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     private PostService postService;
     @MockitoBean
     private PermissionService permissionService;
+    @MockitoBean
+    private ProtectedAccountGuard protectedAccountGuard;
     @MockitoBean
     private RoleService roleService;
     @MockitoBean

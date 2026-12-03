@@ -11,6 +11,8 @@ import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.ai.controller.admin.image.vo.AiImageDrawReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.image.vo.AiImagePageReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.image.vo.AiImagePublicPageReqVO;
@@ -102,13 +104,22 @@ public class AiImageServiceImpl implements AiImageService {
         imageMapper.insert(image);
 
         // 3. 异步绘制，后续前端通过返回的 id 进行轮询结果
-        getSelf().executeDrawImage(image, drawReqVO, model);
+        // L197：异步线程不继承租户上下文，必须在提交任务前捕获租户编号
+        getSelf().executeDrawImage(TenantContextHolder.getTenantId(), image, drawReqVO, model);
         return image.getId();
     }
 
     @Async
     @SuppressWarnings("ConstantValue")
-    public void executeDrawImage(AiImageDO image, AiImageDrawReqVO reqVO, AiModelDO model) {
+    public void executeDrawImage(Long tenantId, AiImageDO image, AiImageDrawReqVO reqVO, AiModelDO model) {
+        if (tenantId != null) {
+            TenantUtils.execute(tenantId, () -> doExecuteDrawImage(image, reqVO, model));
+        } else {
+            doExecuteDrawImage(image, reqVO, model);
+        }
+    }
+
+    private void doExecuteDrawImage(AiImageDO image, AiImageDrawReqVO reqVO, AiModelDO model) {
         try {
             // 1.1 构建请求
             ImageOptions request = buildImageOptions(reqVO, model);

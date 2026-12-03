@@ -82,6 +82,8 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createSaleOrder(ErpSaleOrderSaveReqVO createReqVO) {
+        // 1.0 L164：金额字段非负（优惠率、定金、表头金额、明细单价/税率）
+        validateSaleOrderAmounts(createReqVO);
         // 1.1 校验订单项的有效性
         List<ErpSaleOrderItemDO> saleOrderItems = validateSaleOrderItems(createReqVO.getItems());
         // 1.2 校验客户
@@ -116,6 +118,8 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSaleOrder(ErpSaleOrderSaveReqVO updateReqVO) {
+        // 1.0 L164：金额字段非负（优惠率、定金、表头金额、明细单价/税率）
+        validateSaleOrderAmounts(updateReqVO);
         // 1.1 校验存在
         ErpSaleOrderDO saleOrder = validateSaleOrderExists(updateReqVO.getId());
         if (ErpAuditStatus.APPROVE.getStatus().equals(saleOrder.getStatus())) {
@@ -284,6 +288,25 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
                 .setClosedTime(closed ? LocalDateTime.now() : null));
     }
 
+    /** L164：金额类字段非负，避免负数优惠/税额反向放大应收 */
+    static void validateSaleOrderAmounts(ErpSaleOrderSaveReqVO reqVO) {
+        checkNonNegative(reqVO.getDiscountPercent(), "优惠率");
+        checkNonNegative(reqVO.getDepositPrice(), "定金金额");
+        checkNonNegative(reqVO.getTotalPrice(), "表头总金额");
+        if (reqVO.getItems() != null) {
+            for (ErpSaleOrderSaveReqVO.Item item : reqVO.getItems()) {
+                checkNonNegative(item.getProductPrice(), "产品单价");
+                checkNonNegative(item.getTaxPercent(), "税率");
+            }
+        }
+    }
+
+    private static void checkNonNegative(BigDecimal value, String field) {
+        if (value != null && value.signum() < 0) {
+            throw exception(SALE_ORDER_AMOUNT_NEGATIVE, field);
+        }
+    }
+
     private List<ErpSaleOrderItemDO> validateSaleOrderItems(List<ErpSaleOrderSaveReqVO.Item> list) {
         // 拓普加固：数量必须为正数（负数会绕过额度/预占造成库存方向反转，资金级漏洞）
         for (ErpSaleOrderSaveReqVO.Item item : list) {
@@ -409,7 +432,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
                 BigDecimal remaining = outCount.subtract(oldReturnCount).max(BigDecimal.ZERO);
                 throw exception(SALE_ORDER_ITEM_RETURN_EXCEED,
                         productService.getProduct(item.getProductId()).getName(),
-                        outCount, targetReturnCount, delta, remaining);
+                        oldReturnCount, delta, outCount, remaining);
             }
         });
     }

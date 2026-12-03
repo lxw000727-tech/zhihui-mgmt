@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.ai.service.knowledge;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.segment.AiKnowledgeSegmentPageReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.segment.AiKnowledgeSegmentProcessRespVO;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.segment.AiKnowledgeSegmentSaveReqVO;
@@ -68,12 +69,17 @@ public interface AiKnowledgeSegmentService {
     /**
      * 【异步】基于 content 内容，切片创建多个段落
      *
+     * @param tenantId   租户编号。L197：异步线程不继承租户上下文，由调用方在提交前捕获
      * @param documentId 知识库文档编号
      * @param content    文档内容
      */
     @Async
-    default void createKnowledgeSegmentBySplitContentAsync(Long documentId, String content) {
-        createKnowledgeSegmentBySplitContent(documentId, content);
+    default void createKnowledgeSegmentBySplitContentAsync(Long tenantId, Long documentId, String content) {
+        if (tenantId != null) {
+            TenantUtils.execute(tenantId, () -> createKnowledgeSegmentBySplitContent(documentId, content));
+        } else {
+            createKnowledgeSegmentBySplitContent(documentId, content);
+        }
     }
 
     /**
@@ -115,11 +121,16 @@ public interface AiKnowledgeSegmentService {
     /**
      * 【异步】重新索引知识库下的所有文档段落
      *
+     * @param tenantId    租户编号。L197：异步线程不继承租户上下文，由调用方在提交前捕获
      * @param knowledgeId 知识库编号
      */
     @Async
-    default void reindexByKnowledgeIdAsync(Long knowledgeId) {
-        reindexKnowledgeSegmentByKnowledgeId(knowledgeId);
+    default void reindexByKnowledgeIdAsync(Long tenantId, Long knowledgeId) {
+        if (tenantId != null) {
+            TenantUtils.execute(tenantId, () -> reindexKnowledgeSegmentByKnowledgeId(knowledgeId));
+        } else {
+            reindexKnowledgeSegmentByKnowledgeId(knowledgeId);
+        }
     }
 
     /**

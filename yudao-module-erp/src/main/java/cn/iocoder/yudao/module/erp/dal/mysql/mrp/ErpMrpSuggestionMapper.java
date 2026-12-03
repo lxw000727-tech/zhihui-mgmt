@@ -33,6 +33,27 @@ public interface ErpMrpSuggestionMapper extends BaseMapperX<ErpMrpSuggestionDO> 
     }
 
     /**
+     * 按状态查询建议（L165：重算前按需求范围重叠作废旧待确认建议）
+     */
+    default List<ErpMrpSuggestionDO> selectListByStatus(Integer status) {
+        return selectList(ErpMrpSuggestionDO::getStatus, status);
+    }
+
+    /**
+     * 按建议编号批量作废「待确认」建议（条件更新，已转单/已作废的行不动）
+     */
+    default int updateStatusToVoidedByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        ErpMrpSuggestionDO updateObj = new ErpMrpSuggestionDO();
+        updateObj.setStatus(ErpMrpSuggestionStatusEnum.VOIDED.getStatus());
+        return update(updateObj, new LambdaQueryWrapperX<ErpMrpSuggestionDO>()
+                .in(ErpMrpSuggestionDO::getId, ids)
+                .eq(ErpMrpSuggestionDO::getStatus, ErpMrpSuggestionStatusEnum.PENDING.getStatus()));
+    }
+
+    /**
      * 将指定批次的「待确认」建议作废（不动作废已转正式单的行）
      *
      * @param runIds 批次编号集合

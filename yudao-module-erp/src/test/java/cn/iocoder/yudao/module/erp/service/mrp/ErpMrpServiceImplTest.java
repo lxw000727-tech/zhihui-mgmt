@@ -107,6 +107,7 @@ class ErpMrpServiceImplTest {
             return 1;
         });
         lenient().when(mrpRunMapper.selectListByDemandScope(anyString())).thenReturn(Collections.emptyList());
+        lenient().when(mrpSuggestionMapper.selectListByStatus(anyInt())).thenReturn(Collections.emptyList());
         lenient().when(purchaseOrderMapper.selectListByStatus(anyInt())).thenReturn(Collections.emptyList());
         lenient().when(purchaseOrderItemMapper.selectTransitCountMapByOrderIdIn(any())).thenReturn(Collections.emptyMap());
     }
@@ -138,6 +139,45 @@ class ErpMrpServiceImplTest {
         assertEquals(ErpMrpSuggestionTypeEnum.PURCHASE_REQUEST.getType(), child.getSuggestionType());
         assertDecimal("7", child.getGrossCount());
         assertDecimal("7", child.getNetCount());
+    }
+
+    @Test
+    @DisplayName("L165 子集重算：旧建议来源含本次订单 → 先作废，避免同一订单重复出建议")
+    void testGenerate_subsetRerun_voidsOverlappingPending() {
+        givenDemand("SO-A", item(100L, B10, BigDecimal.ZERO));
+        givenProducts(product(100L, "P1", "成品P1"));
+        givenBom(Map.of());
+        givenStock(stock(100L, BigDecimal.ZERO, BigDecimal.ZERO));
+        ErpMrpSuggestionDO prior = ErpMrpSuggestionDO.builder().id(99L).runId(88L)
+                .status(ErpMrpSuggestionStatusEnum.PENDING.getStatus())
+                .sourceOrderNos("SO-A,SO-B").build();
+        when(mrpSuggestionMapper.selectListByStatus(ErpMrpSuggestionStatusEnum.PENDING.getStatus()))
+                .thenReturn(List.of(prior));
+
+        mrpService.generate(new ErpMrpGenerateReqVO());
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Collection<Long>> captor = ArgumentCaptor.forClass(Collection.class);
+        verify(mrpSuggestionMapper).updateStatusToVoidedByIds(captor.capture());
+        assertEquals(List.of(99L), new ArrayList<>(captor.getValue()));
+    }
+
+    @Test
+    @DisplayName("L165 不相交重算：旧建议来源与本次订单无交集 → 不作废")
+    void testGenerate_disjointRerun_keepsPending() {
+        givenDemand("SO-A", item(100L, B10, BigDecimal.ZERO));
+        givenProducts(product(100L, "P1", "成品P1"));
+        givenBom(Map.of());
+        givenStock(stock(100L, BigDecimal.ZERO, BigDecimal.ZERO));
+        ErpMrpSuggestionDO prior = ErpMrpSuggestionDO.builder().id(99L).runId(88L)
+                .status(ErpMrpSuggestionStatusEnum.PENDING.getStatus())
+                .sourceOrderNos("SO-B").build();
+        when(mrpSuggestionMapper.selectListByStatus(ErpMrpSuggestionStatusEnum.PENDING.getStatus()))
+                .thenReturn(List.of(prior));
+
+        mrpService.generate(new ErpMrpGenerateReqVO());
+
+        verify(mrpSuggestionMapper, never()).updateStatusToVoidedByIds(any());
     }
 
     @Test

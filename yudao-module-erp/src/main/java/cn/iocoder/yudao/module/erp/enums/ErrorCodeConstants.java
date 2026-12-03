@@ -28,7 +28,9 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     // L161：采购入库显式超量拦截（上限=订购量，已入=全部入库单累计，本次=相对已审核增量）
     ErrorCode PURCHASE_ORDER_ITEM_IN_EXCEED = new ErrorCode(1_030_101_012, "采购订单项({})入库超限：上限({})，已入({})，本次({})，剩余({})");
     // L150：退货超退显式拦截（上限、已退合计、本次变动、可退剩余）
-    ErrorCode PURCHASE_ORDER_ITEM_RETURN_EXCEED = new ErrorCode(1_030_101_011, "采购订单项({})退货超限：上限({})，已退({})，本次({})，可退剩余({})");
+    ErrorCode PURCHASE_ORDER_ITEM_RETURN_EXCEED = new ErrorCode(1_030_101_011, "采购订单项({})退货超限：此前已退({})，本次({})，上限({})，可退剩余({})");
+    // L164：单据金额字段非负（负数会反向放大优惠/税额，造成资金口径失真）
+    ErrorCode PURCHASE_ORDER_AMOUNT_NEGATIVE = new ErrorCode(1_030_101_013, "采购订单金额字段({})不能为负数");
 
     // ========== ERP 采购入库（1-030-102-000） ==========
     ErrorCode PURCHASE_IN_NOT_EXISTS = new ErrorCode(1_030_102_000, "采购入库单不存在");
@@ -74,9 +76,11 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     ErrorCode SALE_ORDER_CLOSED_NOT_ALLOW = new ErrorCode(1_020_201_011, "销售订单({})已关闭，无法操作，请先开启订单");
     ErrorCode SALE_ORDER_CLOSED_FAIL_NOT_APPROVE = new ErrorCode(1_020_201_012, "只有已审核的订单才能关闭");
     // L151：退货超退显式拦截（上限、已退合计、本次变动、可退剩余）
-    ErrorCode SALE_ORDER_ITEM_RETURN_EXCEED = new ErrorCode(1_020_201_013, "销售订单项({})退货超限：上限({})，已退({})，本次({})，可退剩余({})");
+    ErrorCode SALE_ORDER_ITEM_RETURN_EXCEED = new ErrorCode(1_020_201_013, "销售订单项({})退货超限：此前已退({})，本次({})，上限({})，可退剩余({})");
     // L161：销售出库显式超量拦截（上限=订单数量，已出=全部出库单累计）
     ErrorCode SALE_ORDER_ITEM_OUT_EXCEED = new ErrorCode(1_020_201_014, "销售订单项({})出库超限：上限({})，已出({})，本次({})，剩余({})");
+    // L164：单据金额字段非负（负数会反向放大优惠/税额，造成资金口径失真）
+    ErrorCode SALE_ORDER_AMOUNT_NEGATIVE = new ErrorCode(1_020_201_015, "销售订单金额字段({})不能为负数");
     ErrorCode SALE_OUT_COUNT_POSITIVE = new ErrorCode(1_020_202_010, "销售出库单明细({})数量必须大于 0");
     ErrorCode SALE_RETURN_COUNT_POSITIVE = new ErrorCode(1_020_203_010, "销售退货单明细({})数量必须大于 0");
     ErrorCode SALE_ORDER_COUNT_POSITIVE = new ErrorCode(1_020_201_013, "销售订单明细({})数量必须大于 0");
@@ -280,6 +284,8 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     // L163：红冲退款单必须与原蓝票同一订单；已有红冲的蓝票禁止直接作废
     ErrorCode INVOICE_RED_REFUND_ORDER_MISMATCH = new ErrorCode(1_030_604_012, "退款单({})与原蓝字发票({})不属于同一订单，不允许红冲");
     ErrorCode INVOICE_VOID_HAS_RED = new ErrorCode(1_030_604_013, "蓝字发票({})已存在有效红字发票，请先处理红字后再作废");
+    // L164：发票金额非负（红字票由系统按正数请求取负落库，请求侧不允许传负数）
+    ErrorCode INVOICE_AMOUNT_NEGATIVE = new ErrorCode(1_030_604_014, "发票金额字段({})不能为负数");
 
     // ========== 原始订单（C2）1-030-605-000 ==========
     ErrorCode RAW_ORDER_NOT_EXISTS = new ErrorCode(1_030_605_000, "原始订单不存在");

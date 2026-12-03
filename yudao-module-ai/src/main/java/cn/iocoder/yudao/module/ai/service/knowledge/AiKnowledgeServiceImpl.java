@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.ai.service.knowledge;
 import cn.hutool.core.util.ObjUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.knowledge.AiKnowledgePageReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.knowledge.AiKnowledgeSaveReqVO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
@@ -64,7 +65,7 @@ public class AiKnowledgeServiceImpl implements AiKnowledgeService {
 
         // 3. 如果模型变化，需要 reindex 所有的文档
         if (ObjUtil.notEqual(oldKnowledge.getEmbeddingModelId(), updateReqVO.getEmbeddingModelId())) {
-            knowledgeSegmentService.reindexByKnowledgeIdAsync(updateReqVO.getId());
+            knowledgeSegmentService.reindexByKnowledgeIdAsync(TenantContextHolder.getTenantId(), updateReqVO.getId());
         }
     }
 

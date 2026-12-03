@@ -246,10 +246,20 @@ public class ErpFinanceInvoiceServiceImpl implements ErpFinanceInvoiceService {
         }
     }
 
-    private void validateTotalAmount(BigDecimal withoutTax, BigDecimal tax, BigDecimal total) {
+    static void validateTotalAmount(BigDecimal withoutTax, BigDecimal tax, BigDecimal total) {
+        // L164：请求侧金额必须非负；红字票由系统统一取负落库
+        checkNonNegative(withoutTax, "不含税金额");
+        checkNonNegative(tax, "税额");
+        checkNonNegative(total, "价税合计");
         BigDecimal expect = withoutTax.add(tax).abs();
         if (total.abs().subtract(expect).abs().compareTo(TOLERANCE) > 0) {
             throw exception(INVOICE_AMOUNT_MISMATCH, total, withoutTax.add(tax));
+        }
+    }
+
+    private static void checkNonNegative(BigDecimal value, String field) {
+        if (value != null && value.signum() < 0) {
+            throw exception(INVOICE_AMOUNT_NEGATIVE, field);
         }
     }
 
