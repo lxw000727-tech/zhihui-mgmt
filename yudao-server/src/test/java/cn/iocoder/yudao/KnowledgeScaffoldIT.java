@@ -11,6 +11,7 @@ import io.milvus.param.ConnectParam;
 import io.milvus.param.collection.DescribeCollectionParam;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -58,6 +59,7 @@ import static org.junit.jupiter.api.Assertions.*;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles({"local", "integration"})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@org.junit.jupiter.api.TestMethodOrder(org.junit.jupiter.api.MethodOrderer.OrderAnnotation.class)
 class KnowledgeScaffoldIT {
 
     @Autowired
@@ -128,6 +130,9 @@ class KnowledgeScaffoldIT {
 
             // 6. 设 CUSTOM 只给部门 A（9506 的 20004）
             permissionService.updateDeptScope(knowledgeId, 1L, "CUSTOM", List.of(20004L), "it-runner");
+            // 权限判定改为取库中现值后，必须把 indexed_perm_version 对齐（模拟重索引完成）
+            jdbcTemplate.update("UPDATE ai_knowledge SET indexed_perm_version = perm_version WHERE id = ?",
+                    knowledgeId);
             started = true;
             System.out.println("[scaffold] beans permission=" + permissionService.getClass().getName()
                     + " keyword=" + keywordRetrievalService.getClass().getName()
@@ -140,6 +145,7 @@ class KnowledgeScaffoldIT {
     }
 
     @Test
+    @org.junit.jupiter.api.Order(1)
     void permissionChain_realKeywordService() {
         assertTrue(started, "setup not started");
         // 部门 A（20004）可见
@@ -152,6 +158,112 @@ class KnowledgeScaffoldIT {
         RouteResult hitB = keywordRetrievalService.retrieve(loadKnowledge(), "集成测试标记 " + runId, 5);
         assertEquals(RouteResult.RouteStatus.EXCLUDED, hitB.status(), "dept B must be excluded");
         assertTrue(hitB.hits().isEmpty(), "dept B must not retrieve CUSTOM fixture");
+    }
+
+    @Test
+    @org.junit.jupiter.api.Order(2)
+    @DisplayName("真实并发：两个 updateDeptScope 同库，一个成功、一个乐观锁冲突；失败方整体回滚无审计残留")
+    void concurrentDeptScopeUpdate() throws Exception {
+        assertTrue(started, "setup not started");
+        long kid = knowledgeId;
+        long permBefore = jdbcTemplate.queryForObject(
+                "SELECT perm_version FROM ai_knowledge WHERE id = ?", Long.class, kid);
+        Integer auditBefore = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM system_operate_log WHERE type='AI_KB_PERM' AND biz_id = ?",
+                Integer.class, kid);
+
+        javax.sql.DataSource dataSource = jdbcTemplate.getDataSource();
+        assertNotNull(dataSource);
+
+        // 1) 主线程持行锁并把版本推进一格：模拟“另一个写入者已提交”
+        java.util.concurrent.CountDownLatch blockerReady = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch releaseBlocker = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicReference<Throwable> blockerError =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        Thread blocker = new Thread(() -> {
+            try (java.sql.Connection connection = dataSource.getConnection()) {
+                connection.setAutoCommit(false);
+                try (java.sql.PreparedStatement lock = connection.prepareStatement(
+                        "SELECT id FROM ai_knowledge WHERE id = ? FOR UPDATE")) {
+                    lock.setLong(1, kid);
+                    lock.executeQuery().close(); // 拿到行锁
+                }
+                // 在**未提交**状态下推进版本：其它事务的普通 SELECT 仍看到旧值 P，其 UPDATE 会阻塞
+                try (java.sql.PreparedStatement bump = connection.prepareStatement(
+                        "UPDATE ai_knowledge SET perm_version = perm_version + 1 WHERE id = ? AND tenant_id = 1")) {
+                    bump.setLong(1, kid);
+                    bump.executeUpdate();
+                }
+                blockerReady.countDown();
+                releaseBlocker.await(15, java.util.concurrent.TimeUnit.SECONDS);
+                connection.commit();
+            } catch (Throwable ex) {
+                blockerError.set(ex);
+                blockerReady.countDown();
+            }
+        }, "it-row-locker");
+        blocker.start();
+        assertTrue(blockerReady.await(15, java.util.concurrent.TimeUnit.SECONDS), "行锁未就绪");
+
+        // 2) 服务线程在锁未释放时完成“读版本”，随后卡在 UPDATE 上
+        java.util.concurrent.atomic.AtomicInteger success = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        Thread serviceThread = new Thread(() -> {
+            cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.setTenantId(1L);
+            try {
+                // 请求与当前不同的部门集合，才能走到 UPDATE（值未变会短路，不产生写）
+                permissionService.updateDeptScope(kid, 1L, "CUSTOM", List.of(20003L), "concurrent-loser");
+                success.incrementAndGet();
+            } catch (Throwable ex) {
+                failure.compareAndSet(null, ex);
+            } finally {
+                cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.clear();
+            }
+        }, "it-service-victim");
+        serviceThread.start();
+        // blocker 的版本推进在未提交状态持有行锁：服务线程必定读到旧版本 P 并卡在 UPDATE 上。
+        // 给它 1s 完成“读 + 进入 UPDATE”，随后释放锁提交，条件失效 → 0 行冲突（端到端结果由下方断言兜底）。
+        Thread.sleep(1000);
+
+        // 3) 释放行锁并提交版本推进：服务线程的 UPDATE 条件失效 → 0 行
+        releaseBlocker.countDown();
+        blocker.join(20_000);
+        serviceThread.join(20_000);
+        assertNull(blockerError.get(), "持锁线程异常：" + blockerError.get());
+
+        assertEquals(0, success.get(), "被行锁排队的那个事务必须因版本变化失败");
+        assertInstanceOf(cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterInvariantException.class,
+                failure.get(), "失败方必须是乐观锁冲突：实际 " + failure.get());
+        assertEquals(cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeInvariantCode
+                        .CONCURRENT_MODIFICATION,
+                ((cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterInvariantException)
+                        failure.get()).getInvariantCode());
+
+        // 4) 失败方整体回滚：版本只被 blocker 推进一次、审计未增加、部门行未被改写
+        long permAfterFailure = jdbcTemplate.queryForObject(
+                "SELECT perm_version FROM ai_knowledge WHERE id = ?", Long.class, kid);
+        assertEquals(permBefore + 1, permAfterFailure, "失败方不得递增版本");
+        Integer auditAfterFailure = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM system_operate_log WHERE type='AI_KB_PERM' AND biz_id = ?",
+                Integer.class, kid);
+        assertEquals(auditBefore, auditAfterFailure, "失败方不得写审计（整体回滚）");
+        List<Long> deptAfterFailure = jdbcTemplate.queryForList(
+                "SELECT dept_id FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = 1", Long.class, kid);
+        assertEquals(List.of(20004L), deptAfterFailure, "失败方不得改动部门行");
+
+        // 5) 冲突后显式重读再写一次 → 成功（证明“不可自动重试、由上层重读”的路径可用）
+        permissionService.updateDeptScope(kid, 1L, "CUSTOM", List.of(20003L), "concurrent-winner");
+        Integer auditAfterRetry = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM system_operate_log WHERE type='AI_KB_PERM' AND biz_id = ?",
+                Integer.class, kid);
+        assertEquals(auditBefore + 1, auditAfterRetry, "重读后成功写入恰好一条审计");
+        assertEquals(List.of(20003L), jdbcTemplate.queryForList(
+                "SELECT dept_id FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = 1", Long.class, kid));
+
+        // 6) 恢复给后续用例/清理：部门 A + 版本对齐，避免污染
+        permissionService.updateDeptScope(kid, 1L, "CUSTOM", List.of(20004L), "concurrent-restore");
+        jdbcTemplate.update("UPDATE ai_knowledge SET indexed_perm_version = perm_version WHERE id = ?", kid);
     }
 
     @AfterAll

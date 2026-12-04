@@ -99,6 +99,37 @@ class KnowledgeRetrievalExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("内部不变量码不出现在响应体，也不出现在处理器日志里（对外只暴露 KB_DATA_INCONSISTENT）")
+    void invariantCodeNeverLeaks() {
+        ch.qos.logback.classic.Logger logger = (ch.qos.logback.classic.Logger)
+                org.slf4j.LoggerFactory.getLogger(KnowledgeRetrievalExceptionHandler.class);
+        ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> appender =
+                new ch.qos.logback.core.read.ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            ResponseEntity<CommonResult<?>> response = handler.handleInvariant(
+                    new KnowledgeFilterInvariantException(KnowledgeInvariantCode.CONCURRENT_MODIFICATION,
+                            "权限变更版本冲突（并发修改），请重读后重试 knowledgeId=14"));
+
+            String body = String.valueOf(response.getBody().getMsg()) + response.getBody().getCode();
+            assertFalse(body.contains("CONCURRENT_MODIFICATION"), "响应体不得出现内部码");
+            assertEquals(1_040_004_011, response.getBody().getCode(), "对外统一 KB_DATA_INCONSISTENT");
+
+            String logs = appender.list.stream()
+                    .map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
+                    .collect(java.util.stream.Collectors.joining("|"));
+            assertFalse(logs.contains("CONCURRENT_MODIFICATION"), "日志不得出现内部码：" + logs);
+
+            KnowledgeFilterInvariantException ex = new KnowledgeFilterInvariantException(
+                    KnowledgeInvariantCode.CONCURRENT_MODIFICATION, "并发修改");
+            assertFalse(ex.toString().contains("CONCURRENT_MODIFICATION"), "异常序列化不得含内部码");
+        } finally {
+            logger.detachAppender(appender);
+        }
+    }
+
+    @Test
     @DisplayName("处理器只读异常、不写库：整个类无 JdbcTemplate/DAO 字段（反射断言）")
     void handlerHasNoWriteDependency() {
         for (java.lang.reflect.Field field : KnowledgeRetrievalExceptionHandler.class.getDeclaredFields()) {

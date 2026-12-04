@@ -193,7 +193,30 @@ class KnowledgePermissionServiceTest {
     }
 
     @Test
-    @DisplayName("P0：库中 1/1、传入 DO 为 2/1（旧快照）→ 放行，版本取库中值")
+    @DisplayName("P0 逐字段：tenant_id 取库中值——行内租户与查询条件不符即 DATA_INCONSISTENT")
+    void tenantIdFieldComesFromDatabase() {
+        // 带 tenant_id 的查询不可能返回他租户行；一旦返回说明数据/查询被破坏，必须 fail-closed
+        rowsBySql.put(SQL_SECURITY_SNAPSHOT, List.of(snapshot(2L, "ALL", 1L, 1L)));
+
+        KnowledgeFilterInvariantException ex = assertThrows(KnowledgeFilterInvariantException.class,
+                () -> service.checkAndBuild(knowledge("ALL"), user(1L, DEPT_A)));
+        assertEquals(KnowledgeInvariantCode.DATA_INCONSISTENT, ex.getInvariantCode());
+    }
+
+    @Test
+    @DisplayName("P0 逐字段：indexed_perm_version 取库中值——库中 perm=1/indexed=2 也视为版本未就绪")
+    void indexedPermVersionComesFromDatabase() {
+        // DO 说 1/1 一致，但库中 indexed 落后于 perm 的反向（库中 1/2）同样不得放行
+        rowsBySql.put(SQL_SECURITY_SNAPSHOT, List.of(snapshot(1L, "ALL", 1L, 2L)));
+        rowsBySql.put(SQL_ROLE_BIND, List.of("14"));
+
+        KnowledgeFilterVersionException ex = assertThrows(KnowledgeFilterVersionException.class,
+                () -> service.checkAndBuild(knowledge("ALL", 1L, 1L), user(1L, DEPT_A)));
+        assertEquals(KnowledgeDenyCode.PERM_VERSION_MISMATCH.code(), ex.getReasonCode());
+    }
+
+    @Test
+    @DisplayName("P0 逐字段：库中 1/1、传入 DO 为 2/1（旧快照）→ 放行，版本取库中值")
     void staleCallerVersionDoesNotFailClosed() {
         rowsBySql.put(SQL_SECURITY_SNAPSHOT, List.of(snapshot(1L, "ALL", 1L, 1L)));
         rowsBySql.put(SQL_ROLE_BIND, List.of("14"));
@@ -332,6 +355,22 @@ class KnowledgePermissionServiceTest {
                 "UPDATE 必须带改前 perm_version 条件");
         assertTrue(sql.getAllValues().stream().noneMatch(s -> s.contains("system_operate_log")),
                 "冲突时不得写审计");
+    }
+
+    @Test
+    @DisplayName("P0：UPDATE 影响行数 >1（唯一约束被破坏）同样 fail-closed，不写审计")
+    void updateMultipleRowsAffectedFailsClosed() {
+        rowsBySql.put(SQL_WRITE_SCOPE, List.of(new KnowledgePermissionService.ScopeRow("ALL", 1L)));
+        rowsBySql.put(SQL_DEPT_VALID, List.of(DEPT_A));
+        when(jdbcTemplate.update(anyString(), any(Object[].class))).thenReturn(2);
+
+        KnowledgeFilterInvariantException ex = assertThrows(KnowledgeFilterInvariantException.class,
+                () -> service.updateDeptScope(KNOWLEDGE_ID, 1L, "CUSTOM", List.of(DEPT_A), "probe"));
+
+        assertEquals(KnowledgeInvariantCode.CONCURRENT_MODIFICATION, ex.getInvariantCode());
+        ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+        verify(jdbcTemplate, atLeastOnce()).update(sql.capture(), any(Object[].class));
+        assertTrue(sql.getAllValues().stream().noneMatch(s -> s.contains("system_operate_log")));
     }
 
     @Test

@@ -58,7 +58,8 @@ public class KnowledgeRetrievalExceptionHandler {
 
     @ExceptionHandler(KnowledgeFilterInvariantException.class)
     public ResponseEntity<CommonResult<?>> handleInvariant(KnowledgeFilterInvariantException ex) {
-        log.error("[knowledge-permission][INVARIANT] code={} msg={}", ex.getInvariantCode(), ex.getMessage());
+        // 内部不变量码不写日志、不写响应：只输出对外码（运维可从固定文案区分冲突与数据损坏）
+        log.error("[knowledge-permission][INVARIANT] msg={}", ex.getMessage());
         cn.iocoder.yudao.framework.common.exception.ErrorCode errorCode =
                 ex instanceof KnowledgeFilterConfigException
                         ? ErrorCodeConstants.KB_CONFIG_INVALID : ErrorCodeConstants.KB_DATA_INCONSISTENT;

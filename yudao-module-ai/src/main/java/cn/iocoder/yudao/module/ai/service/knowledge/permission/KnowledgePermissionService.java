@@ -334,10 +334,11 @@ public class KnowledgePermissionService {
                         + "WHERE id = ? AND tenant_id = ? AND perm_version = ?",
                 mode, operator, knowledgeId, tenantId, expectedPermVersion);
         if (updated != 1) {
-            log.error("[updateDeptScope][CONCURRENT_MODIFICATION] knowledge={} expectedPerm={} updated={}",
+            // 0 行 = 期间被他人改过；>1 行 = 主键/唯一约束被破坏。两者都 fail-closed，不覆盖
+            log.error("[updateDeptScope][CONCURRENT_OR_DUPLICATE] knowledge={} expectedPerm={} updated={}",
                     knowledgeId, expectedPermVersion, updated);
             throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.CONCURRENT_MODIFICATION,
-                    "权限变更版本冲突（并发修改） knowledgeId=" + knowledgeId
+                    "权限变更版本冲突（并发修改），请重读后重试 knowledgeId=" + knowledgeId
                             + " expectedPermVersion=" + expectedPermVersion + " updated=" + updated);
         }
         jdbcTemplate.update("DELETE FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = ?",

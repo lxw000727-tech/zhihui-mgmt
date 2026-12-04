@@ -251,10 +251,15 @@ public class KnowledgeRecallOrchestrator {
             // 业务否定（不存在/未绑定/无部门/版本未索引完成）：短路，零引擎调用
             outcome.recordExcluded(RetrievalOutcome.STAGE_PERMISSION, knowledge.getId(), ex.getReasonCode());
             return null;
+        } catch (cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterInvariantException ex) {
+            // 不变量（如并发修改）：记账后立刻 fail-closed 上抛——不可自动重试，由上层显式重读
+            outcome.recordInvariantFailure(ex.getInvariantCode(), RetrievalOutcome.STAGE_PERMISSION,
+                    knowledge.getId());
+            throw ex;
         } catch (RuntimeException ex) {
             Classification classification = AbstractRetrievalService.classifyPermissionFailure(ex);
             if (classification == null) {
-                throw ex; // 不变量 / 配置 / 未知异常：不落否定码
+                throw ex; // 配置 / 未知异常：不落否定码
             }
             outcome.recordPermissionFailure(classification, knowledge.getId(), ex.toString());
             return null;

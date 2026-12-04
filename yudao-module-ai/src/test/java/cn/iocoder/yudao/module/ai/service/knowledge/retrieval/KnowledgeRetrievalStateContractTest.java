@@ -228,6 +228,42 @@ class KnowledgeRetrievalStateContractTest {
     }
 
     @Test
+    @DisplayName("P0：可重试失败 + CONCURRENT_MODIFICATION → 整体不可重试，且不变量进类型化 Map")
+    void retryableInfraPlusInvariant_isNotRetryable() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.RETRIEVAL_TIMEOUT, InfraCause.TIMEOUT, "slow"),
+                "VECTOR", 3L);
+        outcome.recordInvariantFailure(
+                cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeInvariantCode.CONCURRENT_MODIFICATION,
+                RetrievalOutcome.STAGE_PERMISSION, 3L);
+
+        assertTrue(RetrievalInfraCode.RETRIEVAL_TIMEOUT.isRetryable(), "单独看 infra 失败是可重试的");
+        assertFalse(outcome.retryable(), "存在不变量失败时整体不可自动重试");
+        assertTrue(outcome.hasBlockingInvariant());
+        assertEquals(2, outcome.failureKeyCounts().size(), "infra 键与 invariant 键分别计数");
+        assertTrue(outcome.failureKeyCounts().keySet().stream()
+                .anyMatch(key -> key instanceof RetrievalOutcome.InvariantKey), "不变量已进类型化 Map");
+    }
+
+    @Test
+    @DisplayName("P0：有结果也不放行——不变量 fail-closed（assertServicable(true) 仍抛）")
+    void invariantFailsClosedEvenWithResults() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(ok(11L), "VECTOR", 3L);
+        outcome.recordInvariantFailure(
+                cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeInvariantCode.CONCURRENT_MODIFICATION,
+                RetrievalOutcome.STAGE_PERMISSION, 3L);
+
+        cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterInvariantException ex =
+                assertThrows(cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterInvariantException.class,
+                        () -> outcome.assertServicable(true));
+        assertEquals(cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeInvariantCode.CONCURRENT_MODIFICATION,
+                ex.getInvariantCode());
+        // 内部码名不得出现在异常消息里（不对外泄露）
+        assertFalse(ex.getMessage().contains("CONCURRENT_MODIFICATION"));
+    }
+
+    @Test
     @DisplayName("异常消息不含上游细节与租户信息（只带固定文案）")
     void errorMessageLeaksNothing() {
         RetrievalOutcome outcome = new RetrievalOutcome();

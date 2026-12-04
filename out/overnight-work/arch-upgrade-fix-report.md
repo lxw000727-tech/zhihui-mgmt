@@ -632,3 +632,39 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 | AI 全量 | `mvn -o -pl yudao-module-ai test` | **275 tests，F0/E0/S85** |
 | 矩阵再生成 | 由 `RetrievalErrorMatrixTest` 落盘 | 已含 `CONCURRENT_MODIFICATION` 行 |
 | 文本解析残留 | `grep -rn 'contains("code=")\|contains("cause=")'` | **0 命中** |
+
+---
+
+## 续批十一 · 步 4 开篇尾项（CONCURRENT_MODIFICATION 交界 + 逐字段权威 + 真实并发，2026-12-05 02:05）
+
+### 1. CONCURRENT_MODIFICATION × 失败聚合
+- 失败键升级为**类型化 sealed** `FailureKey`：`InfraKey(RetrievalInfraCode, InfraCause)` 与 `InvariantKey(KnowledgeInvariantCode)` 同表计数、码值互不复用。
+- 新增 `recordInvariantFailure(...)`：不变量进 `failureKeyCounts()`，并置 `blockingInvariants`。
+- **钉死语义**：不变量一律 `retryable=false`、fail-closed、由上层**显式重读**后再决定是否重试；`assertServicable(hasResults)` 见不变量即抛（即使已有结果）。
+- 混合断言：`RETRIEVAL_TIMEOUT`（可重试）+ `CONCURRENT_MODIFICATION` → **整体不可重试**；`failureKeyCounts()` 含 `InvariantKey`；`assertServicable(true)` 仍抛不变量。
+- orchestrator 在授权阶段捕获 `KnowledgeFilterInvariantException` → 记账后立即上抛（fail-closed）。
+- **内部码不外泄**：处理器日志不再打印不变量码；异常消息为中文说明（不含枚举名）；断言响应体、处理器日志、异常 `toString()` 均不含 `CONCURRENT_MODIFICATION`。
+- `UPDATE` 影响行数 **>1** 同样 fail-closed（与 0 行同码，日志区分“并发或重复”）。
+
+### 2. 快照权威覆盖逐字段断言
+| 字段 | 用例 | 断言 |
+| --- | --- | --- |
+| `tenant_id` | 查询返回他租户行（带 tenant_id 查询不应返回） | `DATA_INCONSISTENT` fail-closed |
+| `dept_scope_mode` | 库 CUSTOM、DO 声称 ALL | 仍按 CUSTOM 判定，部门不符即 `DEPT_NOT_IN_SCOPE` |
+| `perm_version` | 库 2/1、DO 1/1 | `PERM_VERSION_MISMATCH` 整库拒绝 |
+| `indexed_perm_version` | 库 1/2、DO 1/1 | 仍 `PERM_VERSION_MISMATCH`（反向不一致同样拒） |
+| 反向对照 | 库 1/1、DO 2/1 | 放行，filter 版本取库中 1 |
+
+### 3. 真实 DB 并发用例（`KnowledgeScaffoldIT.concurrentDeptScopeUpdate`）
+- 手法：主线程用独立连接 `SELECT ... FOR UPDATE` 持行锁，并在**未提交**状态推进 `perm_version`（其它事务普通 SELECT 仍见旧值），服务线程读旧版本后卡在 UPDATE；释放锁提交 → 条件失效 → 0 行。
+- 断言：失败方 `CONCURRENT_MODIFICATION`；版本只被 blocker 推进一次；**审计零新增**；部门行未被改写（整体回滚）。
+- 再走“显式重读后重试”路径 → 成功且恰好一条审计、部门行为新值；最后恢复现场。
+- 顺带修正：`setUp` 在 `updateDeptScope` 后同步 `indexed_perm_version`（安全字段改取库中值后必须对齐，否则整库版本未就绪）。
+- 稳定性：连跑 3 次通过。
+
+### 4. 完成凭据
+| 项 | 命令 | 结果 |
+| --- | --- | --- |
+| AI 全量 | `mvn -o -pl yudao-module-ai test` | **281 tests，F0/E0/S85** |
+| 并发 IT | `mvn -o -pl yudao-server -Dtest='KnowledgeProbeIT,KnowledgeScaffoldIT' test` | **8 tests，F0/E0/S0**（探针 6 + 脚手架 2，审计 id 10625） |
+| 预算测试稳定性 | 连续 3 次 `KnowledgeRecallOrchestratorBudgetTest` | 6/6 通过 ×3 |
