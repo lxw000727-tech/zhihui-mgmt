@@ -748,3 +748,34 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 任务 2 关项依据
 - 权限公式唯一实现、安全字段库中权威、三命名空间码表、三态裁决、双层超时、有界线程池、审计真实主体与 trace、14 例故障注入全过。
 - `arch-upgrade-issues.md` 中 **ISSUE-101 已落字 CLOSED（权限公式与双引擎接入部分）**，并注明 alias/同步部分转 C、Milvus 集合元数据转任务 4。
+
+---
+
+## 续批十二 · 第 3 部分 梳理小项（完成，2026-12-05 03:20）
+
+### (a1) 召回参数对表
+定版口径：每个授权库、关键词与向量两路**各 topK=20**，按分段去重，RRF 融合，`gte-rerank-v2` 精排**取前 5** 送生成。
+
+| 参数 | 定版口径 | 现行代码/配置 | 差异 |
+| --- | --- | --- | --- |
+| 送生成条数（每库） | 5 | `ai_knowledge.top_k = 5`（4 个库均为 5） | 一致 |
+| 每路召回条数 | 20 | `candidateK = topK × RERANK_RETRIEVAL_FACTOR(4) = 5 × 4 = 20`（`AiKnowledgeSegmentServiceImpl:314`） | 一致（由系数派生） |
+| 向量路 topK | 20 | 同上 `candidateK` 传入 `VectorRetrievalService` | 一致 |
+| 关键词路 topK | 20 | 同上 `candidateK` 传入 `KeywordRetrievalService`（MySQL FULLTEXT / ES 同值） | 一致 |
+| 去重 | 按分段 | `RrfFusionService` 以 segmentId 为键合并；`finishSearch` 用 segmentMap 逐 id 取一次 | 一致 |
+| 融合 | RRF | `RrfFusionService` k=60 | 一致 |
+| 精排 | gte-rerank-v2 取前 5 | `DashScopeRerankOptions.withTopN(topK=5)`，模型取 `ai_model` 中启用的 rerank 配置 | 一致 |
+| 重排失败降级 | 保持融合原序 | try/catch 保留 fused 顺序，不置 incomplete | 一致 |
+
+结论：**无差异，未改代码**（88 题终验在第 8 部分执行）。
+
+### (b) 配额扣减口径核实（只交结论，不改代码）
+- 事实：`AiChatQuotaService.checkAndIncrement` 使用 Redis **原子 `INCR`** 后判超限（`count > dailyQuota` 抛 `CHAT_DAILY_QUOTA_EXCEED`），首次计数设置 2 天过期。
+  - Redis key：`ai:quota:{tenantId}:{yyyyMMdd}:{userId}`；自然日按应用时区（Asia/Shanghai）；默认上限 `yudao.ai.guardrails.daily-quota=200`。
+  - 属“**原子扣减、后判超限**”，不是“先查余量再扣”，因此**不做改造**。
+  - Redis 不可用：fail-closed（`CHAT_QUOTA_UNAVAILABLE`），不降级放行。
+- 观察（不构成改造项）：超限后计数会继续自增（已超限不影响拦截结果）；模型调用失败不回退额度。若产品需要“失败不计次”，属口径变更，登记后续批次再议。
+- 代码证据：`yudao-module-ai/.../service/chat/guard/AiChatQuotaService.java:44-58`。
+
+### (c) 预占超时释放
+已登记 `arch-upgrade-issues.md` **ISSUE-111（阶段二候选，仅登记不实现）**：现有确认卡片模式无预占，若后续改为限时预占需 @Scheduled 扫描释放并通知。
