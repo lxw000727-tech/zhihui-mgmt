@@ -184,7 +184,12 @@
             <artifactId>yudao-spring-boot-starter-protection</artifactId>
         </dependency>
 
-    </dependencies>
+        <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
 
     <build>
         <!-- 设置构建的 jar 包名 -->

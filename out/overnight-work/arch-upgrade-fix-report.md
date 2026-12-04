@@ -287,3 +287,54 @@
 - 下一步命令：补 chat 路径 incomplete；写 Spring 集成测试（真实 MySQL/ES/Milvus）跑探针；实现 deadline/线程池；再任务 3/4/C/D。
 - 阻塞证据：任务 2 探针与超时未实现，任务 3/4 未开始。
 - 回滚：回退本次 commit。
+
+---
+
+## 续批九 · 集成测试脚手架（交付并通过自验收，2026-12-04 22:50）
+
+### 上下文形态
+- 切片上下文不可用（`WebEnvironment.NONE` 启动时 Security `AuthenticationConfiguration` bean 缺失），改用**全量** `@SpringBootTest(classes=YudaoServerApplication.class, webEnvironment=RANDOM_PORT)` + `@ActiveProfiles({"local","integration"})`。
+- 启动总耗时 **31.88s**（surefire 报告），fixture 建库/文档/分段/角色/部门范围 **719ms**。
+- 真实 bean（测试打印）：
+  - `permission=...KnowledgePermissionService$$SpringCGLIB$$0`
+  - `keyword=...KeywordRetrievalService`
+  - `vector=...VectorRetrievalService`
+  - 未 mock 权限服务/检索服务。
+
+### 连接目标
+- MySQL：本地开发库 `ruoyi-vue-pro`（租户 1）
+- ES：`http://192.168.150.101:9200`，版本断言 8.15.3
+- Milvus：`192.168.150.101:19530`，`describeCollection(tuopu_knowledge_segment)` status=0
+- Redis：本地 6379（local profile）
+
+### 安全阀
+- 测试类 `KnowledgeScaffoldIT`（`*IT`，surefire 默认不匹配）；常规回归不跑。
+- `@Tag("integration")`、单线程（未开启并行）；所有 fixture 带 `runId=it<10位>`。
+- 只写本次 knowledge/document/segment/role/user_role 行；既有 4 库只读。
+- teardown 在 `@AfterAll` finally 语义内执行；断言 5 张表残留为 0；ES/Milvus 本次未写入（keyword=mysql/vector 未调用），无残留。
+
+### 自验收结果
+| 项 | 结果 |
+| --- | --- |
+| 上下文启动 | 成功（31.88s） |
+| MySQL/ES/Milvus 健康 | 通过（SELECT 1 / ES 8.15.3 / Milvus describe status=0） |
+| 两个部门用户 | 9506 zhangwei dept **20004**；9502 zhaopeng dept **20003** |
+| 既有 ALL 库访问 | 测试角色绑定测试库后，两用户均通过权限服务校验（CUSTOM 前） |
+| 权限链路 | 部门 A(20004) 用真实 `KeywordRetrievalService` 命中 fixture 片段；部门 B(20003) 返回空 |
+| fixture 生命周期 | 建→读→删，5 表残留均 0（测试断言） |
+| surefire | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-server/target/surefire-reports/cn.iocoder.yudao.KnowledgeScaffoldIT.txt` |
+
+### 执行命令
+```
+mvn -q -pl yudao-server -am -DskipTests install   # 首次/依赖变更
+mvn -q -pl yudao-server -Dtest=KnowledgeScaffoldIT test
+```
+
+### 新增文件
+- `yudao-server/src/test/java/cn/iocoder/yudao/KnowledgeScaffoldIT.java`
+- `yudao-server/src/test/resources/application-integration.yaml`
+- `yudao-server/pom.xml` 增加 `spring-boot-starter-test`（test scope）
+
+### 边界
+- 本脚手架证明真实 Spring 上下文 + 真实 MySQL/ES/Milvus + 权限服务/检索服务链路可用；不覆盖 chat 路径、超时/故障注入、任务 3/4/C/D。
+- 下一单元按序：尾单 1 实活探针（复用本脚手架）→步 2→3→4→5→任务 3→4→C→D。

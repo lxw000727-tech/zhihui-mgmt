@@ -1,0 +1,12 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+yudao:
+  ai:
+    retrieval:
+      keyword-backend: mysql
+      vector-backend: simple
+      chat-backend: java
+logging:
+  level:
+    cn.iocoder.yudao.module.ai.service.knowledge: INFO
