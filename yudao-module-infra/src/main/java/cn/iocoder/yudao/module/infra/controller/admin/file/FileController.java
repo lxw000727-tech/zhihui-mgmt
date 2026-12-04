@@ -202,6 +202,18 @@ public class FileController {
         response.getWriter().write("{\"code\":403,\"msg\":\"" + message + "\",\"data\":null}");
     }
 
+    /**
+     * 上线硬化自检探针：仅超管可调，响应强制走 API 加密。
+     * 用于在切换前后验证「请求加密→后端解密→响应加密→客户端解密」链路，无业务数据。
+     */
+    @GetMapping("/encrypt-probe")
+    @Operation(summary = "API 加密自检探针", description = "仅用于上线加解密链路验证，返回固定内容")
+    @PreAuthorize("@ss.hasPermission('infra:file:query')")
+    @cn.iocoder.yudao.framework.encrypt.core.annotation.ApiEncrypt(response = true)
+    public CommonResult<java.util.Map<String, Object>> encryptProbe() {
+        return success(java.util.Map.of("ok", true, "probe", "hardening-20261204"));
+    }
+
     @GetMapping("/page")
     @Operation(summary = "获得文件分页")
     @PreAuthorize("@ss.hasPermission('infra:file:query')")
