@@ -47,3 +47,51 @@
 - SQL：`sql/mysql/upgrade/20261204_kb_permission.sql`
 - 数据库回填查询结果（上文表）
 - 未改代码路径：除 `AiKnowledgeDO` 三字段外无其他代码变更
+---
+
+## A. Milvus 3.0.0 能力实测（2026-12-04 21:06）
+
+测试集合 `tuopu_cap_test`（pymilvus 2.5.4 直连 192.168.150.101:19530，测后已删除）：
+
+| 能力 | 实测结果 | 证据 |
+| --- | --- | --- |
+| ARRAY 字段 | 支持 `ARRAY<INT64>`，空数组可插入、可过滤 | 3 行数据，dept_ids 含 `[]` |
+| JSON 字段 | 支持 `JSON` 标量 | meta `{"k":"a"}` 可写入 |
+| ARRAY 包含过滤 | `ARRAY_CONTAINS(dept_ids, 20004)` 精确命中 id=1；20005 命中 id=2；空数组不命中 | search 结果 `[1]/[2]` |
+| 组合过滤（tenant+dept+perm） | `tenant == 1 and perm == 1 and ARRAY_CONTAINS(...)` 生效 | 仅 id=1 |
+| topK 前过滤 | limit=10 时返回数等于过滤命中数（1/2/0），不是先取 10 再过滤 | 命中数随 expr 变化 |
+| alias | `create_alias` / 通过 alias 连接读 / `alter_alias` / `drop_alias` 全部成功 | alias count=4，切换/删除无异常 |
+| 确定性主键 upsert | 以 id=1 upsert 后查询 id=1 为新值（perm=2, dept=[20006]）；**num_entities 由 3 变 4（旧版本 tombstone 未即时压缩）** | query 结果 + num_entities |
+| 缺失字段过滤 | `nonexist == 1` → `MilvusException code=1100 cannot parse expression ... field nonexist not exist`（**报错，不是全量返回**，满足 fail-closed） | 原始异常 |
+
+### 路线判定
+
+| 硬条件 | Spring AI MilvusVectorStore | 结论 |
+| --- | --- | --- |
+| alias 读写 | 不支持（固定 collectionName，无 alias 参数） | ✗ |
+| ARRAY 包含过滤 | 不支持（仅 JSON metadata + 简单 eq） | ✗ |
+| 组合过滤 topK 前 | 不可控（内部 build） | ✗ |
+| 主键/upsert 可控 | 使用 UUID 主键，不可控 | ✗ |
+| 缺失字段 fail-closed | 不可控 | ✗ |
+| 与 ES 过滤语义一致 | 无法保证 | ✗ |
+
+**判定：放弃 Spring AI MilvusVectorStore，改走原生 Milvus Java SDK**（tuopu_ 前缀集合 + alias 读）。该判定满足“缺一即改原生 SDK”的硬条件。
+
+## B~D. 未开工
+
+按串行顺序，A 完成后本应进入 B（权限公式服务方法 + filter builder + 双引擎元数据）。**本会话已接近上限，按软停规则留断点，未开始 B。**
+
+## 断点（软停）
+
+- **最后成功步骤**：A 完成，结论=原生 SDK；测试集合已清理，`tuopu_knowledge_segment` 保留（143 实体）。
+- **失败命令/原始输出**：无（B 未开始）；A 的缺失字段异常原文见上表。
+- **已改文件**：本报告追加；无代码改动（HEAD 仍 `ba9076c6`）。
+- **未推送 commit**：无（仅本报告待提交）。
+- **数据库状态**：`ai_knowledge` 已加 3 列，4 库 ALL/1/1；`ai_knowledge_dept` 空表；tenant100 无 KB 行。
+- **集合状态**：Milvus `tuopu_knowledge_segment` 143；ES `tuopu_knowledge_segment` 143；`tuopu_cap_test` 已删。
+- **下一步确切命令**：
+  1. 在 `yudao-module-ai` 加 `io.milvus:milvus-sdk-java`，实现 `NativeMilvusRetrievalService`（schema：id INT64 主键=segmentId、tenant INT64、knowledge INT64、dept_ids ARRAY<INT64>、perm INT64、embedding FLOAT_VECTOR 1024、FLAT/COSINE）。
+  2. 统一 `KnowledgeFilter` + `MilvusFilterTranslator`/`EsFilterTranslator`。
+  3. 按 B→C→D 串行继续。
+- **阻塞证据**：Spring AI MilvusVectorStore 不满足 alias/ARRAY/主键/缺失字段 4 项硬条件（上表）。
+- **回滚方式**：删除 `ai_knowledge` 三列与 `ai_knowledge_dept`（SQL 反向）；代码回滚到 `ba9076c6`；Milvus 测试集合已删，无残留。
