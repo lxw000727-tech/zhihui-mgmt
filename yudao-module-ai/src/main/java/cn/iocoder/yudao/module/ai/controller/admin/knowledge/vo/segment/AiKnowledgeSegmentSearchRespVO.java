@@ -13,4 +13,7 @@ public class AiKnowledgeSegmentSearchRespVO extends AiKnowledgeSegmentRespVO {
     @Schema(description = "相似度分数", requiredMode = Schema.RequiredMode.REQUIRED, example = "0.95")
     private Double score;
 
+    @Schema(description = "结果是否不完整（候选库基础设施故障，权限/版本排除不置位）", example = "false")
+    private Boolean incomplete;
+
 }

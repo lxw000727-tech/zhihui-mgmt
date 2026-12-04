@@ -259,3 +259,31 @@
 - 下一步命令：把降级标记接入搜索/问答响应；实现全候选 INFRA 抛错与逐库 deadline；补受保护测试调用跑实活探针；再做任务 3/4/C/D。
 - 阻塞证据：不完整标记未贯通、无变更入口；任务 3/4 未开始。
 - 回滚：回退本次 commit；DB 回滚见迁移脚本反操作。
+
+---
+
+## 续批七 · 尾单推进（2026-12-04 22:25）
+
+### 尾单 3（部分完成）
+- `AiKnowledgeSegmentSearchRespVO` 新增 additive 字段 `incomplete`（Boolean，默认 null/false 语义）；`/ai/knowledge/segment/search` 响应中每条结果携带。
+- 检索控制器重置/读取 `RetrievalDegradationContext`：单库基础设施故障导致部分结果时 `incomplete=true`；权限/版本排除不置位。
+- 全候选基础设施失败且结果为空：控制器抛 `IllegalStateException("知识库检索暂不可用：候选库均发生基础设施故障")`，不返回 `incomplete=false` 的假成功。
+- 未完成：问答（chat）路径响应未携带 `incomplete`；未加 OpenAPI/契约测试；`incomplete` 无法区分“部分成功”与“全 infra 但有权限排除”的精确基数。
+
+### 尾单 1/2/4/5 未完成
+- 实活探针（CUSTOM 测试库/部门 A/B/版本不一致/updateDeptScope 审计）未执行：尚无 Spring 集成测试上下文/真实 DB 测试脚手架，测试代码调用服务方法需要新增集成测试基础设施。
+- 偏差登记三条未写入 issues。
+- 逐库超时/总 deadline/Future 取消/线程池隔离未实现。
+- 故障注入测试未新增。
+
+### 任务 3/4/C/D 未开工
+
+## 续批七断点
+
+- 最后成功：搜索接口 incomplete 字段与全 infra 抛错编译通过。
+- 已改文件：`AiKnowledgeSegmentSearchRespVO`、`AiKnowledgeSegmentController`、本报告。
+- 未推送 commit：本次提交。
+- DB/集合：同前（4 库 ALL/1/1；ES/Milvus 143）。
+- 下一步命令：补 chat 路径 incomplete；写 Spring 集成测试（真实 MySQL/ES/Milvus）跑探针；实现 deadline/线程池；再任务 3/4/C/D。
+- 阻塞证据：任务 2 探针与超时未实现，任务 3/4 未开始。
+- 回滚：回退本次 commit。

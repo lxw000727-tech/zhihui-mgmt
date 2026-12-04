@@ -139,19 +139,32 @@ public class AiKnowledgeSegmentController {
                 && !permissionApi.hasAnyRoles(getLoginUserId(), "super_admin")) {
             reqVO.setMode(null);
         }
-        // 1. 搜索段落
-        List<AiKnowledgeSegmentSearchRespBO> segments = segmentService
-                .searchKnowledgeSegment(BeanUtils.toBean(reqVO, AiKnowledgeSegmentSearchReqBO.class));
+        // 1. 搜索段落（请求级降级标记：单库基础设施故障时置 incomplete）
+        cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.reset();
+        boolean incomplete;
+        List<AiKnowledgeSegmentSearchRespBO> segments;
+        try {
+            segments = segmentService.searchKnowledgeSegment(BeanUtils.toBean(reqVO, AiKnowledgeSegmentSearchReqBO.class));
+            incomplete = cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.isIncomplete();
+        } finally {
+            cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.clear();
+        }
         if (CollUtil.isEmpty(segments)) {
+            if (incomplete) {
+                // 全部候选仅发生基础设施故障：返回可观测错误，不伪装空结果
+                throw new IllegalStateException("知识库检索暂不可用：候选库均发生基础设施故障");
+            }
             return success(Collections.emptyList());
         }
 
         // 2. 拼接 VO
         Map<Long, AiKnowledgeDocumentDO> documentMap = documentService.getKnowledgeDocumentMap(convertSet(
                 segments, AiKnowledgeSegmentSearchRespBO::getDocumentId));
-        return success(BeanUtils.toBean(segments, AiKnowledgeSegmentSearchRespVO.class,
+        List<AiKnowledgeSegmentSearchRespVO> result = BeanUtils.toBean(segments, AiKnowledgeSegmentSearchRespVO.class,
                 segment -> MapUtils.findAndThen(documentMap, segment.getDocumentId(),
-                        document -> segment.setDocumentName(document.getName()))));
+                        document -> segment.setDocumentName(document.getName())));
+        result.forEach(vo -> vo.setIncomplete(incomplete));
+        return success(result);
     }
 
 }
