@@ -37,6 +37,20 @@ public class KeywordRetrievalService implements RetrievalService {
 
     @Override
     public List<RetrievalHit> retrieve(AiKnowledgeDO knowledge, String query, int topK) {
+        try {
+            return doRetrieve(knowledge, query, topK);
+        } catch (Exception ex) {
+            if (RetrievalExceptionClassifier.isInfrastructure(ex)) {
+                log.error("[retrieve][KEYWORD][单库基础设施失败，已隔离] tenant={} knowledge={} err={}",
+                        TenantContextHolder.getTenantId(), knowledge != null ? knowledge.getId() : null, ex.toString());
+                RetrievalDegradationContext.markIncomplete();
+                return java.util.List.of();
+            }
+            throw ex;
+        }
+    }
+
+    private List<RetrievalHit> doRetrieve(AiKnowledgeDO knowledge, String query, int topK) {
         Long tenantId = TenantContextHolder.getRequiredTenantId();
         cn.iocoder.yudao.framework.security.core.LoginUser loginUser =
                 cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();

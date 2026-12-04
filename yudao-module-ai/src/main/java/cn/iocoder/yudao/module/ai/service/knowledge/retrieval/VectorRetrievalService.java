@@ -17,6 +17,7 @@ import java.util.Map;
 /**
  * 向量路：沿用原向量召回，阈值只作用于本路（L194 口径不变）。
  */
+@lombok.extern.slf4j.Slf4j
 @Service
 public class VectorRetrievalService implements RetrievalService {
 
@@ -35,6 +36,20 @@ public class VectorRetrievalService implements RetrievalService {
 
     @Override
     public List<RetrievalHit> retrieve(AiKnowledgeDO knowledge, String query, int topK) {
+        try {
+            return doRetrieve(knowledge, query, topK);
+        } catch (Exception ex) {
+            if (RetrievalExceptionClassifier.isInfrastructure(ex)) {
+                log.error("[retrieve][VECTOR][单库基础设施失败，已隔离] knowledge={} err={}",
+                        knowledge != null ? knowledge.getId() : null, ex.toString());
+                RetrievalDegradationContext.markIncomplete();
+                return List.of();
+            }
+            throw ex;
+        }
+    }
+
+    private List<RetrievalHit> doRetrieve(AiKnowledgeDO knowledge, String query, int topK) {
         cn.iocoder.yudao.framework.security.core.LoginUser loginUser =
                 cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
         if (loginUser == null) {

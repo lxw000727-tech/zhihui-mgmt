@@ -228,3 +228,34 @@
 - 下一步命令：补受保护的管理入口/测试调用 → 实活探针 → 任务 3 → 4 → C → D。
 - 阻塞证据：无变更入口，实活探针无法按“只经服务方法”执行；任务 3/4 未开始。
 - 回滚：回退 commit；DB 回滚见迁移脚本反操作。
+
+---
+
+## 任务 2 关项尝试（2026-12-04 22:10，未关项）
+
+### 已实现
+- 新增 `RetrievalExceptionClassifier`：仅白名单基础设施异常（SocketTimeout/Connect/Timeout/IOException、Spring `DataAccessResourceFailure`、Redis `RedisConnectionFailure`、`io.milvus.exception`、ES `TransportException`）判定为 INFRA；其他异常与 Error 原样上抛。
+- 新增 `RetrievalDegradationContext`（线程级不完整标记）。
+- `KeywordRetrievalService` / `VectorRetrievalService` 外层包裹：
+  - 权限拒绝/版本不一致 → 该库 EXCLUDED，返回空（不计故障）
+  - 基础设施异常 → ERROR 日志 + 标记不完整 + 该库返回空
+  - 编程错误 → 向上抛
+- 回归：`KeywordRetrievalServiceTest` 2、`KnowledgeFilterBuilderTest` 9 通过；编译通过。
+
+### 未达标（任务 2 不能关）
+1. **不完整标记未对外可见**：`RetrievalDegradationContext` 只是线程变量，搜索接口/问答响应未携带该标记；“全部候选 INFRA_FAILED → 抛可观测错误”未实现（当前各库各自返回空，上层可能表现为空结果）。
+2. 逐库超时与请求总 deadline 未实现。
+3. 服务端候选库枚举（角色绑定 ∩ 请求范围）仍未实现；仅单库入口校验。
+4. **实活探针未执行**（CUSTOM 测试库/部门 A/B/版本不一致/updateDeptScope 审计记录），原因同续批五：无变更入口，未授权测试代码调用。
+5. `system_operate_log` 无实际探针记录 id。
+6. 任务 3/4/C/D 未开工。
+
+## 续批六断点（软停）
+
+- 最后成功：基础设施异常分类与单库隔离代码、检索测试通过。
+- 已改文件：`RetrievalExceptionClassifier`、`RetrievalDegradationContext`、Keyword/VectorRetrievalService、本报告。
+- 未推送 commit：本次提交。
+- DB/集合：同前（4 库 ALL/1/1；ES/Milvus 143）；无测试残留。
+- 下一步命令：把降级标记接入搜索/问答响应；实现全候选 INFRA 抛错与逐库 deadline；补受保护测试调用跑实活探针；再做任务 3/4/C/D。
+- 阻塞证据：不完整标记未贯通、无变更入口；任务 3/4 未开始。
+- 回滚：回退本次 commit；DB 回滚见迁移脚本反操作。
