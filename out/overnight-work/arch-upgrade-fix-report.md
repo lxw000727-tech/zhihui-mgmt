@@ -125,3 +125,39 @@
   3. 按 C（alias 重建/逻辑对账/同步版本）→D（探针/延迟/专项测试）继续。
 - **阻塞证据**：B–D 尚未实现，无法在本会话内完成并验证门禁；按软停规则停在此处。
 - **回滚方式**：删除 `MilvusSdkSmokeTest` 与 pom 中 milvus-sdk-java 依赖；DB 回滚 SQL 见 20261204_kb_permission.sql 反操作；代码回退 `4555739e`。
+
+---
+
+## 任务 1 · Milvus 数据面补验（2026-12-04 21:22，通过）
+
+测试类：`MilvusDataPlaneSmokeTest`，临时集合 `tuopu_cap_dp_<ts>`、alias `tuopu_cap_alias_<ts>`，finally 清理（dropAlias→release→drop）；清理后 `tuopu_cap*` 残留为空。
+
+| 项 | 结果 |
+| --- | --- |
+| createCollection + ARRAY<INT64> | 通过；`FieldType.withDataType(DataType.Array).withElementType(DataType.Int64).withMaxCapacity(8)` |
+| createIndex | 通过（FLAT/COSINE） |
+| loadCollection 等 Loaded | 通过（轮询 getLoadState ≤30s） |
+| insert 含空数组行 | 通过（`Collections.emptyList()` 作为 ARRAY 值） |
+| query/search ARRAY_CONTAINS + tenant/perm 组合 | 通过；query/search 均只命中 id=1（tenant=1,perm=1,dept=20004） |
+| STRONG 一致性 | Java 形态 `ConsistencyLevelEnum.STRONG`；insert/upsert/delete 后 STRONG 读可见性符合预期 |
+| alias 读 | 通过：createAlias 后以 alias 做 STRONG query 命中 id=1（写未走 alias） |
+| upsert 已有主键 | 通过：id=1 的 perm 由 1 更新为 2，STRONG query 恰 1 条 |
+| delete 按主键 | 通过：delete id=2 后 STRONG query 0 条 |
+| compact | `manualCompact` 返回 jobId；compact 后 STRONG query 仍可查（未做状态轮询到终态，属未覆盖细节） |
+
+**重要发现（ISSUE-106）**：测试环境 Milvus gRPC 有 RateLimiter（`rate=0.1`），`flush` 连续调用被拒绝（`error code 8 rate limit exceeded`）；本次因 STRONG 读仍通过而测试未失败，但批量写入/重建必须做 flush 限速与退避，否则会部分失败。已记入问题清单。
+
+## 任务 2–4 / C / D：未开始
+
+- 任务 2 权限服务 + filter builder、任务 3 ES 元数据、任务 4 原生检索、C/D 均未实现。
+- 本会话已接近上限，按软停规则停在此处；任务 1 已闭环（元数据面 + 数据面）。
+
+## 断点（续批三）
+
+- 最后成功：任务 1 数据面补验通过；临时集合已清理。
+- 已改文件：`yudao-module-ai/pom.xml`（milvus-sdk-java 2.5.4）、`MilvusSdkSmokeTest`、`MilvusDataPlaneSmokeTest`、本报告。
+- 未推送 commit：本次提交。
+- DB/集合：`ai_knowledge` 三列 + `ai_knowledge_dept`；4 库 ALL/1/1；Milvus `tuopu_knowledge_segment` 143、ES 143；无测试集合/alias 残留。
+- 下一步命令：按任务 2 实现 `KnowledgePermissionService`/`KnowledgeFilter`/translators + 单测，再任务 3 ES 新索引 alias、任务 4 原生 Milvus 服务。
+- 阻塞证据：任务 1 通过，无技术阻塞；剩余为未实现工作量。
+- 回滚：删除两个测试类与 SDK 依赖；DB 回滚见迁移脚本反操作；代码回退 `44e83cb1`。

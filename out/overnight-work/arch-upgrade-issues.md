@@ -55,3 +55,10 @@
 - 证据：修正为 `ke.KB[kb]` 后，四路均 88/88；原始文件 eval_base3/eval_es2/eval_milvus3/eval_rollback2。
 - 影响：原 84/88 结论作废，已在阶段一报告补遗更正。
 - 状态：CLOSED（评测脚本修复，未改业务代码）
+
+## ISSUE-106（Milvus 环境）gRPC RateLimiter 限制 flush
+
+- 现象：Milvus 3.0.0 测试环境 `flush` 返回 `error code 8 rate limit exceeded[rate=0.1]`，连续 flush 被拒。
+- 影响：批量写入/重建若按行频繁 flush 会部分失败；需限速/退避或批量合并 flush。
+- 建议：重建流程按批写、flush 间隔≥10s 并退避；失败批次按主键 STRONG 对账。
+- 状态：OPEN
