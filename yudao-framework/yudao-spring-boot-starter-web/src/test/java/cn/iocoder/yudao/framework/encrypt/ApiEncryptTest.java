@@ -57,7 +57,7 @@ public class ApiEncryptTest {
 
     @Test
     public void testEncrypt_aes() {
-        String key = "52549111389893486934626385991395";
+        String key = "31415926535897932384626433832795"; // 测试用示例值，非生产密钥
         String body = "{\n" +
                 "  \"username\": \"admin\",\n" +
                 "  \"password\": \"admin123\",\n" +

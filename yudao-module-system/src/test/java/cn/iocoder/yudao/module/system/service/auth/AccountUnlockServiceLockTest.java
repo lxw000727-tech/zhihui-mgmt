@@ -234,6 +234,16 @@ class AccountUnlockServiceLockTest extends BaseDbUnitTest {
                 () -> accountUnlockService.isCaptchaRequired(null, USERNAME, USER_ID_A));
     }
 
+    @Test
+    @DisplayName("上线硬化：无租户上下文时 isLocked/unlock 均 fail-fast，不再静默回退租户 1")
+    void testNullTenantContextFailFast() {
+        TenantContextHolder.clear();
+        assertThrows(IllegalArgumentException.class,
+                () -> accountUnlockService.isLocked(USERNAME, USER_ID_A));
+        assertThrows(IllegalArgumentException.class,
+                () -> accountUnlockService.unlock(USERNAME, USER_ID_A, "admin"));
+    }
+
     // ==================== 夹具 ====================
 
     private void seed(long tenantId, String username, Long userId, int result, LocalDateTime createTime) {

@@ -12,6 +12,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.concurrent.TimeUnit;
 
 import static cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.CHAT_DAILY_QUOTA_EXCEED;
+import static cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.CHAT_QUOTA_UNAVAILABLE;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -70,9 +71,11 @@ class AiChatQuotaServiceTest {
     }
 
     @Test
-    @DisplayName("Redis 故障 fail-open：记录告警后放行，不阻断问答")
-    void testRedisFailureFailOpen() {
+    @DisplayName("Redis 故障 fail-closed：返回明确业务码，不再放行")
+    void testRedisFailureFailClosed() {
         when(valueOperations.increment(anyString())).thenThrow(new RuntimeException("redis down"));
-        assertDoesNotThrow(() -> quotaService.checkAndIncrement(1L, 9500L));
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> quotaService.checkAndIncrement(1L, 9500L));
+        assertEquals(CHAT_QUOTA_UNAVAILABLE.getCode(), ex.getCode());
     }
 }

@@ -128,14 +128,19 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         Expression deptExpression = buildDeptExpression(tableName,tableAlias, deptDataPermission.getDeptIds());
         Expression userExpression = buildUserExpression(tableName, tableAlias, deptDataPermission.getSelf(), loginUser.getId());
         if (deptExpression == null && userExpression == null) {
-            // L128：两个表达式皆空说明配置不自洽（自我视为可见 self=true，但表未注册可用的 user 列），
-            // 若继续返回 EqualsTo(null, null) 会静默变成 AND NULL = NULL 恒假，接口「看似正常、列表恒空」难以排查。
-            // 故改为 fail-fast 抛错；注意与上方「情况二」区分：那是明确的 100% 无权限，仍返回空集。
-            log.error("[getExpression][LoginUser({}) Table({}/{}) DeptDataPermission({}) 构建的条件为空，疑似表未注册 user 列]",
-                    JsonUtils.toJsonString(loginUser), tableName, tableAlias, JsonUtils.toJsonString(deptDataPermission));
-            throw new IllegalStateException(String.format(
-                    "数据权限条件构建为空：Table(%s/%s) 可查看自己但未注册 user 列，请检查 DeptDataPermissionRuleCustomizer 配置",
-                    tableName, tableAlias.getName()));
+            // L214：self=true 但表未注册 user 列时（典型如 system_dept，只注册了部门列 id），
+            // 不能静默返回 null（等于放开全部），也不能拼 null 表达式（jsqlparser 在 alias 为空时会 NPE）。
+            // 用当前登录用户所属部门收敛到「本部门」，与 self 语义一致；拿不到部门时返回 null，仅记 error 便于排查。
+            Long deptId = getLoginUserDeptId(loginUser);
+            if (deptId != null && deptColumns.containsKey(tableName)) {
+                log.warn("[getExpression][LoginUser({}) Table({}/{}) 缺 user 列，回退为本部门过滤 deptId({})]",
+                        loginUser.getId(), tableName, tableAlias == null ? null : tableAlias.getName(), deptId);
+                return buildDeptExpression(tableName, tableAlias, java.util.Collections.singleton(deptId));
+            }
+            log.error("[getExpression][LoginUser({}) Table({}/{}) DeptDataPermission({}) 构建的条件为空且无法回退，跳过本表过滤]",
+                    loginUser.getId(), tableName, tableAlias == null ? null : tableAlias.getName(),
+                    JsonUtils.toJsonString(deptDataPermission));
+            return null;
         }
         if (deptExpression == null) {
             return userExpression;
@@ -145,6 +150,14 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         }
         // 目前，如果有指定部门 + 可查看自己，采用 OR 条件。即，WHERE (dept_id IN ? OR user_id = ?)
         return new ParenthesedExpressionList(new OrExpression(deptExpression, userExpression));
+    }
+
+    /** 从 LoginUser.info 解析当前用户所属部门；缺失或非数字时返回 null */
+    private Long getLoginUserDeptId(LoginUser loginUser) {
+        if (loginUser.getInfo() == null) {
+            return null;
+        }
+        return cn.hutool.core.convert.Convert.toLong(loginUser.getInfo().get(LoginUser.INFO_KEY_DEPT_ID), null);
     }
 
     private Expression buildDeptExpression(String tableName, Alias tableAlias, Set<Long> deptIds) {

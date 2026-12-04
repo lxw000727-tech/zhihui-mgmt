@@ -33,6 +33,7 @@ public interface ErrorCodeConstants {
     ErrorCode CHAT_STREAM_ERROR = new ErrorCode(1_040_004_001, "对话生成异常!");
     // 护栏三：每用户每日问答配额
     ErrorCode CHAT_DAILY_QUOTA_EXCEED = new ErrorCode(1_040_004_002, "今日 AI 调用次数已达上限（{} 次），次日恢复");
+    ErrorCode CHAT_QUOTA_UNAVAILABLE = new ErrorCode(1_040_004_003, "AI 配额校验暂不可用（Redis 异常），本次调用已拒绝，请稍后重试");
 
     // ========== API 绘画 1-040-005-000 ==========
     ErrorCode IMAGE_NOT_EXISTS = new ErrorCode(1_040_005_000, "图片不存在!");

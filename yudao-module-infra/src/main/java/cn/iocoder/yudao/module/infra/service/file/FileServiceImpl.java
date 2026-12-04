@@ -106,6 +106,8 @@ public class FileServiceImpl implements FileService {
 
     @Resource
     private FileMapper fileMapper;
+    @Resource
+    private FileDownloadSignService fileDownloadSignService;
 
     @Override
     public PageResult<FileDO> getFilePage(FilePageReqVO pageReqVO) {
@@ -146,6 +148,8 @@ public class FileServiceImpl implements FileService {
         FileClient client = fileConfigService.getMasterFileClient();
         Assert.notNull(client, "客户端(master) 不能为空");
         String url = client.upload(content, path, type);
+        // L199：内部下载地址追加签名（DB/本地/FTP 等经 FileController 下载的存储）；S3 预签名地址原样保留
+        url = fileDownloadSignService.signUrlIfInternal(url, client.getId(), path);
 
         // 3. 保存到数据库
         fileMapper.insert(new FileDO().setConfigId(client.getId())
@@ -274,6 +278,8 @@ public class FileServiceImpl implements FileService {
 
         // 2. 保存到数据库
         FileDO file = BeanUtils.toBean(createReqVO, FileDO.class);
+        // L199：前端直传若回填内部下载地址，同样追加签名
+        file.setUrl(fileDownloadSignService.signUrlIfInternal(file.getUrl(), file.getConfigId(), file.getPath()));
         fileMapper.insert(file);
         return file.getId();
     }

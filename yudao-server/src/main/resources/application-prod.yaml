@@ -1,0 +1,30 @@
+# 上线硬化批：生产 profile 收紧（仅本文件生效，不影响 local/dev）
+# 说明：
+# - Swagger / Knife4j 在 prod 关闭（base application.yaml 默认开启，供 local/dev 使用）
+# - Druid 监控台与 Web 统计过滤器显式关闭
+# - Actuator 仅保留 health/info，且展示细节关闭；接口本身仍走 Spring Security 认证兜底
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+knife4j:
+  enable: false
+
+spring:
+  datasource:
+    druid:
+      stat-view-servlet:
+        enabled: false
+      web-stat-filter:
+        enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

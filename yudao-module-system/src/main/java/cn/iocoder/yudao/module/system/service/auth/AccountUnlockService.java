@@ -142,11 +142,15 @@ public class AccountUnlockService {
     }
 
     /**
-     * 取当前租户：租户上下文为空时回退为 1（与既有单租户调用场景兼容）
+     * 取当前租户：必须非空（fail-fast）。
+     *
+     * 原实现回退为 1，会在无租户上下文的系统调用里静默读写租户 1，属于 fail-open 默认值；
+     * 登录链路均在 TenantContextHolder 设置后调用，正常行为不受影响。
      */
     private Long resolveTenantId() {
         Long tenantId = TenantContextHolder.getTenantId();
-        return tenantId != null ? tenantId : 1L;
+        Assert.notNull(tenantId, "tenantId 不能为空");
+        return tenantId;
     }
 
     /** 供单测断言配置项生效 */

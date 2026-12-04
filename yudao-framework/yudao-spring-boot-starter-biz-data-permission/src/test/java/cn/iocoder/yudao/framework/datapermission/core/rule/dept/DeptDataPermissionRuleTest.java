@@ -130,7 +130,7 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
         }
     }
 
-    @Test // 拼接 Dept 和 User 的条件（字段都不符合）→ L128：fail-fast，不再静默恒假
+    @Test // L214：表未注册任何可用列且无法回退时，返回 null（跳过本表过滤），不再抛错
     public void testGetExpression_noDeptColumn_noSelfColumn() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
@@ -146,11 +146,51 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
                     .setDeptIds(SetUtils.asSet(10L, 20L)).setSelf(true);
             when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
 
-            // 调用并断言：可查看自己但表未注册任何可用列 → 抛错（原实现静默返回 null = null，导致列表恒空难以排查）
-            IllegalStateException exception = assertThrows(IllegalStateException.class,
-                    () -> rule.getExpression(tableName, tableAlias));
-            assertTrue(exception.getMessage().contains("t_user/u"), exception.getMessage());
-            assertTrue(exception.getMessage().contains("未注册 user 列"), exception.getMessage());
+            // 调用并断言：表完全未注册列，无法构造合法表达式，跳过过滤而不是 500
+            assertNull(rule.getExpression(tableName, tableAlias));
+        }
+    }
+
+    @Test // L214：system_dept 只注册部门列（id）+ SELF 范围 + alias 为空 → 回退为本部门过滤，不 NPE
+    public void testGetExpression_selfOnly_deptTableNullAlias() {
+        try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
+                     = mockStatic(SecurityFrameworkUtils.class)) {
+            // 准备参数：真实场景 system_dept 的 selectByIds 不带别名
+            String tableName = "system_dept";
+            // mock 方法（LoginUser，info 里带 deptId 字符串）
+            LoginUser loginUser = randomPojo(LoginUser.class, o -> o.setId(9506L)
+                    .setUserType(UserTypeEnum.ADMIN.getValue())
+                    .setInfo(new java.util.HashMap<>(java.util.Map.of(LoginUser.INFO_KEY_DEPT_ID, "20004"))));
+            securityFrameworkUtilsMock.when(SecurityFrameworkUtils::getLoginUser).thenReturn(loginUser);
+            // mock 方法：SELF 范围（deptIds 为空、self=true）
+            DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO().setSelf(true);
+            when(permissionApi.getDeptDataPermission(eq(9506L))).thenReturn(deptDataPermission);
+            // 与 DataPermissionConfiguration 一致：system_dept 的部门列是 id
+            rule.addDeptColumn(tableName, "id");
+
+            // 调用（tableAlias 为 null）
+            Expression expression = rule.getExpression(tableName, null);
+
+            // 断言：回退为本部门，不抛 NPE
+            assertNotNull(expression);
+            assertEquals("system_dept.id IN (20004)", expression.toString());
+        }
+    }
+
+    @Test // L214：SELF 范围但表无部门列、用户也无 deptId → 返回 null，不抛错
+    public void testGetExpression_selfOnly_withoutDeptId() {
+        try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
+                     = mockStatic(SecurityFrameworkUtils.class)) {
+            String tableName = "t_user";
+            Alias tableAlias = new Alias("u");
+            LoginUser loginUser = randomPojo(LoginUser.class, o -> o.setId(1L)
+                    .setUserType(UserTypeEnum.ADMIN.getValue())
+                    .setInfo(new java.util.HashMap<>()));
+            securityFrameworkUtilsMock.when(SecurityFrameworkUtils::getLoginUser).thenReturn(loginUser);
+            DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO().setSelf(true);
+            when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
+
+            assertNull(rule.getExpression(tableName, tableAlias));
         }
     }
 

@@ -11,13 +11,15 @@ import java.util.concurrent.TimeUnit;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.CHAT_DAILY_QUOTA_EXCEED;
+import static cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.CHAT_QUOTA_UNAVAILABLE;
 
 /**
  * 护栏三：每用户每自然日 AI 问答配额。
  *
  * 计数落点：Redis 原子 INCR。键 `ai:quota:{tenantId}:{yyyyMMdd}:{userId}`，首次计数设置 2 天过期。
  * 选择 Redis 而非审计表：配额是高频计数，Redis INCR 原子且不污染业务库；自然日按应用服务器时区（Asia/Shanghai）。
- * Redis 不可用时 fail-open（记录告警后放行），避免基础设施故障导致 AI 整体不可用；此时配额暂不生效。
+ * 上线硬化：Redis 不可用时改为 fail-closed——拒绝本次调用并落 AUDIT 标记，不再降级放行。
+ * 理由：本系统登录令牌本身存 Redis，Redis 故障时系统整体已不可用；降级计数又继承不了当日已用数，口径不严。
  */
 @Slf4j
 @Service
@@ -32,7 +34,7 @@ public class AiChatQuotaService {
     private AiGuardrailProperties properties;
 
     /**
-     * 校验并累加一次问答请求；超限抛业务异常。
+     * 校验并累加一次问答请求；超限或配额存储不可用时抛业务异常。
      */
     public void checkAndIncrement(Long tenantId, Long userId) {
         String key = KEY_PREFIX + tenantId + ":" + LocalDate.now().format(DAY_FMT) + ":" + userId;
@@ -47,7 +49,10 @@ public class AiChatQuotaService {
         } catch (cn.iocoder.yudao.framework.common.exception.ServiceException ex) {
             throw ex;
         } catch (Exception ex) {
-            log.warn("[checkAndIncrement][配额 Redis 计数失败，本次放行] tenant({}) user({})", tenantId, userId, ex);
+            // 上线硬化：fail-closed。error 日志 + AUDIT 标记（不打印 Redis 地址/凭据等敏感信息）
+            log.error("[checkAndIncrement][AUDIT][配额存储不可用，fail-closed 拒绝] tenant({}) user({}) key({})",
+                    tenantId, userId, key, ex);
+            throw exception(CHAT_QUOTA_UNAVAILABLE);
         }
     }
 }
