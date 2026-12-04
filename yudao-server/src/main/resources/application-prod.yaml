@@ -28,8 +28,11 @@ spring:
 management:
   endpoints:
     web:
+      # 生产不暴露任何 Actuator 端点：路径改到非公开前缀，且全部排除（含 health）
+      base-path: /__actuator_disabled__
       exposure:
-        include: "" # 生产不暴露任何 Actuator 端点（含 health），避免绕过业务鉴权
+        include: "*"
+        exclude: "*"
   endpoint:
     health:
       show-details: never
