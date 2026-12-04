@@ -17,6 +17,9 @@ public class AiChatMessageSendRespVO {
     @Schema(description = "接收消息", requiredMode = Schema.RequiredMode.REQUIRED)
     private Message receive;
 
+    @Schema(description = "知识库检索是否不完整（候选库基础设施故障）", example = "false")
+    private Boolean incomplete;
+
     @Schema(description = "消息")
     @Data
     public static class Message {

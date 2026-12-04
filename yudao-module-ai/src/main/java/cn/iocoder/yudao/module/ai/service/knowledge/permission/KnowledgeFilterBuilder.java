@@ -54,11 +54,11 @@ public class KnowledgeFilterBuilder {
             throw new KnowledgeFilterConfigException("CUSTOM 模式部门为空 knowledgeId=" + knowledge.getId());
         }
         if (userDeptId == null) {
-            throw new KnowledgeFilterDeniedException("无部门用户禁止访问 CUSTOM 库 knowledgeId=" + knowledge.getId());
+            throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.NO_DEPT, "无部门用户禁止访问 CUSTOM 库 knowledgeId=" + knowledge.getId());
         }
         Set<Long> copy = new HashSet<>(knowledgeDepts);
         if (!copy.contains(userDeptId)) {
-            throw new KnowledgeFilterDeniedException("用户部门不在知识库范围 knowledgeId=" + knowledge.getId());
+            throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.DEPT_NOT_IN_SCOPE, "用户部门不在知识库范围 knowledgeId=" + knowledge.getId());
         }
         return new KnowledgeFilter(tenantId, knowledge.getId(), copy, false, perm);
     }

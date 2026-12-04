@@ -372,3 +372,37 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 代码修正（探针暴露）
 - `KnowledgePermissionService.checkAndBuild`：不存在的库由 `queryForObject` 异常改为列表判空后显式拒绝（fail-closed）。
 - `updateDeptScope`：新增租户上下文与传入 tenantId 一致性校验（跨租户拒绝）。
+
+---
+
+## 续批十一 · 前置两修复 + 步 2（部分完成，2026-12-04 23:45）
+
+### 前置 1：语义区分
+- `KnowledgeFilterDeniedException` 新增 `reasonCode`：
+  - `KB_NOT_FOUND`（库不存在）、`TENANT_MISMATCH`（跨租户）、`ROLE_UNBOUND`（角色未绑定）、`NO_DEPT`、`DEPT_NOT_IN_SCOPE`。
+- `checkAndBuild`：库不存在与租户不匹配已分流；角色未绑定用 ROLE_UNBOUND；builder 的无部门/部门不符带码。
+- 单测 `KnowledgeFilterBuilderTest` 9 tests 通过（NO_DEPT / DEPT_NOT_IN_SCOPE 已断言 reasonCode）。
+- 多结果/DB 异常：不存在库已从 `queryForObject` 异常改为列表判空拒绝；DB 异常未被吞为空（向外抛）。
+
+### 前置 2：入口覆盖
+| 公开入口 | 租户守卫 | 结论 |
+| --- | --- | --- |
+| `checkAndBuild(knowledge, loginUser)` | 查 `ai_knowledge.tenant_id` 与 LoginUser.tenantId 比对 | 覆盖 |
+| `updateDeptScope(knowledgeId, tenantId, ...)` | 新增 TenantContextHolder 与传入 tenantId 一致性校验 | 覆盖 |
+| `loadDeptScope(knowledgeId, tenantId)` | SQL 自带 tenant_id，部门再校验 system_dept 同租户 | 覆盖 |
+| `isRoleBound(user, knowledgeId)` | 仅角色绑定，无库数据返回；不单独取库 | 不涉及租户数据 |
+- 跨租户负向：`KnowledgeProbeIT.crossTenantRejected` 断言拒绝、DB 未变、审计计数不变。
+
+### 步 2（部分）
+- `AiChatMessageSendRespVO` 新增 `incomplete`；`AiChatMessageServiceImpl` 在知识召回前 reset，响应（同步与流式 final 对象）set 该标记。
+- 全 INFRA 错误码：新增 `104000004`？实际 `1_040_004_004 KB_INFRA_UNAVAILABLE`（“知识库检索暂不可用：候选库均发生基础设施故障”），搜索控制器由 `IllegalStateException` 改为抛该业务异常，对外稳定业务码。
+- 未完成：OpenAPI/schema 三态登记、契约测试、非法配置、chat 路径的三态故障注入验证；IllegalStateException 技术债登记未写 issues。
+- 全 INFRA 的 HTTP 状态仍为项目统一 HTTP 200 + 业务码（未改成 503），需主审确认是否接受。
+
+### 回归
+- AI 模块全量：**186 F0/E0/S85**。
+- `KnowledgeProbeIT`：**6 F0/E0/S0**（真实 MySQL/ES/Milvus/Redis，含权限 A/B、伪造库、跨租户、版本恢复、审计 id 10593 场景）。
+
+### 未完成
+- 步 3 双层超时/线程池、步 4 故障注入、步 5 回归关项（任务 2 未关）。
+- 任务 3/4/C/D 未开工。

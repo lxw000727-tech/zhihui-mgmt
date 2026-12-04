@@ -152,7 +152,7 @@ public class AiKnowledgeSegmentController {
         if (CollUtil.isEmpty(segments)) {
             if (incomplete) {
                 // 全部候选仅发生基础设施故障：返回可观测错误，不伪装空结果
-                throw new IllegalStateException("知识库检索暂不可用：候选库均发生基础设施故障");
+                throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.KB_INFRA_UNAVAILABLE);
             }
             return success(Collections.emptyList());
         }

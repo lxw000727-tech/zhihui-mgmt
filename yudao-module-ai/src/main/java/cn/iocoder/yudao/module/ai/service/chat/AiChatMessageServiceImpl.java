@@ -306,7 +306,8 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                 .setSend(BeanUtils.toBean(userMessage, AiChatMessageSendRespVO.Message.class))
                 .setReceive(BeanUtils.toBean(assistantMessage, AiChatMessageSendRespVO.Message.class)
                         .setContent(newContent).setSegments(segments)
-                        .setWebSearchPages(webSearchResponse != null ? webSearchResponse.getLists() : null));
+                        .setWebSearchPages(webSearchResponse != null ? webSearchResponse.getLists() : null))
+                .setIncomplete(cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.isIncomplete());
     }
 
     @Override
@@ -422,7 +423,8 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                     .setReceive(BeanUtils.toBean(assistantMessage, AiChatMessageSendRespVO.Message.class)
                             .setContent(StrUtil.nullToDefault(newContent, "")) // 避免 null 的 情况
                             .setReasoningContent(StrUtil.nullToDefault(newReasoningContent, "")) // 避免 null 的 情况
-                            .setSegments(cacheSegments.get()).setWebSearchPages(cacheWebSearchPages.get()))); // 知识库 + 联网搜索
+                            .setSegments(cacheSegments.get()).setWebSearchPages(cacheWebSearchPages.get()))
+                    .setIncomplete(cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.isIncomplete())); // 知识库 + 联网搜索
         }).doOnComplete(() -> {
             if (toolCallGuard.wasLimitHit(streamGuard)) {
                 contentBuffer.append("\n\n（系统提示：本次工具调用已达上限，以上回答基于已获取的数据。）");
@@ -471,7 +473,8 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
             return Collections.emptyList();
         }
 
-        // 2. 遍历召回
+        // 2. 遍历召回（请求级降级标记）
+        cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.reset();
         List<AiKnowledgeSegmentSearchRespBO> knowledgeSegments = new ArrayList<>();
         for (Long knowledgeId : role.getKnowledgeIds()) {
             knowledgeSegments.addAll(knowledgeSegmentService.searchKnowledgeSegment(new AiKnowledgeSegmentSearchReqBO()

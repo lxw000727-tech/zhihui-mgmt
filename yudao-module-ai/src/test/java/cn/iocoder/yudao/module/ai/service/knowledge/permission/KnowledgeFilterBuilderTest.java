@@ -40,14 +40,16 @@ class KnowledgeFilterBuilderTest {
 
     @Test
     void customMode_noDeptUserDenied() {
-        assertThrows(KnowledgeFilterDeniedException.class,
+        KnowledgeFilterDeniedException ex = assertThrows(KnowledgeFilterDeniedException.class,
                 () -> builder.build(kb("CUSTOM", 1, 1), 1L, null, Set.of(20004L)));
+        assertEquals(KnowledgeFilterDeniedException.NO_DEPT, ex.getReasonCode());
     }
 
     @Test
     void customMode_deptNotInScopeDenied() {
-        assertThrows(KnowledgeFilterDeniedException.class,
+        KnowledgeFilterDeniedException ex = assertThrows(KnowledgeFilterDeniedException.class,
                 () -> builder.build(kb("CUSTOM", 1, 1), 1L, 20005L, Set.of(20004L)));
+        assertEquals(KnowledgeFilterDeniedException.DEPT_NOT_IN_SCOPE, ex.getReasonCode());
     }
 
     @Test

@@ -39,10 +39,12 @@ public class KnowledgePermissionService {
         if (knowledgeTenant == null || !knowledgeTenant.equals(tenantId)) {
             log.error("[checkAndBuild][跨租户拒绝] knowledge={} knowledgeTenant={} userTenant={}",
                     knowledge.getId(), knowledgeTenant, tenantId);
-            throw new KnowledgeFilterDeniedException("租户不匹配");
+            throw new KnowledgeFilterDeniedException(knowledgeTenant == null
+                    ? KnowledgeFilterDeniedException.NOT_FOUND : KnowledgeFilterDeniedException.TENANT_MISMATCH,
+                    knowledgeTenant == null ? "知识库不存在" : "租户不匹配");
         }
         if (!isRoleBound(loginUser, knowledge.getId())) {
-            throw new KnowledgeFilterDeniedException("当前角色未绑定该知识库");
+            throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.ROLE_UNBOUND, "当前角色未绑定该知识库");
         }
         Set<Long> depts = loadDeptScope(knowledge.getId(), tenantId);
         Long userDept = userDeptId(loginUser);
@@ -125,7 +127,7 @@ public class KnowledgePermissionService {
         if (contextTenant == null || !contextTenant.equals(tenantId)) {
             log.error("[updateDeptScope][跨租户拒绝] passedTenant={} contextTenant={} knowledge={}",
                     tenantId, contextTenant, knowledgeId);
-            throw new KnowledgeFilterDeniedException("跨租户变更被拒绝");
+            throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.TENANT_MISMATCH, "跨租户变更被拒绝");
         }
         if (!KnowledgeFilterBuilder.MODE_ALL.equals(mode) && !KnowledgeFilterBuilder.MODE_CUSTOM.equals(mode)) {
             throw new KnowledgeFilterConfigException("非法 mode=" + mode);
