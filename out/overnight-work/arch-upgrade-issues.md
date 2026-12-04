@@ -26,7 +26,16 @@
 - 现象：Milvus 集合仅保存 Spring AI 默认的 knowledgeId/documentId/segmentId 元数据；tenant_id、dept_scope、permission_version 未写入集合字段，检索只按 knowledgeId 过滤。
 - 影响：ES 侧已强制 tenant/knowledge 过滤；Milvus 侧跨租户隔离目前依赖调用方与 knowledgeId，不满足“检索层自己拦越权”。
 - 建议：给 Milvus metadata 增加 tenant_id/dept_scope/permission_version，VectorRetrievalService 增加 tenant 过滤；需与 Spring AI Milvus JSON 过滤能力验证。
-- 状态：OPEN
+- **关闭记录（2026-12-05，续批十二第 2 部分）**：权限公式与双引擎接入部分已关闭——
+  - 权限公式唯一实现在 `KnowledgePermissionService.checkAndBuild`（租户 → 库存在性（查询自带 tenant_id）→ 角色绑定 → 部门范围 → 版本一致性），
+    安全字段（dept_scope_mode/perm_version/indexed_perm_version）**取库中现值**，不信任调用方 DO；否定码/不变量码/infra 码三命名空间分离。
+  - 接入已落地：`AbstractRetrievalService` 统一门禁 + 三态 `RouteResult`；`KnowledgeRecallOrchestrator` 并发编排、双层超时、排除项零引擎调用；
+    ES 与 MySQL 关键词路、simple 与 Milvus 向量路均经同一 `AuthorizedKnowledge` 凭证与 `KnowledgeFilter`。
+  - 证据：`KnowledgePermissionServiceTest` 27 例、`KnowledgeProbeIT` 6 例、`KnowledgeScaffoldIT` 4 例（含并发与审计回滚）、
+    `KnowledgeFaultInjectionTest` 13 例、`ElasticsearchFaultInjectionTest` 10 例，AI 全量 306 F0/E0。
+  - **遗留（不在本条范围）**：Milvus 集合侧真实元数据（tenant_id/dept 集合/perm_version 字段）与别名的写入/重建属任务 4 与 C；
+    ES 侧真实元数据与 alias 属任务 3。原“仅按 knowledgeId 过滤”的风险在原生服务上线前仍以单库授权 + 显式 knowledge 过滤兜底。
+- 状态：**CLOSED（权限公式与双引擎接入部分；alias/同步部分转 C）**
 
 ## ISSUE-102（阶段一，运维）Milvus reindex 重复向量 / 删集合后需重启
 

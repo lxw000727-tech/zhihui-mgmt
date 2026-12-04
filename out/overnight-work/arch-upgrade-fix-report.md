@@ -731,3 +731,20 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 - AI 全量：**306 tests，F0/E0/S85**
 - `KnowledgeScaffoldIT`：**4 tests，F0/E0/S0**（含审计失败回滚真实用例）
 - `KnowledgeProbeIT`：**6 tests，F0/E0/S0**
+
+---
+
+## 续批十二 · 第 2 部分 步 5 回归与关任务 2（完成，2026-12-05 03:05）
+
+### 执行记录（显式包含全部要求项）
+| 项 | 命令 | 结果 |
+| --- | --- | --- |
+| 定向回归 + 故障注入套件 | `mvn -o -pl yudao-module-ai -Dtest='KnowledgePermissionServiceTest,KnowledgeFilterBuilderTest,KnowledgeRetrievalStateContractTest,RetrievalExceptionClassifierTest,RetrievalErrorMatrixTest,KnowledgeRetrievalOpenApiContractTest,KnowledgeRetrievalExceptionHandlerTest,SecurityAuditLoggingTest,RetrievalBudgetPropertiesTest,KnowledgeRecallOrchestratorBudgetTest,KnowledgeFaultInjectionTest,ElasticsearchFaultInjectionTest,KeywordRetrievalServiceTest,AiKnowledgeRerankTest' test` | **132 tests，F0/E0/S0** |
+| AI 模块全量 | `mvn -o -pl yudao-module-ai test` | **306 tests，F0/E0/S85** |
+| 实活探针 | `mvn -o -pl yudao-server -Dtest=KnowledgeProbeIT test` | **6 tests，F0/E0/S0** |
+| 集成脚手架（含并发 IT、审计回滚、审计主体） | `mvn -o -pl yudao-server -Dtest=KnowledgeScaffoldIT test` | **4 tests，F0/E0/S0** |
+| 两者合跑 | `-Dtest='KnowledgeProbeIT,KnowledgeScaffoldIT'` | **10 tests，F0/E0/S0** |
+
+### 任务 2 关项依据
+- 权限公式唯一实现、安全字段库中权威、三命名空间码表、三态裁决、双层超时、有界线程池、审计真实主体与 trace、14 例故障注入全过。
+- `arch-upgrade-issues.md` 中 **ISSUE-101 已落字 CLOSED（权限公式与双引擎接入部分）**，并注明 alias/同步部分转 C、Milvus 集合元数据转任务 4。
