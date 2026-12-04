@@ -195,6 +195,14 @@ public class AiModelServiceImpl implements AiModelService {
 //         return modelFactory.getOrCreateVectorStore(MilvusVectorStore.class, embeddingModel, metadataFields);
     }
 
+    @Override
+    public EmbeddingModel getEmbeddingModel(Long id) {
+        AiModelDO model = validateModel(id);
+        AiApiKeyDO apiKey = apiKeyService.validateApiKey(model.getKeyId());
+        AiPlatformEnum platform = AiPlatformEnum.validatePlatform(apiKey.getPlatform());
+        return modelFactory.getOrCreateEmbeddingModel(platform, apiKey.getApiKey(), apiKey.getUrl(), model.getModel());
+    }
+
     // TODO @lesan：是不是返回 Llm 对象会好点哈？
     @Override
     public void getLLmProvider4Tinyflow(Tinyflow tinyflow, Long modelId) {

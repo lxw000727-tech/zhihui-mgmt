@@ -144,6 +144,11 @@ public interface AiModelService {
     VectorStore getOrCreateVectorStore(Long id, Map<String, Class<?>> metadataFields);
 
     /**
+     * 获取指定模型的 EmbeddingModel（原生 Milvus 检索需要自行向量化 query）
+     */
+    org.springframework.ai.embedding.EmbeddingModel getEmbeddingModel(Long id);
+
+    /**
      * 获取 TinyFlow 所需 LLm Provider
      *
      * @param tinyflow tinyflow

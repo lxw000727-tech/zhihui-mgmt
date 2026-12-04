@@ -859,3 +859,33 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 回归
 - `ElasticsearchMetadataIT`：**3 tests，F0/E0**（别名读、真实元数据、无占位、gold 双路命中）
 - AI 全量待第 9 部分统一重跑（本部分已跑相关单测：翻译器 9 + ES 故障注入 10 全过）
+
+---
+
+## 续批十二 · 第 6 部分 任务 4 Milvus 原生服务（完成，关 ISSUE-110，2026-12-05 06:20）
+
+### 实现
+- 新增 `MilvusNativeProperties`（`yudao.ai.retrieval.milvus.*`）：host/port、物理集合 `tuopu_kb_seg_native_v1`、读别名 `tuopu_kb_seg_read_milvus`、dim=1024、FLAT/COSINE、一致性 Strong（可配）。
+- 新增 `NativeMilvusRetrievalService`：
+  - **定版 schema**：`id`(Int64 主键，确定性=segment_id)、`vector`(FLOAT_VECTOR 1024)、`tenant_id`、`knowledge_id`、`dept_all`(Bool)、`dept_ids`(ARRAY<Int64>)、`perm_version`、`status`；`enable_dynamic_field=false`。
+  - **确定性主键 upsert**，重复写不产生重复实体。
+  - **读只走别名**（search/upsert 均以 alias 为 collection 名）。
+  - **过滤在 topK 之前**：表达式由统一 `KnowledgeFilter` 生成（tenant/knowledge/perm/dept_all 或 `ARRAY_CONTAINS(dept_ids, d)` + status），作为 SearchParam 的 expr。
+  - **失败不静默回退 simple**：客户端未就绪或任何 `R.status≠0` 都按 infra 契约抛 `RetrievalEngineException`。
+  - **状态细分**（关闭 ISSUE-110）：RateLimit→限流、PermissionDenied→鉴权、Illegal*→格式错、其余→不可用；不再依赖“未知”归并。
+- 接线：`vector-backend=milvus` 时 `VectorRetrievalService` 委托原生服务；`simple` 时保持旧行为（默认未动）。
+- 新增 `AiModelService.getEmbeddingModel(id)`（原生查询向量化需要）。
+
+### 验证
+| 用例 | 断言 | 结果 |
+| --- | --- | --- |
+| ALL 库 dept_all=true | 命中 fixture A | 通过 |
+| CUSTOM dept_ids=[20004] | A（dept_all=true）被过滤、B（数组含 20004）命中 | 通过 |
+| 其它 knowledge_id | 0 命中（知识库隔离） | 通过 |
+| perm_version 不符 | 0 命中（版本 fail-closed） | 通过 |
+| 读走别名 | 集合名=alias，与物理集合名不同 | 通过 |
+| **双引擎一致性** | KB3 全量入原生集合后，8 条 gold 在 MySQL 与原生 Milvus top5 均命中 | **8/8 通过** |
+| 状态码细分 | 49/3/Illegal*/未知 各自映射 | 5/5 通过 |
+
+- `NativeMilvusIT`：**6 tests，F0/E0**；fixture 按 id/知识库删除，**未 drop 集合、未改别名指向**。
+- ISSUE-110 已在问题清单落字 **CLOSED**。

@@ -32,11 +32,19 @@ public class VectorRetrievalService extends AbstractRetrievalService {
 
     @Resource
     private AiModelService modelService;
+    @Resource
+    private NativeMilvusRetrievalService nativeMilvusRetrievalService;
+    @Resource
+    private cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties engineProperties;
 
     @Override
     protected List<RetrievalHit> doRetrieve(AuthorizedKnowledge authorized, String query, int topK)
             throws Exception {
         AiKnowledgeDO knowledge = authorized.knowledge();
+        if ("milvus".equalsIgnoreCase(engineProperties.getVectorBackend())) {
+            // 原生 Milvus：失败按 INFRA 契约上抛，**不回退** simple/框架封装
+            return nativeMilvusRetrievalService.search(authorized, query, topK);
+        }
         VectorStore vectorStore = modelService.getOrCreateVectorStore(knowledge.getEmbeddingModelId(), METADATA_TYPES);
         double threshold = knowledge.getSimilarityThreshold() != null ? knowledge.getSimilarityThreshold() : 0D;
         SearchRequest request = SearchRequest.builder()
