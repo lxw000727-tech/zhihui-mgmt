@@ -33,9 +33,11 @@ class KnowledgeFilterBuilderTest {
     }
 
     @Test
-    void customMode_emptyScopeFailClosed() {
-        assertThrows(KnowledgeFilterConfigException.class,
+    void customMode_emptyScopeIsDataInconsistency() {
+        // mode=CUSTOM 但 ai_knowledge_dept 无行：两张表自相矛盾，属不变量而非否定/配置
+        KnowledgeFilterInvariantException ex = assertThrows(KnowledgeFilterInvariantException.class,
                 () -> builder.build(kb("CUSTOM", 1, 1), 1L, 20004L, Collections.emptySet()));
+        assertEquals(KnowledgeInvariantCode.DATA_INCONSISTENT, ex.getInvariantCode());
     }
 
     @Test

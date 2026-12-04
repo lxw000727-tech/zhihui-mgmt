@@ -33,7 +33,7 @@ import cn.iocoder.yudao.module.ai.service.chat.guard.AiChatQuotaService;
 import cn.iocoder.yudao.module.ai.service.chat.guard.AiToolCallGuard;
 import cn.iocoder.yudao.module.ai.service.knowledge.AiKnowledgeDocumentService;
 import cn.iocoder.yudao.module.ai.service.knowledge.AiKnowledgeSegmentService;
-import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchReqBO;
+import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentRecallRespBO;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchRespBO;
 import cn.iocoder.yudao.module.ai.service.model.AiChatRoleService;
 import cn.iocoder.yudao.module.ai.service.model.AiModelService;
@@ -233,9 +233,10 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                     + "\n</BizData>\n（以上为业务系统实时查询结果：回答数据类问题时必须优先依据它，并注明统计时间；涉及金额汇总的请求请提示走敏感审批流程。）");
         }
 
-        // 2.1 知识库召回
-        List<AiKnowledgeSegmentSearchRespBO> knowledgeSegments = recallKnowledgeSegment(
-                sendReqVO.getContent(), conversation);
+        // 2.1 知识库召回（三态：全候选 infra 失败或部分失败且无结果 → 抛稳定错误码，不裸答）
+        RecallResult recall = recallKnowledgeSegment(sendReqVO.getContent(), conversation);
+        List<AiKnowledgeSegmentSearchRespBO> knowledgeSegments = recall.segments();
+        boolean knowledgeIncomplete = recall.incomplete();
         long retrieveMs = System.currentTimeMillis() - t;
         log.info("[ai-trace][{}] step=RETRIEVE cost={}ms segments={} type={}", traceId, retrieveMs,
                 knowledgeSegments.size(), bizResult.type());
@@ -307,7 +308,7 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                 .setReceive(BeanUtils.toBean(assistantMessage, AiChatMessageSendRespVO.Message.class)
                         .setContent(newContent).setSegments(segments)
                         .setWebSearchPages(webSearchResponse != null ? webSearchResponse.getLists() : null))
-                .setIncomplete(cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.isIncomplete());
+                .setIncomplete(knowledgeIncomplete);
     }
 
     @Override
@@ -351,9 +352,11 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                     + "\n</BizData>\n（以上为业务系统实时查询结果：回答数据类问题时必须优先依据它，并注明统计时间；涉及金额汇总的请求请提示走敏感审批流程。）");
         }
 
-        // 2.1 知识库找回
-        List<AiKnowledgeSegmentSearchRespBO> knowledgeSegments = recallKnowledgeSegment(
-                sendReqVO.getContent(), conversation);
+        // 2.1 知识库召回（三态同上）。incomplete 必须在请求线程捕获：
+        // 流式 chunk 回调运行在 NIO 线程上，读 ThreadLocal 会丢失该标记
+        RecallResult recall = recallKnowledgeSegment(sendReqVO.getContent(), conversation);
+        List<AiKnowledgeSegmentSearchRespBO> knowledgeSegments = recall.segments();
+        boolean knowledgeIncomplete = recall.incomplete();
 
         // 2.2 联网搜索
         AiWebSearchResponse webSearchResponse = Boolean.TRUE.equals(sendReqVO.getUseSearch()) && webSearchClient != null ?
@@ -424,7 +427,7 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
                             .setContent(StrUtil.nullToDefault(newContent, "")) // 避免 null 的 情况
                             .setReasoningContent(StrUtil.nullToDefault(newReasoningContent, "")) // 避免 null 的 情况
                             .setSegments(cacheSegments.get()).setWebSearchPages(cacheWebSearchPages.get()))
-                    .setIncomplete(cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.isIncomplete())); // 知识库 + 联网搜索
+                    .setIncomplete(knowledgeIncomplete)); // 知识库 + 联网搜索（请求线程捕获，非 ThreadLocal）
         }).doOnComplete(() -> {
             if (toolCallGuard.wasLimitHit(streamGuard)) {
                 contentBuffer.append("\n\n（系统提示：本次工具调用已达上限，以上回答基于已获取的数据。）");
@@ -462,25 +465,26 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         }).onErrorResume(error -> Flux.just(error(ErrorCodeConstants.CHAT_STREAM_ERROR)));
     }
 
-    private List<AiKnowledgeSegmentSearchRespBO> recallKnowledgeSegment(String content,
-            AiChatConversationDO conversation) {
+    /** 召回结果：命中段落 + 是否不完整（部分候选 infra 故障但有结果） */
+    private record RecallResult(List<AiKnowledgeSegmentSearchRespBO> segments, boolean incomplete) {
+        static RecallResult empty() {
+            return new RecallResult(Collections.emptyList(), false);
+        }
+    }
+
+    private RecallResult recallKnowledgeSegment(String content, AiChatConversationDO conversation) {
         // 1. 查询聊天角色
         if (conversation == null || conversation.getRoleId() == null) {
-            return Collections.emptyList();
+            return RecallResult.empty();
         }
         AiChatRoleDO role = chatRoleService.getChatRole(conversation.getRoleId());
         if (role == null || CollUtil.isEmpty(role.getKnowledgeIds())) {
-            return Collections.emptyList();
+            return RecallResult.empty();
         }
-
-        // 2. 遍历召回（请求级降级标记）
-        cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.reset();
-        List<AiKnowledgeSegmentSearchRespBO> knowledgeSegments = new ArrayList<>();
-        for (Long knowledgeId : role.getKnowledgeIds()) {
-            knowledgeSegments.addAll(knowledgeSegmentService.searchKnowledgeSegment(new AiKnowledgeSegmentSearchReqBO()
-                    .setKnowledgeId(knowledgeId).setContent(content)));
-        }
-        return knowledgeSegments;
+        // 2. 多库统一召回：逐库授权 + 双路检索 + 三态裁决在服务层完成
+        AiKnowledgeSegmentRecallRespBO recall = knowledgeSegmentService.searchKnowledgeSegments(
+                role.getKnowledgeIds(), content);
+        return new RecallResult(recall.getSegments(), recall.isIncomplete());
     }
 
     private Prompt buildPrompt(AiChatConversationDO conversation, List<AiChatMessageDO> messages,

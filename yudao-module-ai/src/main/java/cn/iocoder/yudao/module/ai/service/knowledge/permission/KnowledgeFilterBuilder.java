@@ -9,6 +9,11 @@ import java.util.Set;
 
 /**
  * 统一 filter builder：先做 schema 校验，字段缺失直接报配置错误；禁止各引擎手拼条件。
+ *
+ * 短路顺序（部门范围一步内的子顺序）：mode 为空 → 配置不合法；版本缺失 → 配置不合法；
+ * perm_version ≠ indexed_perm_version → {@link KnowledgeFilterVersionException}（整库跳过）；
+ * mode=ALL → 放行；mode 非法 → 配置不合法；CUSTOM 却无部门行 → 数据不一致；
+ * 用户无部门 / 部门不在范围 → 业务否定。
  */
 @Component
 public class KnowledgeFilterBuilder {
@@ -21,7 +26,10 @@ public class KnowledgeFilterBuilder {
      * @param tenantId        当前租户
      * @param userDeptId      当前用户部门（无部门为 null）
      * @param knowledgeDepts  知识库 CUSTOM 部门集合
-     * @throws KnowledgeFilterConfigException 配置/版本/schema 不合法
+     * @throws KnowledgeFilterConfigException             配置/schema 不合法
+     * @throws KnowledgeFilterInvariantException          CUSTOM 却无部门行（数据不一致）
+     * @throws KnowledgeFilterVersionException            权限版本未索引完成
+     * @throws KnowledgeFilterDeniedException             用户无部门 / 部门不在范围
      */
     public KnowledgeFilter build(AiKnowledgeDO knowledge, Long tenantId, Long userDeptId,
                                  Set<Long> knowledgeDepts) {
@@ -51,7 +59,9 @@ public class KnowledgeFilterBuilder {
             throw new KnowledgeFilterConfigException("非法 dept_scope_mode=" + mode);
         }
         if (knowledgeDepts == null || knowledgeDepts.isEmpty()) {
-            throw new KnowledgeFilterConfigException("CUSTOM 模式部门为空 knowledgeId=" + knowledge.getId());
+            // mode=CUSTOM 而 ai_knowledge_dept 无行：两张表自相矛盾，属不变量而非否定
+            throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.DATA_INCONSISTENT,
+                    "mode=CUSTOM 但无部门行 knowledgeId=" + knowledge.getId());
         }
         if (userDeptId == null) {
             throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.NO_DEPT, "无部门用户禁止访问 CUSTOM 库 knowledgeId=" + knowledge.getId());

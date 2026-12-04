@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.segment.AiKnowle
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.segment.AiKnowledgeSegmentSaveReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.segment.AiKnowledgeSegmentUpdateStatusReqVO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeSegmentDO;
+import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentRecallRespBO;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchReqBO;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchRespBO;
 import org.springframework.scheduling.annotation.Async;
@@ -141,12 +142,25 @@ public interface AiKnowledgeSegmentService {
     void deleteKnowledgeSegmentByDocumentId(Long documentId);
 
     /**
-     * 搜索知识库段落，并返回结果
+     * 搜索知识库段落（单库），并返回带三态裁决的结果
+     *
+     * <p>三态：无 infra 失败 → 正常返回（有结果 / 空结果）；部分路 infra 失败但有结果 → incomplete=true；
+     * 全候选 infra 失败、或部分失败且无结果 → 抛 {@link cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KnowledgeRetrievalUnavailableException}。
+     * 权限/版本排除不置 incomplete。
      *
      * @param reqBO 搜索请求信息
-     * @return 搜索结果段落列表
+     * @return 搜索结果段落列表 + incomplete
      */
-    List<AiKnowledgeSegmentSearchRespBO> searchKnowledgeSegment(AiKnowledgeSegmentSearchReqBO reqBO);
+    AiKnowledgeSegmentRecallRespBO searchKnowledgeSegment(AiKnowledgeSegmentSearchReqBO reqBO);
+
+    /**
+     * 多库检索（chat 召回）：候选库逐一走权限公式，排除项零引擎调用；三态裁决口径与单库一致
+     *
+     * @param knowledgeIds 候选库编号（按顺序，自动去重）
+     * @param content      用户问题
+     * @return 跨库合并后的结果（各库按自身 topK）+ incomplete
+     */
+    AiKnowledgeSegmentRecallRespBO searchKnowledgeSegments(List<Long> knowledgeIds, String content);
 
     /**
      * 根据 URL 内容，切片创建多个段落

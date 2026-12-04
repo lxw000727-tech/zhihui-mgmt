@@ -130,8 +130,30 @@ public class AiKnowledgeSegmentController {
     }
 
     @GetMapping("/search")
-    @Operation(summary = "搜索段落内容")
-    @PreAuthorize("@ss.hasPermission('ai:knowledge:query')")
+    @Operation(summary = "搜索段落内容", description = "三态：ALLOW=正常返回（部分基础设施故障时 incomplete=true）；"
+            + "DENY=权限/版本排除或正常无命中，返回空数组且 incomplete=false；"
+            + "ERROR=候选路全部基础设施故障、或部分故障且无结果，返回 HTTP 503 + 稳定业务码；"
+            + "不变量被破坏返回 HTTP 500 + 稳定业务码。基础设施错误不得降级成空结果。")
+    @io.swagger.v3.oas.annotations.responses.ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "ALLOW：命中列表；空数组表示 DENY（无权限/版本未就绪/确实无匹配）"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403",
+                    description = "DENY 外溢（正常检索路径不会返回）：CommonResult.code=1040000403，不回显 reason",
+                    content = @io.swagger.v3.oas.annotations.media.Content(
+                            schema = @io.swagger.v3.oas.annotations.media.Schema(
+                                    implementation = KnowledgeRetrievalErrorRespVO.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500",
+                    description = "不变量：KB_DATA_INCONSISTENT / KB_CONFIG_INVALID",
+                    content = @io.swagger.v3.oas.annotations.media.Content(
+                            schema = @io.swagger.v3.oas.annotations.media.Schema(
+                                    implementation = KnowledgeRetrievalErrorRespVO.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "503",
+                    description = "ERROR(infra)：KB_INFRA_UNAVAILABLE / KB_RETRIEVAL_TIMEOUT / KB_ENGINE_RATE_LIMITED / "
+                            + "KB_ENGINE_AUTH_FAILED / KB_ENGINE_EMPTY_RESPONSE / KB_ENGINE_BAD_RESPONSE / KB_RETRIEVAL_OVERLOADED",
+                    content = @io.swagger.v3.oas.annotations.media.Content(
+                            schema = @io.swagger.v3.oas.annotations.media.Schema(
+                                    implementation = KnowledgeRetrievalErrorRespVO.class)))
+    })
     public CommonResult<List<AiKnowledgeSegmentSearchRespVO>> searchKnowledgeSegment(
             @Valid AiKnowledgeSegmentSearchReqVO reqVO) {
         // mode 为内部诊断参数：仅 super_admin 可用，其他角色一律按默认 fused 检索，防止客户端改变检索行为
@@ -139,23 +161,11 @@ public class AiKnowledgeSegmentController {
                 && !permissionApi.hasAnyRoles(getLoginUserId(), "super_admin")) {
             reqVO.setMode(null);
         }
-        // 1. 搜索段落（请求级降级标记：单库基础设施故障时置 incomplete）
-        cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.reset();
-        boolean incomplete;
-        List<AiKnowledgeSegmentSearchRespBO> segments;
-        try {
-            segments = segmentService.searchKnowledgeSegment(BeanUtils.toBean(reqVO, AiKnowledgeSegmentSearchReqBO.class));
-            incomplete = cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.isIncomplete();
-        } finally {
-            cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalDegradationContext.clear();
-        }
-        if (CollUtil.isEmpty(segments)) {
-            if (incomplete) {
-                // 全部候选仅发生基础设施故障：返回可观测错误，不伪装空结果
-                throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(cn.iocoder.yudao.module.ai.enums.ErrorCodeConstants.KB_INFRA_UNAVAILABLE);
-            }
-            return success(Collections.emptyList());
-        }
+        // 1. 搜索段落（三态裁决在服务层完成：ERROR 抛 KnowledgeRetrievalUnavailableException）
+        cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentRecallRespBO recall =
+                segmentService.searchKnowledgeSegment(BeanUtils.toBean(reqVO, AiKnowledgeSegmentSearchReqBO.class));
+        List<AiKnowledgeSegmentSearchRespBO> segments = recall.getSegments();
+        boolean incomplete = recall.isIncomplete();
 
         // 2. 拼接 VO
         Map<Long, AiKnowledgeDocumentDO> documentMap = documentService.getKnowledgeDocumentMap(convertSet(

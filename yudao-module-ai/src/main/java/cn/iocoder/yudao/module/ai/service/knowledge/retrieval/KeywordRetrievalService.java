@@ -1,9 +1,9 @@
 package cn.iocoder.yudao.module.ai.service.knowledge.retrieval;
 
-import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
+import cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties;
+import cn.iocoder.yudao.module.ai.service.knowledge.permission.AuthorizedKnowledge;
 import jakarta.annotation.Resource;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -14,15 +14,14 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * 关键词路：MySQL ngram FULLTEXT（ai_knowledge_segment.ft_content）。
+ * 关键词路：MySQL ngram FULLTEXT（ai_knowledge_segment.ft_content）；开关 es 时走 ES。
  *
  * 全部参数绑定；tenant_id / knowledge_id / deleted / status 显式过滤。
  * 结构化编号（订单号、合同号等）额外走 LOCATE 精确子串查询，不依赖全文分词——
  * ngram 对长编号常被切成无意义片段，编号类问题必须保留精确匹配通道。
  */
-@Slf4j
 @Service
-public class KeywordRetrievalService implements RetrievalService {
+public class KeywordRetrievalService extends AbstractRetrievalService {
 
     private static final Pattern STRUCTURED_CODE = Pattern.compile("[A-Za-z]{2,}[A-Za-z0-9_-]*\\d{3,}");
 
@@ -31,42 +30,15 @@ public class KeywordRetrievalService implements RetrievalService {
     @Resource
     private ElasticsearchIndexService elasticsearchIndexService;
     @Resource
-    private cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties retrievalEngineProperties;
-    @Resource
-    private cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgePermissionService knowledgePermissionService;
+    private RetrievalEngineProperties retrievalEngineProperties;
 
     @Override
-    public List<RetrievalHit> retrieve(AiKnowledgeDO knowledge, String query, int topK) {
-        try {
-            return doRetrieve(knowledge, query, topK);
-        } catch (Exception ex) {
-            if (RetrievalExceptionClassifier.isInfrastructure(ex)) {
-                log.error("[retrieve][KEYWORD][单库基础设施失败，已隔离] tenant={} knowledge={} err={}",
-                        TenantContextHolder.getTenantId(), knowledge != null ? knowledge.getId() : null, ex.toString());
-                RetrievalDegradationContext.markIncomplete();
-                return java.util.List.of();
-            }
-            throw ex;
-        }
-    }
-
-    private List<RetrievalHit> doRetrieve(AiKnowledgeDO knowledge, String query, int topK) {
-        Long tenantId = TenantContextHolder.getRequiredTenantId();
-        cn.iocoder.yudao.framework.security.core.LoginUser loginUser =
-                cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
-        if (loginUser == null) {
-            return java.util.List.of();
-        }
-        try {
-            knowledgePermissionService.checkAndBuild(knowledge, loginUser);
-        } catch (cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterDeniedException
-                 | cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterVersionException ex) {
-            log.warn("[retrieve][KEYWORD][库不可见] tenant={} user={} knowledge={} reason={}",
-                    tenantId, loginUser.getId(), knowledge.getId(), ex.getMessage());
-            return java.util.List.of();
-        }
+    protected List<RetrievalHit> doRetrieve(AuthorizedKnowledge authorized, String query, int topK) throws Exception {
+        AiKnowledgeDO knowledge = authorized.knowledge();
+        Long tenantId = authorized.filter().getTenantId();
         if ("es".equalsIgnoreCase(retrievalEngineProperties.getKeywordBackend())
                 && elasticsearchIndexService.isAvailable()) {
+            // ES 查询失败原样上抛，由分类器落 infra 码；不再静默吞成空结果
             List<Long> ids = elasticsearchIndexService.search(query, tenantId, knowledge.getId(), topK);
             List<RetrievalHit> hits = new ArrayList<>(ids.size());
             int esRank = 1;

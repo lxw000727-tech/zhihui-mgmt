@@ -98,15 +98,31 @@ class KnowledgePermissionServiceTest {
     }
 
     @Test
-    @DisplayName("库属于租户 2、用户是租户 1 → TENANT_MISMATCH")
-    void checkAndBuild_crossTenant_tenantMismatch() {
-        rowsBySql.put(SQL_KNOWLEDGE_TENANT, List.of(2L));
+    @DisplayName("跨租户读：存在性查询自带 tenant_id，他租户库表现为 KB_NOT_FOUND（不泄露存在性）")
+    void checkAndBuild_crossTenant_readsAsNotFound() {
+        // 查询带 tenant_id，他租户的行查不到 —— 这是隔离语义，不是 BUG
+        rowsBySql.put(SQL_KNOWLEDGE_TENANT, new ArrayList<Long>());
 
         KnowledgeFilterDeniedException ex = assertThrows(KnowledgeFilterDeniedException.class,
                 () -> service.checkAndBuild(knowledge("ALL"), user(1L, DEPT_A)));
 
-        assertEquals(KnowledgeFilterDeniedException.TENANT_MISMATCH, ex.getReasonCode());
-        assertNotEquals(KnowledgeFilterDeniedException.NOT_FOUND, ex.getReasonCode(), "跨租户不得与不存在库同码");
+        assertEquals(KnowledgeFilterDeniedException.NOT_FOUND, ex.getReasonCode());
+        ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+        verify(jdbcTemplate, atLeastOnce()).queryForList(sql.capture(), any(Class.class), any(Object[].class));
+        assertTrue(sql.getAllValues().stream().filter(q -> q.contains("FROM ai_knowledge"))
+                        .allMatch(q -> q.contains("tenant_id = ?")),
+                "读路径存在性查询必须自带 tenant_id 条件");
+    }
+
+    @Test
+    @DisplayName("行内租户与查询条件不符（数据被破坏）→ DATA_INCONSISTENT，不是否定码")
+    void checkAndBuild_rowTenantMismatch_isDataInconsistent() {
+        // 正常情况下带 tenant_id 的查询不会返回他租户行；一旦返回说明数据/查询被破坏，必须 fail-closed
+        rowsBySql.put(SQL_KNOWLEDGE_TENANT, List.of(2L));
+
+        KnowledgeFilterInvariantException ex = assertThrows(KnowledgeFilterInvariantException.class,
+                () -> service.checkAndBuild(knowledge("ALL"), user(1L, DEPT_A)));
+        assertEquals(KnowledgeInvariantCode.DATA_INCONSISTENT, ex.getInvariantCode());
     }
 
     @Test
@@ -179,8 +195,9 @@ class KnowledgePermissionServiceTest {
     void checkAndBuild_multipleRows_failClosed() {
         rowsBySql.put(SQL_KNOWLEDGE_TENANT, List.of(1L, 1L));
 
-        KnowledgeFilterConfigException ex = assertThrows(KnowledgeFilterConfigException.class,
+        KnowledgeFilterInvariantException ex = assertThrows(KnowledgeFilterInvariantException.class,
                 () -> service.checkAndBuild(knowledge("ALL"), user(1L, DEPT_A)));
+        assertEquals(KnowledgeInvariantCode.DATA_INCONSISTENT, ex.getInvariantCode());
         assertTrue(ex.getMessage().contains("重复"));
     }
 
@@ -189,8 +206,9 @@ class KnowledgePermissionServiceTest {
     void checkAndBuild_multipleRowsFirstRowMatches_stillRejected() {
         rowsBySql.put(SQL_KNOWLEDGE_TENANT, List.of(1L, 2L));
 
-        assertThrows(KnowledgeFilterConfigException.class,
+        KnowledgeFilterInvariantException ex = assertThrows(KnowledgeFilterInvariantException.class,
                 () -> service.checkAndBuild(knowledge("ALL"), user(1L, DEPT_A)));
+        assertEquals(KnowledgeInvariantCode.DATA_INCONSISTENT, ex.getInvariantCode());
     }
 
     @Test

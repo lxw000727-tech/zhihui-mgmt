@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
 import cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterDeniedException;
 import cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgePermissionService;
 import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KeywordRetrievalService;
-import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalHit;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RouteResult;
 import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.VectorRetrievalService;
 import cn.iocoder.yudao.module.ai.service.model.AiModelService;
 import org.junit.jupiter.api.*;
@@ -102,10 +102,13 @@ class KnowledgeProbeIT {
                     org.springframework.ai.vectorstore.SearchRequest.builder().query("探针标记 " + runId).topK(5).build()).size());
         } catch (Exception e) { System.out.println("[probe] vector debug fail " + e); }
         setUser(USER_A, DEPT_A);
-        List<RetrievalHit> a = vectorService.retrieve(loadKnowledge(), "探针标记 " + runId, 5);
-        assertTrue(a.stream().anyMatch(h -> Objects.equals(h.segmentId(), segmentId)), "dept A vector miss");
+        RouteResult a = vectorService.retrieve(loadKnowledge(), "探针标记 " + runId, 5);
+        assertEquals(RouteResult.RouteStatus.OK, a.status(), "dept A vector should be allowed");
+        assertTrue(a.hits().stream().anyMatch(h -> Objects.equals(h.segmentId(), segmentId)), "dept A vector miss");
         setUser(USER_B, DEPT_B);
-        assertTrue(vectorService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).isEmpty(), "dept B got vector");
+        RouteResult b = vectorService.retrieve(loadKnowledge(), "探针标记 " + runId, 5);
+        assertEquals(RouteResult.RouteStatus.EXCLUDED, b.status(), "dept B must be excluded");
+        assertTrue(b.hits().isEmpty(), "dept B got vector");
     }
 
     @Test
@@ -115,8 +118,12 @@ class KnowledgeProbeIT {
         // 真实存在但未绑定（id=4），随机不存在 999999
         for (Long id : List.of(4L, 999999L)) {
             AiKnowledgeDO kb = loadKnowledge(); kb.setId(id);
-            assertTrue(keywordService.retrieve(kb, "采购", 5).isEmpty(), "keyword leaked k=" + id);
-            assertTrue(vectorService.retrieve(kb, "采购", 5).isEmpty(), "vector leaked k=" + id);
+            RouteResult keywordResult = keywordService.retrieve(kb, "采购", 5);
+            RouteResult vectorResult = vectorService.retrieve(kb, "采购", 5);
+            assertEquals(RouteResult.RouteStatus.EXCLUDED, keywordResult.status(), "keyword denied k=" + id);
+            assertEquals(RouteResult.RouteStatus.EXCLUDED, vectorResult.status(), "vector denied k=" + id);
+            assertTrue(keywordResult.hits().isEmpty(), "keyword leaked k=" + id);
+            assertTrue(vectorResult.hits().isEmpty(), "vector leaked k=" + id);
         }
     }
 
@@ -150,16 +157,18 @@ class KnowledgeProbeIT {
     void versionMismatchAndRestore() {
         jdbc.update("UPDATE ai_knowledge SET indexed_perm_version = perm_version - 1 WHERE id=?", knowledgeId);
         setUser(USER_A, DEPT_A);
-        assertTrue(keywordService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).isEmpty());
-        assertTrue(vectorService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).isEmpty());
+        assertEquals(RouteResult.RouteStatus.EXCLUDED,
+                keywordService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).status());
+        assertEquals(RouteResult.RouteStatus.EXCLUDED,
+                vectorService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).status());
         // 其他有权限库（id=3）仍正常
         AiKnowledgeDO other = loadKnowledge(3L);
-        assertFalse(keywordService.retrieve(other, "销售订单", 5).isEmpty(), "other ALL kb should still work");
+        assertFalse(keywordService.retrieve(other, "销售订单", 5).hits().isEmpty(), "other ALL kb should still work");
         jdbc.update("UPDATE ai_knowledge SET indexed_perm_version = perm_version WHERE id=?", knowledgeId);
         long t0 = System.currentTimeMillis();
         boolean visible = false;
         while (System.currentTimeMillis() - t0 < 5000) {
-            if (!keywordService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).isEmpty()) { visible = true; break; }
+            if (!keywordService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).hits().isEmpty()) { visible = true; break; }
             try { Thread.sleep(200); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         }
         assertTrue(visible, "not visible after restore");
@@ -178,9 +187,10 @@ class KnowledgeProbeIT {
         assertEquals("UPDATE_DEPT_SCOPE", row.get("sub_type"));
         assertTrue(String.valueOf(row.get("extra")).contains("20003"));
         setUser(USER_B, DEPT_B);
-        assertFalse(keywordService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).isEmpty(), "B should see after change");
+        assertFalse(keywordService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).hits().isEmpty(), "B should see after change");
         setUser(USER_A, DEPT_A);
-        assertTrue(keywordService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).isEmpty(), "A should not see after change");
+        assertEquals(RouteResult.RouteStatus.EXCLUDED,
+                keywordService.retrieve(loadKnowledge(), "探针标记 " + runId, 5).status(), "A should not see after change");
         // 恢复 A
         permissionService.updateDeptScope(knowledgeId, 1L, "CUSTOM", List.of(DEPT_A), "probe-restore");
         jdbc.update("UPDATE ai_knowledge SET indexed_perm_version = perm_version WHERE id=?", knowledgeId);

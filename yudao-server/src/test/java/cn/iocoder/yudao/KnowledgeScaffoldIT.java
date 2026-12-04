@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
 import cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgePermissionService;
 import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KeywordRetrievalService;
-import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalHit;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RouteResult;
 import io.milvus.client.MilvusServiceClient;
 import io.milvus.param.ConnectParam;
 import io.milvus.param.collection.DescribeCollectionParam;
@@ -144,12 +144,14 @@ class KnowledgeScaffoldIT {
         assertTrue(started, "setup not started");
         // 部门 A（20004）可见
         loginUser(9506L, 20004L);
-        List<RetrievalHit> hitA = keywordRetrievalService.retrieve(loadKnowledge(), "集成测试标记 " + runId, 5);
-        assertFalse(hitA.isEmpty(), "dept A should retrieve fixture segment");
+        RouteResult hitA = keywordRetrievalService.retrieve(loadKnowledge(), "集成测试标记 " + runId, 5);
+        assertEquals(RouteResult.RouteStatus.OK, hitA.status(), "dept A should be allowed");
+        assertFalse(hitA.hits().isEmpty(), "dept A should retrieve fixture segment");
         // 部门 B（20003）不可见
         loginUser(9502L, 20003L);
-        List<RetrievalHit> hitB = keywordRetrievalService.retrieve(loadKnowledge(), "集成测试标记 " + runId, 5);
-        assertTrue(hitB.isEmpty(), "dept B must not retrieve CUSTOM fixture");
+        RouteResult hitB = keywordRetrievalService.retrieve(loadKnowledge(), "集成测试标记 " + runId, 5);
+        assertEquals(RouteResult.RouteStatus.EXCLUDED, hitB.status(), "dept B must be excluded");
+        assertTrue(hitB.hits().isEmpty(), "dept B must not retrieve CUSTOM fixture");
     }
 
     @AfterAll

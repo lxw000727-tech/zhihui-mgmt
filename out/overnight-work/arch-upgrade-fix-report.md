@@ -443,3 +443,73 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
   - `checkAndBuild` 多行记录显式拒绝；`NOT_FOUND` 降为 `warn`（原为 `error`，避免伪造库刷错误日志），`TENANT_MISMATCH` 保持 `error`；
   - `updateDeptScope` 的库存在性检查由 `queryForMap` 改为 `queryForList` + 行数判定，`UPDATE` 影响行数校验；
   - `isRoleBound`/`isSuperAdmin`/`loadDeptScope`/`userDeptId` 收为 private，公开入口收敛为 `authorize`、`checkAndBuild`、`updateDeptScope`。
+
+---
+
+## 续批十一 · 步 2 收尾（三态 + 错误映射矩阵 + OpenAPI 锁定 + 契约测试，2026-12-05 00:35）
+
+### 1. 三态模型（钉死）
+`KnowledgeRetrievalState`：**ALLOW / DENY(reason_code) / ERROR(infra_code)**，判定在服务层 `RetrievalOutcome.assertServicable()` 一处收口：
+
+| 局面 | 裁决 | incomplete |
+| --- | --- | --- |
+| 无 infra 失败，有结果 | ALLOW | false |
+| 无 infra 失败，无结果（engine 成功但空 / 全为排除项） | DENY | false |
+| 有 infra 失败，至少一路成功且有结果 | ALLOW | **true** |
+| 有 infra 失败，尝试过的路全失败 | ERROR | 不返回结果 |
+| 有 infra 失败，部分成功但**无任何结果** | ERROR | 不返回结果（无法证明“确实无匹配”，不伪装空结果） |
+
+- 排除项（权限/版本）在授权阶段短路，**零引擎调用**，永不计入失败与超时。
+- 基础设施错误不降级成业务拒绝；未知异常原样上抛走框架稳定 INTERNAL（500），**不落任何否定码、不默认 ACCESS_DENIED**。
+
+### 2. 短路顺序（已落代码）
+- 读路径：无登录上下文（`NO_LOGIN_CONTEXT`，零查库）→ 无租户上下文（`NO_TENANT_CONTEXT`，零查库）→ KB 存在性（查询**自带 `tenant_id`**，命中即短路不查绑定）→ 角色绑定 → 部门范围（`PERM_VERSION_MISMATCH` / `NO_DEPT` / `DEPT_NOT_IN_SCOPE`）。
+- 写路径：无租户上下文（零查库）→ 入口租户错配（零查库）→ 入参/配置 → KB 存在性（带 `tenant_id`）→ 部门合法性 → 值未变即止（零写入）→ 写入；`UPDATE` 影响行数 ≠ 1 或审计失败整笔回滚。
+- 语义变化（有意）：读路径存在性查询带 `tenant_id` 后，**跨租户读与不存在库同为 `KB_NOT_FOUND`**（不泄露存在性）；`TENANT_MISMATCH` 只用于写入口错配。
+
+### 3. 码表分命名空间（不跨类复用、已定码不改名不改号）
+| 命名空间 | 码 | 说明 |
+| --- | --- | --- |
+| DENY | `NO_LOGIN_CONTEXT` `NO_TENANT_CONTEXT` `KB_NOT_FOUND` `TENANT_MISMATCH` `ROLE_UNBOUND` `PERM_VERSION_MISMATCH` `NO_DEPT` `DEPT_NOT_IN_SCOPE` | 业务否定，HTTP 200 空数组（外溢兜底 403 通用码） |
+| INVARIANT | `DATA_INCONSISTENT` `CONFIG_INVALID` | 多结果、UPDATE 行数≠1、mode=CUSTOM 却无部门行、部门行悬空、perm_version 缺失 → HTTP 500 + `1040004011`/`1040004012` |
+| INFRA | `KB_INFRA_UNAVAILABLE`(1040004004，保留原号) `KB_RETRIEVAL_TIMEOUT`(005) `KB_ENGINE_RATE_LIMITED`(006) `KB_ENGINE_AUTH_FAILED`(007) `KB_ENGINE_EMPTY_RESPONSE`(008) `KB_ENGINE_BAD_RESPONSE`(009) `KB_RETRIEVAL_OVERLOADED`(010) | HTTP 503 |
+
+- 多结果拒绝**与行序无关**：逐行校验租户，首行他租户同样拒（有断言）。
+- `KnowledgeFilterVersionException` 现继承否定异常，带 `PERM_VERSION_MISMATCH`，不再算 infra。
+- 新增 `AuthorizedKnowledge` 凭证（只能由 `authorize()` 签发），检索层线程池内不再重复查库。
+
+### 4. 分类器（只按类型/状态，不按 message）
+`RetrievalExceptionClassifier` 自外向内遍历 cause 链，**首个可判定者**决定类别：
+- 超时：`InterruptedIOException`/`HttpTimeoutException`/`TimeoutException`/`QueryTimeoutException`/`SQLTimeoutException` ∪ HTTP 408/504 ∪ gRPC `DEADLINE_EXCEEDED` ∪ 预算耗尽
+- 限流：HTTP 429 ∪ gRPC `RESOURCE_EXHAUSTED` ∪ Milvus `RateLimit(49)`
+- 下游鉴权失败（**infra**，非调用方无权限）：HTTP 401/403 ∪ gRPC `UNAUTHENTICATED`/`PERMISSION_DENIED` ∪ Milvus `PermissionDenied(3)`
+- 空响应：HTTP 2xx 缺结果节点 / 引擎返回 null（结果节点存在但为空数组 = 正常空，不在此列）
+- 格式错：JSON 解析失败 ∪ 其它 4xx ∪ 请求类 gRPC 码 ∪ Milvus `Illegal*` ∪ 结果缺合法 segmentId
+- 不可用：连接/IO/资源失败 ∪ HTTP 5xx（504 归超时）∪ 其它 gRPC 码
+- 过载：本服务检索线程池拒绝
+- 无法判定 → `null` → 上抛 INTERNAL。**纠正事实**：SDK 枚举 `RateLimit = 49`、`IllegalCollectionName = 9`，ISSUE-106 的“code 8”是服务端 merr 文本码，不冲突。
+
+### 5. 契约与文档（三件齐）
+| 件 | 载体 | 验证 |
+| --- | --- | --- |
+| 矩阵文档 | `out/overnight-work/kb-error-mapping-matrix.md`（**由枚举元数据生成，禁止手改**） | `RetrievalErrorMatrixTest`：行数=码表行数、每行 8 字段齐全、命名空间不重复、已定码锁定、落盘内容与渲染一致 |
+| OpenAPI 枚举 | `KnowledgeRetrievalErrorRespVO`（code/state/retryable allowableValues）+ 搜索端点 `@ApiResponses` 200/403/500/503 | `KnowledgeRetrievalOpenApiContractTest`：枚举集合与码表**完全相等**、state 锁定 DENY/ERROR、四状态齐全 |
+| 契约测试 | `KnowledgeRetrievalStateContractTest`(10)、`RetrievalExceptionClassifierTest`(11)、`KnowledgeRetrievalExceptionHandlerTest`(4) | 返回码 + HTTP 状态码 + 零副作用断言（排除项不计尝试、处理器无 DB/Mapper 字段、消息不含租户/上游地址） |
+
+### 6. 其它落地
+- ES 查询不再静默吞异常：`ElasticsearchIndexService.search` 失败上抛、缺 `hits.hits` 节点抛 `ENGINE_EMPTY_RESPONSE`、客户端未就绪抛 `INFRA_UNAVAILABLE`（原实现返回空列表 = 把 infra 伪装成“无命中”）。
+- 向量路：引擎返回 `null` → `ENGINE_EMPTY_RESPONSE`；有返回但无合法 `segmentId` → `ENGINE_BAD_RESPONSE`。
+- chat：新增 `searchKnowledgeSegments` 多库入口（逐库授权 + 三态裁决）；同步/流式都不再裸答——全候选 infra 失败直接抛稳定码。
+- **修掉流式 `incomplete` 丢失**：原实现于 `Flux.map` 的 NIO 线程读 ThreadLocal；现改为请求线程捕获局部变量。
+- 删除 `RetrievalDegradationContext`（ThreadLocal 三态彻底移除）。
+- ISSUE-110 登记：Spring AI Milvus 封装丢服务端错误类型，Milvus 限流/鉴权暂只能归 `INFRA_UNAVAILABLE`，任务 4 原生读路径细分子。
+
+### 7. 回归计数
+| 命令 | 结果 |
+| --- | --- |
+| `mvn -o -pl yudao-module-ai test` | **243 tests，F0/E0/S85**（上批 186 → 新增 57） |
+| `mvn -o -pl yudao-server -Dtest=KnowledgeProbeIT test` | **6 tests，F0/E0/S0**，审计 id 10603 |
+
+### 8. 未完成（步 3 起）
+- 步 3 双层超时 / 有界线程池；步 4 故障注入套件（矩阵每类的注入用例）；步 5 关任务 2。
+- 任务 3/4/C/D。

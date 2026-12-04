@@ -1,15 +1,19 @@
 package cn.iocoder.yudao.module.ai.service.knowledge;
 
+import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeSegmentDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiModelDO;
 import cn.iocoder.yudao.module.ai.dal.mysql.knowledge.AiKnowledgeSegmentMapper;
-import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KeywordRetrievalService;
+import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentRecallRespBO;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.DualRouteRecall;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KnowledgeRecallOrchestrator;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KnowledgeRoutes;
 import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalHit;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalOutcome;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RouteResult;
 import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RrfFusionService;
-import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.VectorRetrievalService;
 import cn.iocoder.yudao.module.ai.service.model.AiModelService;
-import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
 import com.alibaba.cloud.ai.document.DocumentWithScore;
 import com.alibaba.cloud.ai.model.RerankModel;
 import com.alibaba.cloud.ai.model.RerankResponse;
@@ -21,6 +25,7 @@ import org.mockito.Mock;
 import org.springframework.ai.document.Document;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -43,11 +48,9 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
     @Mock
     private AiModelService modelService;
     @Mock
-    private VectorRetrievalService vectorRetrievalService;
-    @Mock
-    private KeywordRetrievalService keywordRetrievalService;
-    @Mock
     private RrfFusionService rrfFusionService;
+    @Mock
+    private KnowledgeRecallOrchestrator recallOrchestrator;
     @Mock
     private RerankModel rerankModel;
 
@@ -59,17 +62,22 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
     @BeforeEach
     void setUp() {
         knowledge = new AiKnowledgeDO().setId(KNOWLEDGE_ID).setTopK(3).setSimilarityThreshold(0.5)
-                .setEmbeddingModelId(1L);
+                .setEmbeddingModelId(1L).setDeptScopeMode("ALL").setPermVersion(1L).setIndexedPermVersion(1L);
         lenient().when(knowledgeService.validateKnowledgeExists(KNOWLEDGE_ID)).thenReturn(knowledge);
         AiModelDO config = new AiModelDO().setId(8L).setModel("gte-rerank-v2");
         lenient().when(modelService.getEnabledRerankModel()).thenReturn(config);
         lenient().when(modelService.getRerankModel(config)).thenReturn(rerankModel);
 
-        lenient().when(vectorRetrievalService.retrieve(any(), anyString(), anyInt())).thenReturn(List.of(
-                new RetrievalHit(1L, 0.9, 1, "VECTOR"),
-                new RetrievalHit(2L, 0.8, 2, "VECTOR"),
-                new RetrievalHit(3L, 0.7, 3, "VECTOR")));
-        lenient().when(keywordRetrievalService.retrieve(any(), anyString(), anyInt())).thenReturn(List.of());
+        // 编排器返回：向量 3 条命中、关键词空
+        lenient().when(recallOrchestrator.recall(anyList(), anyString(), anyString())).thenReturn(new DualRouteRecall(
+                Map.of(KNOWLEDGE_ID, new KnowledgeRoutes(
+                        RouteResult.ok(List.of(
+                                new RetrievalHit(1L, 0.9, 1, "VECTOR"),
+                                new RetrievalHit(2L, 0.8, 2, "VECTOR"),
+                                new RetrievalHit(3L, 0.7, 3, "VECTOR"))),
+                        RouteResult.ok(List.of()))),
+                new RetrievalOutcome()));
+
         lenient().when(rrfFusionService.fuse(anyList(), anyList(), anyInt())).thenReturn(List.of(
                 new RetrievalHit(1L, 0.016, 1, "RRF"),
                 new RetrievalHit(2L, 0.015, 2, "RRF"),
@@ -90,7 +98,8 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
         when(rerankModel.call(any())).thenReturn(new RerankResponse(List.of(
                 withScore(docC, 0.9), withScore(docB, 0.8), withScore(docA, 0.7))));
 
-        var result = service.searchKnowledgeSegment(request());
+        List<cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchRespBO> result =
+                service.searchKnowledgeSegment(request()).getSegments();
 
         assertEquals(3, result.size());
         assertEquals(3L, result.get(0).getId());
@@ -103,12 +112,14 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
     void testRerankFailureFallsBackToFusedOrder() {
         when(rerankModel.call(any())).thenThrow(new RuntimeException("rerank timeout"));
 
-        var result = assertDoesNotThrow(() -> service.searchKnowledgeSegment(request()));
+        AiKnowledgeSegmentRecallRespBO recall = assertDoesNotThrow(() -> service.searchKnowledgeSegment(request()));
+        List<cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchRespBO> result = recall.getSegments();
 
         assertEquals(3, result.size());
         assertEquals(1L, result.get(0).getId());
         assertEquals(2L, result.get(1).getId());
         assertEquals(3L, result.get(2).getId());
+        assertFalse(recall.isIncomplete(), "重排失败属增强项降级，不置 incomplete");
     }
 
     private static cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchReqBO request() {

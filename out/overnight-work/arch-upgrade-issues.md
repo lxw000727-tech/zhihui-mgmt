@@ -83,3 +83,11 @@
 - 影响：基础设施部分故障时用户无感知；数据本身已标注。
 - 处置：后续前端小批消费该字段。
 - 状态：OPEN（前端项）
+
+## ISSUE-110（阶段一，已知边界）Spring AI Milvus 封装丢失服务端错误类型
+
+- 现象：Spring AI 1.1.8 `MilvusVectorStore` 在 search 失败时抛 `RuntimeException("Search failed!", cause)`；milvus-sdk-java 2.5.4 的 `R.failed(ErrorCode, String)` 把服务端错误包成**裸 `java.lang.Exception`**，状态号只放在 `R.status`、不进异常链。
+- 影响：经 `MilvusVectorStore` 的 Milvus **限流（RateLimit）/鉴权失败（PermissionDenied）在异常链上没有类型信号**，按“不按 message 匹配”的分类口径只能归 `INFRA_UNAVAILABLE`，无法细分到 `KB_ENGINE_RATE_LIMITED` / `KB_ENGINE_AUTH_FAILED`。
+- 补充事实：ISSUE-106 记录的 “code 8” 是 Milvus 服务端 merr 码（文本），SDK 枚举中 `RateLimit = 49`、`IllegalCollectionName = 9`，并不冲突；分类器按枚举判定。
+- 处置：任务 4 的原生 Milvus 读路径直接读 `R.getStatus()` 后按枚举细分，届时关闭本条；ES 路径已按 HTTP 状态完整细分。
+- 状态：OPEN（有限影响，不阻塞步 2 验收）

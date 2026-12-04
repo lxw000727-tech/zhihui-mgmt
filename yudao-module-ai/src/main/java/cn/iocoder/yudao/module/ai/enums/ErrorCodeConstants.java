@@ -34,7 +34,17 @@ public interface ErrorCodeConstants {
     // 护栏三：每用户每日问答配额
     ErrorCode CHAT_DAILY_QUOTA_EXCEED = new ErrorCode(1_040_004_002, "今日 AI 调用次数已达上限（{} 次），次日恢复");
     ErrorCode CHAT_QUOTA_UNAVAILABLE = new ErrorCode(1_040_004_003, "AI 配额校验暂不可用（Redis 异常），本次调用已拒绝，请稍后重试");
-    ErrorCode KB_INFRA_UNAVAILABLE = new ErrorCode(1_040_004_004, "知识库检索暂不可用：候选库均发生基础设施故障");
+    // 知识库检索 ERROR(infra)：对外统一 HTTP 503 + 稳定业务码（码表见 RetrievalInfraCode）；码值不得改名、不得跨类复用
+    ErrorCode KB_INFRA_UNAVAILABLE = new ErrorCode(1_040_004_004, "知识库检索暂不可用，请稍后重试");
+    ErrorCode KB_RETRIEVAL_TIMEOUT = new ErrorCode(1_040_004_005, "知识库检索超时，请稍后重试");
+    ErrorCode KB_ENGINE_RATE_LIMITED = new ErrorCode(1_040_004_006, "知识库检索繁忙，请稍后重试");
+    ErrorCode KB_ENGINE_AUTH_FAILED = new ErrorCode(1_040_004_007, "知识库检索服务鉴权失败，请联系管理员");
+    ErrorCode KB_ENGINE_EMPTY_RESPONSE = new ErrorCode(1_040_004_008, "知识库检索服务响应异常，请联系管理员");
+    ErrorCode KB_ENGINE_BAD_RESPONSE = new ErrorCode(1_040_004_009, "知识库检索服务响应异常，请联系管理员");
+    ErrorCode KB_RETRIEVAL_OVERLOADED = new ErrorCode(1_040_004_010, "知识库检索繁忙，请稍后重试");
+    // 知识库权限不变量：对外 HTTP 500 + 稳定业务码
+    ErrorCode KB_DATA_INCONSISTENT = new ErrorCode(1_040_004_011, "知识库权限数据不一致，请联系管理员");
+    ErrorCode KB_CONFIG_INVALID = new ErrorCode(1_040_004_012, "知识库权限配置不合法，请联系管理员");
 
     // ========== API 绘画 1-040-005-000 ==========
     ErrorCode IMAGE_NOT_EXISTS = new ErrorCode(1_040_005_000, "图片不存在!");

@@ -160,30 +160,40 @@ public class ElasticsearchIndexService {
         return ok;
     }
 
-    public List<Long> search(String query, Long tenantId, Long knowledgeId, int topK) {
+    /**
+     * ES 关键词查询。
+     *
+     * 故障语义（与错误映射矩阵一致）：查询失败不再静默返回空列表——空列表等于“确实无匹配”，
+     * 会把 infra 故障伪装成正常空结果。这里把故障原样上抛，由 {@code RetrievalExceptionClassifier}
+     * 按异常类型/HTTP 状态归入 infra 码；响应缺 {@code hits.hits} 节点时抛
+     * {@link RetrievalEngineException}(ENGINE_EMPTY_RESPONSE)，与“结果节点存在但为空数组”区分。
+     */
+    public List<Long> search(String query, Long tenantId, Long knowledgeId, int topK) throws Exception {
         if (!isAvailable()) {
-            return new ArrayList<>();
+            // 开关指向 es 但索引/客户端未就绪：属基础设施不可用，不能当成“无命中”
+            throw new RetrievalEngineException(RetrievalInfraCode.INFRA_UNAVAILABLE,
+                    "ES client not ready, index=" + properties.getEsIndex());
         }
-        try {
-            String body = "{\"size\":" + topK + ",\"query\":{\"bool\":{"
-                    + "\"must\":[{\"match\":{\"content\":\"" + escape(query) + "\"}}],"
-                    + "\"filter\":[{\"term\":{\"tenant_id\":" + tenantId + "}},"
-                    + "{\"term\":{\"knowledge_id\":" + knowledgeId + "}},"
-                    + "{\"term\":{\"status\":0}}]}}}";
-            Request request = new Request("POST", "/" + properties.getEsIndex() + "/_search");
-            request.setEntity(new StringEntity(body, ContentType.APPLICATION_JSON));
-            String response = EntityUtils.toString(restClient.performRequest(request).getEntity());
-            List<Long> ids = new ArrayList<>();
-            com.fasterxml.jackson.databind.JsonNode root =
-                    new com.fasterxml.jackson.databind.ObjectMapper().readTree(response);
-            for (com.fasterxml.jackson.databind.JsonNode hit : root.path("hits").path("hits")) {
-                ids.add(Long.valueOf(hit.path("_id").asText()));
-            }
-            return ids;
-        } catch (Exception ex) {
-            log.warn("[search][ES 查询失败] err={}", ex.toString());
-            return new ArrayList<>();
+        String body = "{\"size\":" + topK + ",\"query\":{\"bool\":{"
+                + "\"must\":[{\"match\":{\"content\":\"" + escape(query) + "\"}}],"
+                + "\"filter\":[{\"term\":{\"tenant_id\":" + tenantId + "}},"
+                + "{\"term\":{\"knowledge_id\":" + knowledgeId + "}},"
+                + "{\"term\":{\"status\":0}}]}}}";
+        Request request = new Request("POST", "/" + properties.getEsIndex() + "/_search");
+        request.setEntity(new StringEntity(body, ContentType.APPLICATION_JSON));
+        String response = EntityUtils.toString(restClient.performRequest(request).getEntity());
+        com.fasterxml.jackson.databind.JsonNode root =
+                new com.fasterxml.jackson.databind.ObjectMapper().readTree(response);
+        com.fasterxml.jackson.databind.JsonNode hitsNode = root.path("hits").path("hits");
+        if (hitsNode.isMissingNode()) {
+            throw new RetrievalEngineException(RetrievalInfraCode.ENGINE_EMPTY_RESPONSE,
+                    "ES response missing hits.hits node");
         }
+        List<Long> ids = new ArrayList<>();
+        for (com.fasterxml.jackson.databind.JsonNode hit : hitsNode) {
+            ids.add(Long.valueOf(hit.path("_id").asText()));
+        }
+        return ids;
     }
 
     private static String escape(String value) {

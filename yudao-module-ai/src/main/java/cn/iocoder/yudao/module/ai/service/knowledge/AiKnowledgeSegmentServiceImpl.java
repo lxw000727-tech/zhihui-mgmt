@@ -18,8 +18,13 @@ import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeSegmentDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiModelDO;
 import cn.iocoder.yudao.module.ai.dal.mysql.knowledge.AiKnowledgeSegmentMapper;
 import cn.iocoder.yudao.module.ai.enums.AiDocumentSplitStrategyEnum;
+import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentRecallRespBO;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchReqBO;
 import cn.iocoder.yudao.module.ai.service.knowledge.bo.AiKnowledgeSegmentSearchRespBO;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.DualRouteRecall;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KnowledgeRecallOrchestrator;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KnowledgeRoutes;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RecallTarget;
 import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalHit;
 import cn.iocoder.yudao.module.ai.service.knowledge.splitter.MarkdownQaSplitter;
 import cn.iocoder.yudao.module.ai.service.knowledge.splitter.SemanticTextSplitter;
@@ -81,11 +86,9 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     @Resource
     private AiModelService modelService;
     @Resource
-    private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.VectorRetrievalService vectorRetrievalService;
-    @Resource
-    private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KeywordRetrievalService keywordRetrievalService;
-    @Resource
     private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RrfFusionService rrfFusionService;
+    @Resource
+    private KnowledgeRecallOrchestrator recallOrchestrator;
     @jakarta.annotation.Resource
     private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.ElasticsearchIndexService elasticsearchIndexService;
 
@@ -262,15 +265,32 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     }
 
     @Override
-    public List<AiKnowledgeSegmentSearchRespBO> searchKnowledgeSegment(AiKnowledgeSegmentSearchReqBO reqBO) {
+    public AiKnowledgeSegmentRecallRespBO searchKnowledgeSegment(AiKnowledgeSegmentSearchReqBO reqBO) {
         // 1. 校验
         AiKnowledgeDO knowledge = knowledgeService.validateKnowledgeExists(reqBO.getKnowledgeId());
-        Integer topK = ObjUtil.defaultIfNull(reqBO.getTopK(), knowledge.getTopK());
-        if (topK == null || topK <= 0) {
-            topK = 10;
-        }
+        return doSearch(List.of(knowledge), ObjUtil.defaultIfNull(reqBO.getTopK(), knowledge.getTopK()),
+                reqBO.getContent(), reqBO.getMode());
+    }
 
-        // 2. 重排配置（无配置或构建失败则只做双路 + RRF，不阻断检索）
+    @Override
+    public AiKnowledgeSegmentRecallRespBO searchKnowledgeSegments(List<Long> knowledgeIds, String content) {
+        if (CollUtil.isEmpty(knowledgeIds)) {
+            return AiKnowledgeSegmentRecallRespBO.empty();
+        }
+        // 候选库去重保序；任一库不存在/停用即报错（角色配置损坏不应静默）
+        List<AiKnowledgeDO> knowledges = knowledgeIds.stream().distinct()
+                .map(knowledgeService::validateKnowledgeExists).toList();
+        return doSearch(knowledges, null, content, null);
+    }
+
+    /**
+     * 单库 / 多库共用的检索主流程：重排配置 → 授权 + 双路召回（三态账本）→ 逐库融合/取段落/重排 → 三态裁决。
+     *
+     * @param requestedTopK 单库入口传入的请求 topK（可为 null）；多库入口传 null，各库用自身配置
+     */
+    private AiKnowledgeSegmentRecallRespBO doSearch(List<AiKnowledgeDO> knowledges, Integer requestedTopK,
+                                                    String content, String mode) {
+        // 1. 重排配置（无配置或构建失败则只做双路 + RRF，不阻断检索）
         AiModelDO rerankConfig = null;
         RerankModel rerankModel = null;
         try {
@@ -279,19 +299,52 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
                 rerankModel = modelService.getRerankModel(rerankConfig);
             }
         } catch (Exception ex) {
-            log.warn("[searchKnowledgeSegment][知识库({})重排模型初始化失败，降级为双路融合] err={}",
-                    knowledge.getId(), ex.toString());
+            log.warn("[searchKnowledgeSegment][重排模型初始化失败，降级为双路融合] err={}", ex.toString());
         }
         boolean rerankEnabled = rerankModel != null;
-        int candidateK = rerankEnabled ? topK * RERANK_RETRIEVAL_FACTOR : topK;
 
-        // 3. 双路召回：向量（阈值只作用于该路）+ 关键词（FULLTEXT，编号走精确子串）
-        // mode 为验收诊断参数：vector 仅向量、keyword 仅关键词、空/fused 双路
-        String mode = StrUtil.blankToDefault(reqBO.getMode(), "fused");
-        List<RetrievalHit> vectorHits = "keyword".equalsIgnoreCase(mode) ? ListUtil.empty()
-                : vectorRetrievalService.retrieve(knowledge, reqBO.getContent(), candidateK);
-        List<RetrievalHit> keywordHits = "vector".equalsIgnoreCase(mode) ? ListUtil.empty()
-                : keywordRetrievalService.retrieve(knowledge, reqBO.getContent(), candidateK);
+        // 2. 双路召回：向量（阈值只作用于该路）+ 关键词（FULLTEXT，编号走精确子串）
+        // mode 为验收诊断参数：vector 仅向量、keyword 仅关键词、空/fused 双路；权限/版本排除在此短路
+        String searchMode = StrUtil.blankToDefault(mode, "fused");
+        List<RecallTarget> targets = new ArrayList<>(knowledges.size());
+        for (AiKnowledgeDO knowledge : knowledges) {
+            int topK = resolveTopK(requestedTopK, knowledge);
+            int candidateK = rerankEnabled ? topK * RERANK_RETRIEVAL_FACTOR : topK;
+            targets.add(new RecallTarget(knowledge, candidateK));
+        }
+        DualRouteRecall recall = recallOrchestrator.recall(targets, content, searchMode);
+
+        // 3. 逐库：融合 → 取段落 → 重排 → 截断到各库 topK
+        List<AiKnowledgeSegmentSearchRespBO> result = new ArrayList<>();
+        for (RecallTarget target : targets) {
+            KnowledgeRoutes routes = recall.routes().get(target.knowledge().getId());
+            if (routes == null) {
+                continue; // 权限/版本排除项
+            }
+            int topK = resolveTopK(requestedTopK, target.knowledge());
+            result.addAll(finishSearch(target.knowledge(), content, topK, target.topK(), routes, searchMode,
+                    rerankEnabled, rerankConfig, rerankModel));
+        }
+
+        // 4. 三态裁决：全候选 infra 失败、或部分失败且无任何结果 → 稳定错误码；否则带 incomplete 返回
+        recall.outcome().assertServicable(!result.isEmpty());
+        AiKnowledgeSegmentRecallRespBO respBO = new AiKnowledgeSegmentRecallRespBO();
+        respBO.setSegments(result);
+        respBO.setIncomplete(recall.outcome().isIncomplete());
+        return respBO;
+    }
+
+    private static int resolveTopK(Integer requestedTopK, AiKnowledgeDO knowledge) {
+        Integer topK = ObjUtil.defaultIfNull(requestedTopK, knowledge.getTopK());
+        return topK == null || topK <= 0 ? 10 : topK;
+    }
+
+    private List<AiKnowledgeSegmentSearchRespBO> finishSearch(AiKnowledgeDO knowledge, String content, int topK,
+                                                               int candidateK, KnowledgeRoutes routes, String mode,
+                                                               boolean rerankEnabled, AiModelDO rerankConfig,
+                                                               RerankModel rerankModel) {
+        List<RetrievalHit> vectorHits = routes.vector() == null ? ListUtil.empty() : routes.vector().hits();
+        List<RetrievalHit> keywordHits = routes.keyword() == null ? ListUtil.empty() : routes.keyword().hits();
         log.info("[searchKnowledgeSegment][知识库({}) 双路召回] mode={} vector={} keyword={}",
                 knowledge.getId(), mode, vectorHits.size(), keywordHits.size());
         if (CollUtil.isEmpty(vectorHits) && CollUtil.isEmpty(keywordHits)) {
@@ -299,7 +352,7 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         }
         List<RetrievalHit> fusedHits = rrfFusionService.fuse(vectorHits, keywordHits, candidateK);
 
-        // 4. 按融合顺序取段落
+        // 按融合顺序取段落
         List<Long> segmentIds = convertList(fusedHits, RetrievalHit::segmentId);
         Map<Long, AiKnowledgeSegmentDO> segmentMap = convertMap(
                 segmentMapper.selectByIds(segmentIds), AiKnowledgeSegmentDO::getId);
@@ -318,10 +371,10 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
             return ListUtil.empty();
         }
 
-        // 5. 融合后接现有 rerank；失败保持融合顺序（L194 口径：阈值不回套重排分）
+        // 融合后接现有 rerank；失败保持融合顺序（L194 口径：阈值不回套重排分）
         if (rerankEnabled) {
             try {
-                RerankResponse rerankResponse = rerankModel.call(new RerankRequest(reqBO.getContent(), candidates,
+                RerankResponse rerankResponse = rerankModel.call(new RerankRequest(content, candidates,
                         DashScopeRerankOptions.builder().withTopN(topK).withModel(rerankConfig.getModel()).build()));
                 List<Document> reranked = convertList(rerankResponse.getResults(), documentWithScore -> {
                     if (documentWithScore.getScore() == null) {
@@ -340,7 +393,7 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
             }
         }
 
-        // 6. 构建结果（按候选顺序，取 topK）
+        // 构建结果（按候选顺序，取 topK）
         List<AiKnowledgeSegmentSearchRespBO> result = new ArrayList<>();
         for (Document document : candidates) {
             if (result.size() >= topK) {
@@ -354,7 +407,7 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
             result.add(BeanUtils.toBean(segment, AiKnowledgeSegmentSearchRespBO.class)
                     .setScore(document.getScore() != null ? document.getScore() : 0D));
         }
-        // 7. 增加召回次数
+        // 增加召回次数（仅对实际返回的段落）
         if (CollUtil.isNotEmpty(result)) {
             segmentMapper.updateRetrievalCountIncrByIds(convertList(result, AiKnowledgeSegmentSearchRespBO::getId));
         }

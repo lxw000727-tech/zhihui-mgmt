@@ -1,0 +1,170 @@
+package cn.iocoder.yudao.module.ai.service.knowledge.retrieval;
+
+import cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeDenyCode;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * 三态裁决契约：ALLOW（含 incomplete）/ DENY / ERROR 的判定边界；排除项永不计入失败与超时；零副作用。
+ */
+class KnowledgeRetrievalStateContractTest {
+
+    private static RouteResult ok(long... ids) {
+        List<RetrievalHit> hits = new java.util.ArrayList<>();
+        int rank = 1;
+        for (long id : ids) {
+            hits.add(new RetrievalHit(id, 1D / rank, rank++, "TEST"));
+        }
+        return RouteResult.ok(hits);
+    }
+
+    private static RouteResult emptyOk() {
+        return RouteResult.ok(List.of());
+    }
+
+    private static RouteResult failed(RetrievalInfraCode code) {
+        return RouteResult.infraFailed(code, "stub");
+    }
+
+    @Test
+    @DisplayName("ALLOW：无失败有结果 → 不抛错、incomplete=false")
+    void allowWithResults() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(ok(1L), "VECTOR", 3L);
+        outcome.record(emptyOk(), "KEYWORD", 3L);
+
+        assertDoesNotThrow(() -> outcome.assertServicable(true));
+        assertFalse(outcome.isIncomplete());
+        assertEquals(KnowledgeRetrievalState.ALLOW, state(outcome, true));
+    }
+
+    @Test
+    @DisplayName("DENY：仅排除项 → 不抛错、incomplete=false、零引擎尝试")
+    void denyWithExclusionsOnly() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.recordExcluded(RetrievalOutcome.STAGE_PERMISSION, 3L, KnowledgeDenyCode.ROLE_UNBOUND.code());
+        outcome.recordExcluded(RetrievalOutcome.STAGE_PERMISSION, 4L, KnowledgeDenyCode.KB_NOT_FOUND.code());
+
+        assertDoesNotThrow(() -> outcome.assertServicable(false));
+        assertFalse(outcome.isIncomplete());
+        assertEquals(2, outcome.getExcluded());
+        assertEquals(0, outcome.getAttempted(), "排除项不得计入尝试");
+        assertEquals(KnowledgeRetrievalState.DENY, state(outcome, false));
+    }
+
+    @Test
+    @DisplayName("DENY：正常无命中（引擎成功但空）→ 不抛错、incomplete=false")
+    void denyWithEmptyHits() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(emptyOk(), "VECTOR", 3L);
+        outcome.record(emptyOk(), "KEYWORD", 3L);
+
+        assertDoesNotThrow(() -> outcome.assertServicable(false));
+        assertFalse(outcome.isIncomplete());
+        assertEquals(KnowledgeRetrievalState.DENY, state(outcome, false));
+    }
+
+    @Test
+    @DisplayName("ALLOW + incomplete：部分路 infra 失败但仍有结果")
+    void allowIncompleteWhenPartialFailureWithResults() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(ok(11L), "VECTOR", 3L);
+        outcome.record(failed(RetrievalInfraCode.RETRIEVAL_TIMEOUT), "KEYWORD", 3L);
+
+        assertDoesNotThrow(() -> outcome.assertServicable(true));
+        assertTrue(outcome.isIncomplete());
+        assertEquals(RetrievalInfraCode.RETRIEVAL_TIMEOUT, outcome.dominantCode());
+        assertEquals(KnowledgeRetrievalState.ALLOW, state(outcome, true));
+    }
+
+    @Test
+    @DisplayName("ERROR：全候选 infra 失败 → 抛稳定错误码，不伪装空结果")
+    void errorWhenAllFailed() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(failed(RetrievalInfraCode.INFRA_UNAVAILABLE), "VECTOR", 3L);
+        outcome.record(failed(RetrievalInfraCode.INFRA_UNAVAILABLE), "KEYWORD", 3L);
+
+        KnowledgeRetrievalUnavailableException ex = assertThrows(KnowledgeRetrievalUnavailableException.class,
+                () -> outcome.assertServicable(false));
+        assertEquals(RetrievalInfraCode.INFRA_UNAVAILABLE, ex.getInfraCode());
+        assertEquals(1_040_004_004, ex.getErrorCode().getCode());
+        assertEquals(KnowledgeRetrievalState.ERROR, state(outcome, false));
+    }
+
+    @Test
+    @DisplayName("ERROR：部分失败但无任何结果 → 同样抛错（无法证明“确实无匹配”）")
+    void errorWhenPartialFailureWithoutResults() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(emptyOk(), "VECTOR", 3L);
+        outcome.record(failed(RetrievalInfraCode.ENGINE_RATE_LIMITED), "KEYWORD", 3L);
+
+        KnowledgeRetrievalUnavailableException ex = assertThrows(KnowledgeRetrievalUnavailableException.class,
+                () -> outcome.assertServicable(false));
+        assertEquals(RetrievalInfraCode.ENGINE_RATE_LIMITED, ex.getInfraCode());
+    }
+
+    @Test
+    @DisplayName("排除项与失败并存：排除不计失败，有结果 → ALLOW+incomplete")
+    void exclusionsNeverCountAsFailure() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.recordExcluded(RetrievalOutcome.STAGE_PERMISSION, 4L, KnowledgeDenyCode.DEPT_NOT_IN_SCOPE.code());
+        outcome.record(ok(11L), "VECTOR", 3L);
+        outcome.record(failed(RetrievalInfraCode.ENGINE_BAD_RESPONSE), "KEYWORD", 3L);
+
+        assertDoesNotThrow(() -> outcome.assertServicable(true));
+        assertEquals(1, outcome.getExcluded());
+        assertEquals(1, outcome.getSucceeded());
+        assertEquals(1, outcome.getFailures().get(RetrievalInfraCode.ENGINE_BAD_RESPONSE));
+        assertTrue(outcome.isIncomplete());
+    }
+
+    @Test
+    @DisplayName("多类故障并存：对外只暴露一个码，不可重试优先（声明顺序）")
+    void dominantCodePrefersNonRetryable() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(failed(RetrievalInfraCode.INFRA_UNAVAILABLE), "VECTOR", 3L);
+        outcome.record(failed(RetrievalInfraCode.ENGINE_AUTH_FAILED), "KEYWORD", 3L);
+        outcome.record(failed(RetrievalInfraCode.ENGINE_BAD_RESPONSE), "KEYWORD", 3L);
+
+        assertEquals(RetrievalInfraCode.ENGINE_AUTH_FAILED, outcome.dominantCode());
+        KnowledgeRetrievalUnavailableException ex = assertThrows(KnowledgeRetrievalUnavailableException.class,
+                () -> outcome.assertServicable(false));
+        assertEquals(KnowledgeRetrievalUnavailableException.class, ex.getClass());
+    }
+
+    @Test
+    @DisplayName("权限校验阶段 infra 失败计入失败（该库无法判定，不算排除项）")
+    void permissionStageFailureCountsAsInfra() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.recordPermissionFailure(RetrievalInfraCode.INFRA_UNAVAILABLE, 3L, "db down");
+
+        assertEquals(1, outcome.getAttempted());
+        assertEquals(0, outcome.getExcluded());
+        assertThrows(KnowledgeRetrievalUnavailableException.class, () -> outcome.assertServicable(false));
+    }
+
+    @Test
+    @DisplayName("异常消息不含上游细节与租户信息（只带固定文案）")
+    void errorMessageLeaksNothing() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(failed(RetrievalInfraCode.INFRA_UNAVAILABLE), "VECTOR", 3L);
+
+        KnowledgeRetrievalUnavailableException ex = assertThrows(KnowledgeRetrievalUnavailableException.class,
+                () -> outcome.assertServicable(false));
+        assertEquals("知识库检索暂不可用，请稍后重试", ex.getMessage());
+        assertFalse(ex.getMessage().contains("tenant"));
+        assertFalse(ex.getMessage().contains("knowledge="));
+    }
+
+    private static KnowledgeRetrievalState state(RetrievalOutcome outcome, boolean hasResults) {
+        if (!outcome.hasFailure()) {
+            return hasResults ? KnowledgeRetrievalState.ALLOW : KnowledgeRetrievalState.DENY;
+        }
+        return hasResults && !outcome.allAttemptedFailed()
+                ? KnowledgeRetrievalState.ALLOW : KnowledgeRetrievalState.ERROR;
+    }
+}
