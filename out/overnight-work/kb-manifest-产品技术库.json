@@ -1,0 +1,54 @@
+{
+ "knowledgeId": 6,
+ "knowledgeName": "产品技术库",
+ "documents": [
+  {
+   "kb": "产品技术库",
+   "name": "13-产品技术库-产品总览与分类",
+   "docId": 43,
+   "file": "13-产品技术库-产品总览与分类.md",
+   "url": "http://127.0.0.1:18080/13-%E4%BA%A7%E5%93%81%E6%8A%80%E6%9C%AF%E5%BA%93-%E4%BA%A7%E5%93%81%E6%80%BB%E8%A7%88%E4%B8%8E%E5%88%86%E7%B1%BB.md",
+   "sha256": "81488f12376e6aeb34c9bc0284d262365d5ce0368b6ea3eb5706b92cf59c7ab8",
+   "segments": 3,
+   "vectors": 3,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "产品技术库",
+   "name": "14-产品技术库-主要产品规格数据",
+   "docId": 44,
+   "file": "14-产品技术库-主要产品规格数据.md",
+   "url": "http://127.0.0.1:18080/14-%E4%BA%A7%E5%93%81%E6%8A%80%E6%9C%AF%E5%BA%93-%E4%B8%BB%E8%A6%81%E4%BA%A7%E5%93%81%E8%A7%84%E6%A0%BC%E6%95%B0%E6%8D%AE.md",
+   "sha256": "b4025499236565a62773228d4ab3e10608c332228353df6e36622ea240949c52",
+   "segments": 14,
+   "vectors": 14,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "产品技术库",
+   "name": "15-产品技术库-材料与工艺细则",
+   "docId": 45,
+   "file": "15-产品技术库-材料与工艺细则.md",
+   "url": "http://127.0.0.1:18080/15-%E4%BA%A7%E5%93%81%E6%8A%80%E6%9C%AF%E5%BA%93-%E6%9D%90%E6%96%99%E4%B8%8E%E5%B7%A5%E8%89%BA%E7%BB%86%E5%88%99.md",
+   "sha256": "31eb1eb1e16106cd59e08c2d8a5bd2598a3d4d56ac76de8e51bb83a8f74f3c14",
+   "segments": 2,
+   "vectors": 2,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "产品技术库",
+   "name": "16-产品技术库-产品检验标准",
+   "docId": 46,
+   "file": "16-产品技术库-产品检验标准.md",
+   "url": "http://127.0.0.1:18080/16-%E4%BA%A7%E5%93%81%E6%8A%80%E6%9C%AF%E5%BA%93-%E4%BA%A7%E5%93%81%E6%A3%80%E9%AA%8C%E6%A0%87%E5%87%86.md",
+   "sha256": "87d7de1efb036c76636f45e4b45a52a3419cffcc434c13615cbac35d75b0398c",
+   "segments": 8,
+   "vectors": 8,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  }
+ ]
+}

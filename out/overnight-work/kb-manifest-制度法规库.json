@@ -1,0 +1,104 @@
+{
+ "knowledgeId": 4,
+ "knowledgeName": "制度法规库",
+ "documents": [
+  {
+   "kb": "制度法规库",
+   "name": "01-制度法规库-公司简介与组织架构",
+   "docId": 31,
+   "file": "01-制度法规库-公司简介与组织架构.md",
+   "url": "http://127.0.0.1:18080/01-%E5%88%B6%E5%BA%A6%E6%B3%95%E8%A7%84%E5%BA%93-%E5%85%AC%E5%8F%B8%E7%AE%80%E4%BB%8B%E4%B8%8E%E7%BB%84%E7%BB%87%E6%9E%B6%E6%9E%84.md",
+   "sha256": "2372bc9ab7edc1689d0dcfc234d708f456d3f5f374a77a2d3387c81227425bfb",
+   "segments": 2,
+   "vectors": 2,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "制度法规库",
+   "name": "02-制度法规库-员工考勤与请假管理制度",
+   "docId": 32,
+   "file": "02-制度法规库-员工考勤与请假管理制度.md",
+   "url": "http://127.0.0.1:18080/02-%E5%88%B6%E5%BA%A6%E6%B3%95%E8%A7%84%E5%BA%93-%E5%91%98%E5%B7%A5%E8%80%83%E5%8B%A4%E4%B8%8E%E8%AF%B7%E5%81%87%E7%AE%A1%E7%90%86%E5%88%B6%E5%BA%A6.md",
+   "sha256": "67166e0c9da42963676d746594eb1a201cc70163252b04db3222460b7fb52117",
+   "segments": 8,
+   "vectors": 8,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "制度法规库",
+   "name": "03-制度法规库-薪酬与福利管理制度",
+   "docId": 53,
+   "file": "03-制度法规库-薪酬与福利管理制度.md",
+   "url": "http://127.0.0.1:18080/03-%E5%88%B6%E5%BA%A6%E6%B3%95%E8%A7%84%E5%BA%93-%E8%96%AA%E9%85%AC%E4%B8%8E%E7%A6%8F%E5%88%A9%E7%AE%A1%E7%90%86%E5%88%B6%E5%BA%A6.md",
+   "retry": true,
+   "sha256": "a29319bbc603214e07dfb08b6ea233a0f6ad890a6c7a4a4150df18e6c3463524",
+   "segments": 7,
+   "vectors": 7,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "制度法规库",
+   "name": "04-制度法规库-安全生产管理制度",
+   "docId": 34,
+   "file": "04-制度法规库-安全生产管理制度.md",
+   "url": "http://127.0.0.1:18080/04-%E5%88%B6%E5%BA%A6%E6%B3%95%E8%A7%84%E5%BA%93-%E5%AE%89%E5%85%A8%E7%94%9F%E4%BA%A7%E7%AE%A1%E7%90%86%E5%88%B6%E5%BA%A6.md",
+   "sha256": "3ad062ff808f13f7a447ff21aee6388a806539560499bddfe79d1e15a52cd587",
+   "segments": 9,
+   "vectors": 9,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "制度法规库",
+   "name": "05-制度法规库-质量管理制度",
+   "docId": 35,
+   "file": "05-制度法规库-质量管理制度.md",
+   "url": "http://127.0.0.1:18080/05-%E5%88%B6%E5%BA%A6%E6%B3%95%E8%A7%84%E5%BA%93-%E8%B4%A8%E9%87%8F%E7%AE%A1%E7%90%86%E5%88%B6%E5%BA%A6.md",
+   "sha256": "f0614710076bc1634bb44f43da6a568b91cafaad226d8b3be3a6d6b7f5ad7b2d",
+   "segments": 8,
+   "vectors": 8,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "制度法规库",
+   "name": "06-制度法规库-采购与供应商管理制度",
+   "docId": 36,
+   "file": "06-制度法规库-采购与供应商管理制度.md",
+   "url": "http://127.0.0.1:18080/06-%E5%88%B6%E5%BA%A6%E6%B3%95%E8%A7%84%E5%BA%93-%E9%87%87%E8%B4%AD%E4%B8%8E%E4%BE%9B%E5%BA%94%E5%95%86%E7%AE%A1%E7%90%86%E5%88%B6%E5%BA%A6.md",
+   "sha256": "0c2000b50169910c26c31a1ff611dc185b75bd4bb221ca33e42750333fbe934f",
+   "segments": 7,
+   "vectors": 7,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "制度法规库",
+   "name": "07-制度法规库-仓库与库存管理制度",
+   "docId": 37,
+   "file": "07-制度法规库-仓库与库存管理制度.md",
+   "url": "http://127.0.0.1:18080/07-%E5%88%B6%E5%BA%A6%E6%B3%95%E8%A7%84%E5%BA%93-%E4%BB%93%E5%BA%93%E4%B8%8E%E5%BA%93%E5%AD%98%E7%AE%A1%E7%90%86%E5%88%B6%E5%BA%A6.md",
+   "sha256": "e491dd393b6e3612dec83188ca7639b1c0eb11efba3659bcc788a63223597b12",
+   "segments": 8,
+   "vectors": 8,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "制度法规库",
+   "name": "08-制度法规库-财务管理制度",
+   "docId": 54,
+   "file": "08-制度法规库-财务管理制度.md",
+   "url": "http://127.0.0.1:18080/08-%E5%88%B6%E5%BA%A6%E6%B3%95%E8%A7%84%E5%BA%93-%E8%B4%A2%E5%8A%A1%E7%AE%A1%E7%90%86%E5%88%B6%E5%BA%A6.md",
+   "retry": true,
+   "sha256": "a595d9ea4909820632849f31749e0c63fdb0e69b7e9dab0072f797aad3aedf2c",
+   "segments": 9,
+   "vectors": 9,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  }
+ ]
+}

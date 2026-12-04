@@ -1,0 +1,54 @@
+{
+ "knowledgeId": 5,
+ "knowledgeName": "合同商务库",
+ "documents": [
+  {
+   "kb": "合同商务库",
+   "name": "09-合同商务库-销售合同通用条款",
+   "docId": 39,
+   "file": "09-合同商务库-销售合同通用条款.md",
+   "url": "http://127.0.0.1:18080/09-%E5%90%88%E5%90%8C%E5%95%86%E5%8A%A1%E5%BA%93-%E9%94%80%E5%94%AE%E5%90%88%E5%90%8C%E9%80%9A%E7%94%A8%E6%9D%A1%E6%AC%BE.md",
+   "sha256": "f7f2fde4ab75a24b430504f208b9345f3717c29a819ea43e1ce6356794c18dee",
+   "segments": 11,
+   "vectors": 11,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "合同商务库",
+   "name": "10-合同商务库-采购合同通用条款",
+   "docId": 40,
+   "file": "10-合同商务库-采购合同通用条款.md",
+   "url": "http://127.0.0.1:18080/10-%E5%90%88%E5%90%8C%E5%95%86%E5%8A%A1%E5%BA%93-%E9%87%87%E8%B4%AD%E5%90%88%E5%90%8C%E9%80%9A%E7%94%A8%E6%9D%A1%E6%AC%BE.md",
+   "sha256": "550f90f6310aeea049915030c9303cb04a8401c6616c613b0ee7a0a1a5bb7b24",
+   "segments": 11,
+   "vectors": 11,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "合同商务库",
+   "name": "11-合同商务库-产品质量协议",
+   "docId": 41,
+   "file": "11-合同商务库-产品质量协议.md",
+   "url": "http://127.0.0.1:18080/11-%E5%90%88%E5%90%8C%E5%95%86%E5%8A%A1%E5%BA%93-%E4%BA%A7%E5%93%81%E8%B4%A8%E9%87%8F%E5%8D%8F%E8%AE%AE.md",
+   "sha256": "a1151e317d7b60ea17fa834d6ca736a428762e17957860f24b2e8ffc11507b7b",
+   "segments": 9,
+   "vectors": 9,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "合同商务库",
+   "name": "12-合同商务库-售后服务与索赔处理条款",
+   "docId": 42,
+   "file": "12-合同商务库-售后服务与索赔处理条款.md",
+   "url": "http://127.0.0.1:18080/12-%E5%90%88%E5%90%8C%E5%95%86%E5%8A%A1%E5%BA%93-%E5%94%AE%E5%90%8E%E6%9C%8D%E5%8A%A1%E4%B8%8E%E7%B4%A2%E8%B5%94%E5%A4%84%E7%90%86%E6%9D%A1%E6%AC%BE.md",
+   "sha256": "8a92f8c159fe3b6243b0d91211c2f228c7678111ecba72f5517c01e7ea95afe2",
+   "segments": 8,
+   "vectors": 8,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "knowledgeId": 3,
+ "knowledgeName": "流程系统库",
+ "documents": [
+  {
+   "kb": "流程系统库",
+   "name": "17-流程系统库-销售订单到回款全流程说明",
+   "docId": 47,
+   "file": "17-流程系统库-销售订单到回款全流程说明.md",
+   "url": "http://127.0.0.1:18080/17-%E6%B5%81%E7%A8%8B%E7%B3%BB%E7%BB%9F%E5%BA%93-%E9%94%80%E5%94%AE%E8%AE%A2%E5%8D%95%E5%88%B0%E5%9B%9E%E6%AC%BE%E5%85%A8%E6%B5%81%E7%A8%8B%E8%AF%B4%E6%98%8E.md",
+   "sha256": "627bcd57c99418224b549064a4c45128f30184825c22b39a8082fbd04e77a15f",
+   "segments": 2,
+   "vectors": 2,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "流程系统库",
+   "name": "18-流程系统库-生产计划与工单执行流程",
+   "docId": 48,
+   "file": "18-流程系统库-生产计划与工单执行流程.md",
+   "url": "http://127.0.0.1:18080/18-%E6%B5%81%E7%A8%8B%E7%B3%BB%E7%BB%9F%E5%BA%93-%E7%94%9F%E4%BA%A7%E8%AE%A1%E5%88%92%E4%B8%8E%E5%B7%A5%E5%8D%95%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B.md",
+   "sha256": "0a06e65b4a0080753a83c85ae5576c3b35508431f10227b0e00b518a6a5e1e5f",
+   "segments": 6,
+   "vectors": 6,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "流程系统库",
+   "name": "19-流程系统库-采购到付款全流程说明",
+   "docId": 49,
+   "file": "19-流程系统库-采购到付款全流程说明.md",
+   "url": "http://127.0.0.1:18080/19-%E6%B5%81%E7%A8%8B%E7%B3%BB%E7%BB%9F%E5%BA%93-%E9%87%87%E8%B4%AD%E5%88%B0%E4%BB%98%E6%AC%BE%E5%85%A8%E6%B5%81%E7%A8%8B%E8%AF%B4%E6%98%8E.md",
+   "sha256": "572448dd616111db49773bb1870f1b4cd25d4e9ca0c4222b1c67b754a67b96a3",
+   "segments": 2,
+   "vectors": 2,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "流程系统库",
+   "name": "20-流程系统库-OA审批与用印流程说明",
+   "docId": 50,
+   "file": "20-流程系统库-OA审批与用印流程说明.md",
+   "url": "http://127.0.0.1:18080/20-%E6%B5%81%E7%A8%8B%E7%B3%BB%E7%BB%9F%E5%BA%93-OA%E5%AE%A1%E6%89%B9%E4%B8%8E%E7%94%A8%E5%8D%B0%E6%B5%81%E7%A8%8B%E8%AF%B4%E6%98%8E.md",
+   "sha256": "166815c6e7a84ba9eb7c9153a4a09f30b6212e82cdc08cbf8c988084da40642c",
+   "segments": 2,
+   "vectors": 2,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "流程系统库",
+   "name": "21-流程系统库-ERP系统使用与数据规范",
+   "docId": 51,
+   "file": "21-流程系统库-ERP系统使用与数据规范.md",
+   "url": "http://127.0.0.1:18080/21-%E6%B5%81%E7%A8%8B%E7%B3%BB%E7%BB%9F%E5%BA%93-ERP%E7%B3%BB%E7%BB%9F%E4%BD%BF%E7%94%A8%E4%B8%8E%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83.md",
+   "sha256": "3d76162bd88a86aa967de1b656caefc569c09e6678704694f61c41e8b22f3fb5",
+   "segments": 2,
+   "vectors": 2,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  },
+  {
+   "kb": "流程系统库",
+   "name": "22-流程系统库-行业术语与缩写表",
+   "docId": 52,
+   "file": "22-流程系统库-行业术语与缩写表.md",
+   "url": "http://127.0.0.1:18080/22-%E6%B5%81%E7%A8%8B%E7%B3%BB%E7%BB%9F%E5%BA%93-%E8%A1%8C%E4%B8%9A%E6%9C%AF%E8%AF%AD%E4%B8%8E%E7%BC%A9%E5%86%99%E8%A1%A8.md",
+   "sha256": "b55669dbd2c49f1b50f3c23e8b5fa5fa1b0311a8bd40182b543685639c83ab07",
+   "segments": 2,
+   "vectors": 2,
+   "dimension": 1024,
+   "status": "COMPLETED"
+  }
+ ]
+}
