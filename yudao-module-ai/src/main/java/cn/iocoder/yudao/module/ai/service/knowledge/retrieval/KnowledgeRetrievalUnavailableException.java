@@ -39,4 +39,8 @@ public class KnowledgeRetrievalUnavailableException extends RuntimeException {
     public ErrorCode getErrorCode() {
         return infraCode.getErrorCode();
     }
+
+    public int getEmptySucceededSources() {
+        return emptySucceededSources;
+    }
 }

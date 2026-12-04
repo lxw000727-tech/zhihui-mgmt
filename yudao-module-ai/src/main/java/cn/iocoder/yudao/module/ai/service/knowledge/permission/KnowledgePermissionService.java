@@ -108,14 +108,20 @@ public class KnowledgePermissionService {
      * 该查询只在否定路径执行，正常放行路径零额外开销。
      */
     private KnowledgeDenyInternalReason classifyNotFound(Long knowledgeId) {
-        List<Long> anyTenant = jdbcTemplate.queryForList(
-                "SELECT tenant_id FROM ai_knowledge WHERE id = ? AND deleted = 0", Long.class, knowledgeId);
-        if (anyTenant.size() > 1) {
-            // 数据被破坏时不猜测：按真不存在处理，另有 DATA_INCONSISTENT 由放行路径拦截
-            log.error("[classifyNotFound][DATA_INCONSISTENT] knowledge={} rows={}", knowledgeId, anyTenant.size());
+        // 纪律：输入先规范化（只接受正整数）；只做 exists 探测（select 1 + limit 1，主键等值）；
+        // 不参与授权决策、不写缓存；自身异常不影响对外码（仍为 KB_NOT_FOUND）。
+        if (knowledgeId == null || knowledgeId <= 0) {
+            return KnowledgeDenyInternalReason.TRUE_NOT_FOUND;
         }
-        return anyTenant.isEmpty()
-                ? KnowledgeDenyInternalReason.TRUE_NOT_FOUND : KnowledgeDenyInternalReason.TENANT_SCOPE_MISS;
+        try {
+            List<Integer> exists = jdbcTemplate.queryForList(
+                    "SELECT 1 FROM ai_knowledge WHERE id = ? AND deleted = 0 LIMIT 1", Integer.class, knowledgeId);
+            return exists.isEmpty()
+                    ? KnowledgeDenyInternalReason.TRUE_NOT_FOUND : KnowledgeDenyInternalReason.TENANT_SCOPE_MISS;
+        } catch (RuntimeException ex) {
+            log.warn("[classifyNotFound][分类查询失败，按原因未知记账] knowledge={} err={}", knowledgeId, ex.toString());
+            return KnowledgeDenyInternalReason.CLASSIFICATION_FAILED;
+        }
     }
 
     private KnowledgeFilterDeniedException deny(Long knowledgeId, Long userId, Long tenantId,
@@ -127,8 +133,15 @@ public class KnowledgePermissionService {
 
     private KnowledgeFilterDeniedException deny(Long knowledgeId, Long userId, Long tenantId, KnowledgeDenyCode code,
                                                 KnowledgeDenyInternalReason internalReason, String message) {
+        return deny(knowledgeId, userId, tenantId, code, internalReason, message,
+                KnowledgeSecurityMetrics.QueryPhase.READ);
+    }
+
+    private KnowledgeFilterDeniedException deny(Long knowledgeId, Long userId, Long tenantId, KnowledgeDenyCode code,
+                                                KnowledgeDenyInternalReason internalReason, String message,
+                                                KnowledgeSecurityMetrics.QueryPhase phase) {
         KnowledgeFilterDeniedException ex = new KnowledgeFilterDeniedException(code, internalReason, message);
-        securityMetrics.recordDeny(ex, userId, tenantId, knowledgeId);
+        securityMetrics.recordDeny(ex, userId, tenantId, knowledgeId, phase);
         return ex;
     }
 
@@ -211,15 +224,15 @@ public class KnowledgePermissionService {
         // 短路 1：无租户上下文——零查库、零写入
         Long contextTenant = TenantContextHolder.getTenantId();
         if (contextTenant == null) {
-            log.error("[updateDeptScope][DENY] passedTenant={} knowledge={} reason={}",
-                    tenantId, knowledgeId, KnowledgeDenyCode.NO_TENANT_CONTEXT.code());
-            throw new KnowledgeFilterDeniedException(KnowledgeDenyCode.NO_TENANT_CONTEXT, "变更入口缺少租户上下文");
+            throw deny(knowledgeId, null, tenantId, KnowledgeDenyCode.NO_TENANT_CONTEXT,
+                    KnowledgeDenyInternalReason.NO_TENANT_CONTEXT, "变更入口缺少租户上下文",
+                    KnowledgeSecurityMetrics.QueryPhase.WRITE);
         }
         // 短路 2：入口错配——零查库、零写入
         if (tenantId == null || !contextTenant.equals(tenantId)) {
-            log.error("[updateDeptScope][DENY] passedTenant={} contextTenant={} knowledge={} reason={}",
-                    tenantId, contextTenant, knowledgeId, KnowledgeDenyCode.TENANT_MISMATCH.code());
-            throw new KnowledgeFilterDeniedException(KnowledgeDenyCode.TENANT_MISMATCH, "跨租户变更被拒绝");
+            throw deny(knowledgeId, null, contextTenant, KnowledgeDenyCode.TENANT_MISMATCH,
+                    KnowledgeDenyInternalReason.ENTRY_TENANT_MISMATCH, "跨租户变更被拒绝",
+                    KnowledgeSecurityMetrics.QueryPhase.WRITE);
         }
         if (knowledgeId == null) {
             throw new KnowledgeFilterConfigException("knowledgeId 不能为空");
@@ -232,9 +245,8 @@ public class KnowledgePermissionService {
                 "SELECT dept_scope_mode FROM ai_knowledge WHERE id = ? AND tenant_id = ? AND deleted = 0",
                 String.class, knowledgeId, tenantId);
         if (modeRows.isEmpty()) {
-            log.warn("[updateDeptScope][DENY] knowledge={} tenant={} reason={}",
-                    knowledgeId, tenantId, KnowledgeDenyCode.KB_NOT_FOUND.code());
-            throw new KnowledgeFilterDeniedException(KnowledgeDenyCode.KB_NOT_FOUND, "知识库不存在");
+            throw deny(knowledgeId, null, tenantId, KnowledgeDenyCode.KB_NOT_FOUND,
+                    classifyNotFound(knowledgeId), "知识库不存在", KnowledgeSecurityMetrics.QueryPhase.WRITE);
         }
         if (modeRows.size() != 1) {
             log.error("[updateDeptScope][DATA_INCONSISTENT] knowledge={} 主键查出多行 rows={}", knowledgeId, modeRows.size());

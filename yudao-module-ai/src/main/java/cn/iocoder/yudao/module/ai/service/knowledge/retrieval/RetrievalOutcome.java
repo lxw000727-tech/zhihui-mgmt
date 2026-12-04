@@ -113,6 +113,11 @@ public final class RetrievalOutcome {
         return emptySucceeded;
     }
 
+    /** Bean 风格别名（测试与异常构造复用） */
+    public int getEmptySucceededSources() {
+        return emptySucceeded;
+    }
+
     /** 多类故障并存时对外只暴露一个码：按 {@link RetrievalInfraCode} 声明顺序取第一个（不可重试在前） */
     public RetrievalInfraCode dominantCode() {
         for (RetrievalInfraCode code : RetrievalInfraCode.values()) {
@@ -175,7 +180,7 @@ public final class RetrievalOutcome {
             log.warn("[retrieval][ERROR] code={} cause={} attempted={} succeeded={} emptySucceeded={} excluded={} notes={}",
                     dominant, dominantCause(), attempted, succeeded, emptySucceeded, excluded, failureNotes);
             throw new KnowledgeRetrievalUnavailableException(dominant, summary(),
-                    failedSources(), emptySucceededSources(), dominantCause(), retryable());
+                    failedSources(), emptySucceeded, dominantCause(), retryable());
         }
     }
 

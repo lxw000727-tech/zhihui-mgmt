@@ -266,6 +266,40 @@ class KnowledgePermissionServiceTest {
         assertThrows(KnowledgeFilterDeniedException.class, () -> service.authorize(knowledge("ALL"), null));
     }
 
+    @Test
+    @DisplayName("分类查询纪律：只做 select 1 … limit 1，且分类失败时对外码保持 KB_NOT_FOUND")
+    void classificationUsesExistsQueryAndKeepsExternalCode() {
+        rowsBySql.put(SQL_KNOWLEDGE_TENANT, new ArrayList<Long>());
+        // 分类查询（不带 tenant_id 的存在性探测）抛错
+        rowsBySql.put("SELECT 1 FROM ai_knowledge", new CannotGetJdbcConnectionException("classifier down"));
+
+        KnowledgeFilterDeniedException ex = assertThrows(KnowledgeFilterDeniedException.class,
+                () -> service.checkAndBuild(knowledge("ALL"), user(1L, DEPT_A)));
+
+        assertEquals(KnowledgeFilterDeniedException.NOT_FOUND, ex.getReasonCode(), "分类失败不得改变对外码");
+        assertEquals(KnowledgeDenyInternalReason.CLASSIFICATION_FAILED, ex.getInternalReason());
+
+        ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+        verify(jdbcTemplate, atLeastOnce()).queryForList(sql.capture(), any(Class.class), any(Object[].class));
+        assertTrue(sql.getAllValues().stream().anyMatch(q -> q.contains("SELECT 1 FROM ai_knowledge")
+                        && q.contains("LIMIT 1") && q.contains("id = ?")),
+                "分类查询必须是 select 1 + 主键等值 + limit 1：" + sql.getAllValues());
+        verify(jdbcTemplate, never()).update(anyString(), any(Object[].class));
+    }
+
+    @Test
+    @DisplayName("跨租户探测内部细分为 TENANT_SCOPE_MISS，对外仍是 KB_NOT_FOUND")
+    void tenantScopeMissIsInternalOnly() {
+        rowsBySql.put(SQL_KNOWLEDGE_TENANT, new ArrayList<Long>());
+        rowsBySql.put("SELECT 1 FROM ai_knowledge", List.of(1));
+
+        KnowledgeFilterDeniedException ex = assertThrows(KnowledgeFilterDeniedException.class,
+                () -> service.checkAndBuild(knowledge("ALL"), user(1L, DEPT_A)));
+
+        assertEquals(KnowledgeFilterDeniedException.NOT_FOUND, ex.getReasonCode(), "对外码唯一");
+        assertEquals(KnowledgeDenyInternalReason.TENANT_SCOPE_MISS, ex.getInternalReason(), "内部可分辨");
+    }
+
     // ========== 入口 2：updateDeptScope ==========
 
     @Test

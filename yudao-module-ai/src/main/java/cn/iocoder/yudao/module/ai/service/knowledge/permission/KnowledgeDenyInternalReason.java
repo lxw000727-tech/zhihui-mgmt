@@ -28,7 +28,12 @@ public enum KnowledgeDenyInternalReason {
     /** 用户无部门 */
     USER_NO_DEPT("user_no_dept"),
     /** 用户部门不在库范围 */
-    DEPT_OUT_OF_SCOPE("dept_out_of_scope");
+    DEPT_OUT_OF_SCOPE("dept_out_of_scope"),
+    /**
+     * 分类查询自身失败：对外码保持稳定的 KB_NOT_FOUND，内部按“原因未知”记账，
+     * 不因分类失败改变外部语义、不影响授权判定。
+     */
+    CLASSIFICATION_FAILED("classification_failed");
 
     private final String tag;
 

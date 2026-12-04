@@ -31,6 +31,8 @@ public class ElasticsearchIndexService {
 
     @Resource
     private RetrievalEngineProperties properties;
+    @Resource
+    private cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalBudgetProperties budgetProperties;
 
     private RestClient restClient;
     private volatile boolean indexReady = false;
@@ -39,7 +41,15 @@ public class ElasticsearchIndexService {
     @PostConstruct
     public void init() {
         try {
-            restClient = RestClient.builder(HttpHost.create(properties.getEsUrl())).build();
+            // 内层超时：连接/读取超时恒小于外层单库预算，保证外层预算先于内层生效
+            int connectMs = (int) Math.min(budgetProperties.getInnerConnectTimeoutMs(), Integer.MAX_VALUE);
+            int socketMs = (int) Math.min(budgetProperties.getInnerReadTimeoutMs(), Integer.MAX_VALUE);
+            restClient = RestClient.builder(HttpHost.create(properties.getEsUrl()))
+                    .setRequestConfigCallback(config -> config
+                            .setConnectTimeout(connectMs)
+                            .setSocketTimeout(socketMs))
+                    .build();
+            log.info("[ElasticsearchIndexService] ES 内层超时 connect={}ms socket={}ms", connectMs, socketMs);
             ensureIndex();
         } catch (Exception ex) {
             log.error("[ElasticsearchIndexService][ES 初始化失败，关键词路将保持 MySQL] url={} err={}",

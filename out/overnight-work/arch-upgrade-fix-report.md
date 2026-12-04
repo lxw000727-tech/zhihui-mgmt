@@ -546,3 +546,56 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 5. 回归
 - `mvn -o -pl yudao-module-ai test`：**252 tests，F0/E0/S85**（步 2 收尾前 243 → +9）。
 - VM 保持开启（ES/Milvus 供步 3/4 与任务 3/4/C/D 全程使用）。
+
+---
+
+## 续批十一 · 步 3（日志审计纪律 + 双层超时 + 有界线程池，2026-12-05 01:10）
+
+### 1. 日志审计代码内最低要求
+- **级别分工**：`TENANT_SCOPE_MISS`（越权探测）→ **WARN**；`TRUE_NOT_FOUND` 及其它否定 → **INFO**。
+- **独立 logger**：`KB_SECURITY_AUDIT`；新增 `SecurityAuditLoggerGuard` 启动即校验，若被全局降噪（有效级别 > INFO）或被置 `additivity=false`，强制恢复并告警——**不许被降噪/采样关掉**。
+- **必含字段**（顺序固定）：`event=KB_PERMISSION_DENY decision=DENY request_id trace_id tenant_id actor target_kb_id internal_reason external_code query_phase`。
+- **不记 payload**：无 KB 内容、无 token、无 query 文本；`target_kb_id`/`tenant_id` 规范化（只接受正整数，否则 `-`），`actor` 空则 `anonymous`。
+- **防注入**：所有字符串字段过 `safe()`——控制/格式字符替换为 `_`、限长 128，单条事件不会裂成多行。
+- **不做采样**：每条否定恰好一行（测试断言 2 次否定 = 2 条日志）；预留 `recordAuditDropped`，若将来接入限流，丢弃必须计入 `kb_permission_audit_dropped_total`，当前恒为 0。
+- **指标全量**：双计数器即全量口径（`kb_permission_denied_total{code,internal_reason}` + 两个专用计数器）。
+
+### 2. 分类查询纪律
+- 只做 `SELECT 1 FROM ai_knowledge WHERE id = ? AND deleted = 0 LIMIT 1`（主键等值 + limit 1），输入先规范化（`id<=0/null` 直接判真不存在）。
+- 不参与授权判定、不写缓存；**自身失败不改变对外码**：仍抛 `KB_NOT_FOUND`，内部记 `CLASSIFICATION_FAILED` 并 WARN，指标归入总量。
+- 写路径同口径（`updateDeptScope` 的 KB_NOT_FOUND 分支也做分类，`query_phase=WRITE`）。
+
+### 3. 双层超时
+| 层 | 位置 | 数值（默认） | 依据 |
+| --- | --- | --- | --- |
+| 内层 连接 | ES `RestClient` / DashScope embedding `RestClient` | 500ms | 建连通常 <100ms，留 5 倍余量 |
+| 内层 读取 | 同上 + Milvus `rpcDeadlineMs` | 1200ms | 必须 < 单库预算 1500ms（否则外层先到、内层永不生效） |
+| 外层 单路预算 | `min(perKnowledgeMs, 剩余总 deadline)` | 1500ms | 单库双路 p95 400–700ms（阶段一实测），2 倍余量 |
+| 外层 总 deadline | `totalMs` | 4000ms | 最多 4 库 × 2 路，保证最坏 2 路超时后仍有结果可 incomplete 返回 |
+
+- 全程单调时钟 `System.nanoTime()`；`Future.get(budgetNanos, NANOSECONDS)`。
+- 超时 → `future.cancel(true)`；调用线程被中断 → **恢复中断位**再收尾（测试断言）。
+- **未启动的路不再调用**：采用“预填 poolSize + 取一个补一个”的惰性提交，deadline 后不再 submit，剩余路显式记 `RETRIEVAL_TIMEOUT`（不静默丢）。
+- 在飞结果忽略：取消后不读取；取消导致的中断异常统一按超时记账。
+- **排除项永不计超时**：授权在请求线程完成，排除的库根本不生成任务。
+
+### 4. 有界线程池
+- 独立 `ThreadPoolExecutor` bean `knowledgeRetrievalExecutor`：core=max=poolSize(8)、有界队列 64、线程名 `kb-retrieval-N`、daemon、`allowCoreThreadTimeOut(true)`（空闲回收）。
+- **拒绝策略 AbortPolicy**：池满立即 `RejectedExecutionException` → 记 `OVERLOADED`（retryable），不排队、不回退到请求线程（避免不可控长尾）。
+- 生命周期：`KnowledgeRetrievalExecutorLifecycle`（SmartLifecycle）在停机时 `shutdownNow` + 5s 等待终止。
+- **租户上下文**：工作线程不携带登录态，任务体用 `TenantUtils.execute(tenantId, …)` 显式切租户并自动恢复，避免线程复用串租户。
+
+### 5. 修掉一个真实缺陷（并发暴露）
+`cancel(true)` 后工作线程会带着**陈旧中断位**复活，池复用时下一个任务一进来就被打断（真实引擎的 sleep/IO 会立即抛 `InterruptedException`）。已在任务入口 `Thread.interrupted()` 清理——取消只针对被取消的那个任务，中断位不得跨任务传播。
+
+### 6. 数值配置化与非法值处理
+- 配置前缀 `yudao.ai.retrieval.budget`：`per-knowledge-ms`、`total-ms`、`inner-connect-timeout-ms`、`inner-read-timeout-ms`、`pool-size`、`queue-capacity`、`keep-alive-seconds`。
+- **非法值处理选“钳制”**：≤0 恢复默认；总预算 < 单库预算则抬高；内层读超时 ≥ 单库预算则压到 `单库预算-100`（至少 1ms）；队列 <0 恢复 64。钳制触发时 WARN 打印原值→新值，未触发则 INFO 打印最终值。理由：运维误配不应让整个 AI 模块起不来。
+
+### 7. 验证
+| 命令 | 结果 |
+| --- | --- |
+| `mvn -o -pl yudao-module-ai test` | **274 tests，F0/E0/S85**（步 3 前 252 → +22） |
+| `mvn -o -pl yudao-server -Dtest='KnowledgeProbeIT,KnowledgeScaffoldIT' test` | **7 tests，F0/E0/S0**（探针 6 + 脚手架 1，审计 id 10606） |
+
+步 3 专项测试：`RetrievalBudgetPropertiesTest`(6)、`KnowledgeRecallOrchestratorBudgetTest`(6，含取消/中断恢复/池满/无线程泄漏)、`SecurityAuditLoggingTest`(8，含注入清洗与级别分工)、权限分类纪律 2 条。

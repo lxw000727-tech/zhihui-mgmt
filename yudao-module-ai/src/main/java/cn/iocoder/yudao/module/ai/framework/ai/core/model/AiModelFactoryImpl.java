@@ -579,7 +579,16 @@ public class AiModelFactoryImpl implements AiModelFactory {
      * 可参考 {@link DashScopeEmbeddingAutoConfiguration} 的 dashscopeEmbeddingModel 方法
      */
     private DashScopeEmbeddingModel buildTongYiEmbeddingModel(String apiKey, String model) {
-        DashScopeApi dashScopeApi = DashScopeApi.builder().apiKey(apiKey).build();
+        // 内层超时：embedding 是检索链路的同步依赖，连接/读取超时必须小于外层单库预算
+        cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalBudgetProperties budget =
+                SpringUtil.getBean(cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalBudgetProperties.class);
+        org.springframework.http.client.SimpleClientHttpRequestFactory requestFactory =
+                new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(java.time.Duration.ofMillis(budget.getInnerConnectTimeoutMs()));
+        requestFactory.setReadTimeout(java.time.Duration.ofMillis(budget.getInnerReadTimeoutMs()));
+        DashScopeApi dashScopeApi = DashScopeApi.builder().apiKey(apiKey)
+                .restClientBuilder(org.springframework.web.client.RestClient.builder().requestFactory(requestFactory))
+                .build();
         DashScopeEmbeddingOptions dashScopeEmbeddingOptions = DashScopeEmbeddingOptions.builder().withModel(model).build();
         return new DashScopeEmbeddingModel(dashScopeApi, MetadataMode.EMBED, dashScopeEmbeddingOptions);
     }
@@ -716,6 +725,10 @@ public class AiModelFactoryImpl implements AiModelFactory {
         // 获取配置属性
         MilvusVectorStoreProperties serverProperties = SpringUtil.getBean(MilvusVectorStoreProperties.class);
         MilvusServiceClientProperties clientProperties = SpringUtil.getBean(MilvusServiceClientProperties.class);
+        // 内层超时：gRPC deadline 取内层读取超时（恒小于外层单库预算），避免慢查询拖满外层预算
+        cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalBudgetProperties budget =
+                SpringUtil.getBean(cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalBudgetProperties.class);
+        clientProperties.setRpcDeadlineMs(budget.getInnerReadTimeoutMs());
         // 硬校验：本批只允许操作 tuopu_ 前缀 collection，避免误碰课环境已有集合
         if (serverProperties.getCollectionName() == null
                 || !serverProperties.getCollectionName().startsWith("tuopu_")) {
