@@ -46,8 +46,14 @@ class ElasticsearchFaultInjectionTest {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             String path = exchange.getRequestURI().getPath();
-            if ("HEAD".equalsIgnoreCase(exchange.getRequestMethod()) || path.endsWith("/tuopu_knowledge_segment")) {
-                exchange.sendResponseHeaders(200, -1); // 索引存在
+            if ("HEAD".equalsIgnoreCase(exchange.getRequestMethod())) {
+                // 别名为 404（本用例走旧索引路径），索引存在为 200
+                exchange.sendResponseHeaders(path.contains("/_alias/") ? 404 : 200, -1);
+                exchange.close();
+                return;
+            }
+            if (path.endsWith("/tuopu_knowledge_segment")) {
+                exchange.sendResponseHeaders(200, -1);
                 exchange.close();
                 return;
             }
@@ -103,9 +109,14 @@ class ElasticsearchFaultInjectionTest {
         responder.set(exchange -> new Script(status, body, 0, false));
     }
 
+    private static cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilter filter() {
+        return new cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilter(
+                1L, 3L, java.util.Collections.emptySet(), true, 1L);
+    }
+
     private RetrievalInfraCode searchAndClassify() {
         try {
-            service.search("q", 1L, 3L, 5);
+            service.search("q", filter(), 5);
             return null;
         } catch (Exception ex) {
             Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
@@ -122,7 +133,7 @@ class ElasticsearchFaultInjectionTest {
         for (int status : List.of(500, 502, 503)) {
             script(status, "{\"error\":\"boom\"}");
             try {
-                service.search("q", 1L, 3L, 5);
+                service.search("q", filter(), 5);
                 fail("应抛出异常，状态 " + status);
             } catch (Exception ex) {
                 Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
@@ -138,7 +149,7 @@ class ElasticsearchFaultInjectionTest {
     void unauthorizedIsDownstreamAuthFailure() {
         script(401, "{\"error\":\"unauthorized\"}");
         try {
-            service.search("q", 1L, 3L, 5);
+            service.search("q", filter(), 5);
             fail("应抛出异常");
         } catch (Exception ex) {
             Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
@@ -154,7 +165,7 @@ class ElasticsearchFaultInjectionTest {
     void rateLimited() {
         script(429, "{\"error\":\"too many requests\"}");
         try {
-            service.search("q", 1L, 3L, 5);
+            service.search("q", filter(), 5);
             fail("应抛出异常");
         } catch (Exception ex) {
             Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
@@ -169,7 +180,7 @@ class ElasticsearchFaultInjectionTest {
     void gatewayTimeout() {
         script(504, "{\"error\":\"gateway timeout\"}");
         try {
-            service.search("q", 1L, 3L, 5);
+            service.search("q", filter(), 5);
             fail("应抛出异常");
         } catch (Exception ex) {
             Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
@@ -184,7 +195,7 @@ class ElasticsearchFaultInjectionTest {
     void badRequest() {
         script(400, "{\"error\":\"bad query\"}");
         try {
-            service.search("q", 1L, 3L, 5);
+            service.search("q", filter(), 5);
             fail("应抛出异常");
         } catch (Exception ex) {
             Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
@@ -199,7 +210,7 @@ class ElasticsearchFaultInjectionTest {
     void malformedJson() {
         script(200, "not-a-json");
         try {
-            service.search("q", 1L, 3L, 5);
+            service.search("q", filter(), 5);
             fail("应抛出异常");
         } catch (Exception ex) {
             Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
@@ -213,7 +224,7 @@ class ElasticsearchFaultInjectionTest {
     void missingHitsNode() {
         script(200, "{\"took\":1}");
         RetrievalEngineException ex = assertThrows(RetrievalEngineException.class,
-                () -> service.search("q", 1L, 3L, 5));
+                () -> service.search("q", filter(), 5));
         assertEquals(RetrievalInfraCode.ENGINE_EMPTY_RESPONSE, ex.getInfraCode());
     }
 
@@ -221,7 +232,7 @@ class ElasticsearchFaultInjectionTest {
     @DisplayName("例12h：200 + hits.hits=[] → 正常空结果（不是 error，不置 incomplete）")
     void emptyHitsIsNormalEmpty() throws Exception {
         script(200, "{\"hits\":{\"hits\":[]}}");
-        assertTrue(service.search("q", 1L, 3L, 5).isEmpty());
+        assertTrue(service.search("q", filter(), 5).isEmpty());
     }
 
     @Test
@@ -229,7 +240,7 @@ class ElasticsearchFaultInjectionTest {
     void disconnect() {
         responder.set(exchange -> new Script(200, null, 0, true));
         try {
-            service.search("q", 1L, 3L, 5);
+            service.search("q", filter(), 5);
             fail("断连必须抛异常，不得返回空列表");
         } catch (Exception ex) {
             Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
@@ -247,7 +258,7 @@ class ElasticsearchFaultInjectionTest {
 
         long start = System.nanoTime();
         try {
-            service.search("q", 1L, 3L, 5);
+            service.search("q", filter(), 5);
             fail("慢响应必须超时");
         } catch (Exception ex) {
             long elapsedMs = (System.nanoTime() - start) / 1_000_000L;

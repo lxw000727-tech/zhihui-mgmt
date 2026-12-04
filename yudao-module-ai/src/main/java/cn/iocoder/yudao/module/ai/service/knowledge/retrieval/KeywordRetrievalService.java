@@ -38,8 +38,8 @@ public class KeywordRetrievalService extends AbstractRetrievalService {
         Long tenantId = authorized.filter().getTenantId();
         if ("es".equalsIgnoreCase(retrievalEngineProperties.getKeywordBackend())
                 && elasticsearchIndexService.isAvailable()) {
-            // ES 查询失败原样上抛，由分类器落 infra 码；不再静默吞成空结果
-            List<Long> ids = elasticsearchIndexService.search(query, tenantId, knowledge.getId(), topK);
+            // ES 查询失败原样上抛，由分类器落 infra 码；过滤条件来自统一 filter builder（tenant/knowledge/部门/版本）
+            List<Long> ids = elasticsearchIndexService.search(query, authorized.filter(), topK);
             List<RetrievalHit> hits = new ArrayList<>(ids.size());
             int esRank = 1;
             for (Long id : ids) {

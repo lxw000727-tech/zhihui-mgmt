@@ -1,7 +1,10 @@
 package cn.iocoder.yudao.module.ai.service.knowledge.retrieval;
 
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeSegmentDO;
+import cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalBudgetProperties;
 import cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties;
+import cn.iocoder.yudao.module.ai.service.knowledge.permission.EsFilterTranslator;
+import cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilter;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Resource;
@@ -12,18 +15,28 @@ import org.apache.http.entity.StringEntity;
 import org.apache.http.util.EntityUtils;
 import org.elasticsearch.client.Request;
 import org.elasticsearch.client.RestClient;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * ES 关键词索引同步：文档段落新增/更新/删除后写 ES；失败进内存重试队列并告警日志。
- * 索引带 tenant_id / knowledge_id / doc_id / chunk_id / dept_scope / permission_version 元数据。
+ * ES 关键词索引同步与查询（v2：真实元数据 + 读别名）。
+ *
+ * <p>元数据（v2）：tenant_id、knowledge_id、doc_id、chunk_id、dept_all（布尔）、dept_ids（long 数组，ALL 时为空）、
+ * permission_version（库当前 perm_version）。**不再写入 `dept_scope="ALL"` 这类占位常量**。
+ *
+ * <p>读路径：存在读别名（esReadAlias）时经别名查询，便于零停机切换与回滚；否则回退旧索引（保留不删）。
+ *
+ * <p>故障语义：查询失败原样上抛（分类器落 infra）；缺 hits.hits 节点抛 ENGINE_EMPTY_RESPONSE，
+ * 不静默返回空列表。
  */
 @Slf4j
 @Service
@@ -32,16 +45,19 @@ public class ElasticsearchIndexService {
     @Resource
     private RetrievalEngineProperties properties;
     @Resource
-    private cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalBudgetProperties budgetProperties;
+    private RetrievalBudgetProperties budgetProperties;
+    @Resource
+    private JdbcTemplate jdbcTemplate;
 
     private RestClient restClient;
     private volatile boolean indexReady = false;
+    /** 实际读取目标：别名优先，否则旧索引 */
+    private volatile String readTarget;
     private final ConcurrentLinkedQueue<AiKnowledgeSegmentDO> retryQueue = new ConcurrentLinkedQueue<>();
 
     @PostConstruct
     public void init() {
         try {
-            // 内层超时：连接/读取超时恒小于外层单库预算，保证外层预算先于内层生效
             int connectMs = (int) Math.min(budgetProperties.getInnerConnectTimeoutMs(), Integer.MAX_VALUE);
             int socketMs = (int) Math.min(budgetProperties.getInnerReadTimeoutMs(), Integer.MAX_VALUE);
             restClient = RestClient.builder(HttpHost.create(properties.getEsUrl()))
@@ -71,40 +87,86 @@ public class ElasticsearchIndexService {
         return restClient != null && indexReady;
     }
 
+    /** 当前读目标（测试/报告用） */
+    public String readTarget() {
+        return readTarget;
+    }
+
     private void ensureIndex() throws Exception {
-        Request exists = new Request("HEAD", "/" + properties.getEsIndex());
-        boolean found = restClient.performRequest(exists).getStatusLine().getStatusCode() == 200;
-        if (found) {
+        if (aliasExists(properties.getEsReadAlias())) {
+            readTarget = properties.getEsReadAlias();
             indexReady = true;
+            log.info("[ensureIndex][经读别名查询] alias={} -> {}", readTarget, resolveAliasIndices(readTarget));
             return;
         }
-        String body = "{\"settings\":{\"analysis\":{\"analyzer\":{\"ngram_analyzer\":{\"type\":\"custom\","
+        if (!indexExists(properties.getEsIndex())) {
+            createIndex(properties.getEsIndex(), false);
+        }
+        readTarget = properties.getEsIndex();
+        indexReady = true;
+        log.info("[ensureIndex][v2 别名不存在，回退旧索引] index={}", readTarget);
+    }
+
+    private boolean indexExists(String index) throws Exception {
+        Request exists = new Request("HEAD", "/" + index);
+        return restClient.performRequest(exists).getStatusLine().getStatusCode() == 200;
+    }
+
+    private boolean aliasExists(String alias) throws Exception {
+        Request request = new Request("HEAD", "/_alias/" + alias);
+        return restClient.performRequest(request).getStatusLine().getStatusCode() == 200;
+    }
+
+    private List<String> resolveAliasIndices(String alias) {
+        try {
+            Request request = new Request("GET", "/_alias/" + alias);
+            String body = EntityUtils.toString(restClient.performRequest(request).getEntity());
+            List<String> indices = new ArrayList<>();
+            com.fasterxml.jackson.databind.JsonNode root =
+                    new com.fasterxml.jackson.databind.ObjectMapper().readTree(body);
+            root.fieldNames().forEachRemaining(indices::add);
+            return indices;
+        } catch (Exception ex) {
+            return List.of();
+        }
+    }
+
+    /** 建索引：v2 带 dept_all/dept_ids；v1 兼容旧映射（保留回滚用） */
+    public void createIndex(String index, boolean v2) throws Exception {
+        String common = "{\"settings\":{\"analysis\":{\"analyzer\":{\"ngram_analyzer\":{\"type\":\"custom\","
                 + "\"tokenizer\":\"ngram_tokenizer\",\"filter\":[\"lowercase\"]}},"
                 + "\"tokenizer\":{\"ngram_tokenizer\":{\"type\":\"ngram\",\"min_gram\":2,\"max_gram\":3,"
                 + "\"token_chars\":[\"letter\",\"digit\"]}}}},"
                 + "\"mappings\":{\"properties\":{"
                 + "\"content\":{\"type\":\"text\",\"analyzer\":\"ngram_analyzer\",\"search_analyzer\":\"ngram_analyzer\"},"
                 + "\"tenant_id\":{\"type\":\"long\"},\"knowledge_id\":{\"type\":\"long\"},"
-                + "\"doc_id\":{\"type\":\"long\"},\"chunk_id\":{\"type\":\"long\"},"
-                + "\"dept_scope\":{\"type\":\"keyword\"},\"permission_version\":{\"type\":\"long\"},"
+                + "\"doc_id\":{\"type\":\"long\"},\"chunk_id\":{\"type\":\"long\"},";
+        String v2Tail = "\"dept_all\":{\"type\":\"boolean\"},\"dept_ids\":{\"type\":\"long\"},"
+                + "\"permission_version\":{\"type\":\"long\"},\"status\":{\"type\":\"integer\"}}}}";
+        String v1Tail = "\"dept_scope\":{\"type\":\"keyword\"},\"permission_version\":{\"type\":\"long\"},"
                 + "\"status\":{\"type\":\"integer\"}}}}";
-        Request create = new Request("PUT", "/" + properties.getEsIndex());
-        create.setEntity(new StringEntity(body, ContentType.APPLICATION_JSON));
+        Request create = new Request("PUT", "/" + index);
+        create.setEntity(new StringEntity(common + (v2 ? v2Tail : v1Tail), ContentType.APPLICATION_JSON));
         restClient.performRequest(create);
-        indexReady = true;
-        log.info("[ensureIndex][ES 索引({}) 创建完成，ngram 2-3]", properties.getEsIndex());
+        log.info("[createIndex] index={} v2={}", index, v2);
     }
 
+    /** 写入一条分段（含真实元数据） */
     public void syncSegment(Long tenantId, AiKnowledgeSegmentDO segment) {
         if (!isAvailable() || segment == null || segment.getId() == null) {
             return;
         }
         try {
-            doIndex(tenantId, segment);
+            doIndex(readTarget, tenantId, segment);
         } catch (Exception ex) {
             log.error("[syncSegment][ES 写入失败，进入重试队列] segmentId={} err={}", segment.getId(), ex.toString());
             retryQueue.offer(segment);
         }
+    }
+
+    /** 写入到指定索引（迁移/重建用） */
+    public void indexInto(String indexName, Long tenantId, AiKnowledgeSegmentDO segment) throws Exception {
+        doIndex(indexName, tenantId, segment);
     }
 
     public void deleteSegment(Long segmentId) {
@@ -112,27 +174,57 @@ public class ElasticsearchIndexService {
             return;
         }
         try {
-            Request delete = new Request("DELETE", "/" + properties.getEsIndex() + "/_doc/" + segmentId);
+            Request delete = new Request("DELETE", "/" + readTarget + "/_doc/" + segmentId);
             restClient.performRequest(delete);
         } catch (Exception ex) {
-            // 文档不存在（404）也视为删除成功
             log.warn("[deleteSegment][ES 删除失败] segmentId={} err={}", segmentId, ex.toString());
         }
     }
 
-    private void doIndex(Long tenantId, AiKnowledgeSegmentDO segment) throws Exception {
+    /**
+     * 元数据取自库中现值；库中不存在该知识库时不写占位常量，直接跳过并告警
+     * （宁可不索引，也不写错权限）。
+     */
+    private void doIndex(String indexName, Long tenantId, AiKnowledgeSegmentDO segment) throws Exception {
+        Map<String, Object> knowledge = loadKnowledgeMeta(segment.getKnowledgeId(), tenantId);
+        if (knowledge == null) {
+            log.warn("[doIndex][跳过：知识库不存在或无权限元数据] segmentId={} knowledgeId={} tenant={}",
+                    segment.getId(), segment.getKnowledgeId(), tenantId);
+            return;
+        }
         Map<String, Object> doc = new HashMap<>();
         doc.put("content", segment.getContent());
         doc.put("tenant_id", tenantId);
         doc.put("knowledge_id", segment.getKnowledgeId());
         doc.put("doc_id", segment.getDocumentId());
         doc.put("chunk_id", segment.getId());
-        doc.put("dept_scope", "ALL");
-        doc.put("permission_version", System.currentTimeMillis() / 1000);
+        doc.put("dept_all", knowledge.get("dept_all"));
+        doc.put("dept_ids", knowledge.get("dept_ids"));
+        doc.put("permission_version", knowledge.get("permission_version"));
         doc.put("status", segment.getStatus());
-        Request request = new Request("PUT", "/" + properties.getEsIndex() + "/_doc/" + segment.getId());
+        Request request = new Request("PUT", "/" + indexName + "/_doc/" + segment.getId());
         request.setEntity(new StringEntity(cn.hutool.json.JSONUtil.toJsonStr(doc), ContentType.APPLICATION_JSON));
         restClient.performRequest(request);
+    }
+
+    /** 真实权限元数据（无缓存，按请求读库） */
+    private Map<String, Object> loadKnowledgeMeta(Long knowledgeId, Long tenantId) {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT dept_scope_mode, perm_version FROM ai_knowledge "
+                        + "WHERE id = ? AND tenant_id = ? AND deleted = 0", knowledgeId, tenantId);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> row = rows.get(0);
+        boolean deptAll = "ALL".equalsIgnoreCase(String.valueOf(row.get("dept_scope_mode")));
+        List<Long> deptIds = deptAll ? List.of() : jdbcTemplate.queryForList(
+                "SELECT dept_id FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = ? AND deleted = 0",
+                Long.class, knowledgeId, tenantId);
+        Map<String, Object> meta = new HashMap<>();
+        meta.put("dept_all", deptAll);
+        meta.put("dept_ids", deptIds);
+        meta.put("permission_version", row.get("perm_version"));
+        return meta;
     }
 
     @Scheduled(fixedDelay = 30000L)
@@ -147,7 +239,7 @@ public class ElasticsearchIndexService {
                 continue;
             }
             try {
-                doIndex(1L, segment);
+                doIndex(readTarget, 1L, segment);
             } catch (Exception ex) {
                 retryQueue.offer(segment);
                 log.error("[flushRetryQueue][ES 重试仍失败，保留队列] segmentId={} pending={}",
@@ -156,12 +248,12 @@ public class ElasticsearchIndexService {
         }
     }
 
-    /** 全量重建：先建新索引（固定名，先删后建仅用于本批单机场景），再灌满。 */
+    /** 全量重建到指定索引（迁移用） */
     public int rebuild(String indexName, List<AiKnowledgeSegmentDO> segments, Long tenantId) {
         int ok = 0;
         for (AiKnowledgeSegmentDO segment : segments) {
             try {
-                doIndex(tenantId, segment);
+                doIndex(indexName, tenantId, segment);
                 ok++;
             } catch (Exception ex) {
                 log.error("[rebuild][ES 灌入失败] segmentId={} err={}", segment.getId(), ex.toString());
@@ -170,26 +262,23 @@ public class ElasticsearchIndexService {
         return ok;
     }
 
-    /**
-     * ES 关键词查询。
-     *
-     * 故障语义（与错误映射矩阵一致）：查询失败不再静默返回空列表——空列表等于“确实无匹配”，
-     * 会把 infra 故障伪装成正常空结果。这里把故障原样上抛，由 {@code RetrievalExceptionClassifier}
-     * 按异常类型/HTTP 状态归入 infra 码；响应缺 {@code hits.hits} 节点时抛
-     * {@link RetrievalEngineException}(ENGINE_EMPTY_RESPONSE)，与“结果节点存在但为空数组”区分。
-     */
-    public List<Long> search(String query, Long tenantId, Long knowledgeId, int topK) throws Exception {
+    /** 查询：强制 tenant/knowledge/部门/版本过滤，条件来自统一 filter builder */
+    public List<Long> search(String query, KnowledgeFilter filter, int topK) throws Exception {
         if (!isAvailable()) {
-            // 开关指向 es 但索引/客户端未就绪：属基础设施不可用，不能当成“无命中”
             throw new RetrievalEngineException(RetrievalInfraCode.INFRA_UNAVAILABLE,
-                    "ES client not ready, index=" + properties.getEsIndex());
+                    "ES client not ready, target=" + readTarget);
         }
+        return searchInIndex(readTarget, query, filter, topK);
+    }
+
+    /** 指定索引查询（迁移校验/一致性用例用） */
+    public List<Long> searchInIndex(String indexName, String query, KnowledgeFilter filter, int topK)
+            throws Exception {
         String body = "{\"size\":" + topK + ",\"query\":{\"bool\":{"
                 + "\"must\":[{\"match\":{\"content\":\"" + escape(query) + "\"}}],"
-                + "\"filter\":[{\"term\":{\"tenant_id\":" + tenantId + "}},"
-                + "{\"term\":{\"knowledge_id\":" + knowledgeId + "}},"
+                + "\"filter\":[" + filterElements(filter) + ","
                 + "{\"term\":{\"status\":0}}]}}}";
-        Request request = new Request("POST", "/" + properties.getEsIndex() + "/_search");
+        Request request = new Request("POST", "/" + indexName + "/_search");
         request.setEntity(new StringEntity(body, ContentType.APPLICATION_JSON));
         String response = EntityUtils.toString(restClient.performRequest(request).getEntity());
         com.fasterxml.jackson.databind.JsonNode root =
@@ -204,6 +293,46 @@ public class ElasticsearchIndexService {
             ids.add(Long.valueOf(hit.path("_id").asText()));
         }
         return ids;
+    }
+
+    /** 统计某索引文档数（迁移校验用） */
+    public long count(String indexName) throws Exception {
+        Request request = new Request("GET", "/" + indexName + "/_count");
+        String body = EntityUtils.toString(restClient.performRequest(request).getEntity());
+        return new com.fasterxml.jackson.databind.ObjectMapper().readTree(body).path("count").asLong();
+    }
+
+    /** 原子切换别名：一次性 remove 旧、add 新；旧索引保留不删（可回滚） */
+    public void switchAlias(String alias, String newIndex, String oldIndex) throws Exception {
+        StringBuilder actions = new StringBuilder("{\"actions\":[");
+        if (oldIndex != null && !oldIndex.isBlank()) {
+            actions.append("{\"remove\":{\"index\":\"").append(oldIndex).append("\",\"alias\":\"")
+                    .append(alias).append("\"}},");
+        }
+        actions.append("{\"add\":{\"index\":\"").append(newIndex).append("\",\"alias\":\"")
+                .append(alias).append("\"}}]}");
+        Request request = new Request("POST", "/_aliases");
+        request.setEntity(new StringEntity(actions.toString(), ContentType.APPLICATION_JSON));
+        restClient.performRequest(request);
+        readTarget = alias;
+        log.info("[switchAlias] alias={} new={} old={}", alias, newIndex, oldIndex);
+    }
+
+    public Set<Long> querySegmentIds(Long tenantId, Long knowledgeId) {
+        List<Long> ids = jdbcTemplate.queryForList(
+                "SELECT id FROM ai_knowledge_segment "
+                        + "WHERE tenant_id = ? AND knowledge_id = ? AND deleted = 0 AND status = 0",
+                Long.class, tenantId, knowledgeId);
+        return new LinkedHashSet<>(ids);
+    }
+
+    /** 取出翻译器输出中的内层过滤元素（去掉最外层 {"bool":{"filter":[ 与 ]}}） */
+    static String filterElements(KnowledgeFilter filter) {
+        String json = EsFilterTranslator.toJson(filter);
+        String marker = "\"filter\":[";
+        int start = json.indexOf(marker);
+        int end = json.lastIndexOf("]}}");
+        return start >= 0 && end > start ? json.substring(start + marker.length(), end) : "";
     }
 
     private static String escape(String value) {

@@ -826,3 +826,36 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 | 关键参数 | 每库每路 topK=20、融合 RRF k=60、精排 topN=5、送生成 5（与第 3 部分对表一致） |
 
 临时评测资源（解密密钥临时文件）已删除，未进入仓库。
+
+---
+
+## 续批十二 · 第 5 部分 任务 3 ES 元数据与别名（完成，2026-12-05 05:10）
+
+### 改动
+- `RetrievalEngineProperties` 新增 `esIndexV2=tuopu_kb_seg_v2_20261205`、`esReadAlias=tuopu_kb_seg_read`；旧 `esIndex` 保留（不删，可回滚）。
+- `ElasticsearchIndexService` 重写：
+  - v2 映射：`dept_all`(boolean)、`dept_ids`(long[])、`permission_version`(long)、tenant/knowledge/doc/chunk/status；
+  - 写入元数据**取库中现值**（`ai_knowledge.dept_scope_mode/perm_version` + `ai_knowledge_dept`），库不存在则跳过并告警（宁可不索引，也不写错权限）；
+  - **删除 `dept_scope="ALL"` 占位常量**（精确 grep `put("dept_scope"` = 0 命中）；
+  - 读路径：别名存在 → 经别名；否则回退旧索引；
+  - 查询签名改为接收统一 `KnowledgeFilter`，过滤条件由 `EsFilterTranslator` 生成（ALL 用 `dept_all=true`，CUSTOM 用 `terms dept_ids`），强制 tenant/knowledge/版本/状态；
+  - `searchInIndex/count/switchAlias` 供迁移与校验使用。
+- `EsFilterTranslator`：ALL 语义显式 `dept_all:true`；`KeywordRetrievalService` 的 ES 分支改传 filter。
+
+### 迁移执行（真实 ES 8.15.3）
+| 步骤 | 结果 |
+| --- | --- |
+| 建 v2 索引 | `tuopu_kb_seg_v2_20261205` 建成，ngram 2-3 |
+| 灌数 | 源库 143 段 → 索引 143 文档（`source=143 / indexed=143 / count=143`） |
+| 字段抽样 | `chunk_id, content, dept_all, dept_ids, doc_id, knowledge_id, permission_version, status, tenant_id`（**无 dept_scope**） |
+| 别名 | `tuopu_kb_seg_read` → v2；别名读命中 5 条（KB3） |
+| 旧索引 | `tuopu_knowledge_segment` 保留 143，不删 |
+| 回滚演练 | alias 切回 v1 → count 143 正常；再切回 v2 → 正常（切换脚本原子、双向 200） |
+
+### 语义一致性（同过滤、同题）
+- **gold 命中 8/8、top1 一致 8/8**；集合完全相等 0/8（交集 2–4 条），归因见 **ISSUE-112**（评分器差异，非权限缺陷）。
+- 逐条明细：`out/overnight-work/es-v2-migration-report.json`。
+
+### 回归
+- `ElasticsearchMetadataIT`：**3 tests，F0/E0**（别名读、真实元数据、无占位、gold 双路命中）
+- AI 全量待第 9 部分统一重跑（本部分已跑相关单测：翻译器 9 + ES 故障注入 10 全过）

@@ -69,7 +69,9 @@ class KnowledgeFilterBuilderTest {
     @Test
     void translatorsProduceStructuredConditions() {
         KnowledgeFilter all = builder.build(kb("ALL", 1, 1), 1L, null, Collections.emptySet());
-        assertEquals("{\"bool\":{\"filter\":[{\"term\":{\"tenant_id\":1}},{\"term\":{\"knowledge_id\":10}},{\"term\":{\"permission_version\":1}}]}}", EsFilterTranslator.toJson(all));
+        assertEquals("{\"bool\":{\"filter\":[{\"term\":{\"tenant_id\":1}},{\"term\":{\"knowledge_id\":10}},"
+                        + "{\"term\":{\"permission_version\":1}},{\"term\":{\"dept_all\":true}}]}}",
+                EsFilterTranslator.toJson(all));
         assertEquals("tenant == 1 and knowledge == 10 and perm == 1", MilvusFilterTranslator.toExpr(all));
 
         KnowledgeFilter custom = builder.build(kb("CUSTOM", 1, 1), 1L, 20004L, Set.of(20004L, 20005L));

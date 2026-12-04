@@ -1,0 +1,238 @@
+{
+  "index_created": false,
+  "source_segments": 143,
+  "indexed_docs": 143,
+  "v2_count": 143,
+  "sample_fields": [
+    [
+      "chunk_id",
+      "content",
+      "dept_all",
+      "dept_ids",
+      "doc_id",
+      "knowledge_id",
+      "permission_version",
+      "status",
+      "tenant_id"
+    ],
+    [
+      "chunk_id",
+      "content",
+      "dept_all",
+      "dept_ids",
+      "doc_id",
+      "knowledge_id",
+      "permission_version",
+      "status",
+      "tenant_id"
+    ],
+    [
+      "chunk_id",
+      "content",
+      "dept_all",
+      "dept_ids",
+      "doc_id",
+      "knowledge_id",
+      "permission_version",
+      "status",
+      "tenant_id"
+    ]
+  ],
+  "placeholder_dept_scope_in_v2": 0,
+  "alias_added": true,
+  "alias_hit_count": 5,
+  "alias_hit_ids": [
+    242,
+    369,
+    376,
+    380,
+    370
+  ],
+  "consistency": [
+    {
+      "query": "# 销售订单录入规范（T",
+      "knowledge_id": 3,
+      "gold": 241,
+      "mysql": [
+        241,
+        368,
+        380,
+        243,
+        376
+      ],
+      "es": [
+        241,
+        375,
+        368,
+        371,
+        242
+      ],
+      "set_equal": false,
+      "gold_in_both": true,
+      "intersection": 2
+    },
+    {
+      "query": "# 销售退货与退款 SO",
+      "knowledge_id": 3,
+      "gold": 242,
+      "mysql": [
+        242,
+        382,
+        376,
+        380,
+        368
+      ],
+      "es": [
+        242,
+        369,
+        243,
+        380,
+        368
+      ],
+      "set_equal": false,
+      "gold_in_both": true,
+      "intersection": 3
+    },
+    {
+      "query": "# 开票操作规范（TES",
+      "knowledge_id": 3,
+      "gold": 243,
+      "mysql": [
+        243,
+        382,
+        380,
+        241,
+        368
+      ],
+      "es": [
+        243,
+        381,
+        241,
+        242,
+        380
+      ],
+      "set_equal": false,
+      "gold_in_both": true,
+      "intersection": 3
+    },
+    {
+      "query": "# 公司简介与组织架构 ",
+      "knowledge_id": 4,
+      "gold": 251,
+      "mysql": [
+        251,
+        252,
+        259,
+        254,
+        257
+      ],
+      "es": [
+        251,
+        252,
+        259,
+        277,
+        254
+      ],
+      "set_equal": false,
+      "gold_in_both": true,
+      "intersection": 4
+    },
+    {
+      "query": "## 四、协作与接口原则",
+      "knowledge_id": 4,
+      "gold": 252,
+      "mysql": [
+        251,
+        252,
+        384,
+        257,
+        280
+      ],
+      "es": [
+        252,
+        251,
+        384,
+        395,
+        287
+      ],
+      "set_equal": false,
+      "gold_in_both": true,
+      "intersection": 3
+    },
+    {
+      "query": "## 一、方针与目标  ",
+      "knowledge_id": 4,
+      "gold": 253,
+      "mysql": [
+        253,
+        270,
+        251,
+        262,
+        278
+      ],
+      "es": [
+        253,
+        270
+      ],
+      "set_equal": false,
+      "gold_in_both": true,
+      "intersection": 2
+    },
+    {
+      "query": "## 二、组织机构与职责",
+      "knowledge_id": 4,
+      "gold": 254,
+      "mysql": [
+        254,
+        251,
+        271,
+        252,
+        392
+      ],
+      "es": [
+        254,
+        271,
+        392,
+        251,
+        252
+      ],
+      "set_equal": false,
+      "gold_in_both": true,
+      "intersection": 5
+    },
+    {
+      "query": "## 三、三级安全教育 ",
+      "knowledge_id": 4,
+      "gold": 255,
+      "mysql": [
+        255,
+        260,
+        291,
+        254,
+        251
+      ],
+      "es": [
+        255,
+        260,
+        291,
+        254,
+        253
+      ],
+      "set_equal": false,
+      "gold_in_both": true,
+      "intersection": 4
+    }
+  ],
+  "consistency_set_equal": "0/8",
+  "consistency_gold_both": "8/8",
+  "indices": [
+    {
+      "index": "tuopu_kb_seg_v2_20261205",
+      "docs.count": "143"
+    },
+    {
+      "index": "tuopu_knowledge_segment",
+      "docs.count": "143"
+    }
+  ]
+}

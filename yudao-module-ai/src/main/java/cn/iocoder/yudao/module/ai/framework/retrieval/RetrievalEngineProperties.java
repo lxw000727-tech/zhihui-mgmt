@@ -21,6 +21,11 @@ public class RetrievalEngineProperties {
     private String chatBackend = "java";
 
     private String esUrl = "http://192.168.150.101:9200";
+    /** 旧索引（v1，保留不删，供回滚与对比） */
     private String esIndex = "tuopu_knowledge_segment";
+    /** v2 物理索引名（带真实元数据），由迁移脚本创建 */
+    private String esIndexV2 = "tuopu_kb_seg_v2_20261205";
+    /** 读别名：存在时优先经别名读取，便于零停机切换与回滚 */
+    private String esReadAlias = "tuopu_kb_seg_read";
     private String milvusCollection = "tuopu_knowledge_segment";
 }
