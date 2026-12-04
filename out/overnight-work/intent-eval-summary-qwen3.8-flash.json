@@ -1,0 +1,141 @@
+{
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "calls": 150,
+  "spent_cny_estimated": 0.026,
+  "price_known": true,
+  "sample_per_class": 5,
+  "reps": 3,
+  "modes": {
+    "function_call": {
+      "calls": 75,
+      "api_errors": 0,
+      "first_parse_rate": 1.0,
+      "first_schema_valid_rate": 0.9867,
+      "enum_legal_rate": 0.9867,
+      "fields_complete_rate": 0.9867,
+      "extra_text_rate": 0.0,
+      "intent_consistency_3reps": 0.96,
+      "full_consistency_3reps": 0.44,
+      "macro_f1": 0.5654,
+      "per_class": {
+        "knowledge_qa": {
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714,
+          "support": 15
+        },
+        "data_query": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "support": 15
+        },
+        "doc_flow_guide": {
+          "precision": 0.5385,
+          "recall": 1.0,
+          "f1": 0.7,
+          "support": 14
+        },
+        "out_of_scope": {
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "support": 15
+        },
+        "need_clarify": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 15
+        }
+      },
+      "confusion_matrix": {
+        "knowledge_qa": {
+          "knowledge_qa": 6,
+          "doc_flow_guide": 9
+        },
+        "data_query": {
+          "data_query": 15
+        },
+        "doc_flow_guide": {
+          "doc_flow_guide": 14
+        },
+        "out_of_scope": {
+          "out_of_scope": 12,
+          "doc_flow_guide": 3
+        },
+        "need_clarify": {
+          "data_query": 15
+        }
+      },
+      "latency_p50_ms": 1182,
+      "latency_p95_ms": 1871
+    },
+    "json_schema": {
+      "calls": 75,
+      "api_errors": 0,
+      "first_parse_rate": 1.0,
+      "first_schema_valid_rate": 1.0,
+      "enum_legal_rate": 1.0,
+      "fields_complete_rate": 1.0,
+      "extra_text_rate": 0.0,
+      "intent_consistency_3reps": 0.92,
+      "full_consistency_3reps": 0.48,
+      "macro_f1": 0.4995,
+      "per_class": {
+        "knowledge_qa": {
+          "precision": 1.0,
+          "recall": 0.1333,
+          "f1": 0.2353,
+          "support": 15
+        },
+        "data_query": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "support": 15
+        },
+        "doc_flow_guide": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "support": 15
+        },
+        "out_of_scope": {
+          "precision": 1.0,
+          "recall": 0.8667,
+          "f1": 0.9286,
+          "support": 15
+        },
+        "need_clarify": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 15
+        }
+      },
+      "confusion_matrix": {
+        "knowledge_qa": {
+          "knowledge_qa": 2,
+          "doc_flow_guide": 13
+        },
+        "data_query": {
+          "data_query": 15
+        },
+        "doc_flow_guide": {
+          "doc_flow_guide": 15
+        },
+        "out_of_scope": {
+          "out_of_scope": 13,
+          "doc_flow_guide": 2
+        },
+        "need_clarify": {
+          "data_query": 15
+        }
+      },
+      "latency_p50_ms": 975,
+      "latency_p95_ms": 1503
+    }
+  }
+}

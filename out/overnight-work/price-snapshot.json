@@ -1,0 +1,7 @@
+{
+  "_note": "价格快照：公开价目未通过接口提供，下列单价来自项目主审给定的预算口径；如与实际账单不一致以账单为准，报告同时给出 token 用量便于重算。",
+  "snapshot_date": "2026-12-05",
+  "source": "internal-budget-assumption",
+  "qwen3.8-flash": {"input_cny_per_million": 0.3, "output_cny_per_million": 1.2},
+  "deepseek-v4.1-flash": {"input_cny_per_million": 0.5, "output_cny_per_million": 2.0}
+}

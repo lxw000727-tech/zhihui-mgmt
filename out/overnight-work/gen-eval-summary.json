@@ -1,0 +1,35 @@
+{
+  "models": [
+    "qwen3.8-flash",
+    "deepseek-v4.1-flash"
+  ],
+  "questions": 6,
+  "per_model": {
+    "qwen3.8-flash": {
+      "avg_scores": {
+        "correctness": 1.667,
+        "faithfulness": 1.667,
+        "format": 2.0
+      },
+      "n_scored": 6,
+      "latency_p50_ms": 1167,
+      "prompt_tokens": 8474,
+      "completion_tokens": 801
+    },
+    "deepseek-v4.1-flash": {
+      "avg_scores": {
+        "correctness": 1.833,
+        "faithfulness": 2.0,
+        "format": 2.0
+      },
+      "n_scored": 6,
+      "latency_p50_ms": 1065,
+      "prompt_tokens": 8486,
+      "completion_tokens": 638
+    }
+  },
+  "double_review": {
+    "count": 1,
+    "first_id": "Q005"
+  }
+}

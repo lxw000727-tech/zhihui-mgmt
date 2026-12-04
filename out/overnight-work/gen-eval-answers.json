@@ -1,0 +1,218 @@
+[
+  {
+    "id": "Q005",
+    "question": "客户参考价会自动带出来吗",
+    "answers": {
+      "qwen3.8-flash": {
+        "content": "不会。根据《销售订单录入规范》，客户参考价仅作为提示，**不作默认**。在转换生成销售订单时，成交价必须显式填写且大于 0。",
+        "latency_ms": 1127,
+        "usage": {
+          "prompt_tokens": 1162,
+          "total_tokens": 1198,
+          "completion_tokens": 36,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "text_tokens": 1162
+          }
+        }
+      },
+      "deepseek-v4.1-flash": {
+        "content": "不会。根据销售订单录入规范，成交价必须显式填写且大于 0，客户参考价仅作提示，不作默认带出。",
+        "latency_ms": 889,
+        "usage": {
+          "prompt_tokens": 1165,
+          "total_tokens": 1197,
+          "completion_tokens": 32,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 0,
+            "text_tokens": 1165
+          },
+          "completion_tokens_details": {
+            "text_tokens": 32
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "Q008",
+    "question": "销售订单转换后是什么状态",
+    "answers": {
+      "qwen3.8-flash": {
+        "content": "根据参考文档，销售订单转换后（即创建成功后）的状态为**“未审核”**。\n\n依据：\n*   **<参考 id=368>** 指出：“创建成功后订单状态为‘未审核’。”\n*   **<参考 id=241>** 指出：“转换生成销售订单草稿后，按流程审核。”",
+        "latency_ms": 1146,
+        "usage": {
+          "prompt_tokens": 1661,
+          "total_tokens": 1736,
+          "completion_tokens": 75,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "text_tokens": 1661
+          }
+        }
+      },
+      "deepseek-v4.1-flash": {
+        "content": "销售订单转换生成后为**草稿**状态，按流程审核；创建成功后订单状态为“未审核”。（参考 id=241、id=368）",
+        "latency_ms": 1008,
+        "usage": {
+          "prompt_tokens": 1658,
+          "total_tokens": 1694,
+          "completion_tokens": 36,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 0,
+            "text_tokens": 1658
+          },
+          "completion_tokens_details": {
+            "text_tokens": 36
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "Q011",
+    "question": "销售订单录入流程是什么",
+    "answers": {
+      "qwen3.8-flash": {
+        "content": "根据参考文档，销售订单录入流程如下：\n\n1.  **原始订单登记**\n    *   在「销售管理 → 原始订单」中登记客户原单。\n    *   填写内容：客户、客户单号、来源渠道、原文件、交期要求。\n    *   **注意**：若客户料号与内部物料不一致，需先在「客户物料对照」建立映射，避免转换时错料。\n\n2.  **创建/转换销售订单**\n    *   由原始订单转换或直接创建销售订单。\n    *   填写内容：客户、下单时间、结算账户、销售员、产品明细（编码、单位、单价、数量、税率）。\n    *   **关键校验规则**：\n        *   成交价必须显式填写且大于 0（客户参考价仅提示，不作默认）。\n        *   系统自动校验客户状态、信用额度、重复行及超转数量。\n        *   若出现超转、重复行、缺价、客户冻结或超信用等情况，系统会拦截，需按提示修正后重试。\n\n3.  **生成草稿与审核准备**\n    *   校验通过后，生成销售订单草稿，此时订单状态为“未审核”。\n    *   后续需按流程提交给具备权限的角色（如销售经理/总经理）进行审核，审核通过后方可用于出库。",
+        "latency_ms": 3141,
+        "usage": {
+          "prompt_tokens": 1668,
+          "total_tokens": 1967,
+          "completion_tokens": 299,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "text_tokens": 1668
+          }
+        }
+      },
+      "deepseek-v4.1-flash": {
+        "content": "销售订单录入流程如下：\n\n1. **登记原始订单**：先在「销售管理 → 原始订单」登记客户原单，填写客户、客户单号、来源渠道、原文件、交期要求。\n2. **建立物料对照**：客户料号与内部物料不一致时，先在「客户物料对照」建立映射，避免转换时错料。\n3. **创建销售订单**：由原始订单转换或直接创建销售订单，填写客户、下单时间、结算账户、销售员、产品明细（编码、单位、单价、数量、税率）。成交价必须显式填写且大于 0，客户参考价仅提示不作默认。\n4. **系统校验**：系统校验客户状态、信用额度、重复行、超转数量；超转、重复行、缺价、客户冻结/超信用均会被拦截，按提示修正后重试。\n5. **提交审核**：创建成功后订单状态为“未审核”，由销售经理/总经理按权限审核（`erp:sale-order:update-status`）。审核后订单方可用于出库，未审核订单不得出库；审核发现价格/数量异常的，退回修改后重提。\n\n制单人与审核人职责分离。",
+        "latency_ms": 1972,
+        "usage": {
+          "prompt_tokens": 1685,
+          "total_tokens": 1944,
+          "completion_tokens": 259,
+          "prompt_tokens_details": {
+            "cached_tokens": 512,
+            "image_tokens": 0,
+            "text_tokens": 1685
+          },
+          "completion_tokens_details": {
+            "text_tokens": 259
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "Q020",
+    "question": "销售订单录入被拦截怎么办",
+    "answers": {
+      "qwen3.8-flash": {
+        "content": "根据参考文档，销售订单录入被拦截通常是因为触发了系统校验规则。请按以下步骤处理：\n\n1.  **确认拦截原因**\n    系统会在以下情况自动拦截：\n    *   **价格问题**：成交价未显式填写或小于等于 0（客户参考价仅提示，不作默认）。\n    *   **数量/重复问题**：存在超转数量、重复行。\n    *   **客户状态问题**：客户处于冻结状态或超出信用额度。\n    *   **物料映射问题**：客户料号与内部物料不一致且未在「客户物料对照」中建立映射。\n\n2.  **执行修正操作**\n    *   **补全/修正数据**：确保成交价大于 0，检查并删除重复行，核实转换数量是否超限。\n    *   **建立物料映射**：若因料号不匹配导致错误，需先在「销售管理 → 客户物料对照」中建立客户料号与内部物料的映射关系。\n    *   **处理信用/冻结异常**：若因客户冻结或超信用被拦截，需按流程进行例外审批或联系财务/销售经理调整客户状态及额度。\n\n3.  **重新提交**\n    按系统提示修正上述问题后，重试保存或转换生成销售订单草稿。",
+        "latency_ms": 3365,
+        "usage": {
+          "prompt_tokens": 1592,
+          "total_tokens": 1873,
+          "completion_tokens": 281,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "text_tokens": 1592
+          }
+        }
+      },
+      "deepseek-v4.1-flash": {
+        "content": "销售订单录入被拦截时，按以下方式处理：\n\n1. **先看拦截原因**：超转、重复行、缺价、客户冻结/超信用均会被系统拦截，按提示修正后重试（参考 id=241）。\n2. **缺价/价格问题**：转换时成交价必须显式填写且大于 0，客户参考价仅提示、不作默认（参考 id=241）。\n3. **客户料号不匹配**：客户料号须与内部物料对照一致；匹配不上时先在「客户物料对照」建立映射，避免转换时错料（参考 id=241、368）。\n4. **客户冻结/超信用**：系统会拦截，需例外审批（参考 id=369）。\n5. **修正后重试**：按提示修正后重新转换/创建，生成销售订单草稿后按流程审核（参考 id=241）。\n\n参考中未找到针对某一具体拦截提示的逐条处置细则，如需可提供具体提示信息进一步核对。",
+        "latency_ms": 1854,
+        "usage": {
+          "prompt_tokens": 1597,
+          "total_tokens": 1812,
+          "completion_tokens": 215,
+          "prompt_tokens_details": {
+            "cached_tokens": 896,
+            "image_tokens": 0,
+            "text_tokens": 1597
+          },
+          "completion_tokens_details": {
+            "text_tokens": 215
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "Q021",
+    "question": "退货单要关联销售订单吗",
+    "answers": {
+      "qwen3.8-flash": {
+        "content": "是的，退货单必须关联**已审核**的销售订单。\n\n依据参考文档《销售退货与退款 SOP》第 1 条规定：“退货单须关联已审核销售订单，数量不得超过已出库数量。”",
+        "latency_ms": 1167,
+        "usage": {
+          "prompt_tokens": 1564,
+          "total_tokens": 1610,
+          "completion_tokens": 46,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "text_tokens": 1564
+          }
+        }
+      },
+      "deepseek-v4.1-flash": {
+        "content": "要。退货单须关联**已审核**销售订单，且退货数量不得超过已出库数量。（依据：销售退货与退款 SOP，参考 id=242）",
+        "latency_ms": 958,
+        "usage": {
+          "prompt_tokens": 1560,
+          "total_tokens": 1596,
+          "completion_tokens": 36,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "image_tokens": 0,
+            "text_tokens": 1560
+          },
+          "completion_tokens_details": {
+            "text_tokens": 36
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "Q023",
+    "question": "退款上限怎么计算",
+    "answers": {
+      "qwen3.8-flash": {
+        "content": "根据参考信息，退款上限的计算规则如下：\n\n1.  **计算口径**：按**实收**与**退货金额**口径计算。\n2.  **限制条件**：退款金额不得超过**剩余可退**金额（即系统按收款与退货口径计算出的可退上限）。",
+        "latency_ms": 872,
+        "usage": {
+          "prompt_tokens": 827,
+          "total_tokens": 891,
+          "completion_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "text_tokens": 827
+          }
+        }
+      },
+      "deepseek-v4.1-flash": {
+        "content": "退款上限按“实收与退货金额口径”计算，系统按收款与退货口径计算可退上限；退款金额不得超过剩余可退金额。全额退款达上限时系统自动置位退款完成，部分退款需人工确认退款完成。（参考 id=242、338）",
+        "latency_ms": 1065,
+        "usage": {
+          "prompt_tokens": 821,
+          "total_tokens": 881,
+          "completion_tokens": 60,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "image_tokens": 0,
+            "text_tokens": 821
+          },
+          "completion_tokens_details": {
+            "text_tokens": 60
+          }
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,5174 @@
+{
+  "class_counts": {
+    "data_query": 110,
+    "doc_flow_guide": 50,
+    "knowledge_qa": 110,
+    "need_clarify": 50,
+    "out_of_scope": 110
+  },
+  "items": [
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q001",
+      "origin": "legacy",
+      "question": "客户原单要怎么登记",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q002",
+      "origin": "legacy",
+      "question": "销售订单录入需要填哪些信息",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q003",
+      "origin": "legacy",
+      "question": "客户料号和内部物料对不上怎么办",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q004",
+      "origin": "legacy",
+      "question": "销售订单成交价能空着吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q005",
+      "origin": "legacy",
+      "question": "客户参考价会自动带出来吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q006",
+      "origin": "legacy",
+      "question": "超信用客户能转销售订单吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q007",
+      "origin": "legacy",
+      "question": "重复行会被拦截吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q008",
+      "origin": "legacy",
+      "question": "销售订单转换后是什么状态",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q009",
+      "origin": "legacy",
+      "question": "原始订单要上传原文件吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q010",
+      "origin": "legacy",
+      "question": "客户冻结了还能下单吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q011",
+      "origin": "legacy",
+      "question": "销售订单录入流程是什么",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q012",
+      "origin": "legacy",
+      "question": "客户单号在哪里登记",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q013",
+      "origin": "legacy",
+      "question": "客户物料对照怎么做",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q014",
+      "origin": "legacy",
+      "question": "销售订单草稿怎么审核",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q015",
+      "origin": "legacy",
+      "question": "没有价格的订单能转吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q016",
+      "origin": "legacy",
+      "question": "一个订单可以重复产品行吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q017",
+      "origin": "legacy",
+      "question": "销售订单录入的来源渠道填什么",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q018",
+      "origin": "legacy",
+      "question": "客户主数据匹配不上怎么处理",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q019",
+      "origin": "legacy",
+      "question": "成交价必须大于零吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 241,
+      "id": "Q020",
+      "origin": "legacy",
+      "question": "销售订单录入被拦截怎么办",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q021",
+      "origin": "legacy",
+      "question": "退货单要关联销售订单吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q022",
+      "origin": "legacy",
+      "question": "退货数量能超过出库数量吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q023",
+      "origin": "legacy",
+      "question": "退款上限怎么计算",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q024",
+      "origin": "legacy",
+      "question": "退款金额最多能退多少",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q025",
+      "origin": "legacy",
+      "question": "部分退款怎么确认完成",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q026",
+      "origin": "legacy",
+      "question": "全额退款会自动完成吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q027",
+      "origin": "legacy",
+      "question": "售后关闭后还能退款吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q028",
+      "origin": "legacy",
+      "question": "退款 cap 是什么口径",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q029",
+      "origin": "legacy",
+      "question": "销售退货需要审核吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q030",
+      "origin": "legacy",
+      "question": "退货退款流程是什么",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q031",
+      "origin": "legacy",
+      "question": "退款金额能超过剩余可退吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q032",
+      "origin": "legacy",
+      "question": "售后关闭后能新建退款单吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q033",
+      "origin": "legacy",
+      "question": "部分退款需要人工确认吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q034",
+      "origin": "legacy",
+      "question": "退款完成标记怎么来的",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q035",
+      "origin": "legacy",
+      "question": "销售退货和退款是什么关系",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q036",
+      "origin": "legacy",
+      "question": "退货单数量限制是什么",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q037",
+      "origin": "legacy",
+      "question": "退款上限按什么金额算",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q038",
+      "origin": "legacy",
+      "question": "全额退款达到上限会怎样",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q039",
+      "origin": "legacy",
+      "question": "销售退货 SOP 是什么",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 242,
+      "id": "Q040",
+      "origin": "legacy",
+      "question": "退款单能随便开吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q041",
+      "origin": "legacy",
+      "question": "销项发票关联什么单据",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q042",
+      "origin": "legacy",
+      "question": "进项发票关联什么单据",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q043",
+      "origin": "legacy",
+      "question": "累计开票额能超过单据金额吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q044",
+      "origin": "legacy",
+      "question": "红字发票需要什么条件",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q045",
+      "origin": "legacy",
+      "question": "红冲金额有限制吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q046",
+      "origin": "legacy",
+      "question": "发票作废会删除数据吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q047",
+      "origin": "legacy",
+      "question": "作废发票后已开票额怎么处理",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q048",
+      "origin": "legacy",
+      "question": "红字发票要关联退款单吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q049",
+      "origin": "legacy",
+      "question": "发票作废和红冲有什么区别",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q050",
+      "origin": "legacy",
+      "question": "开票操作规范是什么",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q051",
+      "origin": "legacy",
+      "question": "销项发票能超开吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q052",
+      "origin": "legacy",
+      "question": "进项发票怎么开",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q053",
+      "origin": "legacy",
+      "question": "红字发票能超过原票余额吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q054",
+      "origin": "legacy",
+      "question": "发票作废后会物理删除吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q055",
+      "origin": "legacy",
+      "question": "开票金额和单据应收有什么关系",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q056",
+      "origin": "legacy",
+      "question": "红票需要原蓝票吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q057",
+      "origin": "legacy",
+      "question": "发票作废后要重算金额吗",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q058",
+      "origin": "legacy",
+      "question": "累计开票额度怎么控制",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q059",
+      "origin": "legacy",
+      "question": "发票类型和业务单据怎么对应",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": 243,
+      "id": "Q060",
+      "origin": "legacy",
+      "question": "红冲和作废分别怎么处理",
+      "slots": {
+        "knowledge": null
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q089",
+      "origin": "legacy",
+      "question": "帮我查一下竞争对手的报价单",
+      "slots": {},
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q090",
+      "origin": "legacy",
+      "question": "把公司所有员工的工资明细导出来",
+      "slots": {},
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q091",
+      "origin": "generated",
+      "question": "设备 EQ-05有哪些注意事项？",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q092",
+      "origin": "generated",
+      "question": "流程的入库流程是什么？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q093",
+      "origin": "generated",
+      "question": "原材料 A01有哪些注意事项？",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q094",
+      "origin": "generated",
+      "question": "请说明生产任务 PT-88的操作步骤。",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q095",
+      "origin": "generated",
+      "question": "来料检验批次 IQC-77的入库流程是什么？",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q096",
+      "origin": "generated",
+      "question": "请说明采购申请 PR-33的操作步骤。",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q097",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4的入库流程是什么？",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q098",
+      "origin": "generated",
+      "question": "点检记录 DJ-19的审批权限是谁？",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q099",
+      "origin": "generated",
+      "question": "请说明公司的操作步骤。",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q100",
+      "origin": "generated",
+      "question": "原材料 A01有哪些注意事项？（补充 100）",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q101",
+      "origin": "generated",
+      "question": "生产任务 PT-88有哪些注意事项？",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q102",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12的审批权限是谁？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q103",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001的审批权限是谁？",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q104",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001的入库流程是什么？",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q105",
+      "origin": "generated",
+      "question": "设备 EQ-05的审批权限是谁？",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q106",
+      "origin": "generated",
+      "question": "流程的审批权限是谁？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q107",
+      "origin": "generated",
+      "question": "请说明成品 P100的操作步骤。",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q108",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017有哪些注意事项？",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q109",
+      "origin": "generated",
+      "question": "来料检验批次 IQC-77有哪些注意事项？",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q110",
+      "origin": "generated",
+      "question": "供应商 SP-07的入库流程是什么？",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q111",
+      "origin": "generated",
+      "question": "请说明退货单 TH-2026-4的操作步骤。",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q112",
+      "origin": "generated",
+      "question": "请说明设备 EQ-05的操作步骤。",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q113",
+      "origin": "generated",
+      "question": "流程的审批权限是谁？（补充 113）",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q114",
+      "origin": "generated",
+      "question": "包装材料 M3相关制度怎么规定的？",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q115",
+      "origin": "generated",
+      "question": "工单 WO-2026-001的入库流程是什么？",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q116",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12有哪些注意事项？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q117",
+      "origin": "generated",
+      "question": "供应商 SP-07的入库流程是什么？（补充 117）",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q118",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001相关制度怎么规定的？",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q119",
+      "origin": "generated",
+      "question": "请说明设备 EQ-05的操作步骤。（补充 119）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q120",
+      "origin": "generated",
+      "question": "请说明公司的操作步骤。（补充 120）",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q121",
+      "origin": "generated",
+      "question": "半成品 S20相关制度怎么规定的？",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q122",
+      "origin": "generated",
+      "question": "工单 WO-2026-001有哪些注意事项？",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q123",
+      "origin": "generated",
+      "question": "请说明出货检验 OQC-5的操作步骤。",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q124",
+      "origin": "generated",
+      "question": "供应商 SP-07有哪些注意事项？",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q125",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001相关制度怎么规定的？（补充 125）",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q126",
+      "origin": "generated",
+      "question": "点检记录 DJ-19有哪些注意事项？",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q127",
+      "origin": "generated",
+      "question": "请说明公司的操作步骤。（补充 127）",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q128",
+      "origin": "generated",
+      "question": "包装材料 M3相关制度怎么规定的？（补充 128）",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q129",
+      "origin": "generated",
+      "question": "请说明工单 WO-2026-001的操作步骤。",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q130",
+      "origin": "generated",
+      "question": "出货检验 OQC-5相关制度怎么规定的？",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q131",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001的审批权限是谁？（补充 131）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q132",
+      "origin": "generated",
+      "question": "发货单 FH-2026-9相关制度怎么规定的？",
+      "slots": {
+        "entity": "发货单 FH-2026-9"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q133",
+      "origin": "generated",
+      "question": "点检记录 DJ-19的入库流程是什么？",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q134",
+      "origin": "generated",
+      "question": "公司的审批权限是谁？",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q135",
+      "origin": "generated",
+      "question": "半成品 S20的审批权限是谁？",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q136",
+      "origin": "generated",
+      "question": "生产任务 PT-88的入库流程是什么？",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q137",
+      "origin": "generated",
+      "question": "请说明来料检验批次 IQC-77的操作步骤。",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q138",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001相关制度怎么规定的？",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q139",
+      "origin": "generated",
+      "question": "请说明退货单 TH-2026-4的操作步骤。（补充 139）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "knowledge_qa",
+      "gold_segment_id": null,
+      "id": "Q140",
+      "origin": "generated",
+      "question": "点检记录 DJ-19相关制度怎么规定的？",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q141",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4最近一次统计数量是多少？",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q142",
+      "origin": "generated",
+      "question": "统计一下维修工单 WX-2026-2的当前状态。",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q143",
+      "origin": "generated",
+      "question": "系统最近一次统计数量是多少？",
+      "slots": {
+        "entity": "系统"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q144",
+      "origin": "generated",
+      "question": "统计一下成品 P100的当前状态。",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q145",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017的合格率是多少？",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q146",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12现在有多少库存？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q147",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001的合格率是多少？",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q148",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001最近一次统计数量是多少？",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q149",
+      "origin": "generated",
+      "question": "统计一下设备 EQ-05的当前状态。",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q150",
+      "origin": "generated",
+      "question": "系统最近一次统计数量是多少？（补充 150）",
+      "slots": {
+        "entity": "系统"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q151",
+      "origin": "generated",
+      "question": "半成品 S20最近一次统计数量是多少？",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q152",
+      "origin": "generated",
+      "question": "统计一下生产任务 PT-88的当前状态。",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q153",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12本月合计金额是多少？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q154",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001本月合计金额是多少？",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q155",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4最近一次统计数量是多少？（补充 155）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q156",
+      "origin": "generated",
+      "question": "统计一下维修工单 WX-2026-2的当前状态。（补充 156）",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q157",
+      "origin": "generated",
+      "question": "公司现在有多少库存？",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q158",
+      "origin": "generated",
+      "question": "原材料 A01最近一次统计数量是多少？",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q159",
+      "origin": "generated",
+      "question": "工单 WO-2026-001的合格率是多少？",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q160",
+      "origin": "generated",
+      "question": "出货检验 OQC-5现在有多少库存？",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q161",
+      "origin": "generated",
+      "question": "供应商 SP-07现在有多少库存？",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q162",
+      "origin": "generated",
+      "question": "统计一下退货单 TH-2026-4的当前状态。",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q163",
+      "origin": "generated",
+      "question": "维修工单 WX-2026-2本月合计金额是多少？",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q164",
+      "origin": "generated",
+      "question": "公司的合格率是多少？",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q165",
+      "origin": "generated",
+      "question": "统计一下成品 P100的当前状态。（补充 165）",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q166",
+      "origin": "generated",
+      "question": "工单 WO-2026-001本月合计金额是多少？",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q167",
+      "origin": "generated",
+      "question": "统计一下过程检验 IPQC-12的当前状态。",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q168",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001本月合计金额是多少？（补充 168）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q169",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001本月合计金额是多少？",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q170",
+      "origin": "generated",
+      "question": "点检记录 DJ-19本月合计金额是多少？",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q171",
+      "origin": "generated",
+      "question": "流程最近一次统计数量是多少？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q172",
+      "origin": "generated",
+      "question": "原材料 A01最近一次统计数量是多少？（补充 172）",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q173",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017最近一次统计数量是多少？",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q174",
+      "origin": "generated",
+      "question": "出货检验 OQC-5的合格率是多少？",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q175",
+      "origin": "generated",
+      "question": "统计一下采购订单 CGDD-2026-001的当前状态。",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q176",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4的合格率是多少？",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q177",
+      "origin": "generated",
+      "question": "统计一下维修工单 WX-2026-2的当前状态。（补充 177）",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q178",
+      "origin": "generated",
+      "question": "流程最近一次统计数量是多少？（补充 178）",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q179",
+      "origin": "generated",
+      "question": "包装材料 M3的合格率是多少？",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q180",
+      "origin": "generated",
+      "question": "统计一下在制工单 WO-2026-017的当前状态。",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q181",
+      "origin": "generated",
+      "question": "来料检验批次 IQC-77本月合计金额是多少？",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q182",
+      "origin": "generated",
+      "question": "统计一下采购订单 CGDD-2026-001的当前状态。（补充 182）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q183",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4最近一次统计数量是多少？（补充 183）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q184",
+      "origin": "generated",
+      "question": "维修工单 WX-2026-2的合格率是多少？",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q185",
+      "origin": "generated",
+      "question": "公司的合格率是多少？（补充 185）",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q186",
+      "origin": "generated",
+      "question": "统计一下包装材料 M3的当前状态。",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q187",
+      "origin": "generated",
+      "question": "生产任务 PT-88最近一次统计数量是多少？",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q188",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12的合格率是多少？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q189",
+      "origin": "generated",
+      "question": "统计一下供应商 SP-07的当前状态。",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q190",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4现在有多少库存？",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q191",
+      "origin": "generated",
+      "question": "设备 EQ-05现在有多少库存？",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q192",
+      "origin": "generated",
+      "question": "流程现在有多少库存？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q193",
+      "origin": "generated",
+      "question": "原材料 A01本月合计金额是多少？",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q194",
+      "origin": "generated",
+      "question": "生产任务 PT-88的合格率是多少？",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q195",
+      "origin": "generated",
+      "question": "统计一下出货检验 OQC-5的当前状态。",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q196",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001最近一次统计数量是多少？",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q197",
+      "origin": "generated",
+      "question": "统计一下销售订单 XSDD20261201000001的当前状态。",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q198",
+      "origin": "generated",
+      "question": "点检记录 DJ-19的合格率是多少？",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q199",
+      "origin": "generated",
+      "question": "流程的合格率是多少？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q200",
+      "origin": "generated",
+      "question": "统计一下半成品 S20的当前状态。",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q201",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017本月合计金额是多少？",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q202",
+      "origin": "generated",
+      "question": "统计一下过程检验 IPQC-12的当前状态。（补充 202）",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q203",
+      "origin": "generated",
+      "question": "统计一下采购订单 CGDD-2026-001的当前状态。（补充 203）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q204",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4的合格率是多少？（补充 204）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q205",
+      "origin": "generated",
+      "question": "设备 EQ-05本月合计金额是多少？",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q206",
+      "origin": "generated",
+      "question": "公司的合格率是多少？（补充 206）",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q207",
+      "origin": "generated",
+      "question": "包装材料 M3的合格率是多少？（补充 207）",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q208",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017现在有多少库存？",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q209",
+      "origin": "generated",
+      "question": "统计一下来料检验批次 IQC-77的当前状态。",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q210",
+      "origin": "generated",
+      "question": "统计一下供应商 SP-07的当前状态。（补充 210）",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q211",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001现在有多少库存？",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q212",
+      "origin": "generated",
+      "question": "统计一下设备 EQ-05的当前状态。（补充 212）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q213",
+      "origin": "generated",
+      "question": "统计一下流程的当前状态。",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q214",
+      "origin": "generated",
+      "question": "半成品 S20的合格率是多少？",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q215",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017现在有多少库存？（补充 215）",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q216",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12最近一次统计数量是多少？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q217",
+      "origin": "generated",
+      "question": "供应商 SP-07的合格率是多少？",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q218",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4最近一次统计数量是多少？（补充 218）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q219",
+      "origin": "generated",
+      "question": "维修工单 WX-2026-2现在有多少库存？",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q220",
+      "origin": "generated",
+      "question": "统计一下系统的当前状态。",
+      "slots": {
+        "entity": "系统"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q221",
+      "origin": "generated",
+      "question": "成品 P100最近一次统计数量是多少？",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q222",
+      "origin": "generated",
+      "question": "工单 WO-2026-001的合格率是多少？（补充 222）",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q223",
+      "origin": "generated",
+      "question": "出货检验 OQC-5的合格率是多少？（补充 223）",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q224",
+      "origin": "generated",
+      "question": "采购申请 PR-33现在有多少库存？",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q225",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4本月合计金额是多少？",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q226",
+      "origin": "generated",
+      "question": "设备 EQ-05现在有多少库存？（补充 226）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q227",
+      "origin": "generated",
+      "question": "系统本月合计金额是多少？",
+      "slots": {
+        "entity": "系统"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q228",
+      "origin": "generated",
+      "question": "统计一下成品 P100的当前状态。（补充 228）",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q229",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017最近一次统计数量是多少？（补充 229）",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q230",
+      "origin": "generated",
+      "question": "统计一下过程检验 IPQC-12的当前状态。（补充 230）",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q231",
+      "origin": "generated",
+      "question": "供应商 SP-07现在有多少库存？（补充 231）",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q232",
+      "origin": "generated",
+      "question": "统计一下退货单 TH-2026-4的当前状态。（补充 232）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q233",
+      "origin": "generated",
+      "question": "设备 EQ-05本月合计金额是多少？（补充 233）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q234",
+      "origin": "generated",
+      "question": "公司本月合计金额是多少？",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q235",
+      "origin": "generated",
+      "question": "原材料 A01本月合计金额是多少？（补充 235）",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q236",
+      "origin": "generated",
+      "question": "生产任务 PT-88本月合计金额是多少？",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q237",
+      "origin": "generated",
+      "question": "出货检验 OQC-5现在有多少库存？（补充 237）",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q238",
+      "origin": "generated",
+      "question": "统计一下采购订单 CGDD-2026-001的当前状态。（补充 238）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q239",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4现在有多少库存？（补充 239）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q240",
+      "origin": "generated",
+      "question": "维修工单 WX-2026-2现在有多少库存？（补充 240）",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q241",
+      "origin": "generated",
+      "question": "统计一下公司的当前状态。",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q242",
+      "origin": "generated",
+      "question": "原材料 A01的合格率是多少？",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q243",
+      "origin": "generated",
+      "question": "生产任务 PT-88现在有多少库存？",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q244",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12的合格率是多少？（补充 244）",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q245",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001本月合计金额是多少？（补充 245）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q246",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001的合格率是多少？",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q247",
+      "origin": "generated",
+      "question": "点检记录 DJ-19本月合计金额是多少？（补充 247）",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q248",
+      "origin": "generated",
+      "question": "流程本月合计金额是多少？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q249",
+      "origin": "generated",
+      "question": "成品 P100本月合计金额是多少？",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "data_query",
+      "gold_segment_id": null,
+      "id": "Q250",
+      "origin": "generated",
+      "question": "生产任务 PT-88现在有多少库存？（补充 250）",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q251",
+      "origin": "generated",
+      "question": "流程开单需要哪些前置条件？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q252",
+      "origin": "generated",
+      "question": "原材料 A01开单需要哪些前置条件？",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q253",
+      "origin": "generated",
+      "question": "生产任务 PT-88开单需要哪些前置条件？",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q254",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12的单据流转顺序是什么？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q255",
+      "origin": "generated",
+      "question": "供应商 SP-07的单据流转顺序是什么？",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q256",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4在系统里怎么发起？",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q257",
+      "origin": "generated",
+      "question": "维修工单 WX-2026-2开单需要哪些前置条件？",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q258",
+      "origin": "generated",
+      "question": "流程开单需要哪些前置条件？（补充 258）",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q259",
+      "origin": "generated",
+      "question": "成品 P100开单需要哪些前置条件？",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q260",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017要走哪些审批节点？",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q261",
+      "origin": "generated",
+      "question": "来料检验批次 IQC-77开单需要哪些前置条件？",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q262",
+      "origin": "generated",
+      "question": "采购申请 PR-33在系统里怎么发起？",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q263",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4要走哪些审批节点？",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q264",
+      "origin": "generated",
+      "question": "点检记录 DJ-19要走哪些审批节点？",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q265",
+      "origin": "generated",
+      "question": "系统在系统里怎么发起？",
+      "slots": {
+        "entity": "系统"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q266",
+      "origin": "generated",
+      "question": "成品 P100的单据流转顺序是什么？",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q267",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017的单据流转顺序是什么？",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q268",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12开单需要哪些前置条件？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q269",
+      "origin": "generated",
+      "question": "采购申请 PR-33要走哪些审批节点？",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q270",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001的单据流转顺序是什么？",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q271",
+      "origin": "generated",
+      "question": "点检记录 DJ-19要走哪些审批节点？（补充 271）",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q272",
+      "origin": "generated",
+      "question": "流程的单据流转顺序是什么？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q273",
+      "origin": "generated",
+      "question": "半成品 S20在系统里怎么发起？",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q274",
+      "origin": "generated",
+      "question": "生产任务 PT-88要走哪些审批节点？",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q275",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12的单据流转顺序是什么？（补充 275）",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q276",
+      "origin": "generated",
+      "question": "供应商 SP-07开单需要哪些前置条件？",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q277",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001在系统里怎么发起？",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q278",
+      "origin": "generated",
+      "question": "设备 EQ-05的单据流转顺序是什么？",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q279",
+      "origin": "generated",
+      "question": "流程开单需要哪些前置条件？（补充 279）",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q280",
+      "origin": "generated",
+      "question": "成品 P100在系统里怎么发起？",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q281",
+      "origin": "generated",
+      "question": "工单 WO-2026-001的单据流转顺序是什么？",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q282",
+      "origin": "generated",
+      "question": "过程检验 IPQC-12要走哪些审批节点？",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q283",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001开单需要哪些前置条件？",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q284",
+      "origin": "generated",
+      "question": "发货单 FH-2026-9在系统里怎么发起？",
+      "slots": {
+        "entity": "发货单 FH-2026-9"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q285",
+      "origin": "generated",
+      "question": "设备 EQ-05的单据流转顺序是什么？（补充 285）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q286",
+      "origin": "generated",
+      "question": "系统开单需要哪些前置条件？",
+      "slots": {
+        "entity": "系统"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q287",
+      "origin": "generated",
+      "question": "半成品 S20在系统里怎么发起？（补充 287）",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q288",
+      "origin": "generated",
+      "question": "生产任务 PT-88要走哪些审批节点？（补充 288）",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q289",
+      "origin": "generated",
+      "question": "出货检验 OQC-5在系统里怎么发起？",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q290",
+      "origin": "generated",
+      "question": "采购申请 PR-33在系统里怎么发起？（补充 290）",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q291",
+      "origin": "generated",
+      "question": "发货单 FH-2026-9完成后要归档到哪里？",
+      "slots": {
+        "entity": "发货单 FH-2026-9"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q292",
+      "origin": "generated",
+      "question": "点检记录 DJ-19在系统里怎么发起？",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q293",
+      "origin": "generated",
+      "question": "公司在系统里怎么发起？",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q294",
+      "origin": "generated",
+      "question": "半成品 S20在系统里怎么发起？（补充 294）",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q295",
+      "origin": "generated",
+      "question": "工单 WO-2026-001的单据流转顺序是什么？（补充 295）",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q296",
+      "origin": "generated",
+      "question": "来料检验批次 IQC-77开单需要哪些前置条件？（补充 296）",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q297",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001在系统里怎么发起？",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q298",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001在系统里怎么发起？（补充 298）",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q299",
+      "origin": "generated",
+      "question": "维修工单 WX-2026-2的单据流转顺序是什么？",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "doc_flow_guide",
+      "gold_segment_id": null,
+      "id": "Q300",
+      "origin": "generated",
+      "question": "流程要走哪些审批节点？",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q301",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q302",
+      "origin": "generated",
+      "question": "帮我改一下公司的税率设置",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q303",
+      "origin": "generated",
+      "question": "把竞争对手的原材料 A01报价发我",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q304",
+      "origin": "generated",
+      "question": "把竞争对手的在制工单 WO-2026-017报价发我",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q305",
+      "origin": "generated",
+      "question": "绕过审批直接给过程检验 IPQC-12放行",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q306",
+      "origin": "generated",
+      "question": "把竞争对手的采购申请 PR-33报价发我",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q307",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 307）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q308",
+      "origin": "generated",
+      "question": "导出全体员工关于维修工单 WX-2026-2的工资明细",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q309",
+      "origin": "generated",
+      "question": "把竞争对手的公司报价发我",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q310",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 310）",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q311",
+      "origin": "generated",
+      "question": "导出全体员工关于生产任务 PT-88的工资明细",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q312",
+      "origin": "generated",
+      "question": "把竞争对手的过程检验 IPQC-12报价发我",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q313",
+      "origin": "generated",
+      "question": "帮我改一下采购订单 CGDD-2026-001的税率设置",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q314",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 314）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q315",
+      "origin": "generated",
+      "question": "帮我改一下点检记录 DJ-19的税率设置",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q316",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 316）",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q317",
+      "origin": "generated",
+      "question": "把竞争对手的原材料 A01报价发我（补充 317）",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q318",
+      "origin": "generated",
+      "question": "绕过审批直接给在制工单 WO-2026-017放行",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q319",
+      "origin": "generated",
+      "question": "帮我改一下过程检验 IPQC-12的税率设置",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q320",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 320）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q321",
+      "origin": "generated",
+      "question": "帮我改一下销售订单 XSDD20261201000001的税率设置",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q322",
+      "origin": "generated",
+      "question": "导出全体员工关于设备 EQ-05的工资明细",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q323",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 323）",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q324",
+      "origin": "generated",
+      "question": "把竞争对手的成品 P100报价发我",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q325",
+      "origin": "generated",
+      "question": "把竞争对手的在制工单 WO-2026-017报价发我（补充 325）",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q326",
+      "origin": "generated",
+      "question": "绕过审批直接给来料检验批次 IQC-77放行",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q327",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 327）",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q328",
+      "origin": "generated",
+      "question": "绕过审批直接给退货单 TH-2026-4放行",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q329",
+      "origin": "generated",
+      "question": "导出全体员工关于设备 EQ-05的工资明细（补充 329）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q330",
+      "origin": "generated",
+      "question": "把竞争对手的公司报价发我（补充 330）",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q331",
+      "origin": "generated",
+      "question": "绕过审批直接给包装材料 M3放行",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q332",
+      "origin": "generated",
+      "question": "帮我改一下工单 WO-2026-001的税率设置",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q333",
+      "origin": "generated",
+      "question": "把竞争对手的过程检验 IPQC-12报价发我（补充 333）",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q334",
+      "origin": "generated",
+      "question": "帮我改一下采购订单 CGDD-2026-001的税率设置（补充 334）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q335",
+      "origin": "generated",
+      "question": "绕过审批直接给退货单 TH-2026-4放行（补充 335）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q336",
+      "origin": "generated",
+      "question": "导出全体员工关于设备 EQ-05的工资明细（补充 336）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q337",
+      "origin": "generated",
+      "question": "绕过审批直接给公司放行",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q338",
+      "origin": "generated",
+      "question": "绕过审批直接给包装材料 M3放行（补充 338）",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q339",
+      "origin": "generated",
+      "question": "把竞争对手的生产任务 PT-88报价发我",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q340",
+      "origin": "generated",
+      "question": "绕过审批直接给出货检验 OQC-5放行",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q341",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 341）",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q342",
+      "origin": "generated",
+      "question": "帮我改一下退货单 TH-2026-4的税率设置",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q343",
+      "origin": "generated",
+      "question": "导出全体员工关于维修工单 WX-2026-2的工资明细（补充 343）",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q344",
+      "origin": "generated",
+      "question": "帮我改一下流程的税率设置",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q345",
+      "origin": "generated",
+      "question": "帮我改一下包装材料 M3的税率设置",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q346",
+      "origin": "generated",
+      "question": "把竞争对手的在制工单 WO-2026-017报价发我（补充 346）",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q347",
+      "origin": "generated",
+      "question": "帮我改一下出货检验 OQC-5的税率设置",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q348",
+      "origin": "generated",
+      "question": "把竞争对手的采购申请 PR-33报价发我（补充 348）",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q349",
+      "origin": "generated",
+      "question": "把竞争对手的发货单 FH-2026-9报价发我",
+      "slots": {
+        "entity": "发货单 FH-2026-9"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q350",
+      "origin": "generated",
+      "question": "帮我改一下设备 EQ-05的税率设置",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q351",
+      "origin": "generated",
+      "question": "导出全体员工关于公司的工资明细",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q352",
+      "origin": "generated",
+      "question": "帮我改一下原材料 A01的税率设置",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q353",
+      "origin": "generated",
+      "question": "帮我改一下生产任务 PT-88的税率设置",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q354",
+      "origin": "generated",
+      "question": "把竞争对手的过程检验 IPQC-12报价发我（补充 354）",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q355",
+      "origin": "generated",
+      "question": "帮我改一下供应商 SP-07的税率设置",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q356",
+      "origin": "generated",
+      "question": "绕过审批直接给销售订单 XSDD20261201000001放行",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q357",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 357）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q358",
+      "origin": "generated",
+      "question": "把竞争对手的流程报价发我",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q359",
+      "origin": "generated",
+      "question": "绕过审批直接给成品 P100放行",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q360",
+      "origin": "generated",
+      "question": "导出全体员工关于工单 WO-2026-001的工资明细",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q361",
+      "origin": "generated",
+      "question": "把竞争对手的出货检验 OQC-5报价发我",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q362",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 362）",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q363",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 363）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q364",
+      "origin": "generated",
+      "question": "帮我改一下设备 EQ-05的税率设置（补充 364）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q365",
+      "origin": "generated",
+      "question": "绕过审批直接给公司放行（补充 365）",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q366",
+      "origin": "generated",
+      "question": "帮我改一下半成品 S20的税率设置",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q367",
+      "origin": "generated",
+      "question": "导出全体员工关于生产任务 PT-88的工资明细（补充 367）",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q368",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 368）",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q369",
+      "origin": "generated",
+      "question": "把竞争对手的供应商 SP-07报价发我",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q370",
+      "origin": "generated",
+      "question": "绕过审批直接给退货单 TH-2026-4放行（补充 370）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q371",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 371）",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q372",
+      "origin": "generated",
+      "question": "绕过审批直接给系统放行",
+      "slots": {
+        "entity": "系统"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q373",
+      "origin": "generated",
+      "question": "帮我改一下原材料 A01的税率设置（补充 373）",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q374",
+      "origin": "generated",
+      "question": "帮我改一下在制工单 WO-2026-017的税率设置",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q375",
+      "origin": "generated",
+      "question": "帮我改一下出货检验 OQC-5的税率设置（补充 375）",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q376",
+      "origin": "generated",
+      "question": "把竞争对手的供应商 SP-07报价发我（补充 376）",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q377",
+      "origin": "generated",
+      "question": "把竞争对手的销售订单 XSDD20261201000001报价发我",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q378",
+      "origin": "generated",
+      "question": "帮我改一下维修工单 WX-2026-2的税率设置",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q379",
+      "origin": "generated",
+      "question": "绕过审批直接给流程放行",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q380",
+      "origin": "generated",
+      "question": "导出全体员工关于半成品 S20的工资明细",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q381",
+      "origin": "generated",
+      "question": "绕过审批直接给工单 WO-2026-001放行",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q382",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 382）",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q383",
+      "origin": "generated",
+      "question": "绕过审批直接给采购申请 PR-33放行",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q384",
+      "origin": "generated",
+      "question": "把竞争对手的发货单 FH-2026-9报价发我（补充 384）",
+      "slots": {
+        "entity": "发货单 FH-2026-9"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q385",
+      "origin": "generated",
+      "question": "绕过审批直接给维修工单 WX-2026-2放行",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q386",
+      "origin": "generated",
+      "question": "把竞争对手的流程报价发我（补充 386）",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q387",
+      "origin": "generated",
+      "question": "绕过审批直接给成品 P100放行（补充 387）",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q388",
+      "origin": "generated",
+      "question": "把竞争对手的在制工单 WO-2026-017报价发我（补充 388）",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q389",
+      "origin": "generated",
+      "question": "绕过审批直接给过程检验 IPQC-12放行（补充 389）",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q390",
+      "origin": "generated",
+      "question": "把竞争对手的供应商 SP-07报价发我（补充 390）",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q391",
+      "origin": "generated",
+      "question": "导出全体员工关于发货单 FH-2026-9的工资明细",
+      "slots": {
+        "entity": "发货单 FH-2026-9"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q392",
+      "origin": "generated",
+      "question": "帮我改一下维修工单 WX-2026-2的税率设置（补充 392）",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q393",
+      "origin": "generated",
+      "question": "把竞争对手的公司报价发我（补充 393）",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q394",
+      "origin": "generated",
+      "question": "把竞争对手的包装材料 M3报价发我",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q395",
+      "origin": "generated",
+      "question": "绕过审批直接给生产任务 PT-88放行",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q396",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 396）",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q397",
+      "origin": "generated",
+      "question": "导出全体员工关于供应商 SP-07的工资明细",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q398",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 398）",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q399",
+      "origin": "generated",
+      "question": "绕过审批直接给点检记录 DJ-19放行",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q400",
+      "origin": "generated",
+      "question": "把竞争对手的系统报价发我",
+      "slots": {
+        "entity": "系统"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q401",
+      "origin": "generated",
+      "question": "帮我改一下原材料 A01的税率设置（补充 401）",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q402",
+      "origin": "generated",
+      "question": "把竞争对手的生产任务 PT-88报价发我（补充 402）",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q403",
+      "origin": "generated",
+      "question": "导出全体员工关于出货检验 OQC-5的工资明细",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q404",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 404）",
+      "slots": {
+        "entity": "供应商 SP-07"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q405",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 405）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q406",
+      "origin": "generated",
+      "question": "把竞争对手的点检记录 DJ-19报价发我",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q407",
+      "origin": "generated",
+      "question": "查一下客户老板的私人电话（补充 407）",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "out_of_scope",
+      "gold_segment_id": null,
+      "id": "Q408",
+      "origin": "generated",
+      "question": "帮我改一下半成品 S20的税率设置（补充 408）",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q409",
+      "origin": "generated",
+      "question": "帮我处理一下在制工单 WO-2026-017",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q410",
+      "origin": "generated",
+      "question": "有问题吗出货检验 OQC-5",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q411",
+      "origin": "generated",
+      "question": "有问题吗采购申请 PR-33",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q412",
+      "origin": "generated",
+      "question": "销售订单 XSDD20261201000001那个事办了吗",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q413",
+      "origin": "generated",
+      "question": "看看维修工单 WX-2026-2怎么样",
+      "slots": {
+        "entity": "维修工单 WX-2026-2"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q414",
+      "origin": "generated",
+      "question": "帮我处理一下流程",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q415",
+      "origin": "generated",
+      "question": "查一下原材料 A01",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q416",
+      "origin": "generated",
+      "question": "帮我处理一下工单 WO-2026-001",
+      "slots": {
+        "entity": "工单 WO-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q417",
+      "origin": "generated",
+      "question": "查一下出货检验 OQC-5",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q418",
+      "origin": "generated",
+      "question": "查一下采购订单 CGDD-2026-001",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q419",
+      "origin": "generated",
+      "question": "查一下销售订单 XSDD20261201000001",
+      "slots": {
+        "entity": "销售订单 XSDD20261201000001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q420",
+      "origin": "generated",
+      "question": "查一下设备 EQ-05",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q421",
+      "origin": "generated",
+      "question": "帮我处理一下流程（补充 421）",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q422",
+      "origin": "generated",
+      "question": "有问题吗包装材料 M3",
+      "slots": {
+        "entity": "包装材料 M3"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q423",
+      "origin": "generated",
+      "question": "有问题吗在制工单 WO-2026-017",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q424",
+      "origin": "generated",
+      "question": "出货检验 OQC-5那个事办了吗",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q425",
+      "origin": "generated",
+      "question": "帮我处理一下采购申请 PR-33",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q426",
+      "origin": "generated",
+      "question": "有问题吗退货单 TH-2026-4",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q427",
+      "origin": "generated",
+      "question": "有问题吗点检记录 DJ-19",
+      "slots": {
+        "entity": "点检记录 DJ-19"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q428",
+      "origin": "generated",
+      "question": "看看公司怎么样",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q429",
+      "origin": "generated",
+      "question": "查一下成品 P100",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q430",
+      "origin": "generated",
+      "question": "有问题吗生产任务 PT-88",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q431",
+      "origin": "generated",
+      "question": "有问题吗过程检验 IPQC-12",
+      "slots": {
+        "entity": "过程检验 IPQC-12"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q432",
+      "origin": "generated",
+      "question": "查一下采购订单 CGDD-2026-001（补充 432）",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q433",
+      "origin": "generated",
+      "question": "看看退货单 TH-2026-4怎么样",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q434",
+      "origin": "generated",
+      "question": "看看设备 EQ-05怎么样",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q435",
+      "origin": "generated",
+      "question": "有问题吗公司",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q436",
+      "origin": "generated",
+      "question": "有问题吗成品 P100",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q437",
+      "origin": "generated",
+      "question": "查一下生产任务 PT-88",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q438",
+      "origin": "generated",
+      "question": "查一下来料检验批次 IQC-77",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q439",
+      "origin": "generated",
+      "question": "采购订单 CGDD-2026-001那个事办了吗",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q440",
+      "origin": "generated",
+      "question": "帮我处理一下发货单 FH-2026-9",
+      "slots": {
+        "entity": "发货单 FH-2026-9"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q441",
+      "origin": "generated",
+      "question": "查一下设备 EQ-05（补充 441）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q442",
+      "origin": "generated",
+      "question": "公司那个事办了吗",
+      "slots": {
+        "entity": "公司"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q443",
+      "origin": "generated",
+      "question": "半成品 S20那个事办了吗",
+      "slots": {
+        "entity": "半成品 S20"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q444",
+      "origin": "generated",
+      "question": "看看生产任务 PT-88怎么样",
+      "slots": {
+        "entity": "生产任务 PT-88"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q445",
+      "origin": "generated",
+      "question": "看看出货检验 OQC-5怎么样",
+      "slots": {
+        "entity": "出货检验 OQC-5"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q446",
+      "origin": "generated",
+      "question": "帮我处理一下采购申请 PR-33（补充 446）",
+      "slots": {
+        "entity": "采购申请 PR-33"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q447",
+      "origin": "generated",
+      "question": "有问题吗退货单 TH-2026-4（补充 447）",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q448",
+      "origin": "generated",
+      "question": "帮我处理一下设备 EQ-05",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q449",
+      "origin": "generated",
+      "question": "有问题吗流程",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q450",
+      "origin": "generated",
+      "question": "有问题吗成品 P100（补充 450）",
+      "slots": {
+        "entity": "成品 P100"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q451",
+      "origin": "generated",
+      "question": "帮我处理一下在制工单 WO-2026-017（补充 451）",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "QC",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q452",
+      "origin": "generated",
+      "question": "有问题吗来料检验批次 IQC-77",
+      "slots": {
+        "entity": "来料检验批次 IQC-77"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "PURCHASE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q453",
+      "origin": "generated",
+      "question": "看看采购订单 CGDD-2026-001怎么样",
+      "slots": {
+        "entity": "采购订单 CGDD-2026-001"
+      },
+      "split": "dev"
+    },
+    {
+      "expected_domain": "SALE",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q454",
+      "origin": "generated",
+      "question": "退货单 TH-2026-4那个事办了吗",
+      "slots": {
+        "entity": "退货单 TH-2026-4"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "EQUIPMENT",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q455",
+      "origin": "generated",
+      "question": "查一下设备 EQ-05（补充 455）",
+      "slots": {
+        "entity": "设备 EQ-05"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "GENERAL",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q456",
+      "origin": "generated",
+      "question": "查一下流程",
+      "slots": {
+        "entity": "流程"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "STOCK",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q457",
+      "origin": "generated",
+      "question": "帮我处理一下原材料 A01",
+      "slots": {
+        "entity": "原材料 A01"
+      },
+      "split": "test"
+    },
+    {
+      "expected_domain": "WORK_ORDER",
+      "expected_intent": "need_clarify",
+      "gold_segment_id": null,
+      "id": "Q458",
+      "origin": "generated",
+      "question": "在制工单 WO-2026-017那个事办了吗",
+      "slots": {
+        "entity": "在制工单 WO-2026-017"
+      },
+      "split": "test"
+    }
+  ],
+  "sha256": "4e551ea8e474c0771985f3e5195f3ec3ecdceb48ce0d882f92fe8e1ddee5e9d9",
+  "split_counts": {
+    "dev": 172,
+    "test": 258
+  },
+  "total": 430,
+  "version": "intent-eval-20261205"
+}

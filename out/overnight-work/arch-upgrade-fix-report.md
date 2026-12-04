@@ -779,3 +779,50 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 
 ### (c) 预占超时释放
 已登记 `arch-upgrade-issues.md` **ISSUE-111（阶段二候选，仅登记不实现）**：现有确认卡片模式无预占，若后续改为限时预占需 @Scheduled 扫描释放并通知。
+
+---
+
+## 续批十二 · 第 4 部分 模型分工评测小批（pilot 完成，go/no-go 未通过，2026-12-05 04:05）
+
+> 本部分只跑离线评测脚本直调百炼兼容模式 API；**未改在线管线代码、未改 48082 的 ai_model 配置**。密钥只在内存/临时文件使用，未打印、未入库、已删除临时文件。
+
+### ① 题集冻结
+- 430 题（原 90 题全保留 + 模板扩充），动作分布 knowledge_qa 110 / data_query 110 / doc_flow_guide 50 / out_of_scope 110 / need_clarify 50；关键类（越界拒答、数据查询）均 ≥100。
+- 分层 dev 172 / test 258；冻结 sha256 `4e551ea8e474c0771985f3e5195f3ec3ecdceb48ce0d882f92fe8e1ddee5e9d9`（`intent-eval-questions-frozen.json`）。
+
+### ② 意图模式实测（qwen3.8-flash，dev 抽样 25 题 × 3 次 = 150 调用，温度 0，enable_thinking=false）
+| 指标 | function_call | json_schema |
+| --- | --- | --- |
+| 首次可解析率 | 100% | 100% |
+| 首次 schema 合格率 | 98.67% | **100%** |
+| 枚举合法率 / 字段完整率 / 额外文本率 | 98.67% / 98.67% / 0% | 100% / 100% / 0% |
+| macro-F1 | 0.5654 | 0.4995 |
+| 3 次 intent 一致率 / 完整一致率 | 96% / 44% | 92% / 48% |
+| p50 / p95 | 1182 / 1871ms | **975 / 1503ms** |
+
+胜出模式：**json_schema**（结构化合格率与延迟更优）。成本估算 ¥0.026。
+
+### ③ 生成对比（6 题，盲评，A/B 随机换序）
+| 模型 | correctness | faithfulness | format | p50 |
+| --- | --- | --- | --- | --- |
+| qwen3.8-flash | 1.667 | 1.667 | 2.0 | 1167ms |
+| deepseek-v4.1-flash | **1.833** | **2.0** | 2.0 | 1065ms |
+
+上下文按现链路 MySQL 关键词路 SQL 取前 5 段并冻结（`gen-eval-contexts-frozen.json`）；样本仅 6 题，**不做非劣效结论**。
+
+### ④ 决策卡
+`out/overnight-work/model-routing-decision-card.md`：**go/no-go 未通过**——macro-F1 0.50–0.57 ≪ 0.90、p95 1.5–1.9s ≫ 300ms、test 集未跑、生成非劣效未判 → **阶段三不启用**；回退规则与阈值口径已写入卡片备后续批次。
+
+### 产物
+`intent-eval-questions-frozen.json` + `.sha256`、`intent-eval-raw-qwen3.8-flash.jsonl`、`intent-eval-summary-qwen3.8-flash.json`、`gen-eval-contexts-frozen.json`、`gen-eval-answers.json`、`gen-eval-judge.json`、`gen-eval-summary.json`、`price-snapshot.json`、`model-routing-decision-card.md`。
+
+### 选型冻结门禁（第 4 部分后）
+| 项 | 冻结值 |
+| --- | --- |
+| 聊天模型 | `qwen3.8-flash`（判定批赢家；deepseek-v4.1-flash 仅作生成对比候选） |
+| 意图模型与模式 | 未冻结（go/no-go 未过，阶段三不启用） |
+| embedding 模型/维度 | `text-embedding-v3` / 1024 |
+| rerank 模型 | `gte-rerank-v2` |
+| 关键参数 | 每库每路 topK=20、融合 RRF k=60、精排 topN=5、送生成 5（与第 3 部分对表一致） |
+
+临时评测资源（解密密钥临时文件）已删除，未进入仓库。

@@ -1,0 +1,136 @@
+[
+  {
+    "id": "Q005",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确且忠实，格式良好"
+    },
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q008",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A称状态为草稿，与参考中“未审核”冲突；B准确引用。"
+    },
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q011",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B遗漏制单审核分离及具体权限码，细节不如A完整"
+    },
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q020",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A未标注引用ID，B忠实且格式规范"
+    },
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q021",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体条款号及原文，参考片段未提供该细节，存在无支撑风险"
+    },
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q023",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A遗漏全额退款自动置位等关键逻辑，B更完整"
+    },
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q005",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确引用规范，表述清晰，无差异"
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  }
+]
