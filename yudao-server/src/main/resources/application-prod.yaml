@@ -29,7 +29,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: "" # 生产不暴露任何 Actuator 端点（含 health），避免绕过业务鉴权
   endpoint:
     health:
       show-details: never
