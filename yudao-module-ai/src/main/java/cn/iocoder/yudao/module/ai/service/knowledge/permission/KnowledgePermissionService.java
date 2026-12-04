@@ -94,6 +94,27 @@ public class KnowledgePermissionService {
         return filterBuilder.build(effective, tenantId, userDeptId(loginUser), depts);
     }
 
+    /**
+     * 审计主体（同源派生）：user_id 为结构化主口径，creator 供展示兼容。
+     * 有登录态：user_id=登录用户 id，creator=昵称（缺省则 id 字符串）；
+     * 无登录态（测试/定时任务直调）：user_id=0，creator 标明来源，绝不伪造真实用户。
+     */
+    record AuditActor(long userId, String creator, String traceId) {
+    }
+
+    private static AuditActor resolveAuditActor() {
+        cn.iocoder.yudao.framework.security.core.LoginUser loginUser =
+                cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
+        String traceId = cn.iocoder.yudao.module.ai.framework.audit.AuditTraceContext.current();
+        if (loginUser == null || loginUser.getId() == null) {
+            return new AuditActor(0L, "system:no-login-context", traceId);
+        }
+        String nickname = loginUser.getInfo() == null ? null
+                : loginUser.getInfo().get(cn.iocoder.yudao.framework.security.core.LoginUser.INFO_KEY_NICKNAME);
+        String creator = nickname == null || nickname.isBlank() ? String.valueOf(loginUser.getId()) : nickname;
+        return new AuditActor(loginUser.getId(), creator, traceId);
+    }
+
     /** 写路径读到的改动前状态（乐观锁基准） */
     record ScopeRow(String deptScopeMode, Long permVersion) {
     }
@@ -348,12 +369,17 @@ public class KnowledgePermissionService {
                     + "VALUES (?, ?, ?, ?)", knowledgeId, deptId, tenantId, operator);
         }
         // 审计与版本递增同一事务：写失败必须阻断本次变更
+        AuditActor actor = resolveAuditActor();
         jdbcTemplate.update("INSERT INTO system_operate_log " +
                         "(trace_id, user_id, user_type, type, sub_type, biz_id, action, success, extra, " +
                         "creator, tenant_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                "", 0L, 2, "AI_KB_PERM", "UPDATE_DEPT_SCOPE", knowledgeId,
+                // trace_id 列为 NOT NULL DEFAULT ''：取不到写空串（语义等同 NULL），绝不生成假值
+                actor.traceId() == null ? "" : actor.traceId(),
+                actor.userId(), 2, "AI_KB_PERM", "UPDATE_DEPT_SCOPE", knowledgeId,
                 "mode:" + oldMode + "->" + mode,
-                true, "depts:" + oldDepts + "->" + normalized, operator, tenantId);
+                true, "depts:" + oldDepts + "->" + normalized, actor.creator(), tenantId);
+        log.info("[updateDeptScope][AUDIT] knowledge={} actorUserId={} traceId={} creator={}",
+                knowledgeId, actor.userId(), actor.traceId(), actor.creator());
         log.info("[updateDeptScope][AUDIT][权限变更] knowledge={} mode={} depts={} operator={} tenant={}",
                 knowledgeId, mode, normalized, operator, tenantId);
     }

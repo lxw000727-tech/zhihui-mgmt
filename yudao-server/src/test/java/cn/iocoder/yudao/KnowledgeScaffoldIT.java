@@ -266,6 +266,36 @@ class KnowledgeScaffoldIT {
         jdbcTemplate.update("UPDATE ai_knowledge SET indexed_perm_version = perm_version WHERE id = ?", kid);
     }
 
+    @Test
+    @org.junit.jupiter.api.Order(3)
+    @DisplayName("第0部分：真实会话调用后审计行 user_id=调用者 id、trace_id 与请求 trace 一致")
+    void auditRowCarriesRealActorAndTrace() {
+        assertTrue(started, "setup not started");
+        Long kid = knowledgeId;
+        // 构造真实会话：登录用户 + 请求 trace（Web 层会把 trace 放入 MDC）
+        loginUser(9506L, 20004L);
+        org.slf4j.MDC.put("traceId", "it-trace-42");
+        try {
+            permissionService.updateDeptScope(kid, 1L, "CUSTOM", List.of(20003L), "it-audit-actor");
+            jdbcTemplate.update("UPDATE ai_knowledge SET indexed_perm_version = perm_version WHERE id = ?", kid);
+
+            Map<String, Object> row = jdbcTemplate.queryForMap(
+                    "SELECT user_id, trace_id, creator, tenant_id FROM system_operate_log "
+                            + "WHERE type = 'AI_KB_PERM' AND biz_id = ? ORDER BY id DESC LIMIT 1", kid);
+            assertEquals(9506L, ((Number) row.get("user_id")).longValue(), "user_id 必须是调用者");
+            assertEquals("it-trace-42", row.get("trace_id"), "trace_id 必须与请求 trace 一致");
+            assertNotEquals("system:no-login-context", row.get("creator"), "有会话时 creator 同源派生");
+            assertEquals(1L, ((Number) row.get("tenant_id")).longValue());
+
+            // 恢复部门范围，避免影响后续清理
+            permissionService.updateDeptScope(kid, 1L, "CUSTOM", List.of(20004L), "it-audit-restore");
+            jdbcTemplate.update("UPDATE ai_knowledge SET indexed_perm_version = perm_version WHERE id = ?", kid);
+        } finally {
+            org.slf4j.MDC.remove("traceId");
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+    }
+
     @AfterAll
     void tearDown() {
         // 不设 started 门：setUp 任一步失败时，已插入的行同样必须清掉；逐项判非空，避免误删

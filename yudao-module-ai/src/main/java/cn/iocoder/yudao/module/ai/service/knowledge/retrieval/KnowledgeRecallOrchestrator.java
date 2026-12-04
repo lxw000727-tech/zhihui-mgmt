@@ -84,11 +84,12 @@ public class KnowledgeRecallOrchestrator {
             if (credential == null) {
                 continue;
             }
+            String traceId = cn.iocoder.yudao.module.ai.framework.audit.AuditTraceContext.current();
             if (target.vectorEnabled(mode)) {
-                tasks.add(new RouteTask(target, credential, RouteKind.VECTOR));
+                tasks.add(new RouteTask(target, credential, RouteKind.VECTOR, traceId));
             }
             if (target.keywordEnabled(mode)) {
-                tasks.add(new RouteTask(target, credential, RouteKind.KEYWORD));
+                tasks.add(new RouteTask(target, credential, RouteKind.KEYWORD, traceId));
             }
         }
 
@@ -235,7 +236,15 @@ public class KnowledgeRecallOrchestrator {
      */
     private RouteResult runTask(RouteTask task, String query) {
         Thread.interrupted(); // clear stale interrupt flag at task boundary
-        return TenantUtils.execute(task.tenantId(), () -> invoke(task, query));
+        try {
+            // 显式透传 trace 到工作线程，结束恢复；避免线程复用时审计/日志串号
+            return cn.iocoder.yudao.module.ai.framework.audit.AuditTraceContext.propagate(task.traceId(),
+                    () -> TenantUtils.execute(task.tenantId(), () -> invoke(task, query)));
+        } catch (RuntimeException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalStateException("检索任务执行失败", ex);
+        }
     }
 
     private RouteResult invoke(RouteTask task, String query) {
@@ -269,7 +278,7 @@ public class KnowledgeRecallOrchestrator {
     enum RouteKind { VECTOR, KEYWORD }
 
     /** 一路任务：库 + 凭证 + 路线 */
-    record RouteTask(RecallTarget target, AuthorizedKnowledge authorized, RouteKind kind) {
+    record RouteTask(RecallTarget target, AuthorizedKnowledge authorized, RouteKind kind, String traceId) {
         Long knowledgeId() {
             return target.knowledge().getId();
         }

@@ -413,6 +413,53 @@ class KnowledgePermissionServiceTest {
     }
 
     @Test
+    @DisplayName("第0部分：有登录态时审计 user_id=调用者、trace_id=当前 trace、creator 同源派生")
+    void auditUsesRealActorAndTrace() {
+        rowsBySql.put(SQL_WRITE_SCOPE, List.of(new KnowledgePermissionService.ScopeRow("ALL", 5L)));
+        rowsBySql.put(SQL_DEPT_VALID, List.of(DEPT_A));
+        when(jdbcTemplate.update(anyString(), any(Object[].class))).thenReturn(1);
+
+        LoginUser loginUser = user(1L, DEPT_A);
+        loginUser.setInfo(Map.of(LoginUser.INFO_KEY_DEPT_ID, String.valueOf(DEPT_A),
+                LoginUser.INFO_KEY_NICKNAME, "张工"));
+        org.springframework.security.core.context.SecurityContextHolder.getContext()
+                .setAuthentication(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        loginUser, null, java.util.List.of()));
+        org.slf4j.MDC.put("traceId", "trace-abc-123");
+        try {
+            service.updateDeptScope(KNOWLEDGE_ID, 1L, "CUSTOM", List.of(DEPT_A), "probe-audit");
+        } finally {
+            org.slf4j.MDC.remove("traceId");
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+
+        ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
+        verify(jdbcTemplate).update(org.mockito.ArgumentMatchers.contains("system_operate_log"), args.capture());
+        Object[] values = args.getValue();
+        assertEquals("trace-abc-123", values[0], "trace_id 取当前链路上下文");
+        assertEquals(USER_ID, ((Number) values[1]).longValue(), "user_id 取登录用户");
+        assertEquals("张工", values[9], "creator 与 user_id 同源派生（昵称展示）");
+    }
+
+    @Test
+    @DisplayName("第0部分：无登录上下文直调 → user_id=0、trace_id 空、creator 标明来源（不伪造真实用户）")
+    void auditWithoutLoginContext() {
+        rowsBySql.put(SQL_WRITE_SCOPE, List.of(new KnowledgePermissionService.ScopeRow("ALL", 5L)));
+        rowsBySql.put(SQL_DEPT_VALID, List.of(DEPT_A));
+        when(jdbcTemplate.update(anyString(), any(Object[].class))).thenReturn(1);
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+
+        service.updateDeptScope(KNOWLEDGE_ID, 1L, "CUSTOM", List.of(DEPT_A), "probe-no-login");
+
+        ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
+        verify(jdbcTemplate).update(org.mockito.ArgumentMatchers.contains("system_operate_log"), args.capture());
+        Object[] values = args.getValue();
+        assertEquals("", values[0], "trace 取不到写空串（列 NOT NULL），不造假值");
+        assertEquals(0L, ((Number) values[1]).longValue(), "无登录上下文 user_id=0");
+        assertEquals("system:no-login-context", values[9], "creator 标明来源");
+    }
+
+    @Test
     @DisplayName("正常变更：版本 +1、审计为最后一笔写入、业务写入全带 tenant_id")
     void updateHappyPath() {
         rowsBySql.put(SQL_WRITE_SCOPE, List.of(new KnowledgePermissionService.ScopeRow("ALL", 5L)));

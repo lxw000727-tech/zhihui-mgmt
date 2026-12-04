@@ -668,3 +668,27 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 | AI 全量 | `mvn -o -pl yudao-module-ai test` | **281 tests，F0/E0/S85** |
 | 并发 IT | `mvn -o -pl yudao-server -Dtest='KnowledgeProbeIT,KnowledgeScaffoldIT' test` | **8 tests，F0/E0/S0**（探针 6 + 脚手架 2，审计 id 10625） |
 | 预算测试稳定性 | 连续 3 次 `KnowledgeRecallOrchestratorBudgetTest` | 6/6 通过 ×3 |
+
+---
+
+## 续批十二 · 第 0 部分 审计字段接真实来源（完成，2026-12-05 02:30）
+
+### 改动
+- 新增 `AuditTraceContext`：trace 解析优先级 MDC `traceId` → OpenTelemetry `TracerUtils.getTraceId()`；取不到返回 `null`，**不生成假值**；`propagate(traceId, callable)` 用于工作线程透传并在 finally 恢复，防线程复用串号。
+- `updateDeptScope` 审计写入改为真实来源：
+  - `user_id` = 当前登录用户 id（`SecurityFrameworkUtils.getLoginUser()`），无登录态写 `0`；
+  - `trace_id` = `AuditTraceContext.current()`；列为 `NOT NULL DEFAULT ''`，取不到写空串（语义等同 NULL，不造假值）；
+  - `creator` 与 `user_id` 同源派生：有会话取昵称（缺省取用户 id），无会话写 `system:no-login-context`，**不伪造真实用户**；
+  - `tenant_id` 保持上下文租户。
+- 线程池路径：`KnowledgeRecallOrchestrator.RouteTask` 在请求线程捕获 traceId，`runTask` 内 `AuditTraceContext.propagate(...)` 显式透传并清理。
+
+### 验收断言
+| 场景 | 断言 | 结果 |
+| --- | --- | --- |
+| 真实会话（IT，登录 9506 + MDC traceId=it-trace-42） | 审计行 `user_id=9506`、`trace_id=it-trace-42`、`creator` 非系统标识、`tenant_id=1` | 通过 |
+| 无上下文直调（单测） | `user_id=0`、`trace_id=''`（不造假值）、`creator=system:no-login-context` | 通过 |
+| 有会话单测（昵称"张工"） | `trace_id` 取 MDC、`user_id=9506`、`creator=张工` | 通过 |
+
+### 回归
+- AI 全量：**283 tests，F0/E0/S85**
+- `KnowledgeScaffoldIT`：**3 tests，F0/E0/S0**（含新增审计主体用例）
