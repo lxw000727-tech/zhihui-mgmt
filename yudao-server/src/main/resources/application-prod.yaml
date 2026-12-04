@@ -13,6 +13,11 @@ knife4j:
   enable: false
 
 spring:
+  autoconfigure:
+    # 与 local 一致：AI 向量库由业务代码手动创建，避免 Qdrant/Milvus 自动配置同名 bean 冲突
+    exclude:
+      - org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration
+      - org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration
   datasource:
     druid:
       stat-view-servlet:
