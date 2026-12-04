@@ -338,3 +338,37 @@ mvn -q -pl yudao-server -Dtest=KnowledgeScaffoldIT test
 ### 边界
 - 本脚手架证明真实 Spring 上下文 + 真实 MySQL/ES/Milvus + 权限服务/检索服务链路可用；不覆盖 chat 路径、超时/故障注入、任务 3/4/C/D。
 - 下一单元按序：尾单 1 实活探针（复用本脚手架）→步 2→3→4→5→任务 3→4→C→D。
+
+---
+
+## 续批十 · 尾单 1 实活探针（通过，2026-12-04 23:20）
+
+测试类：`KnowledgeProbeIT`（`*IT`，默认不跑；`@Tag("integration")`，RANDOM_PORT + local/integration）。
+命令：`mvn -q -pl yudao-server -Dtest=KnowledgeProbeIT test`
+surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-server/target/surefire-reports/cn.iocoder.yudao.KnowledgeProbeIT.txt`。
+
+### 场景与断言
+| # | 场景 | 结果 |
+| --- | --- | --- |
+| 1 | 向量路部门 A(20004) 命中 fixture 片段 / 部门 B(20003) 返回空 | 通过（断言 segmentId） |
+| 2 | 伪造库 id：真实未绑定 4、随机不存在 999999（keyword+vector） | 均返回空，无内容/总数泄露；顺带修复“不存在库 queryForObject 抛 EmptyResult”为显式拒绝 |
+| 3 | updateDeptScope 空部门列表 | 抛异常，DB mode 保持 CUSTOM 原值 |
+| 4 | 跨租户（上下文 tenant=2 调 tenant=1 库） | 抛 KnowledgeFilterDeniedException；DB 未变；审计计数不变 |
+| 5 | perm_version ≠ indexed_perm_version | 两路均空；同时既有 ALL 库(id=3) 正常返回；刷回 indexed=perm 后 5s 内恢复可见 |
+| 6 | 审计+效果：部门范围 A→B | system_operate_log id=**10593**，type=AI_KB_PERM、sub_type=UPDATE_DEPT_SCOPE、biz_id=14、action=mode:CUSTOM->CUSTOM、extra=depts:[20004]->[20003]、creator=probe-change、tenant_id=1；变更后 B 可见、A 不可见；随后恢复 A |
+
+### 清理与残留
+- fixture（knowledge/document/segment/role/user_role/ai_knowledge_dept）全部删除；DB 查询 `IT-PROBE-KB-%`、`IT-PROBE-ROLE-%` 均为 0。
+- 审计行 10593 按约定保留，不纳入残留判据。
+- 向量 store 中 fixture 文档已 delete。
+
+### 默认不跑证据
+- 类名 `*IT`，不在 surefire 默认 include（`*Test`/`Test*`/`*Tests`/`*TestCase`）。
+- 执行 `mvn -q -pl yudao-server test`（无 `-Dtest`）exit=0，日志无 `Knowledge*IT` 运行记录；两个 IT 的 surefire txt 为历史文件。
+
+### 证据边界
+管理入口（API/页面）未建（ISSUE-108），本探针只证明服务方法、检索接入、审计落库的行为，不证明管理入口鉴权与可达性。
+
+### 代码修正（探针暴露）
+- `KnowledgePermissionService.checkAndBuild`：不存在的库由 `queryForObject` 异常改为列表判空后显式拒绝（fail-closed）。
+- `updateDeptScope`：新增租户上下文与传入 tenantId 一致性校验（跨租户拒绝）。

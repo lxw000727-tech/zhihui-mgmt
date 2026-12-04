@@ -33,8 +33,9 @@ public class KnowledgePermissionService {
             throw new KnowledgeFilterDeniedException("未登录");
         }
         Long tenantId = loginUser.getTenantId();
-        Long knowledgeTenant = jdbcTemplate.queryForObject(
+        List<Long> tenants = jdbcTemplate.queryForList(
                 "SELECT tenant_id FROM ai_knowledge WHERE id = ? AND deleted = 0", Long.class, knowledge.getId());
+        Long knowledgeTenant = tenants.isEmpty() ? null : tenants.get(0);
         if (knowledgeTenant == null || !knowledgeTenant.equals(tenantId)) {
             log.error("[checkAndBuild][跨租户拒绝] knowledge={} knowledgeTenant={} userTenant={}",
                     knowledge.getId(), knowledgeTenant, tenantId);
@@ -120,6 +121,12 @@ public class KnowledgePermissionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateDeptScope(Long knowledgeId, Long tenantId, String mode, List<Long> deptIds, String operator) {
+        Long contextTenant = cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getTenantId();
+        if (contextTenant == null || !contextTenant.equals(tenantId)) {
+            log.error("[updateDeptScope][跨租户拒绝] passedTenant={} contextTenant={} knowledge={}",
+                    tenantId, contextTenant, knowledgeId);
+            throw new KnowledgeFilterDeniedException("跨租户变更被拒绝");
+        }
         if (!KnowledgeFilterBuilder.MODE_ALL.equals(mode) && !KnowledgeFilterBuilder.MODE_CUSTOM.equals(mode)) {
             throw new KnowledgeFilterConfigException("非法 mode=" + mode);
         }
