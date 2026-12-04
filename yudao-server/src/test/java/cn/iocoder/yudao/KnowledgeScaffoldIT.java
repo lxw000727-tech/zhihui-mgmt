@@ -296,6 +296,47 @@ class KnowledgeScaffoldIT {
         }
     }
 
+    @Test
+    @org.junit.jupiter.api.Order(4)
+    @DisplayName("例11：审计写失败 → 权限变更整体回滚（版本不变、部门行不变、无半条审计）")
+    void auditFailureRollsBackWholeChange() {
+        assertTrue(started, "setup not started");
+        Long kid = knowledgeId;
+        long permBefore = jdbcTemplate.queryForObject(
+                "SELECT perm_version FROM ai_knowledge WHERE id = ?", Long.class, kid);
+        List<Long> deptsBefore = jdbcTemplate.queryForList(
+                "SELECT dept_id FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = 1", Long.class, kid);
+        Integer auditBefore = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM system_operate_log WHERE type='AI_KB_PERM' AND biz_id = ?",
+                Integer.class, kid);
+
+        // 用临时触发器让审计 INSERT 必然失败（仅命中本用例的 creator），验证真实事务回滚
+        jdbcTemplate.execute("DROP TRIGGER IF EXISTS trg_it_fail_audit");
+        // creator 由登录态派生（无会话时为 system:no-login-context），因此按 biz_id + sub_type 精确命中本用例
+        jdbcTemplate.execute("CREATE TRIGGER trg_it_fail_audit BEFORE INSERT ON system_operate_log FOR EACH ROW "
+                + "BEGIN IF NEW.biz_id = " + kid + " AND NEW.sub_type = 'UPDATE_DEPT_SCOPE' "
+                + "AND NEW.creator = 'system:no-login-context' THEN "
+                + "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'injected audit failure'; END IF; END");
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        try {
+            assertThrows(RuntimeException.class, () -> {
+                cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.setTenantId(1L);
+                permissionService.updateDeptScope(kid, 1L, "CUSTOM", List.of(20003L), "it-audit-fail");
+            }, "审计写失败必须上抛并回滚");
+        } finally {
+            jdbcTemplate.execute("DROP TRIGGER IF EXISTS trg_it_fail_audit");
+        }
+
+        assertEquals(permBefore, jdbcTemplate.queryForObject(
+                "SELECT perm_version FROM ai_knowledge WHERE id = ?", Long.class, kid), "版本必须回滚");
+        assertEquals(deptsBefore, jdbcTemplate.queryForList(
+                "SELECT dept_id FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = 1", Long.class, kid),
+                "部门行必须回滚");
+        assertEquals(auditBefore, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM system_operate_log WHERE type='AI_KB_PERM' AND biz_id = ?",
+                Integer.class, kid), "不得残留半条审计");
+    }
+
     @AfterAll
     void tearDown() {
         // 不设 started 门：setUp 任一步失败时，已插入的行同样必须清掉；逐项判非空，避免误删

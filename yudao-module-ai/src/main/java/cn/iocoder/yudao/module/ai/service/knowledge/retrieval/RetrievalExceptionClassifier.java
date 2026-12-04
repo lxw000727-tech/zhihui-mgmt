@@ -95,7 +95,9 @@ public final class RetrievalExceptionClassifier {
             return milvusClassification(milvus.getStatus());
         }
         // 8) 连接/IO/资源失败
-        if (cur instanceof DataAccessResourceFailureException) {
+        if (cur instanceof DataAccessResourceFailureException
+                || cur instanceof java.net.ConnectException
+                || cur instanceof java.net.NoRouteToHostException) {
             return new Classification(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.CONNECTION);
         }
         if (cur instanceof IOException) {

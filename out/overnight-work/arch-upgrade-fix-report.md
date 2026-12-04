@@ -692,3 +692,42 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 回归
 - AI 全量：**283 tests，F0/E0/S85**
 - `KnowledgeScaffoldIT`：**3 tests，F0/E0/S0**（含新增审计主体用例）
+
+---
+
+## 续批十二 · 第 1 部分 故障注入套件 14 例（完成，2026-12-05 02:50）
+
+### 替身设计（契约与真实服务一致）
+| 替身 | 形式 | 契约一致性 | 可编排能力 |
+| --- | --- | --- | --- |
+| 检索引擎（向量/关键词） | `FakeRetrievalService implements RetrievalService` | 返回三态 `RouteResult`；**受检异常按原类型抛出**（sneakyThrow，不包装不吞） | 延迟、异常类型（ConnectException/SocketTimeout/IOException）、空结果、部分结果、调用计数 |
+| ES | 本地 `com.sun.net.httpserver.HttpServer` + 真实 `ElasticsearchIndexService`/RestClient | 真实 HTTP 状态码/头/body、真实客户端超时与断连行为 | 400/401/429/500/502/503/504、非法 JSON、缺 `hits.hits`、空数组、慢响应、断连 |
+| DB | 真实 MySQL（脚手架）+ 临时触发器注入审计失败 | 真实事务与约束 | 审计 INSERT 必然失败；并发行锁 |
+
+### 14 例逐例结果
+| # | 场景 | 预期 | 实际 |
+| --- | --- | --- | --- |
+| 1 | 向量断连、关键词命中 | ALLOW + incomplete，failedSources=1/emptySucceeded=0，CONNECTION 可重试 | 通过 |
+| 2 | 向量超时、关键词正常但空 | ERROR(RETRIEVAL_TIMEOUT)，failedSources=1、emptySucceeded=1，消息固定文案 | 通过 |
+| 3 | 两路 5xx | ERROR(INFRA_UNAVAILABLE)，failedSources=2，retryable=true | 通过 |
+| 4 | 权限排除 | DENY；引擎调用计数 **0** | 通过 |
+| 5 | 版本不一致 | 该库整库跳过、另一库正常；不计失败、不置 incomplete | 通过 |
+| 6 | 引擎延迟 1500ms > 内层读超时 300ms | RETRIEVAL_TIMEOUT，耗时 <1200ms（内层先于外层） | 通过 |
+| 7 | 总 deadline 到 | 4 路全部记 RETRIEVAL_TIMEOUT，未启动/在飞均有显式原因 | 通过 |
+| 8 | 取消中断后同池后续任务 | 第二轮正常成功，无陈旧中断位污染 | 通过 |
+| 9 | 库不存在 / 多结果 | 前者 DENY 零引擎调用；后者 DATA_INCONSISTENT fail-closed 零引擎调用 | 通过 |
+| 10 | DB 连接失败 / 未知异常 | 前者记 INFRA 不转空且零引擎；后者原样上抛 | 通过 |
+| 11 | 审计写失败（真实触发器） | 版本不变、部门行不变、**无半条审计**（整体回滚） | 通过 |
+| 12 | 5xx / 401 / 429 / 504 / 400 / 非法 JSON / 缺 hits / 空数组 / 断连 | 分别归 SERVER_ERROR / AUTH_FAILED(不可重试) / RATE_LIMITED / TIMEOUT / BAD_RESPONSE / BAD_RESPONSE / EMPTY_RESPONSE / 正常空 / INFRA_UNAVAILABLE | 通过（9 子例） |
+| 13 | 池满 | OVERLOADED，retryable=true，不排队 | 通过 |
+| 14 | TIMEOUT + CONCURRENT_MODIFICATION | 整体不可重试；即使有结果也 fail-closed | 通过 |
+
+附：无内容泄露用例——异常消息=固定文案、异常 `toString`/摘要不含 query 与库名；审计侧不写操作日志。
+
+### 修掉一个真实缺陷
+`ConnectException` 原被通用 `IOException` 分支吞成 `cause=IO`；已改为优先判 `ConnectException`/`NoRouteToHostException` → `cause=CONNECTION`（指标与重试语义更准）。
+
+### 回归
+- AI 全量：**306 tests，F0/E0/S85**
+- `KnowledgeScaffoldIT`：**4 tests，F0/E0/S0**（含审计失败回滚真实用例）
+- `KnowledgeProbeIT`：**6 tests，F0/E0/S0**
