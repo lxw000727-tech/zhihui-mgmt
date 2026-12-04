@@ -161,3 +161,35 @@
 - 下一步命令：按任务 2 实现 `KnowledgePermissionService`/`KnowledgeFilter`/translators + 单测，再任务 3 ES 新索引 alias、任务 4 原生 Milvus 服务。
 - 阻塞证据：任务 1 通过，无技术阻塞；剩余为未实现工作量。
 - 回滚：删除两个测试类与 SDK 依赖；DB 回滚见迁移脚本反操作；代码回退 `44e83cb1`。
+
+---
+
+## 任务 2 · 权限服务 + filter builder（部分完成，2026-12-04 21:40）
+
+### 已完成
+- `KnowledgePermissionService`：
+  - 租户校验（`ai_knowledge.tenant_id` vs LoginUser.tenantId，跨租户拒绝并 ERROR）
+  - 角色→库绑定（`ai_chat_role.knowledge_ids` 实时查库；`super_admin` 例外）
+  - 部门范围：`ALL`/`CUSTOM`；CUSTOM 空集/非法/跨租户部门 fail-closed + ERROR
+  - 无部门用户对 CUSTOM 拒绝；用户部门不在范围拒绝
+  - `updateDeptScope`：仅服务方法、值变更才 `perm_version+1`、部门行更新同事务、AUDIT 日志；值未变不递增
+  - 所有读取实时查库，无本地缓存
+- `KnowledgeFilter` + `KnowledgeFilterBuilder`：schema 校验（mode/版本字段缺失直接配置错误）、版本不一致抛 `KnowledgeFilterVersionException`（整库跳过语义）、CUSTOM 空部门/无部门/不在范围分别异常。
+- `EsFilterTranslator` / `MilvusFilterTranslator`：由统一条件翻译，输出 tenant/knowledge/permission_version + dept_ids terms / ARRAY_CONTAINS。
+- 单元测试：`KnowledgeFilterBuilderTest` **9 tests F0/E0**（ALL、CUSTOM 交集、空部门、无部门、部门不符、版本不一致、字段缺失、租户为空、双翻译器结构断言）。
+
+### 未完成（阻断任务 3/4）
+- 权限服务尚未接入检索链路（`KeywordRetrievalService`/`VectorRetrievalService` 仍不调用 `checkAndBuild`）。
+- `updateDeptScope` 的审计仅写应用日志，未落 `system_operate_log`。
+- 任务 3（ES 新索引/alias/真实元数据）、任务 4（原生 Milvus 检索）、C/D 未开工。
+- 因此 ISSUE-101 仍 OPEN，ISSUE-102/103 未动。
+
+## 续批四断点（软停）
+
+- 最后成功：任务 2 的权限服务/统一 builder/翻译器 + 9 条单测通过。
+- 已改文件：`service/knowledge/permission/*`（6 个新类）、`KnowledgeFilterBuilderTest`、本报告。
+- 未推送 commit：本次提交。
+- DB/集合：`ai_knowledge` 三列 + `ai_knowledge_dept` 空表；4 库 ALL/1/1；Milvus/ES 各 143；无测试残留。
+- 下一步命令：把 `KnowledgePermissionService.checkAndBuild` 接入双引擎检索入口；执行任务 3（ES v2 索引+alias）→任务 4（原生 Milvus）→C→D。
+- 阻塞证据：任务 2 只完成服务与测试，尚未接入检索；任务 3/4 未开始。
+- 回滚：删除 permission 包与测试；DB 回滚见迁移脚本反操作；代码回退 `ce26176f`。

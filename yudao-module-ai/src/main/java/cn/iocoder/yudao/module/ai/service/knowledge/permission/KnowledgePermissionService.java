@@ -1,0 +1,165 @@
+package cn.iocoder.yudao.module.ai.service.knowledge.permission;
+
+import cn.iocoder.yudao.framework.security.core.LoginUser;
+import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.Map;
+
+/**
+ * 知识库权限公式（唯一实现）：
+ * 允许 = 租户匹配 AND 角色绑定该库 AND（dept_scope_mode=ALL OR 用户部门与 ai_knowledge_dept 交集非空）。
+ * 版本不一致整库跳过；所有读取实时查库，不做本地缓存。
+ */
+@Slf4j
+@Service
+public class KnowledgePermissionService {
+
+    @Resource
+    private JdbcTemplate jdbcTemplate;
+    @Resource
+    private KnowledgeFilterBuilder filterBuilder;
+
+    public KnowledgeFilter checkAndBuild(AiKnowledgeDO knowledge, LoginUser loginUser) {
+        if (loginUser == null) {
+            throw new KnowledgeFilterDeniedException("未登录");
+        }
+        Long tenantId = loginUser.getTenantId();
+        Long knowledgeTenant = jdbcTemplate.queryForObject(
+                "SELECT tenant_id FROM ai_knowledge WHERE id = ? AND deleted = 0", Long.class, knowledge.getId());
+        if (knowledgeTenant == null || !knowledgeTenant.equals(tenantId)) {
+            log.error("[checkAndBuild][跨租户拒绝] knowledge={} knowledgeTenant={} userTenant={}",
+                    knowledge.getId(), knowledgeTenant, tenantId);
+            throw new KnowledgeFilterDeniedException("租户不匹配");
+        }
+        if (!isRoleBound(loginUser, knowledge.getId())) {
+            throw new KnowledgeFilterDeniedException("当前角色未绑定该知识库");
+        }
+        Set<Long> depts = loadDeptScope(knowledge.getId(), tenantId);
+        Long userDept = userDeptId(loginUser);
+        return filterBuilder.build(knowledge, tenantId, userDept, depts);
+    }
+
+    public boolean isRoleBound(LoginUser loginUser, Long knowledgeId) {
+        if (isSuperAdmin(loginUser.getId())) {
+            return true;
+        }
+        List<String> ids = jdbcTemplate.queryForList(
+                "SELECT r.knowledge_ids FROM ai_chat_role r " +
+                        "JOIN system_user_role ur ON ur.role_id = r.id AND ur.deleted = 0 " +
+                        "WHERE ur.user_id = ? AND r.deleted = 0 AND r.status = 0",
+                String.class, loginUser.getId());
+        for (String raw : ids) {
+            if (raw == null) {
+                continue;
+            }
+            for (String part : raw.split(",")) {
+                if (part.trim().equals(String.valueOf(knowledgeId))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isSuperAdmin(Long userId) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM system_user_role ur JOIN system_role r ON r.id = ur.role_id " +
+                        "WHERE ur.user_id = ? AND ur.deleted = 0 AND r.deleted = 0 AND r.code = 'super_admin'",
+                Integer.class, userId);
+        return count != null && count > 0;
+    }
+
+    public Set<Long> loadDeptScope(Long knowledgeId, Long tenantId) {
+        List<Long> depts = jdbcTemplate.queryForList(
+                "SELECT dept_id FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = ? AND deleted = 0",
+                Long.class, knowledgeId, tenantId);
+        if (depts.isEmpty()) {
+            return new LinkedHashSet<>();
+        }
+        Set<Long> result = new LinkedHashSet<>();
+        for (Long deptId : depts) {
+            if (deptId == null) {
+                log.error("[loadDeptScope][非法空部门] knowledge={}", knowledgeId);
+                throw new KnowledgeFilterConfigException("知识库部门为空 knowledgeId=" + knowledgeId);
+            }
+            List<Long> valid = jdbcTemplate.queryForList(
+                    "SELECT id FROM system_dept WHERE id = ? AND tenant_id = ? AND deleted = 0 AND status = 0",
+                    Long.class, deptId, tenantId);
+            if (valid.isEmpty()) {
+                log.error("[loadDeptScope][非法/跨租户部门] knowledge={} dept={}", knowledgeId, deptId);
+                throw new KnowledgeFilterConfigException("知识库部门非法或跨租户 deptId=" + deptId);
+            }
+            result.add(deptId);
+        }
+        return result;
+    }
+
+    public Long userDeptId(LoginUser loginUser) {
+        if (loginUser.getInfo() == null) {
+            return null;
+        }
+        String value = loginUser.getInfo().get(LoginUser.INFO_KEY_DEPT_ID);
+        try {
+            return value == null ? null : Long.valueOf(value);
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 变更部门范围：只允许经本方法；值变更才 perm_version+1；与部门行更新同事务。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateDeptScope(Long knowledgeId, Long tenantId, String mode, List<Long> deptIds, String operator) {
+        if (!KnowledgeFilterBuilder.MODE_ALL.equals(mode) && !KnowledgeFilterBuilder.MODE_CUSTOM.equals(mode)) {
+            throw new KnowledgeFilterConfigException("非法 mode=" + mode);
+        }
+        Map<String, Object> row = jdbcTemplate.queryForMap(
+                "SELECT dept_scope_mode FROM ai_knowledge WHERE id = ? AND tenant_id = ? AND deleted = 0",
+                knowledgeId, tenantId);
+        String oldMode = String.valueOf(row.get("dept_scope_mode"));
+        List<Long> normalized = new ArrayList<>();
+        if (KnowledgeFilterBuilder.MODE_CUSTOM.equals(mode)) {
+            if (deptIds == null || deptIds.isEmpty()) {
+                throw new KnowledgeFilterConfigException("CUSTOM 模式部门不能为空");
+            }
+            Set<Long> unique = new LinkedHashSet<>(deptIds);
+            for (Long deptId : unique) {
+                List<Long> valid = jdbcTemplate.queryForList(
+                        "SELECT id FROM system_dept WHERE id = ? AND tenant_id = ? AND deleted = 0 AND status = 0",
+                        Long.class, deptId, tenantId);
+                if (valid.isEmpty()) {
+                    throw new KnowledgeFilterConfigException("非法/跨租户部门 deptId=" + deptId);
+                }
+                normalized.add(deptId);
+            }
+        }
+        List<Long> oldDepts = jdbcTemplate.queryForList(
+                "SELECT dept_id FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = ? AND deleted = 0",
+                Long.class, knowledgeId, tenantId);
+        boolean changed = !mode.equals(oldMode) || !new LinkedHashSet<>(oldDepts).equals(new LinkedHashSet<>(normalized));
+        if (!changed) {
+            log.info("[updateDeptScope][值未变，不递增版本] knowledge={} operator={}", knowledgeId, operator);
+            return;
+        }
+        jdbcTemplate.update("UPDATE ai_knowledge SET dept_scope_mode = ?, perm_version = perm_version + 1, "
+                + "updater = ? WHERE id = ? AND tenant_id = ?", mode, operator, knowledgeId, tenantId);
+        jdbcTemplate.update("DELETE FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = ?",
+                knowledgeId, tenantId);
+        for (Long deptId : normalized) {
+            jdbcTemplate.update("INSERT INTO ai_knowledge_dept (knowledge_id, dept_id, tenant_id, creator) "
+                    + "VALUES (?, ?, ?, ?)", knowledgeId, deptId, tenantId, operator);
+        }
+        log.info("[updateDeptScope][AUDIT][权限变更] knowledge={} mode={} depts={} operator={} tenant={}",
+                knowledgeId, mode, normalized, operator, tenantId);
+    }
+}
