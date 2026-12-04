@@ -251,7 +251,7 @@ UPDATE ai_chat_role SET model_id=6, update_time=NOW() WHERE id=2 AND tenant_id=1
 
 - **本批无代码改动**（仅共享库 3 行配置），因此不跑 ERP/MES/system 全量回归；理由：改动不触及代码与业务数据。
 - AI 模块回归：`mvn -o -pl yudao-module-ai test` → surefire 汇总 **175 tests, Failures 0, Errors 0, Skipped 85**（61 个测试类），与基线 175 F0/E0/S85 一致。
-- 工作区无代码改动（`git status` 仅 `out/overnight-work` 新增报告文件）。未推送。
+- 工作区无代码改动；仅新增本批 3 个报告文件并作为 docs 提交推送 `myhub snapshot:main`（远端 main 指向本批文档 HEAD）。无代码提交、无源码 diff。
 
 ## 七、48082 是否需要重启
 
