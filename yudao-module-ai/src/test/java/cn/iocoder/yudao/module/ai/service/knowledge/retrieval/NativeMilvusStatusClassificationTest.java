@@ -58,9 +58,11 @@ class NativeMilvusStatusClassificationTest {
 
         String expr = service.buildExpr(authorized);
 
-        assertTrue(expr.contains("tenant == 1"));
-        assertTrue(expr.contains("knowledge == 3"));
-        assertTrue(expr.contains("perm == 2"));
-        assertTrue(expr.contains("status == 0"));
+        // 原生集合的真实列名（与统一 filter 语义一一对应）
+        assertTrue(expr.contains("tenant_id == 1"), expr);
+        assertTrue(expr.contains("knowledge_id == 3"), expr);
+        assertTrue(expr.contains("perm_version == 2"), expr);
+        assertTrue(expr.contains("dept_all == true"), expr);
+        assertTrue(expr.contains("status == 0"), expr);
     }
 }

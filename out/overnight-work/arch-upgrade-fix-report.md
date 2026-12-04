@@ -889,3 +889,34 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 
 - `NativeMilvusIT`：**6 tests，F0/E0**；fixture 按 id/知识库删除，**未 drop 集合、未改别名指向**。
 - ISSUE-110 已在问题清单落字 **CLOSED**。
+
+---
+
+## 续批十二 · 第 7 部分 C 别名重建与同步版本（部分完成，关 ISSUE-102，2026-12-05 07:30）
+
+### 已实现
+- `MilvusRebuildService` 状态机：`CREATED → WRITTEN → FLUSHED → INDEXED → LOADED → RECONCILED → ALIAS_VERIFIED → ALIAS_SWITCHED → VERSION_SYNCED`，任一步失败停在当前状态、**别名与旧集合不变**。
+- 确定性主键 upsert（id=segment_id）：同一输入重复重建不产生重复实体（历史 143→162 的根因是 UUID 主键）。
+- ISSUE-106 flush 纪律：串行 + 指数退避（base 10s、×2、上限 60s、最多 5 次、总 5 分钟），每次尝试记录 operation/collection/attempt。
+- STRONG 对账：主键集合相等；缺失逐主键补写；多余显式 delete；对不齐写 `out/overnight-work/milvus-reconcile-dlq.jsonl` 并停在 WRITTEN。
+- load 后轮询 `LoadState` 到 Loaded 再查询（Milvus 3.0 syncLoad 返回不代表可查）。
+- 别名读验证：新客户端（目标集合直查，要求有命中）+ 旧客户端（生产别名可读）；切别名 create-or-alter 幂等；版本同步 `indexed_perm_version=perm_version`。
+- 演练隔离：使用独立 fixture 集合与 fixture 别名 `tuopu_it_read`，**全程未触碰生产别名**（此前一次误切已用 `MilvusAliasRepairIT` 恢复并复查）。
+
+### 验证（`MilvusRebuildIT`，4/4 通过）
+| 用例 | 断言 | 结果 |
+| --- | --- | --- |
+| 全流程 | 状态到 VERSION_SYNCED；逻辑=物理；缺失 0、多余 0；版本差 0 | 通过 |
+| 幂等 | 连续两次重建，逻辑数不变、缺失/多余仍为 0 | 通过 |
+| 对账失败 | 幽灵主键 → 补写失败 → 死信文件产生 → 停在 WRITTEN | 通过 |
+| 回滚演练 | fixture 新旧集合互切可逆，切回后仍可读，最终指向重建产物 | 通过 |
+
+- AI 全量：**311 tests，F0/E0/S85**。
+
+### 未完成（登记 ISSUE-113，明确不计入完成）
+- 增量同步的排序键/持久化水位/tombstone/落后版本拒绝；
+- code-8 限流**注入式**测试（仅实现退避逻辑与真实 flush 日志）；
+- compact 终态轮询后的物理实体数报告（当前仅 flush 后 row_count）。
+
+### ISSUE 状态
+- **ISSUE-102 CLOSED**（重建/幂等/别名切换/回滚已落地；同步侧拆 ISSUE-113）。

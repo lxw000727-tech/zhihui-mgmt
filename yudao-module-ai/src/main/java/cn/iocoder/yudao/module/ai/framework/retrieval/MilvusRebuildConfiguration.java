@@ -1,0 +1,24 @@
+package cn.iocoder.yudao.module.ai.framework.retrieval;
+
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.MilvusRebuildService;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.NativeMilvusRetrievalService;
+import io.milvus.client.MilvusServiceClient;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * 重建服务装配：复用原生 Milvus 客户端，flush 采用 ISSUE-106 纪律（10s 起、×2、上限 60s、5 次、总 5 分钟）。
+ */
+@Configuration
+public class MilvusRebuildConfiguration {
+
+    @Bean
+    public MilvusRebuildService milvusRebuildService(MilvusNativeProperties properties,
+                                                     NativeMilvusRetrievalService nativeService) {
+        MilvusServiceClient client = nativeService.client();
+        if (client == null) {
+            throw new IllegalStateException("原生 Milvus 客户端未初始化，无法装配重建服务");
+        }
+        return MilvusRebuildService.withIssue106Discipline(properties, client);
+    }
+}

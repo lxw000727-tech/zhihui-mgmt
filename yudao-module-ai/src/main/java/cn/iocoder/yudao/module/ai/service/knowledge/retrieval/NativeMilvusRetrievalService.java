@@ -90,6 +90,11 @@ public class NativeMilvusRetrievalService {
         return ready && client != null;
     }
 
+    /** 复用同一 SDK 客户端（重建服务用；不新建连接、不改变读路径） */
+    public MilvusServiceClient client() {
+        return client;
+    }
+
     /** 建集合（固定 schema，确定性主键 id=segment_id）与索引 */
     public void ensureCollection(String collection) throws Exception {
         requireClient();
