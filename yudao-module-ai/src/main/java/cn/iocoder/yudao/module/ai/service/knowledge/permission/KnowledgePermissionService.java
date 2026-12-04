@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.Map;
 
 /**
  * 知识库权限公式（唯一实现）：
@@ -28,20 +27,39 @@ public class KnowledgePermissionService {
     @Resource
     private KnowledgeFilterBuilder filterBuilder;
 
+    /**
+     * 入口 1（读）：校验权限公式并产出检索凭证。库不存在、跨租户、未绑定、无部门分别带不同 reasonCode，
+     * 日志可分辨；对外统一表现为“库不可见”。查询出错（多行、DB 异常）不会被吞成“空”或“拒绝”。
+     */
+    public AuthorizedKnowledge authorize(AiKnowledgeDO knowledge, LoginUser loginUser) {
+        return new AuthorizedKnowledge(knowledge, checkAndBuild(knowledge, loginUser));
+    }
+
     public KnowledgeFilter checkAndBuild(AiKnowledgeDO knowledge, LoginUser loginUser) {
         if (loginUser == null) {
             throw new KnowledgeFilterDeniedException("未登录");
         }
+        if (knowledge == null || knowledge.getId() == null) {
+            throw new KnowledgeFilterConfigException("knowledge/id 不能为空");
+        }
         Long tenantId = loginUser.getTenantId();
         List<Long> tenants = jdbcTemplate.queryForList(
                 "SELECT tenant_id FROM ai_knowledge WHERE id = ? AND deleted = 0", Long.class, knowledge.getId());
+        if (tenants.size() > 1) {
+            // 主键查询只应有一行；多行说明数据被破坏，不能取“首行”碰运气放行
+            log.error("[checkAndBuild][库记录多行，拒绝] knowledge={} rows={}", knowledge.getId(), tenants.size());
+            throw new KnowledgeFilterConfigException("知识库记录重复 knowledgeId=" + knowledge.getId());
+        }
         Long knowledgeTenant = tenants.isEmpty() ? null : tenants.get(0);
-        if (knowledgeTenant == null || !knowledgeTenant.equals(tenantId)) {
-            log.error("[checkAndBuild][跨租户拒绝] knowledge={} knowledgeTenant={} userTenant={}",
-                    knowledge.getId(), knowledgeTenant, tenantId);
-            throw new KnowledgeFilterDeniedException(knowledgeTenant == null
-                    ? KnowledgeFilterDeniedException.NOT_FOUND : KnowledgeFilterDeniedException.TENANT_MISMATCH,
-                    knowledgeTenant == null ? "知识库不存在" : "租户不匹配");
+        if (knowledgeTenant == null) {
+            log.warn("[checkAndBuild][库不可见] knowledge={} reason={}（库不存在）", knowledge.getId(),
+                    KnowledgeFilterDeniedException.NOT_FOUND);
+            throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.NOT_FOUND, "知识库不存在");
+        }
+        if (!knowledgeTenant.equals(tenantId)) {
+            log.error("[checkAndBuild][库不可见] knowledge={} reason={} knowledgeTenant={} userTenant={}",
+                    knowledge.getId(), KnowledgeFilterDeniedException.TENANT_MISMATCH, knowledgeTenant, tenantId);
+            throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.TENANT_MISMATCH, "租户不匹配");
         }
         if (!isRoleBound(loginUser, knowledge.getId())) {
             throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.ROLE_UNBOUND, "当前角色未绑定该知识库");
@@ -51,7 +69,7 @@ public class KnowledgePermissionService {
         return filterBuilder.build(knowledge, tenantId, userDept, depts);
     }
 
-    public boolean isRoleBound(LoginUser loginUser, Long knowledgeId) {
+    private boolean isRoleBound(LoginUser loginUser, Long knowledgeId) {
         if (isSuperAdmin(loginUser.getId())) {
             return true;
         }
@@ -73,7 +91,7 @@ public class KnowledgePermissionService {
         return false;
     }
 
-    public boolean isSuperAdmin(Long userId) {
+    private boolean isSuperAdmin(Long userId) {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM system_user_role ur JOIN system_role r ON r.id = ur.role_id " +
                         "WHERE ur.user_id = ? AND ur.deleted = 0 AND r.deleted = 0 AND r.code = 'super_admin'",
@@ -81,7 +99,8 @@ public class KnowledgePermissionService {
         return count != null && count > 0;
     }
 
-    public Set<Long> loadDeptScope(Long knowledgeId, Long tenantId) {
+    /** 仅经已校验租户的入口调用（checkAndBuild / updateDeptScope），不对外暴露。 */
+    private Set<Long> loadDeptScope(Long knowledgeId, Long tenantId) {
         List<Long> depts = jdbcTemplate.queryForList(
                 "SELECT dept_id FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = ? AND deleted = 0",
                 Long.class, knowledgeId, tenantId);
@@ -106,7 +125,7 @@ public class KnowledgePermissionService {
         return result;
     }
 
-    public Long userDeptId(LoginUser loginUser) {
+    private Long userDeptId(LoginUser loginUser) {
         if (loginUser.getInfo() == null) {
             return null;
         }
@@ -132,10 +151,16 @@ public class KnowledgePermissionService {
         if (!KnowledgeFilterBuilder.MODE_ALL.equals(mode) && !KnowledgeFilterBuilder.MODE_CUSTOM.equals(mode)) {
             throw new KnowledgeFilterConfigException("非法 mode=" + mode);
         }
-        Map<String, Object> row = jdbcTemplate.queryForMap(
+        // 入口 2 的库守卫：查询自带 tenant_id；库不存在于该租户则显式拒绝，不依赖 EmptyResult 异常兜底
+        List<String> modeRows = jdbcTemplate.queryForList(
                 "SELECT dept_scope_mode FROM ai_knowledge WHERE id = ? AND tenant_id = ? AND deleted = 0",
-                knowledgeId, tenantId);
-        String oldMode = String.valueOf(row.get("dept_scope_mode"));
+                String.class, knowledgeId, tenantId);
+        if (modeRows.size() != 1) {
+            log.error("[updateDeptScope][库不存在于该租户或记录重复，拒绝] knowledge={} rows={} tenant={}",
+                    knowledgeId, modeRows.size(), tenantId);
+            throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.NOT_FOUND, "知识库不存在");
+        }
+        String oldMode = String.valueOf(modeRows.get(0));
         List<Long> normalized = new ArrayList<>();
         if (KnowledgeFilterBuilder.MODE_CUSTOM.equals(mode)) {
             if (deptIds == null || deptIds.isEmpty()) {
@@ -160,8 +185,11 @@ public class KnowledgePermissionService {
             log.info("[updateDeptScope][值未变，不递增版本] knowledge={} operator={}", knowledgeId, operator);
             return;
         }
-        jdbcTemplate.update("UPDATE ai_knowledge SET dept_scope_mode = ?, perm_version = perm_version + 1, "
+        int updated = jdbcTemplate.update("UPDATE ai_knowledge SET dept_scope_mode = ?, perm_version = perm_version + 1, "
                 + "updater = ? WHERE id = ? AND tenant_id = ?", mode, operator, knowledgeId, tenantId);
+        if (updated != 1) {
+            throw new KnowledgeFilterDeniedException(KnowledgeFilterDeniedException.NOT_FOUND, "知识库不存在");
+        }
         jdbcTemplate.update("DELETE FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = ?",
                 knowledgeId, tenantId);
         for (Long deptId : normalized) {

@@ -37,6 +37,21 @@ import static org.junit.jupiter.api.Assertions.*;
  * 集成测试脚手架自验收（真实 MySQL + Redis + ES + Milvus）。
  * 默认不跑（类名 *IT，surefire 默认不匹配）；显式执行：
  * mvn -pl yudao-server -Dtest=KnowledgeScaffoldIT test
+ *
+ * 进程被杀导致 tearDown 未执行时，按 runId 手动清理（把 &lt;runId&gt; 换成实际值）：
+ * <pre>
+ * SET @rid = '&lt;runId&gt;';
+ * DELETE ur FROM system_user_role ur JOIN ai_chat_role r ON r.id = ur.role_id
+ *   WHERE r.name LIKE CONCAT('IT-ROLE-%', @rid);
+ * DELETE FROM ai_chat_role    WHERE name LIKE CONCAT('IT-ROLE-%', @rid);
+ * DELETE s FROM ai_knowledge_segment s JOIN ai_knowledge k ON k.id = s.knowledge_id
+ *   WHERE k.name LIKE CONCAT('IT-KB-%', @rid);
+ * DELETE d FROM ai_knowledge_document d JOIN ai_knowledge k ON k.id = d.knowledge_id
+ *   WHERE k.name LIKE CONCAT('IT-KB-%', @rid);
+ * DELETE kd FROM ai_knowledge_dept kd JOIN ai_knowledge k ON k.id = kd.knowledge_id
+ *   WHERE k.name LIKE CONCAT('IT-KB-%', @rid);
+ * DELETE FROM ai_knowledge    WHERE name LIKE CONCAT('IT-KB-%', @rid);
+ * </pre>
  */
 @Tag("integration")
 @SpringBootTest(classes = cn.iocoder.yudao.server.YudaoServerApplication.class,
@@ -63,6 +78,8 @@ class KnowledgeScaffoldIT {
 
     @BeforeAll
     void setUp() {
+        // updateDeptScope 的租户守卫要求上下文租户与传入 tenantId 一致；无条件设为租户 1（本批只用租户 1）
+        cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.setTenantId(1L);
         runId = "it" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         long start = System.currentTimeMillis();
         try {
@@ -137,26 +154,42 @@ class KnowledgeScaffoldIT {
 
     @AfterAll
     void tearDown() {
-        if (!started) {
-            return;
-        }
+        // 不设 started 门：setUp 任一步失败时，已插入的行同样必须清掉；逐项判非空，避免误删
         try {
-            jdbcTemplate.update("DELETE FROM system_user_role WHERE role_id = ?", roleId);
-            jdbcTemplate.update("DELETE FROM ai_chat_role WHERE id = ?", roleId);
-            jdbcTemplate.update("DELETE FROM ai_knowledge_segment WHERE id = ?", segmentId);
-            jdbcTemplate.update("DELETE FROM ai_knowledge_document WHERE id = ?", documentId);
-            jdbcTemplate.update("DELETE FROM ai_knowledge_dept WHERE knowledge_id = ?", knowledgeId);
-            jdbcTemplate.update("DELETE FROM ai_knowledge WHERE id = ?", knowledgeId);
-            // 残留断言
-            assertEquals(0, count("ai_knowledge", "id", knowledgeId));
-            assertEquals(0, count("ai_knowledge_document", "id", documentId));
-            assertEquals(0, count("ai_knowledge_segment", "id", segmentId));
-            assertEquals(0, count("ai_knowledge_dept", "knowledge_id", knowledgeId));
-            assertEquals(0, count("ai_chat_role", "id", roleId));
+            if (roleId != null) {
+                jdbcTemplate.update("DELETE FROM system_user_role WHERE role_id = ?", roleId);
+                jdbcTemplate.update("DELETE FROM ai_chat_role WHERE id = ?", roleId);
+            }
+            if (segmentId != null) {
+                jdbcTemplate.update("DELETE FROM ai_knowledge_segment WHERE id = ?", segmentId);
+            }
+            if (documentId != null) {
+                jdbcTemplate.update("DELETE FROM ai_knowledge_document WHERE id = ?", documentId);
+            }
+            if (knowledgeId != null) {
+                jdbcTemplate.update("DELETE FROM ai_knowledge_dept WHERE knowledge_id = ?", knowledgeId);
+                jdbcTemplate.update("DELETE FROM ai_knowledge WHERE id = ?", knowledgeId);
+            }
         } catch (Exception ex) {
             System.err.println("[scaffold] teardown failed: " + ex);
             throw ex;
         }
+        // 残留断言（独立于上面的删除，便于定位是哪张表没清干净）
+        if (knowledgeId != null) {
+            assertEquals(0, count("ai_knowledge", "id", knowledgeId));
+            assertEquals(0, count("ai_knowledge_dept", "knowledge_id", knowledgeId));
+        }
+        if (documentId != null) {
+            assertEquals(0, count("ai_knowledge_document", "id", documentId));
+        }
+        if (segmentId != null) {
+            assertEquals(0, count("ai_knowledge_segment", "id", segmentId));
+        }
+        if (roleId != null) {
+            assertEquals(0, count("ai_chat_role", "id", roleId));
+            assertEquals(0, count("system_user_role", "role_id", roleId));
+        }
+        cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.clear();
     }
 
     private AiKnowledgeDO loadKnowledge() {

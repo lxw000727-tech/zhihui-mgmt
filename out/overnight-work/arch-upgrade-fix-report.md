@@ -406,3 +406,40 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 未完成
 - 步 3 双层超时/线程池、步 4 故障注入、步 5 回归关项（任务 2 未关）。
 - 任务 3/4/C/D 未开工。
+
+---
+
+## 续批十一（补）· 脚手架清理口子 + 前置两修复定向回归（2026-12-04 23:55）
+
+### 1. 脚手架清理口子（KnowledgeScaffoldIT）
+- `tearDown` 去掉 `started` 门：改为按 `roleId/segmentId/documentId/knowledgeId` 逐项判非空再删（`system_user_role` 随 roleId 一并删两行），setUp 任一步失败都能清掉已插部分。
+- 残留断言同步改为逐项判空执行，便于定位是哪张表没清干净。
+- 类注释补**手动清理 SQL**（`IT-KB-%` / `IT-ROLE-%` + runId 前缀，覆盖 `ai_knowledge`、`ai_knowledge_document`、`ai_knowledge_segment`、`ai_chat_role`、`ai_knowledge_dept`、`system_user_role`），防进程被杀时 tearDown 未执行。
+- setUp 补 `TenantContextHolder.setTenantId(1L)`（`updateDeptScope` 租户守卫要求），tearDown 末尾 `clear()`。
+
+**意外收获（新逻辑当场被验证）**：首次重跑时 setUp 在 `updateDeptScope` 抛“跨租户变更被拒绝”而失败，tearDown 仍执行并清空全部 fixture；DB 复核 kb/doc/role/seg/user_role **残留均 0**。补上下文后重跑通过。
+
+### 2. 重跑结果
+| 项 | 命令 | 结果 |
+| --- | --- | --- |
+| 脚手架自验收 | `mvn -o -pl yudao-server -Dtest=KnowledgeScaffoldIT test` | **1 test，F0/E0/S0**，26.03s，knowledgeId=17 |
+| 残留复核 | SQL 统计 `IT-KB-%`/`IT-DOC-%`/`IT-ROLE-%`/`集成测试标记 %` | kb=0 doc=0 role=0 seg=0 user_role=0 |
+| 实活探针（回归） | `mvn -o -pl yudao-server -Dtest=KnowledgeProbeIT test` | **6 tests，F0/E0/S0**，29.26s，审计 id **10600** |
+| 权限定向单测 | `mvn -o -pl yudao-module-ai -Dtest=KnowledgePermissionServiceTest,KnowledgeFilterBuilderTest test` | **30 tests，F0/E0**（21+9） |
+
+### 3. 环境修复（非代码）
+- 开工时 ES/Milvus/SSH 全部“TCP 可连但立即 EOF”，`192.168.150.2` NAT 网关不可达、ARP Incomplete → 判定 **VM 未开机**，非代码问题。
+- 本机 FlClash TUN 占 `0.0.0.0/0`，曾把 VM 流量劫持到假 IP；`192.168.150.0/24` 已有 VMnet8 直连路由（metric 256），VM 开机后自动恢复。
+- 处理：`vmrun start /e/VMimages/centos.vmx nogui` 启动 VM；ES 8.15.3 恢复 200，Milvus 19530、Redis 6379（本机 `E:/xm/redis` 重启）均就绪。
+
+### 4. 前置两修复定向回归（新增断言）
+- `KnowledgePermissionServiceTest`（21 tests）覆盖：
+  - 三类否定码互不相同且分支不同：`KB_NOT_FOUND`（不查角色绑定）/`TENANT_MISMATCH`/`ROLE_UNBOUND`，另加 `NO_DEPT`/`DEPT_NOT_IN_SCOPE`；
+  - **多结果 fail-closed**：`ai_knowledge` 主键查出 2 行 → `KnowledgeFilterConfigException`，即使首行恰为本租户也不放行；
+  - **DB 异常不被吞**：`CannotGetJdbcConnectionException`/`QueryTimeoutException` 原样上抛，不转成“库不可见”；
+  - `updateDeptScope`：跨租户/无上下文 → 零查库零写入；库不在本租户 → `NOT_FOUND`；审计写失败 → 异常上抛；值未变 → 不递增版本不写审计；UPDATE/DELETE/INSERT 均带 `tenant_id`，`UPDATE` 影响行数 ≠ 1 即拒绝；happy path 审计为最后一笔写入。
+- 生产代码配套：
+  - 新增 `AuthorizedKnowledge(knowledge, filter)` 凭证类型（只能由 `authorize()` 签发），供检索层在线程池中免重复查库；
+  - `checkAndBuild` 多行记录显式拒绝；`NOT_FOUND` 降为 `warn`（原为 `error`，避免伪造库刷错误日志），`TENANT_MISMATCH` 保持 `error`；
+  - `updateDeptScope` 的库存在性检查由 `queryForMap` 改为 `queryForList` + 行数判定，`UPDATE` 影响行数校验；
+  - `isRoleBound`/`isSuperAdmin`/`loadDeptScope`/`userDeptId` 收为 private，公开入口收敛为 `authorize`、`checkAndBuild`、`updateDeptScope`。
