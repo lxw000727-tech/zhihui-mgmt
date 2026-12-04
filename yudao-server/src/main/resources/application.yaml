@@ -163,10 +163,13 @@ spring:
       milvus:
         initialize-schema: true
         database-name: default # Milvus 中数据库的名称
-        collection-name: knowledge_segment # Milvus 中集合的名称：用于存储向量数据的集合标识符，所有相关的向量操作都会在这个集合中进行
+        collection-name: tuopu_knowledge_segment # 本批只允许 tuopu_ 前缀，代码层硬校验
+        embedding-dimension: 1024 # text-embedding-v3
+        index-type: FLAT
+        metric-type: COSINE
         client:
-          host: 127.0.0.1
-          port: 19530
+          host: ${TUOPU_MILVUS_HOST:192.168.150.101}
+          port: ${TUOPU_MILVUS_PORT:19530}
     openai: # OpenAI 官方
       base-url: ${OPENAI_BASE_URL:https://api.openai.com}
       api-key: ${OPENAI_API_KEY:sk-xxxx}
@@ -211,6 +214,13 @@ spring:
 
 yudao:
   ai:
+    retrieval: # 阶段一/三开关：默认全部旧行为，验收通过后逐项切换
+      keyword-backend: ${TUOPU_KB_KEYWORD_BACKEND:mysql} # mysql|es
+      vector-backend: ${TUOPU_KB_VECTOR_BACKEND:simple} # simple|milvus
+      chat-backend: ${TUOPU_CHAT_BACKEND:java} # java|python
+      es-url: ${TUOPU_ES_URL:http://192.168.150.101:9200}
+      es-index: tuopu_knowledge_segment
+      milvus-collection: tuopu_knowledge_segment
     guardrails: # 工具调用四项护栏（启动时读取，不支持热更新）
       max-tool-rounds: 5 # 单次问答工具调用次数上限
       max-tool-rows: 50 # 单个工具返回行数上限

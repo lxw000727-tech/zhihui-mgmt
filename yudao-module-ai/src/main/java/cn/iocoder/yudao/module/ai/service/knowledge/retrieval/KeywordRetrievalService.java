@@ -26,10 +26,24 @@ public class KeywordRetrievalService implements RetrievalService {
 
     @Resource
     private JdbcTemplate jdbcTemplate;
+    @Resource
+    private ElasticsearchIndexService elasticsearchIndexService;
+    @Resource
+    private cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties retrievalEngineProperties;
 
     @Override
     public List<RetrievalHit> retrieve(AiKnowledgeDO knowledge, String query, int topK) {
         Long tenantId = TenantContextHolder.getRequiredTenantId();
+        if ("es".equalsIgnoreCase(retrievalEngineProperties.getKeywordBackend())
+                && elasticsearchIndexService.isAvailable()) {
+            List<Long> ids = elasticsearchIndexService.search(query, tenantId, knowledge.getId(), topK);
+            List<RetrievalHit> hits = new ArrayList<>(ids.size());
+            int esRank = 1;
+            for (Long id : ids) {
+                hits.add(new RetrievalHit(id, 0D, esRank++, "KEYWORD_ES"));
+            }
+            return hits;
+        }
         Map<Long, RetrievalHit> merged = new LinkedHashMap<>();
         int rank = 1;
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(

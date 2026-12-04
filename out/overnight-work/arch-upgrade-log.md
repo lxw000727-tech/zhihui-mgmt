@@ -47,3 +47,30 @@
 ## 本批变更
 
 **零代码、零配置、零数据变更。** 仅新增本日志与问题清单两份 `out/overnight-work/` 文档。
+---
+
+# v3 虚拟机部署 · 重新开工（2026-12-04）
+
+> 上一版因本机无 Docker 停止；本版改用 VMware CentOS 7 虚拟机（192.168.150.101，Docker 26.1.4 / Compose v2.27.1）。
+
+## 阶段 0 · 环境核验（通过）
+
+| 检查 | 结果 |
+| --- | --- |
+| SSH 免密 | `ssh root@192.168.150.101 "echo ok"` → ok，hostname=heima |
+| Docker | 26.1.4, build 5650f9b |
+| Docker Compose | v2.27.1 |
+| 根分区 | 50G，已用 19G，**可用 32G**（≥20G） |
+| 现有容器 | nacos、mysql:8.0、deploy-attu-1(attu v3.0.0-beta.6)、**hm-milvus(milvusdb/milvus:v3.0.0, healthy)**、hm-postgres、hm-etcd、hm-minio；全部保持不动 |
+| Milvus 版本 | `milvusdb/milvus:v3.0.0`（客户端需兼容；pymilvus 2.5.4 实测可连） |
+| 端口 9200/5672/15672/48090/6380 | **全部 FREE** |
+| Milvus 健康 | `curl http://192.168.150.101:9091/healthz` → **OK** |
+| Milvus 现有 collection | `langchain_collection`、`insurance_collection222`、`insurance_collection`（本批只建 `tuopu_` 前缀，不动这些） |
+| Windows→VM 22 | `Test-NetConnection 192.168.150.101 -Port 22` → **True** |
+| 48082 监听地址 | `0.0.0.0:48082`（PID 14040，非仅 127.0.0.1） |
+| VM→Windows Java | `curl http://192.168.150.1:48082/...` → **200** |
+| 48082/80/6379 状态 | 开工时均未运行（部署批已结束）；本批已启动 Redis 6379 + 后端 48082 用于阶段 0 连通性验证 |
+
+残余风险登记：hm-milvus 19530/9091 无鉴权且发布在 VM 全部网卡（0.0.0.0），仅 VMnet8 内网可达；ES 按开发模式关闭 xpack security；均在阶段报告登记，不在本批改课环境。
+
+下一步：阶段一 Compose 起 ES。

@@ -716,6 +716,11 @@ public class AiModelFactoryImpl implements AiModelFactory {
         // 获取配置属性
         MilvusVectorStoreProperties serverProperties = SpringUtil.getBean(MilvusVectorStoreProperties.class);
         MilvusServiceClientProperties clientProperties = SpringUtil.getBean(MilvusServiceClientProperties.class);
+        // 硬校验：本批只允许操作 tuopu_ 前缀 collection，避免误碰课环境已有集合
+        if (serverProperties.getCollectionName() == null
+                || !serverProperties.getCollectionName().startsWith("tuopu_")) {
+            throw new IllegalStateException("Milvus collection 必须以 tuopu_ 前缀：" + serverProperties.getCollectionName());
+        }
 
         // 创建 MilvusServiceClient 对象
         MilvusServiceClient milvusClient = configuration.milvusClient(serverProperties, clientProperties,

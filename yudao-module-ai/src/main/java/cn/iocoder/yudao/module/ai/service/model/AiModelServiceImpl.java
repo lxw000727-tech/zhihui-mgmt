@@ -45,6 +45,8 @@ public class AiModelServiceImpl implements AiModelService {
 
     @Resource
     private AiApiKeyService apiKeyService;
+    @Resource
+    private cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties retrievalEngineProperties;
 
     @Resource
     private AiChatMapper modelMapper;
@@ -182,8 +184,12 @@ public class AiModelServiceImpl implements AiModelService {
         EmbeddingModel embeddingModel = modelFactory.getOrCreateEmbeddingModel(
                 platform, apiKey.getApiKey(), apiKey.getUrl(), model.getModel());
 
-        // 创建或获取 VectorStore 对象
-         return modelFactory.getOrCreateVectorStore(SimpleVectorStore.class, embeddingModel, metadataFields);
+        // 创建或获取 VectorStore 对象：向量路开关 independent，默认 simple（旧行为）
+        if ("milvus".equalsIgnoreCase(retrievalEngineProperties.getVectorBackend())) {
+            return modelFactory.getOrCreateVectorStore(
+                    org.springframework.ai.vectorstore.milvus.MilvusVectorStore.class, embeddingModel, metadataFields);
+        }
+        return modelFactory.getOrCreateVectorStore(SimpleVectorStore.class, embeddingModel, metadataFields);
 //         return modelFactory.getOrCreateVectorStore(QdrantVectorStore.class, embeddingModel, metadataFields);
 //         return modelFactory.getOrCreateVectorStore(RedisVectorStore.class, embeddingModel, metadataFields);
 //         return modelFactory.getOrCreateVectorStore(MilvusVectorStore.class, embeddingModel, metadataFields);

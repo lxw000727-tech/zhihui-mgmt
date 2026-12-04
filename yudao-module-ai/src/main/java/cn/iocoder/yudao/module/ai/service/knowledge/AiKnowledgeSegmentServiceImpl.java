@@ -86,6 +86,8 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KeywordRetrievalService keywordRetrievalService;
     @Resource
     private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RrfFusionService rrfFusionService;
+    @jakarta.annotation.Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.ElasticsearchIndexService elasticsearchIndexService;
 
     @Resource
     private TokenCountEstimator tokenCountEstimator;
@@ -172,6 +174,7 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         // 3. 删除向量存储中的段落
         VectorStore vectorStore = getVectorStoreById(segments.get(0).getKnowledgeId());
         vectorStore.delete(convertList(segments, AiKnowledgeSegmentDO::getVectorId));
+        segments.forEach(segment -> elasticsearchIndexService.deleteSegment(segment.getId()));
     }
 
     @Override
@@ -237,6 +240,11 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         segmentDO.setVectorId(segment.getId()).setEmbeddingModel(modelName).setEmbeddingVersion(modelVersion);
         segmentMapper.updateById(new AiKnowledgeSegmentDO().setId(segmentDO.getId()).setVectorId(segment.getId())
                 .setEmbeddingModel(modelName).setEmbeddingVersion(modelVersion));
+        // 阶段一：ES 关键词索引同步（开关 es 时生效；失败进重试队列）
+        Long tenantId = cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getTenantId();
+        if (tenantId != null) {
+            elasticsearchIndexService.syncSegment(tenantId, segmentDO);
+        }
     }
 
     private void deleteVectorStore(VectorStore vectorStore, AiKnowledgeSegmentDO segmentDO) {
@@ -249,6 +257,8 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
 
         // 2. 删除向量
         vectorStore.delete(List.of(segmentDO.getVectorId()));
+        // 3. 删除 ES 关键词索引
+        elasticsearchIndexService.deleteSegment(segmentDO.getId());
     }
 
     @Override
