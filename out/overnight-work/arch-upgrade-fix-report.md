@@ -599,3 +599,36 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 | `mvn -o -pl yudao-server -Dtest='KnowledgeProbeIT,KnowledgeScaffoldIT' test` | **7 tests，F0/E0/S0**（探针 6 + 脚手架 1，审计 id 10606） |
 
 步 3 专项测试：`RetrievalBudgetPropertiesTest`(6)、`KnowledgeRecallOrchestratorBudgetTest`(6，含取消/中断恢复/池满/无线程泄漏)、`SecurityAuditLoggingTest`(8，含注入清洗与级别分工)、权限分类纪律 2 条。
+
+---
+
+## 续批十一 · 步 4 前置 P0 补丁（独立提交，2026-12-05 01:35）
+
+### P0-1 安全字段取库中现值
+- `checkAndBuild` 的存在性查询扩为
+  `SELECT tenant_id, dept_scope_mode, perm_version, indexed_perm_version FROM ai_knowledge WHERE id=? AND tenant_id=? AND deleted=0`。
+- 用现读值覆盖 DO 的安全字段后交 `filterBuilder.build`，**不再信任调用方 DO 的 dept_scope_mode/perm_version/indexed_perm_version**（DO 可能来自缓存、旧快照或被构造的请求参数）；embedding 模型/topK/阈值仍沿用调用方。
+- 多行仍 fail-closed：逐行校验租户（与行序无关）后按 `DATA_INCONSISTENT` 拒绝。
+- 定向测试：库中 `perm=2/indexed=1` + 传入 DO `1/1` → `PERM_VERSION_MISMATCH` 整库拒绝；库中 `CUSTOM` + DO 声称 `ALL` → 仍按 CUSTOM 判定；库中 `1/1` + DO `2/1` → 放行且 filter 版本取库中值。
+
+### P0-2 写路径乐观锁
+- 读改前 `perm_version`；UPDATE 改为 `... WHERE id=? AND tenant_id=? AND perm_version=?`（改前值）。
+- 影响 0 行 → 新增不变量码 `CONCURRENT_MODIFICATION` 拒绝（对外仍映射 `KB_DATA_INCONSISTENT`/500），**不覆盖他人修改、不写审计**；UPDATE 与 DELETE+INSERT 部门行、审计写入仍在同一 `@Transactional`。
+- 定向测试：`UPDATE` 返回 0 → 拒绝、`UPDATE` 语句含 `AND perm_version = ?`、无 `system_operate_log` 写入；happy path 审计为最后一笔。
+
+### P0-3 注释与实现对齐
+- `classifyNotFound` 注释改为与 exists 实现一致：`SELECT 1 ... WHERE id=? AND deleted=0 LIMIT 1`（主键等值、最多一行，**没有多行分支**）；`id<=0/null` 直接判真不存在不发查询；查到行=他租户存在（越权探测），查不到=真不存在；不参与授权、不写缓存、自身异常不改对外码。
+
+### P0-4 账本类型化，禁止文本解析
+- `RetrievalOutcome` 新增 `Map<FailureKey(code,cause), Integer> failureKeys` 与 `record FailureKey`；`dominantCause()` 改查类型化 Map。
+- **全文已无 `contains("code=")` / `contains("cause=")`**（grep 为 0；`failureNotes` 仅供人工排障）。
+- `retryable()` 改为**按全量失败计数聚合、固定优先级“不可重试优先”**：任一失败键的码或原因不可重试即整体不可重试，不再由 dominantCause 推导。
+- 定向测试：detail 内含 `code=ENGINE_AUTH_FAILED cause=UNKNOWN` 等伪造子串时，dominant 码/原因仍取真实类型；`TIMEOUT×2 + BAD_RESPONSE×1` → 整体不可重试；全可重试（超时+限流）→ 可重试。
+
+### 完成凭据
+| 项 | 命令 | 结果 |
+| --- | --- | --- |
+| P0 定向 | `mvn -o -pl yudao-module-ai -Dtest='KnowledgePermissionServiceTest,KnowledgeRetrievalStateContractTest,RetrievalErrorMatrixTest' test` | **42 tests，F0/E0**（22+15+5） |
+| AI 全量 | `mvn -o -pl yudao-module-ai test` | **275 tests，F0/E0/S85** |
+| 矩阵再生成 | 由 `RetrievalErrorMatrixTest` 落盘 | 已含 `CONCURRENT_MODIFICATION` 行 |
+| 文本解析残留 | `grep -rn 'contains("code=")\|contains("cause=")'` | **0 命中** |

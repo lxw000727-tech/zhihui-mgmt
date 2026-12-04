@@ -52,6 +52,7 @@
 | 稳定码 | 触发条件 | HTTP | retryable | 消息键 | 审计动作 | 日志级别 | 副作用预算 |
 |---|---|---|---|---|---|---|---|
 | `DATA_INCONSISTENT` | 数据不一致：主键查出多行、UPDATE 影响行数 ≠ 1、行内租户与查询条件不符、mode=CUSTOM 却无部门行、部门行引用不存在/他租户/停用部门 | 500 | 否 | `ErrorCodeConstants.KB_DATA_INCONSISTENT` | 不写操作日志；零业务写入（写路径整笔回滚） | ERROR | 读：零写入；写：整笔回滚，审计不落 |
+| `CONCURRENT_MODIFICATION` | 并发修改：带改前 perm_version 的条件更新影响 0 行，期间已被其它事务修改 | 500 | 否 | `ErrorCodeConstants.KB_DATA_INCONSISTENT` | 不写操作日志；零业务写入（写路径整笔回滚） | ERROR | 读：零写入；写：整笔回滚，审计不落 |
 | `CONFIG_INVALID` | 配置或入参不合法：dept_scope_mode 为空或非法、perm_version/indexed_perm_version 缺失、变更入参 mode 或部门非法 | 500 | 否 | `ErrorCodeConstants.KB_CONFIG_INVALID` | 不写操作日志；零业务写入（写路径整笔回滚） | ERROR | 读：零写入；写：整笔回滚，审计不落 |
 
 ## 互斥性（分类器验收口径）

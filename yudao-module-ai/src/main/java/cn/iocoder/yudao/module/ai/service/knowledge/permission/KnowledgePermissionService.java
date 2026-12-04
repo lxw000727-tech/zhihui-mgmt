@@ -62,16 +62,28 @@ public class KnowledgePermissionService {
         if (knowledge == null || knowledge.getId() == null) {
             throw new KnowledgeFilterConfigException("knowledge/id 不能为空");
         }
-        // 短路 3：KB 存在性——查询自带 tenant_id 条件；查不到即止，不进入角色绑定
-        List<Long> tenants = jdbcTemplate.queryForList(
-                "SELECT tenant_id FROM ai_knowledge WHERE id = ? AND tenant_id = ? AND deleted = 0",
-                Long.class, knowledge.getId(), tenantId);
-        if (tenants.isEmpty()) {
+        // 短路 3：KB 存在性 + 安全字段现读——查询自带 tenant_id 条件；查不到即止，不进入角色绑定。
+        // 权限判定所用的 dept_scope_mode / perm_version / indexed_perm_version 必须取库中现值，
+        // 不得信任调用方传入 DO（DO 可能来自缓存、旧快照或被构造的请求参数）。
+        List<KnowledgeSecuritySnapshot> rows = jdbcTemplate.query(
+                "SELECT tenant_id, dept_scope_mode, perm_version, indexed_perm_version FROM ai_knowledge "
+                        + "WHERE id = ? AND tenant_id = ? AND deleted = 0",
+                (rs, rowNum) -> new KnowledgeSecuritySnapshot(
+                        rs.getLong("tenant_id"),
+                        rs.getString("dept_scope_mode"),
+                        rs.getObject("perm_version") == null ? null : rs.getLong("perm_version"),
+                        rs.getObject("indexed_perm_version") == null ? null : rs.getLong("indexed_perm_version")),
+                knowledge.getId(), tenantId);
+        if (rows.isEmpty()) {
             KnowledgeDenyInternalReason reason = classifyNotFound(knowledge.getId());
             throw deny(knowledge.getId(), loginUser.getId(), tenantId, KnowledgeDenyCode.KB_NOT_FOUND,
                     reason, "库在当前租户不存在");
         }
-        assertConsistentRow(tenants, tenantId, knowledge.getId());
+        KnowledgeSecuritySnapshot snapshot = rows.size() == 1
+                ? validateSingleRow(rows.get(0), tenantId, knowledge.getId())
+                : rejectMultipleRows(rows, tenantId, knowledge.getId());
+        // 用库中现读值覆盖安全字段；其余字段（embedding 模型、topK、阈值）沿用调用方 DO
+        AiKnowledgeDO effective = copyWithSecurityFields(knowledge, snapshot);
         // 短路 4：角色绑定
         if (!isRoleBound(loginUser, knowledge.getId())) {
             throw deny(knowledge.getId(), loginUser.getId(), tenantId, KnowledgeDenyCode.ROLE_UNBOUND,
@@ -79,27 +91,55 @@ public class KnowledgePermissionService {
         }
         // 短路 5：部门范围（版本未索引完成 / 无部门 / 部门不在范围）
         Set<Long> depts = loadDeptScope(knowledge.getId(), tenantId);
-        return filterBuilder.build(knowledge, tenantId, userDeptId(loginUser), depts);
+        return filterBuilder.build(effective, tenantId, userDeptId(loginUser), depts);
+    }
+
+    /** 写路径读到的改动前状态（乐观锁基准） */
+    record ScopeRow(String deptScopeMode, Long permVersion) {
+    }
+
+    /** 安全字段快照：只含授权判定需要的列 */
+    record KnowledgeSecuritySnapshot(Long tenantId, String deptScopeMode, Long permVersion,
+                                             Long indexedPermVersion) {
+    }
+
+    /** 单行校验：行内租户必须等于查询条件租户 */
+    private static KnowledgeSecuritySnapshot validateSingleRow(KnowledgeSecuritySnapshot row, Long tenantId,
+                                                               Long knowledgeId) {
+        if (!tenantId.equals(row.tenantId())) {
+            log.error("[checkAndBuild][DATA_INCONSISTENT] knowledge={} 行内租户 {} 与查询条件租户 {} 不符",
+                    knowledgeId, row.tenantId(), tenantId);
+            throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.DATA_INCONSISTENT,
+                    "库记录租户与查询条件不符 knowledgeId=" + knowledgeId);
+        }
+        return row;
     }
 
     /**
-     * 主键 + 租户条件下只应恰好一行且行内租户等于条件租户。逐行校验，与行序无关：
-     * 首行是他租户、或任一行异常，都按数据不一致拒绝，不取首行碰运气。
+     * 多行：数据被破坏。逐行校验租户（与行序无关，首行他租户同样拒），然后按重复拒绝。
      */
-    private static void assertConsistentRow(List<Long> tenants, Long tenantId, Long knowledgeId) {
-        for (Long rowTenant : tenants) {
-            if (!tenantId.equals(rowTenant)) {
-                log.error("[checkAndBuild][DATA_INCONSISTENT] knowledge={} 行内租户 {} 与查询条件租户 {} 不符 rows={}",
-                        knowledgeId, rowTenant, tenantId, tenants.size());
-                throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.DATA_INCONSISTENT,
-                        "库记录租户与查询条件不符 knowledgeId=" + knowledgeId);
-            }
+    private static KnowledgeSecuritySnapshot rejectMultipleRows(List<KnowledgeSecuritySnapshot> rows, Long tenantId,
+                                                                Long knowledgeId) {
+        for (KnowledgeSecuritySnapshot row : rows) {
+            validateSingleRow(row, tenantId, knowledgeId);
         }
-        if (tenants.size() != 1) {
-            log.error("[checkAndBuild][DATA_INCONSISTENT] knowledge={} 主键查出多行 rows={}", knowledgeId, tenants.size());
-            throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.DATA_INCONSISTENT,
-                    "知识库记录重复 knowledgeId=" + knowledgeId);
-        }
+        log.error("[checkAndBuild][DATA_INCONSISTENT] knowledge={} 主键查出多行 rows={}", knowledgeId, rows.size());
+        throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.DATA_INCONSISTENT,
+                "知识库记录重复 knowledgeId=" + knowledgeId);
+    }
+
+    /** 只覆盖安全字段，避免把调用方的旧快照带入授权判定 */
+    private static AiKnowledgeDO copyWithSecurityFields(AiKnowledgeDO source, KnowledgeSecuritySnapshot snapshot) {
+        AiKnowledgeDO effective = new AiKnowledgeDO().setId(source.getId());
+        effective.setName(source.getName());
+        effective.setEmbeddingModelId(source.getEmbeddingModelId());
+        effective.setEmbeddingModel(source.getEmbeddingModel());
+        effective.setTopK(source.getTopK());
+        effective.setSimilarityThreshold(source.getSimilarityThreshold());
+        effective.setDeptScopeMode(snapshot.deptScopeMode());
+        effective.setPermVersion(snapshot.permVersion());
+        effective.setIndexedPermVersion(snapshot.indexedPermVersion());
+        return effective;
     }
 
     /**
@@ -108,8 +148,10 @@ public class KnowledgePermissionService {
      * 该查询只在否定路径执行，正常放行路径零额外开销。
      */
     private KnowledgeDenyInternalReason classifyNotFound(Long knowledgeId) {
-        // 纪律：输入先规范化（只接受正整数）；只做 exists 探测（select 1 + limit 1，主键等值）；
-        // 不参与授权决策、不写缓存；自身异常不影响对外码（仍为 KB_NOT_FOUND）。
+        // 纪律：输入先规范化（id<=0/null 直接判真不存在，不发查询）；只做 exists 探测——
+        // `SELECT 1 ... WHERE id=? AND deleted=0 LIMIT 1`，主键等值、最多一行，因此**没有多行分支**；
+        // 查到行=该 id 在其它租户存在（带 tenant_id 的授权查询才查不到）= 越权探测；
+        // 查不到=真不存在。该查询不参与授权决策、不写缓存；自身异常不影响对外码（仍为 KB_NOT_FOUND）。
         if (knowledgeId == null || knowledgeId <= 0) {
             return KnowledgeDenyInternalReason.TRUE_NOT_FOUND;
         }
@@ -240,10 +282,13 @@ public class KnowledgePermissionService {
         if (!KnowledgeFilterBuilder.MODE_ALL.equals(mode) && !KnowledgeFilterBuilder.MODE_CUSTOM.equals(mode)) {
             throw new KnowledgeFilterConfigException("非法 mode=" + mode);
         }
-        // 短路 3：KB 存在性——查询自带 tenant_id 条件
-        List<String> modeRows = jdbcTemplate.queryForList(
-                "SELECT dept_scope_mode FROM ai_knowledge WHERE id = ? AND tenant_id = ? AND deleted = 0",
-                String.class, knowledgeId, tenantId);
+        // 短路 3：KB 存在性 + 取改前 perm_version（乐观锁基准）——查询自带 tenant_id 条件
+        List<ScopeRow> modeRows = jdbcTemplate.query(
+                "SELECT dept_scope_mode, perm_version FROM ai_knowledge "
+                        + "WHERE id = ? AND tenant_id = ? AND deleted = 0",
+                (rs, rowNum) -> new ScopeRow(rs.getString("dept_scope_mode"),
+                        rs.getObject("perm_version") == null ? null : rs.getLong("perm_version")),
+                knowledgeId, tenantId);
         if (modeRows.isEmpty()) {
             throw deny(knowledgeId, null, tenantId, KnowledgeDenyCode.KB_NOT_FOUND,
                     classifyNotFound(knowledgeId), "知识库不存在", KnowledgeSecurityMetrics.QueryPhase.WRITE);
@@ -253,7 +298,12 @@ public class KnowledgePermissionService {
             throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.DATA_INCONSISTENT,
                     "知识库记录重复 knowledgeId=" + knowledgeId);
         }
-        String oldMode = String.valueOf(modeRows.get(0));
+        ScopeRow scopeRow = modeRows.get(0);
+        String oldMode = String.valueOf(scopeRow.deptScopeMode());
+        Long expectedPermVersion = scopeRow.permVersion();
+        if (expectedPermVersion == null) {
+            throw new KnowledgeFilterConfigException("perm_version 未配置 knowledgeId=" + knowledgeId);
+        }
         List<Long> normalized = new ArrayList<>();
         if (KnowledgeFilterBuilder.MODE_CUSTOM.equals(mode)) {
             if (deptIds == null || deptIds.isEmpty()) {
@@ -278,12 +328,17 @@ public class KnowledgePermissionService {
             log.info("[updateDeptScope][值未变，不递增版本] knowledge={} operator={}", knowledgeId, operator);
             return;
         }
-        int updated = jdbcTemplate.update("UPDATE ai_knowledge SET dept_scope_mode = ?, perm_version = perm_version + 1, "
-                + "updater = ? WHERE id = ? AND tenant_id = ?", mode, operator, knowledgeId, tenantId);
+        // 乐观锁：UPDATE 带改前 perm_version，命中 0 行说明并发变更，直接拒绝（不覆盖别人的修改）
+        int updated = jdbcTemplate.update("UPDATE ai_knowledge SET dept_scope_mode = ?, "
+                        + "perm_version = perm_version + 1, updater = ? "
+                        + "WHERE id = ? AND tenant_id = ? AND perm_version = ?",
+                mode, operator, knowledgeId, tenantId, expectedPermVersion);
         if (updated != 1) {
-            log.error("[updateDeptScope][DATA_INCONSISTENT] knowledge={} UPDATE 影响行数={}", knowledgeId, updated);
-            throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.DATA_INCONSISTENT,
-                    "知识库更新影响行数异常 knowledgeId=" + knowledgeId + " rows=" + updated);
+            log.error("[updateDeptScope][CONCURRENT_MODIFICATION] knowledge={} expectedPerm={} updated={}",
+                    knowledgeId, expectedPermVersion, updated);
+            throw new KnowledgeFilterInvariantException(KnowledgeInvariantCode.CONCURRENT_MODIFICATION,
+                    "权限变更版本冲突（并发修改） knowledgeId=" + knowledgeId
+                            + " expectedPermVersion=" + expectedPermVersion + " updated=" + updated);
         }
         jdbcTemplate.update("DELETE FROM ai_knowledge_dept WHERE knowledge_id = ? AND tenant_id = ?",
                 knowledgeId, tenantId);

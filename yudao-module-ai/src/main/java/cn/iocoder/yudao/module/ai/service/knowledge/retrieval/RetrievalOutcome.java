@@ -42,6 +42,8 @@ public final class RetrievalOutcome {
     private int excluded;
     private final Map<RetrievalInfraCode, Integer> failures = new EnumMap<>(RetrievalInfraCode.class);
     private final Map<InfraCause, Integer> causes = new EnumMap<>(InfraCause.class);
+    /** (code, cause) → 次数：原因维度按类型化键记账，禁止回头解析日志文本 */
+    private final Map<FailureKey, Integer> failureKeys = new LinkedHashMap<>();
     private final List<String> failureNotes = new ArrayList<>();
 
     /** 记一笔已实际发起的引擎调用 */
@@ -88,10 +90,17 @@ public final class RetrievalOutcome {
     private void recordFailure(RetrievalInfraCode infraCode, InfraCause cause, String stage, Long knowledgeId,
                                String detail) {
         attempted++;
+        InfraCause effectiveCause = cause == null ? InfraCause.UNKNOWN : cause;
         failures.merge(infraCode, 1, Integer::sum);
-        causes.merge(cause == null ? InfraCause.UNKNOWN : cause, 1, Integer::sum);
+        causes.merge(effectiveCause, 1, Integer::sum);
+        failureKeys.merge(new FailureKey(infraCode, effectiveCause), 1, Integer::sum);
+        // notes 仅供人工排障，任何逻辑判定不得解析它
         failureNotes.add(stage + " knowledge=" + knowledgeId + " code=" + infraCode
-                + " cause=" + (cause == null ? InfraCause.UNKNOWN : cause) + " detail=" + detail);
+                + " cause=" + effectiveCause + " detail=" + detail);
+    }
+
+    /** 类型化失败键：码 + 原因，作为计数维度 */
+    public record FailureKey(RetrievalInfraCode code, InfraCause cause) {
     }
 
     public boolean hasFailure() {
@@ -128,38 +137,45 @@ public final class RetrievalOutcome {
         return null;
     }
 
-    /** 对外只报一个码时配套的原因：取该码下出现次数最多的原因 */
+    /** 对外只报一个码时配套的原因：在该码的 (code,cause) 计数里取最大值，绝不解析日志文本 */
     public InfraCause dominantCause() {
         RetrievalInfraCode code = dominantCode();
         if (code == null) {
             return null;
         }
-        // 失败明细里记录了每个调用的 cause；按码过滤后统计
-        Map<InfraCause, Integer> byCode = new EnumMap<>(InfraCause.class);
-        for (String note : failureNotes) {
-            if (!note.contains("code=" + code)) {
+        InfraCause best = null;
+        int bestCount = -1;
+        for (Map.Entry<FailureKey, Integer> entry : failureKeys.entrySet()) {
+            if (entry.getKey().code() != code) {
                 continue;
             }
-            for (InfraCause cause : InfraCause.values()) {
-                if (note.contains("cause=" + cause)) {
-                    byCode.merge(cause, 1, Integer::sum);
-                }
+            if (entry.getValue() > bestCount) {
+                best = entry.getKey().cause();
+                bestCount = entry.getValue();
             }
         }
-        return byCode.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .map(Map.Entry::getKey)
-                .orElse(code.getDefaultCause());
+        return best == null ? code.getDefaultCause() : best;
     }
 
-    /** 是否可重试：码与原因都可重试才为 true；UNKNOWN 原因一律不承诺自动重试 */
+    /**
+     * 是否可重试：**按全部失败计数聚合**，固定优先级“不可重试优先”——只要有任意一笔失败
+     * 属于不可重试（码不可重试 或 原因不可重试，例如 UNKNOWN），整体即不可重试。
+     * 不由 dominantCause 推导：对外只报一个码/原因，但重试决策必须看全量。
+     */
     public boolean retryable() {
-        RetrievalInfraCode code = dominantCode();
-        if (code == null) {
+        if (!hasFailure()) {
             return false;
         }
-        InfraCause cause = dominantCause();
-        return code.isRetryable() && (cause == null || cause.isRetryable());
+        for (Map.Entry<FailureKey, Integer> entry : failureKeys.entrySet()) {
+            if (entry.getValue() <= 0) {
+                continue;
+            }
+            FailureKey key = entry.getKey();
+            if (!key.code().isRetryable() || !key.cause().isRetryable()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 调用方在拿到全部结果后调用 {@link #assertServicable} 通过时，true 表示“结果不完整” */
@@ -193,5 +209,10 @@ public final class RetrievalOutcome {
     /** 按码统计（指标用，保持不变异） */
     public Map<RetrievalInfraCode, Integer> failureCounts() {
         return new LinkedHashMap<>(failures);
+    }
+
+    /** 按 (code,cause) 统计（指标与重试决策用） */
+    public Map<FailureKey, Integer> failureKeyCounts() {
+        return new LinkedHashMap<>(failureKeys);
     }
 }

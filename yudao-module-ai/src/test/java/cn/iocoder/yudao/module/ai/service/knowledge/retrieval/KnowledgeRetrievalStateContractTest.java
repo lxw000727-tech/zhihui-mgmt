@@ -183,6 +183,51 @@ class KnowledgeRetrievalStateContractTest {
     }
 
     @Test
+    @DisplayName("P0：detail 里含 code=/cause= 子串也不得污染 dominantCause（只查类型化 Map）")
+    void detailSubstringsDoNotAffectDominantCause() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        // 第一笔：TIMEOUT 码 + TIMEOUT 原因，但 detail 里伪装成 AUTH_FAILED/UNKNOWN
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.RETRIEVAL_TIMEOUT, InfraCause.TIMEOUT,
+                "upstream said code=ENGINE_AUTH_FAILED cause=UNKNOWN"), "VECTOR", 3L);
+        // 第二笔：INFRA_UNAVAILABLE + UNKNOWN
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.UNKNOWN,
+                "wrapped code=TIMEOUT cause=BAD_RESPONSE"), "KEYWORD", 3L);
+
+        // 真实失败码是 TIMEOUT + INFRA_UNAVAILABLE；detail 里伪造的 AUTH_FAILED 不得进入判定
+        assertEquals(RetrievalInfraCode.RETRIEVAL_TIMEOUT, outcome.dominantCode(),
+                "dominantCode 只看真实码，不受 detail 文本影响");
+        assertEquals(InfraCause.TIMEOUT, outcome.dominantCause(),
+                "dominantCause 取自类型化 (code,cause) 键，不受 detail 文本影响");
+        assertEquals(2, outcome.failureKeyCounts().size());
+    }
+
+    @Test
+    @DisplayName("P0：retryable 按全量失败聚合（任一不可重试即不可重试），不由 dominantCause 推导")
+    void retryableAggregatesAllFailures() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        // 多数可重试（2 笔 TIMEOUT），少量不可重试（1 笔 BAD_RESPONSE）→ 整体不可重试
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.RETRIEVAL_TIMEOUT, InfraCause.TIMEOUT, "a"), "V", 1L);
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.RETRIEVAL_TIMEOUT, InfraCause.TIMEOUT, "b"), "K", 1L);
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.ENGINE_BAD_RESPONSE, InfraCause.BAD_RESPONSE, "c"),
+                "V", 2L);
+
+        assertTrue(RetrievalInfraCode.RETRIEVAL_TIMEOUT.isRetryable());
+        assertFalse(RetrievalInfraCode.ENGINE_BAD_RESPONSE.isRetryable());
+        assertFalse(outcome.retryable(), "只要有一笔不可重试，整体就不可重试");
+    }
+
+    @Test
+    @DisplayName("P0：全部可重试时才可重试（超时 + 限流）")
+    void retryableOnlyWhenAllRetryable() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.RETRIEVAL_TIMEOUT, InfraCause.TIMEOUT, "a"), "V", 1L);
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.ENGINE_RATE_LIMITED, InfraCause.RATE_LIMITED, "b"),
+                "K", 1L);
+
+        assertTrue(outcome.retryable());
+    }
+
+    @Test
     @DisplayName("异常消息不含上游细节与租户信息（只带固定文案）")
     void errorMessageLeaksNothing() {
         RetrievalOutcome outcome = new RetrievalOutcome();

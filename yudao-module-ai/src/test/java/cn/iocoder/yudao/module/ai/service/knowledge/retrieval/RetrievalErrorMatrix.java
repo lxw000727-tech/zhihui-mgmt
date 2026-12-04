@@ -115,7 +115,7 @@ public final class RetrievalErrorMatrix {
 
     private static String invariantMessageKey(KnowledgeInvariantCode code) {
         return switch (code) {
-            case DATA_INCONSISTENT -> "ErrorCodeConstants.KB_DATA_INCONSISTENT";
+            case DATA_INCONSISTENT, CONCURRENT_MODIFICATION -> "ErrorCodeConstants.KB_DATA_INCONSISTENT";
             case CONFIG_INVALID -> "ErrorCodeConstants.KB_CONFIG_INVALID";
         };
     }
