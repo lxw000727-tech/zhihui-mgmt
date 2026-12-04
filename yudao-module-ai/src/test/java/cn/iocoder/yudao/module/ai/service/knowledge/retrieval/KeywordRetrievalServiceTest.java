@@ -31,6 +31,8 @@ class KeywordRetrievalServiceTest {
         jdbcTemplate = mock(JdbcTemplate.class);
         service = new KeywordRetrievalService();
         ReflectionTestUtils.setField(service, "jdbcTemplate", jdbcTemplate);
+        ReflectionTestUtils.setField(service, "retrievalEngineProperties",
+                new cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties());
     }
 
     @AfterEach

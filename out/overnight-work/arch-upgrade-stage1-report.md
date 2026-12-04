@@ -3,6 +3,7 @@
 - 时间：2026-12-04 19:00–20:00
 - 代码 HEAD：开工 `692990fa`，本阶段改动仅在 `yudao-module-ai` 与 `application.yaml`
 - 红线文件：`git diff` 未触碰（本阶段未进入出库/退款/发运/MES 桥代码）
+- 回归：AI 模块 **175 F0/E0/S85**（新增开关后 KeywordRetrievalServiceTest 修复属性注入，2 条通过）
 
 ## 一、组件与版本
 

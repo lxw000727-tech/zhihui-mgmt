@@ -21,3 +21,30 @@
 - **影响**：本批未启动/停止任何运行时，避免与“部署批执行中，同一时刻只许一个窗口占用运行时”冲突；后续阶段需要独占时须先与部署批协调停服。
 - **建议处置**：阶段一开工前确认部署批已结束，按需停止 48082/80 后再起 Compose 组件。
 - **状态**：OPEN（提醒）
+## ISSUE-101（阶段一，安全口径未达标）Milvus 元数据缺租户/部门/权限版本
+
+- 现象：Milvus 集合仅保存 Spring AI 默认的 knowledgeId/documentId/segmentId 元数据；tenant_id、dept_scope、permission_version 未写入集合字段，检索只按 knowledgeId 过滤。
+- 影响：ES 侧已强制 tenant/knowledge 过滤；Milvus 侧跨租户隔离目前依赖调用方与 knowledgeId，不满足“检索层自己拦越权”。
+- 建议：给 Milvus metadata 增加 tenant_id/dept_scope/permission_version，VectorRetrievalService 增加 tenant 过滤；需与 Spring AI Milvus JSON 过滤能力验证。
+- 状态：OPEN
+
+## ISSUE-102（阶段一，运维）Milvus reindex 重复向量 / 删集合后需重启
+
+- 现象：同一知识库重复 reindex 会新增实体（143→162），因 MilvusVectorStore 使用 UUID 主键；外部 drop collection 后，Java 缓存的 VectorStore 不会自动重建，reindex 全部失败，需重启 Java。
+- 影响：全量重建不能在线安全执行，实体数会与源库不一致。
+- 建议：reindex 前按 knowledge_id 删除旧实体，或使用确定性主键；重建采用新集合+别名切换；补“删除后自动重建”逻辑。
+- 状态：OPEN（本批通过“先 drop + 重启 + 单次 reindex”得到 143=143 的干净结果）
+
+## ISSUE-103（阶段一，评测口径）延迟未按 20 次 p95 测量
+
+- 现象：88 题只做单次请求延迟统计，未按“每题热身 2 次 + 测 20 次报 p95”。
+- 影响：p95 数据仅作趋势参考，不能作为正式性能基线。
+- 建议：后续修复批补测；本轮结论只用“无基线外新增失败”。
+- 状态：OPEN
+
+## ISSUE-104（批次未完成）阶段二至四未开工
+
+- 现象：本批实际完成阶段 0（环境核验）与阶段一（ES/Milvus 接入、88 题对比、切/回切）。阶段二 MQ/通知/批量/扣减打磨、阶段三 Python 服务、阶段四规模实测未开始。
+- 影响：不满足“三条新链路全部接入 + 模拟实测五项”的完成标准。
+- 建议：按阶段拆批继续；阶段一代码默认开关仍为旧行为，可安全保留。
+- 状态：OPEN（需主审决定是否续批）
