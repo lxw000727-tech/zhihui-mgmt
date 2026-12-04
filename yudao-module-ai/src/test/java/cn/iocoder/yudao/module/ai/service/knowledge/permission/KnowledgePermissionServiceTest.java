@@ -66,6 +66,9 @@ class KnowledgePermissionServiceTest {
         service = new KnowledgePermissionService();
         ReflectionTestUtils.setField(service, "jdbcTemplate", jdbcTemplate);
         ReflectionTestUtils.setField(service, "filterBuilder", new KnowledgeFilterBuilder());
+        ReflectionTestUtils.setField(service, "securityMetrics", new KnowledgeSecurityMetrics(
+                new org.springframework.beans.factory.support.StaticListableBeanFactory()
+                        .getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class)));
     }
 
     @AfterEach
@@ -109,9 +112,14 @@ class KnowledgePermissionServiceTest {
         assertEquals(KnowledgeFilterDeniedException.NOT_FOUND, ex.getReasonCode());
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
         verify(jdbcTemplate, atLeastOnce()).queryForList(sql.capture(), any(Class.class), any(Object[].class));
-        assertTrue(sql.getAllValues().stream().filter(q -> q.contains("FROM ai_knowledge"))
-                        .allMatch(q -> q.contains("tenant_id = ?")),
-                "读路径存在性查询必须自带 tenant_id 条件");
+        List<String> knowledgeQueries = sql.getAllValues().stream()
+                .filter(q -> q.contains("FROM ai_knowledge")).toList();
+        assertFalse(knowledgeQueries.isEmpty());
+        assertTrue(knowledgeQueries.get(0).contains("tenant_id = ?"),
+                "授权判定用的存在性查询必须自带 tenant_id 条件");
+        // 仅否定路径的“内部分类”查询不带 tenant_id（用于区分跨租户探测 vs 真不存在）
+        assertTrue(knowledgeQueries.size() == 1 || !knowledgeQueries.get(1).contains("tenant_id = ?"),
+                "只有否定路径的分类查询可以不带 tenant_id");
     }
 
     @Test

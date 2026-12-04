@@ -89,6 +89,8 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RrfFusionService rrfFusionService;
     @Resource
     private KnowledgeRecallOrchestrator recallOrchestrator;
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeSecurityMetrics securityMetrics;
     @jakarta.annotation.Resource
     private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.ElasticsearchIndexService elasticsearchIndexService;
 
@@ -327,6 +329,7 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         }
 
         // 4. 三态裁决：全候选 infra 失败、或部分失败且无任何结果 → 稳定错误码；否则带 incomplete 返回
+        securityMetrics.recordOutcome(recall.outcome(), !result.isEmpty());
         recall.outcome().assertServicable(!result.isEmpty());
         AiKnowledgeSegmentRecallRespBO respBO = new AiKnowledgeSegmentRecallRespBO();
         respBO.setSegments(result);

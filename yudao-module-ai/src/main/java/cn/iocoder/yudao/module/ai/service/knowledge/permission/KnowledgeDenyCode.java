@@ -18,8 +18,9 @@ public enum KnowledgeDenyCode {
     NO_TENANT_CONTEXT("登录态缺少租户，或变更入口的租户上下文为空", "WARN", "零查库、零写入"),
 
     /** 库在当前租户不存在；读路径命中即短路，不再查角色绑定 */
-    KB_NOT_FOUND("库在当前租户不存在（存在性查询自带 tenant_id 条件），读路径命中即短路", "WARN",
-            "读：恰 1 次查询后短路；写：恰 1 次查询后拒绝；零写入"),
+    KB_NOT_FOUND("库在当前租户不存在（存在性查询自带 tenant_id 条件），读路径命中即短路；"
+            + "对外统一 KB_NOT_FOUND，内部按是否他租户行细分 TENANT_SCOPE_MISS / TRUE_NOT_FOUND", "WARN",
+            "读：放行路径 1 次；否定路径 2 次（第 2 次不带 tenant_id，仅用于内部分类）；写：1 次后拒绝；零写入"),
 
     /** 变更入口的上下文租户与入参租户不一致（入口错配） */
     TENANT_MISMATCH("变更入口：上下文租户 ≠ 入参 tenantId", "ERROR", "零查库、零写入、零审计"),

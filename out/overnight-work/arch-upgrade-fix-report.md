@@ -513,3 +513,36 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 8. 未完成（步 3 起）
 - 步 3 双层超时 / 有界线程池；步 4 故障注入套件（矩阵每类的注入用例）；步 5 关任务 2。
 - 任务 3/4/C/D。
+
+---
+
+## 续批十一 · 步 2 收口补充（三项，2026-12-05 00:55）
+
+### 1. 「部分失败无结果 → ERROR」的调用方契约
+- 错误响应新增 `partialFailure`：`failedSources`（失败源数）、`emptySucceededSources`（成功但为空的源数）、`cause`（原因维度）、`retryable`。
+- 响应头 `Cache-Control: no-store` + `Pragma: no-cache` → **不许缓存**；文档与 OpenAPI 明示**不许把 ERROR 转成空列表**（空列表只表示 DENY）。
+- `RetrievalOutcome` 新增 `emptySucceeded` 计数与 `causes` 分布；`KnowledgeRetrievalUnavailableException` 携带 partial_failure 明细。
+- 契约测试两条（锁定）：
+  - **1 故障 + 1 真空 → ERROR**：断言 `failedSources=1`、`emptySucceededSources=1`、`cause=RATE_LIMITED`、`retryable=true`；
+  - **1 故障 + 1 命中 → ALLOW + incomplete=true**：不抛错、`failedSources=1`、`emptySucceededSources=0`。
+- 另有 2 条：UNKNOWN 原因 `retryable=false`、处理器返回 `no-store` + `partial_failure` 结构。
+
+### 2. 读路径 KB_NOT_FOUND：外统一、内细分
+- 对外码与 OpenAPI 枚举**不变**（仍只有 `KB_NOT_FOUND`，未新增码）。
+- 内部新增 `KnowledgeDenyInternalReason`：`TRUE_NOT_FOUND` / `TENANT_SCOPE_MISS`（另有 login/tenant/entry-mismatch/role/version/dept 细分）。
+- 实现：否定路径追加一次**不带 tenant_id** 的存在性查询做分类（放行路径零额外开销）；命中他租户行 → `TENANT_SCOPE_MISS`。
+- 审计：独立 logger `KB_SECURITY_AUDIT` 结构化输出 `event/code/internal_reason/level/user/tenant/knowledge`。走日志而非 DB 行，是因为否定路径副作用预算为零写入，落库会被伪造 id 的探测打爆。
+- 指标：`kb_permission_denied_total{code,internal_reason}` 之外，**`kb_permission_tenant_scope_miss_total` 与 `kb_permission_not_found_total` 分开计数**，前者可独立告警。
+- 测试：`KnowledgeSecurityMetricsTest` 5 条（专用计数器互不污染、无 registry 不抛错等）；权限单测断言“授权查询带 tenant_id、分类查询才可不带”。
+
+### 3. ISSUE-110 cause=UNKNOWN 口径
+- 新增 `InfraCause`（10 类）；`Classification(code, cause)`；分类器按类型/状态给出原因。
+- 封装丢类型的 `INFRA_UNAVAILABLE` → `cause=UNKNOWN`、`retryable=false`（**不承诺自动重试**，至多有限退避），指标单列 `kb_retrieval_unknown_cause_total`。
+- ISSUE-110 已回填该口径，任务 4 原生 `R.getStatus()` 细分后删除。
+
+### 4. 矩阵文档同步（由枚举生成）
+新增章节：ERROR 调用方契约（partial_failure/no-store/不许转空列表/两条锁定用例）、KB_NOT_FOUND 外统一内细分表、UNKNOWN 口径。矩阵仍由 `RetrievalErrorMatrix.render()` 生成，测试锁字段齐全。
+
+### 5. 回归
+- `mvn -o -pl yudao-module-ai test`：**252 tests，F0/E0/S85**（步 2 收尾前 243 → +9）。
+- VM 保持开启（ES/Milvus 供步 3/4 与任务 3/4/C/D 全程使用）。

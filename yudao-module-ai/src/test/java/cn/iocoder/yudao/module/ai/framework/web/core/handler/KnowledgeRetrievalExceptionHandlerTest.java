@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterDe
 import cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterInvariantException;
 import cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeInvariantCode;
 import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KnowledgeRetrievalUnavailableException;
+import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.segment.KnowledgeRetrievalErrorRespVO;
+import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.InfraCause;
 import cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RetrievalInfraCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,6 +36,39 @@ class KnowledgeRetrievalExceptionHandlerTest {
             assertFalse(response.getBody().getMsg().contains("tenant"), "不得回显租户");
             assertFalse(response.getBody().getMsg().contains("1.2.3.4"), "不得回显上游地址");
         }
+    }
+
+    @Test
+    @DisplayName("ERROR 响应带 partial_failure + Cache-Control: no-store（不可缓存、不可转空列表）")
+    void infraResponseCarriesPartialFailureAndNoStore() {
+        ResponseEntity<CommonResult<?>> response = handler.handleUnavailable(
+                new KnowledgeRetrievalUnavailableException(RetrievalInfraCode.ENGINE_RATE_LIMITED, "summary",
+                        1, 1, InfraCause.RATE_LIMITED, true));
+
+        assertEquals(503, response.getStatusCode().value());
+        assertEquals("no-store", response.getHeaders().getCacheControl());
+        assertEquals("no-cache", response.getHeaders().getFirst("Pragma"));
+
+        Object data = response.getBody().getData();
+        assertTrue(data instanceof KnowledgeRetrievalErrorRespVO.PartialFailure, "data 必须是 partial_failure");
+        KnowledgeRetrievalErrorRespVO.PartialFailure partial =
+                (KnowledgeRetrievalErrorRespVO.PartialFailure) data;
+        assertEquals(1, partial.getFailedSources());
+        assertEquals(1, partial.getEmptySucceededSources());
+        assertEquals(InfraCause.RATE_LIMITED, partial.getCause());
+        assertTrue(partial.getRetryable());
+    }
+
+    @Test
+    @DisplayName("UNKNOWN 原因：partial_failure.retryable=false")
+    void unknownCauseRetryableFalse() {
+        ResponseEntity<CommonResult<?>> response = handler.handleUnavailable(
+                new KnowledgeRetrievalUnavailableException(RetrievalInfraCode.INFRA_UNAVAILABLE, "wrapped",
+                        1, 0, InfraCause.UNKNOWN, false));
+        KnowledgeRetrievalErrorRespVO.PartialFailure partial =
+                (KnowledgeRetrievalErrorRespVO.PartialFailure) response.getBody().getData();
+        assertFalse(partial.getRetryable());
+        assertEquals(InfraCause.UNKNOWN, partial.getCause());
     }
 
     @Test

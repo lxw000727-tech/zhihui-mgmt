@@ -43,58 +43,114 @@ public final class RetrievalExceptionClassifier {
     }
 
     public static RetrievalInfraCode classify(Throwable ex) {
+        Classification classification = classifyDetailed(ex);
+        return classification == null ? null : classification.code();
+    }
+
+    /**
+     * 细分分类：码 + 原因维度。原因维度用于指标（未知故障单列，见 ISSUE-110）。
+     * 返回 null 表示无法判定——调用方按未知异常上抛走 INTERNAL。
+     */
+    public static Classification classifyDetailed(Throwable ex) {
         Throwable cur = ex;
         for (int depth = 0; cur != null && depth < MAX_DEPTH; depth++, cur = cur.getCause()) {
-            RetrievalInfraCode code = classifySingle(cur);
-            if (code != null) {
-                return code;
+            Classification classification = classifySingle(cur);
+            if (classification != null) {
+                return classification;
             }
         }
         return null;
     }
 
-    private static RetrievalInfraCode classifySingle(Throwable cur) {
+    private static Classification classifySingle(Throwable cur) {
         // 1) 适配器已判定类别
         if (cur instanceof RetrievalEngineException engine) {
-            return engine.getInfraCode();
+            return new Classification(engine.getInfraCode(), engine.getInfraCode().getDefaultCause());
         }
         // 2) 自身线程池拒绝（含 Spring TaskRejectedException）
         if (cur instanceof RejectedExecutionException) {
-            return RetrievalInfraCode.RETRIEVAL_OVERLOADED;
+            return new Classification(RetrievalInfraCode.RETRIEVAL_OVERLOADED, InfraCause.OVERLOADED);
         }
         // 3) 超时类型（HttpTimeoutException 也可能是连接超时，同属超时）
         if (cur instanceof InterruptedIOException || cur instanceof HttpTimeoutException
                 || cur instanceof TimeoutException || cur instanceof QueryTimeoutException
                 || cur instanceof SQLTimeoutException) {
-            return RetrievalInfraCode.RETRIEVAL_TIMEOUT;
+            return new Classification(RetrievalInfraCode.RETRIEVAL_TIMEOUT, InfraCause.TIMEOUT);
         }
         // 4) 响应不可解析
         if (cur instanceof JsonProcessingException) {
-            return RetrievalInfraCode.ENGINE_BAD_RESPONSE;
+            return new Classification(RetrievalInfraCode.ENGINE_BAD_RESPONSE, InfraCause.BAD_RESPONSE);
         }
         // 5) HTTP 状态码（ES RestClient / Spring RestClient / WebClient）
         Integer httpStatus = httpStatus(cur);
         if (httpStatus != null) {
-            return byHttpStatus(httpStatus);
+            return httpClassification(httpStatus);
         }
         // 6) gRPC 状态码
         if (cur instanceof StatusRuntimeException grpc) {
-            return byGrpcCode(grpc.getStatus().getCode());
+            return grpcClassification(grpc.getStatus().getCode());
         }
-        // 7) Milvus 服务端状态枚举（原生 SDK 路径才有；见矩阵“已知边界”）
+        // 7) Milvus 服务端状态枚举（原生 SDK 路径才有；Spring AI 封装下拿不到，见 ISSUE-110）
         if (cur instanceof MilvusException milvus) {
-            return byMilvusStatus(milvus.getStatus());
+            return milvusClassification(milvus.getStatus());
         }
         // 8) 连接/IO/资源失败
-        if (cur instanceof DataAccessResourceFailureException || cur instanceof IOException) {
-            return RetrievalInfraCode.INFRA_UNAVAILABLE;
+        if (cur instanceof DataAccessResourceFailureException) {
+            return new Classification(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.CONNECTION);
         }
-        if (classNameStartsWith(cur, "org.springframework.data.redis.RedisConnectionFailure")
-                || classNameStartsWith(cur, "co.elastic.clients.transport")
-                || classNameStartsWith(cur, "io.milvus.exception")) {
-            return RetrievalInfraCode.INFRA_UNAVAILABLE;
+        if (cur instanceof IOException) {
+            return new Classification(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.IO);
+        }
+        if (classNameStartsWith(cur, "org.springframework.data.redis.RedisConnectionFailure")) {
+            return new Classification(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.CONNECTION);
+        }
+        if (classNameStartsWith(cur, "io.milvus.exception")) {
+            // 异常链上没有状态号（Spring AI 封装把服务端错误包成裸 Exception）→ UNKNOWN
+            return new Classification(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.UNKNOWN);
+        }
+        if (classNameStartsWith(cur, "co.elastic.clients.transport")) {
+            return new Classification(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.CONNECTION);
         }
         return null;
+    }
+
+    private static Classification httpClassification(int status) {
+        if (status >= 500) {
+            return status == 504
+                    ? new Classification(RetrievalInfraCode.RETRIEVAL_TIMEOUT, InfraCause.TIMEOUT)
+                    : new Classification(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.SERVER_ERROR);
+        }
+        RetrievalInfraCode code = byHttpStatus(status);
+        InfraCause cause = switch (code) {
+            case ENGINE_AUTH_FAILED -> InfraCause.AUTH_FAILED;
+            case RETRIEVAL_TIMEOUT -> InfraCause.TIMEOUT;
+            case ENGINE_RATE_LIMITED -> InfraCause.RATE_LIMITED;
+            default -> InfraCause.BAD_RESPONSE;
+        };
+        return new Classification(code, cause);
+    }
+
+    private static Classification grpcClassification(Status.Code grpcCode) {
+        RetrievalInfraCode code = byGrpcCode(grpcCode);
+        InfraCause cause = switch (code) {
+            case RETRIEVAL_TIMEOUT -> InfraCause.TIMEOUT;
+            case ENGINE_RATE_LIMITED -> InfraCause.RATE_LIMITED;
+            case ENGINE_AUTH_FAILED -> InfraCause.AUTH_FAILED;
+            case ENGINE_BAD_RESPONSE -> InfraCause.BAD_RESPONSE;
+            default -> InfraCause.SERVER_ERROR;
+        };
+        return new Classification(code, cause);
+    }
+
+    private static Classification milvusClassification(Integer status) {
+        RetrievalInfraCode code = byMilvusStatus(status);
+        InfraCause cause = switch (code) {
+            case ENGINE_AUTH_FAILED -> InfraCause.AUTH_FAILED;
+            case ENGINE_RATE_LIMITED -> InfraCause.RATE_LIMITED;
+            case ENGINE_BAD_RESPONSE -> InfraCause.BAD_RESPONSE;
+            default -> InfraCause.SERVER_ERROR;
+        };
+        return new Classification(code, cause);
     }
 
     static Integer httpStatus(Throwable cur) {

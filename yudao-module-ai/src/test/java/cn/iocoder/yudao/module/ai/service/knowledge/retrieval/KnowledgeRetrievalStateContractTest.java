@@ -96,8 +96,8 @@ class KnowledgeRetrievalStateContractTest {
     }
 
     @Test
-    @DisplayName("ERROR：部分失败但无任何结果 → 同样抛错（无法证明“确实无匹配”）")
-    void errorWhenPartialFailureWithoutResults() {
+    @DisplayName("契约①：1 故障 + 1 真空（成功但为空）→ ERROR，并带 partial_failure 明细")
+    void contract_oneFailureOneTrulyEmpty_isError() {
         RetrievalOutcome outcome = new RetrievalOutcome();
         outcome.record(emptyOk(), "VECTOR", 3L);
         outcome.record(failed(RetrievalInfraCode.ENGINE_RATE_LIMITED), "KEYWORD", 3L);
@@ -105,6 +105,26 @@ class KnowledgeRetrievalStateContractTest {
         KnowledgeRetrievalUnavailableException ex = assertThrows(KnowledgeRetrievalUnavailableException.class,
                 () -> outcome.assertServicable(false));
         assertEquals(RetrievalInfraCode.ENGINE_RATE_LIMITED, ex.getInfraCode());
+        assertEquals(1, ex.getFailedSources(), "失败源数");
+        assertEquals(1, ex.getEmptySucceededSources(), "成功但为空的源数");
+        assertEquals(InfraCause.RATE_LIMITED, ex.getInfraCause());
+        assertTrue(ex.isRetryable(), "限流可重试");
+        // 不能把“有源没查到”当成“确实无匹配”
+        assertNotEquals(0, ex.getFailedSources());
+    }
+
+    @Test
+    @DisplayName("契约②：1 故障 + 1 命中 → ALLOW + incomplete=true（不抛错）")
+    void contract_oneFailureOneHit_isAllowIncomplete() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(ok(11L), "VECTOR", 3L);
+        outcome.record(failed(RetrievalInfraCode.RETRIEVAL_TIMEOUT), "KEYWORD", 3L);
+
+        assertDoesNotThrow(() -> outcome.assertServicable(true));
+        assertTrue(outcome.isIncomplete());
+        assertEquals(1, outcome.failedSources());
+        assertEquals(0, outcome.emptySucceededSources());
+        assertEquals(KnowledgeRetrievalState.ALLOW, state(outcome, true));
     }
 
     @Test
@@ -145,6 +165,21 @@ class KnowledgeRetrievalStateContractTest {
         assertEquals(1, outcome.getAttempted());
         assertEquals(0, outcome.getExcluded());
         assertThrows(KnowledgeRetrievalUnavailableException.class, () -> outcome.assertServicable(false));
+    }
+
+    @Test
+    @DisplayName("ISSUE-110：原因 UNKNOWN 时 retryable=false（不承诺自动重试）")
+    void unknownCauseIsNotRetryable() {
+        RetrievalOutcome outcome = new RetrievalOutcome();
+        outcome.record(RouteResult.infraFailed(RetrievalInfraCode.INFRA_UNAVAILABLE, InfraCause.UNKNOWN, "milvus wrapped"),
+                "VECTOR", 3L);
+
+        KnowledgeRetrievalUnavailableException ex = assertThrows(KnowledgeRetrievalUnavailableException.class,
+                () -> outcome.assertServicable(false));
+        assertEquals(InfraCause.UNKNOWN, ex.getInfraCause());
+        assertFalse(ex.isRetryable(), "UNKNOWN 原因不得标可重试");
+        // 码本身默认可重试，但原因未知时对外必须降级为不可重试
+        assertTrue(RetrievalInfraCode.INFRA_UNAVAILABLE.isRetryable());
     }
 
     @Test

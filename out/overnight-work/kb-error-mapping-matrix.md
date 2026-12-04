@@ -26,7 +26,7 @@
 |---|---|---|---|---|---|---|---|
 | `NO_LOGIN_CONTEXT` | 无登录用户 | 200 | 否 | `NOT_LOGIN（框架 401）` | 不写操作日志；召回计数不增；零写入（reason 仅进日志） | WARN | 零查库、零写入、零引擎调用 |
 | `NO_TENANT_CONTEXT` | 登录态缺少租户，或变更入口的租户上下文为空 | 200 | 否 | `KB_NO_TENANT_CONTEXT（新增常量）` | 不写操作日志；召回计数不增；零写入（reason 仅进日志） | WARN | 零查库、零写入 |
-| `KB_NOT_FOUND` | 库在当前租户不存在（存在性查询自带 tenant_id 条件），读路径命中即短路 | 200 | 否 | `空数组（DENY 不外显消息）` | 不写操作日志；召回计数不增；零写入（reason 仅进日志） | WARN | 读：恰 1 次查询后短路；写：恰 1 次查询后拒绝；零写入 |
+| `KB_NOT_FOUND` | 库在当前租户不存在（存在性查询自带 tenant_id 条件），读路径命中即短路；对外统一 KB_NOT_FOUND，内部按是否他租户行细分 TENANT_SCOPE_MISS / TRUE_NOT_FOUND | 200 | 否 | `空数组（DENY 不外显消息）` | 不写操作日志；召回计数不增；零写入（reason 仅进日志） | WARN | 读：放行路径 1 次；否定路径 2 次（第 2 次不带 tenant_id，仅用于内部分类）；写：1 次后拒绝；零写入 |
 | `TENANT_MISMATCH` | 变更入口：上下文租户 ≠ 入参 tenantId | 200 | 否 | `空数组（DENY 不外显消息）` | 不写操作日志；召回计数不增；零写入（reason 仅进日志） | ERROR | 零查库、零写入、零审计 |
 | `ROLE_UNBOUND` | 当前用户的角色未绑定该库（super_admin 跳过此步） | 200 | 否 | `空数组（DENY 不外显消息）` | 不写操作日志；召回计数不增；零写入（reason 仅进日志） | WARN | 读：至多 3 次查询（存在性 1 + super_admin 计数 1 + 绑定 1）；零写入 |
 | `PERM_VERSION_MISMATCH` | perm_version ≠ indexed_perm_version，权限变更尚未索引完成，整库 fail-closed 跳过；重索引完成后自动恢复 | 200 | 否 | `空数组（DENY 不外显消息）` | 不写操作日志；召回计数不增；零写入（reason 仅进日志） | WARN | 读：至多 3 + N 次查询（N 为库部门行数）；零写入 |

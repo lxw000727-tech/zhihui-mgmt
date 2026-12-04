@@ -53,6 +53,8 @@ class AiKnowledgeRerankTest extends BaseMockitoUnitTest {
     private KnowledgeRecallOrchestrator recallOrchestrator;
     @Mock
     private RerankModel rerankModel;
+    @Mock
+    private cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeSecurityMetrics securityMetrics;
 
     private AiKnowledgeDO knowledge;
     private Document docA;

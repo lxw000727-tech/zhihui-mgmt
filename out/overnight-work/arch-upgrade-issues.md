@@ -90,4 +90,7 @@
 - 影响：经 `MilvusVectorStore` 的 Milvus **限流（RateLimit）/鉴权失败（PermissionDenied）在异常链上没有类型信号**，按“不按 message 匹配”的分类口径只能归 `INFRA_UNAVAILABLE`，无法细分到 `KB_ENGINE_RATE_LIMITED` / `KB_ENGINE_AUTH_FAILED`。
 - 补充事实：ISSUE-106 记录的 “code 8” 是 Milvus 服务端 merr 码（文本），SDK 枚举中 `RateLimit = 49`、`IllegalCollectionName = 9`，并不冲突；分类器按枚举判定。
 - 处置：任务 4 的原生 Milvus 读路径直接读 `R.getStatus()` 后按枚举细分，届时关闭本条；ES 路径已按 HTTP 状态完整细分。
+- **cause=UNKNOWN 口径（2026-12-05 补充）**：无法判定原因的 `INFRA_UNAVAILABLE` 一律标 `InfraCause.UNKNOWN`，
+  `retryable=false`——**不承诺自动重试**（至多有限退避）；响应 `partial_failure.cause=UNKNOWN`；
+  指标单列 `kb_retrieval_unknown_cause_total`，与其它 cause 分开对账。任务 4 细分后回填本项并删除该口径。
 - 状态：OPEN（有限影响，不阻塞步 2 验收）

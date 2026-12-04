@@ -41,11 +41,13 @@ public abstract class AbstractRetrievalService implements RetrievalService {
             return RouteResult.excluded(ex.getReasonCode());
         } catch (RuntimeException ex) {
             // 权限校验自身的 DB 故障属 infra，不得伪装成“库不可见”
-            RetrievalInfraCode infraCode = classifyPermissionFailure(ex);
-            if (infraCode != null) {
-                log.error("[retrieve][{}][权限校验基础设施失败] knowledge={} code={}", route(),
-                        knowledge == null ? null : knowledge.getId(), infraCode, ex);
-                return RouteResult.infraFailed(infraCode, "PERMISSION: " + ex);
+            Classification classification = classifyPermissionFailure(ex);
+            if (classification != null) {
+                log.error("[retrieve][{}][权限校验基础设施失败] knowledge={} code={} cause={}", route(),
+                        knowledge == null ? null : knowledge.getId(), classification.code(),
+                        classification.cause(), ex);
+                return RouteResult.infraFailed(classification.code(), classification.cause(),
+                        "PERMISSION: " + ex);
             }
             throw ex;
         }
@@ -57,16 +59,16 @@ public abstract class AbstractRetrievalService implements RetrievalService {
         try {
             return RouteResult.ok(doRetrieve(authorized, query, topK));
         } catch (Exception ex) {
-            RetrievalInfraCode infraCode = RetrievalExceptionClassifier.classify(ex);
-            if (infraCode == null) {
+            Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
+            if (classification == null) {
                 if (ex instanceof RuntimeException runtimeException) {
                     throw runtimeException; // 未知异常：走稳定 INTERNAL
                 }
                 throw new IllegalStateException("检索引擎抛出未分类的受检异常 route=" + route(), ex);
             }
-            log.error("[retrieve][{}][引擎基础设施失败] knowledge={} code={} err={}", route(),
-                    authorized.knowledge().getId(), infraCode, ex.toString());
-            return RouteResult.infraFailed(infraCode, ex.toString());
+            log.error("[retrieve][{}][引擎基础设施失败] knowledge={} code={} cause={} err={}", route(),
+                    authorized.knowledge().getId(), classification.code(), classification.cause(), ex.toString());
+            return RouteResult.infraFailed(classification.code(), classification.cause(), ex.toString());
         }
     }
 
@@ -77,10 +79,14 @@ public abstract class AbstractRetrievalService implements RetrievalService {
             throws Exception;
 
     /** 权限校验阶段只认资源失败/超时两类 infra；SQL 语法等编程错误不上榜。 */
-    static RetrievalInfraCode classifyPermissionFailure(RuntimeException ex) {
-        RetrievalInfraCode code = RetrievalExceptionClassifier.classify(ex);
+    static Classification classifyPermissionFailure(RuntimeException ex) {
+        Classification classification = RetrievalExceptionClassifier.classifyDetailed(ex);
+        if (classification == null) {
+            return null;
+        }
+        RetrievalInfraCode code = classification.code();
         return code == RetrievalInfraCode.INFRA_UNAVAILABLE || code == RetrievalInfraCode.RETRIEVAL_TIMEOUT
-                ? code : null;
+                ? classification : null;
     }
 
     private static void logDenial(Long knowledgeId, KnowledgeDenyCode denyCode) {

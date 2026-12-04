@@ -33,6 +33,8 @@ public class KnowledgePermissionService {
     private JdbcTemplate jdbcTemplate;
     @Resource
     private KnowledgeFilterBuilder filterBuilder;
+    @Resource
+    private KnowledgeSecurityMetrics securityMetrics;
 
     /**
      * 入口 1（读）：校验权限公式并产出检索凭证。否定码见 {@link KnowledgeDenyCode}，对外统一表现为“库不可见”。
@@ -44,12 +46,18 @@ public class KnowledgePermissionService {
     public KnowledgeFilter checkAndBuild(AiKnowledgeDO knowledge, LoginUser loginUser) {
         // 短路 1：无登录上下文——独立否定码，零查库
         if (loginUser == null) {
-            throw new KnowledgeFilterDeniedException(KnowledgeDenyCode.NO_LOGIN_CONTEXT, "未登录");
+            KnowledgeFilterDeniedException ex = new KnowledgeFilterDeniedException(
+                    KnowledgeDenyCode.NO_LOGIN_CONTEXT, "未登录");
+            securityMetrics.recordDeny(ex, null, null, knowledge == null ? null : knowledge.getId());
+            throw ex;
         }
         // 短路 2：无租户上下文——独立否定码，零查库
         Long tenantId = loginUser.getTenantId();
         if (tenantId == null) {
-            throw new KnowledgeFilterDeniedException(KnowledgeDenyCode.NO_TENANT_CONTEXT, "登录态缺少租户");
+            KnowledgeFilterDeniedException ex = new KnowledgeFilterDeniedException(
+                    KnowledgeDenyCode.NO_TENANT_CONTEXT, "登录态缺少租户");
+            securityMetrics.recordDeny(ex, loginUser.getId(), null, knowledge == null ? null : knowledge.getId());
+            throw ex;
         }
         if (knowledge == null || knowledge.getId() == null) {
             throw new KnowledgeFilterConfigException("knowledge/id 不能为空");
@@ -59,12 +67,15 @@ public class KnowledgePermissionService {
                 "SELECT tenant_id FROM ai_knowledge WHERE id = ? AND tenant_id = ? AND deleted = 0",
                 Long.class, knowledge.getId(), tenantId);
         if (tenants.isEmpty()) {
-            throw deny(knowledge.getId(), loginUser.getId(), KnowledgeDenyCode.KB_NOT_FOUND, "库在当前租户不存在");
+            KnowledgeDenyInternalReason reason = classifyNotFound(knowledge.getId());
+            throw deny(knowledge.getId(), loginUser.getId(), tenantId, KnowledgeDenyCode.KB_NOT_FOUND,
+                    reason, "库在当前租户不存在");
         }
         assertConsistentRow(tenants, tenantId, knowledge.getId());
         // 短路 4：角色绑定
         if (!isRoleBound(loginUser, knowledge.getId())) {
-            throw deny(knowledge.getId(), loginUser.getId(), KnowledgeDenyCode.ROLE_UNBOUND, "当前角色未绑定该知识库");
+            throw deny(knowledge.getId(), loginUser.getId(), tenantId, KnowledgeDenyCode.ROLE_UNBOUND,
+                    "当前角色未绑定该知识库");
         }
         // 短路 5：部门范围（版本未索引完成 / 无部门 / 部门不在范围）
         Set<Long> depts = loadDeptScope(knowledge.getId(), tenantId);
@@ -91,13 +102,34 @@ public class KnowledgePermissionService {
         }
     }
 
-    private static KnowledgeFilterDeniedException deny(Long knowledgeId, Long userId, KnowledgeDenyCode code, String message) {
-        if ("ERROR".equals(code.logLevel())) {
-            log.error("[checkAndBuild][DENY] knowledge={} user={} reason={}", knowledgeId, userId, code.code());
-        } else {
-            log.warn("[checkAndBuild][DENY] knowledge={} user={} reason={}", knowledgeId, userId, code.code());
+    /**
+     * 对外统一 KB_NOT_FOUND，内部再查一次（**不带** tenant_id）只为区分：
+     * 行存在但属于其它租户 = 越权探测（TENANT_SCOPE_MISS，独立告警）；查不到 = 真不存在。
+     * 该查询只在否定路径执行，正常放行路径零额外开销。
+     */
+    private KnowledgeDenyInternalReason classifyNotFound(Long knowledgeId) {
+        List<Long> anyTenant = jdbcTemplate.queryForList(
+                "SELECT tenant_id FROM ai_knowledge WHERE id = ? AND deleted = 0", Long.class, knowledgeId);
+        if (anyTenant.size() > 1) {
+            // 数据被破坏时不猜测：按真不存在处理，另有 DATA_INCONSISTENT 由放行路径拦截
+            log.error("[classifyNotFound][DATA_INCONSISTENT] knowledge={} rows={}", knowledgeId, anyTenant.size());
         }
-        return new KnowledgeFilterDeniedException(code, message);
+        return anyTenant.isEmpty()
+                ? KnowledgeDenyInternalReason.TRUE_NOT_FOUND : KnowledgeDenyInternalReason.TENANT_SCOPE_MISS;
+    }
+
+    private KnowledgeFilterDeniedException deny(Long knowledgeId, Long userId, Long tenantId,
+                                                KnowledgeDenyCode code, String message) {
+        return deny(knowledgeId, userId, tenantId, code,
+                code == KnowledgeDenyCode.KB_NOT_FOUND
+                        ? KnowledgeDenyInternalReason.TRUE_NOT_FOUND : null, message);
+    }
+
+    private KnowledgeFilterDeniedException deny(Long knowledgeId, Long userId, Long tenantId, KnowledgeDenyCode code,
+                                                KnowledgeDenyInternalReason internalReason, String message) {
+        KnowledgeFilterDeniedException ex = new KnowledgeFilterDeniedException(code, internalReason, message);
+        securityMetrics.recordDeny(ex, userId, tenantId, knowledgeId);
+        return ex;
     }
 
     private boolean isRoleBound(LoginUser loginUser, Long knowledgeId) {

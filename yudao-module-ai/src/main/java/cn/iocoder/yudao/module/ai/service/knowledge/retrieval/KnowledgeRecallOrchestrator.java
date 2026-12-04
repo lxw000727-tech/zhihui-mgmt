@@ -88,11 +88,11 @@ public class KnowledgeRecallOrchestrator {
             outcome.recordExcluded(RetrievalOutcome.STAGE_PERMISSION, knowledge.getId(), ex.getReasonCode());
             return null;
         } catch (RuntimeException ex) {
-            RetrievalInfraCode infraCode = AbstractRetrievalService.classifyPermissionFailure(ex);
-            if (infraCode == null) {
+            Classification classification = AbstractRetrievalService.classifyPermissionFailure(ex);
+            if (classification == null) {
                 throw ex; // 不变量 / 配置 / 未知异常：不落否定码
             }
-            outcome.recordPermissionFailure(infraCode, knowledge.getId(), ex.toString());
+            outcome.recordPermissionFailure(classification, knowledge.getId(), ex.toString());
             return null;
         }
     }
