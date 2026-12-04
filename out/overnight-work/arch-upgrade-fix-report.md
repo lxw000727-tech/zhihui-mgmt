@@ -95,3 +95,33 @@
   3. 按 B→C→D 串行继续。
 - **阻塞证据**：Spring AI MilvusVectorStore 不满足 alias/ARRAY/主键/缺失字段 4 项硬条件（上表）。
 - **回滚方式**：删除 `ai_knowledge` 三列与 `ai_knowledge_dept`（SQL 反向）；代码回滚到 `ba9076c6`；Milvus 测试集合已删，无残留。
+
+---
+
+## 续批二 · 第 0 步 Java SDK 冒烟（2026-12-04 21:15）
+
+- 依赖：`io.milvus:milvus-sdk-java:2.5.4`（本地 Maven 编译通过；服务端 Milvus 3.0.0）
+- 测试类：`MilvusSdkSmokeTest`（只读现有 `tuopu_knowledge_segment`，不写数据、不 drop）
+- 结果：**通过**（1 test, F0/E0）
+  - connect 成功
+  - `describeCollection` status=0
+  - `getLoadState` = Loaded
+  - `createAlias` / `alterAlias` / `dropAlias` 全部 status=0
+- 未在 Java smoke 覆盖：ARRAY 字段建表、ARRAY_CONTAINS、STRONG search、upsert、delete、compact（这些目前只有 pymilvus 证据；按本续批要求，Java 侧需在 B 实现时补，不可直接平移）。
+
+## 续批二断点（软停）
+
+- **最后成功步骤**：第 0 步 Java SDK 冒烟通过。
+- **失败命令/原始输出**：无（B 未开始）。
+- **已改文件**：
+  - `yudao-module-ai/pom.xml`（新增 milvus-sdk-java 2.5.4）
+  - `MilvusSdkSmokeTest.java`（新增）
+  - 本报告
+- **未推送 commit**：无（本次将提交）。
+- **数据库/集合状态**：`ai_knowledge` 三列 + `ai_knowledge_dept` 空表；4 库 ALL/1/1；Milvus `tuopu_knowledge_segment` 143、ES 143；无测试 alias 残留。
+- **下一步确切命令**：
+  1. 实现 `KnowledgeFilter` + `KnowledgePermissionService`（角色绑定/部门交集/版本前置/缓存纪律）+ 单元测试；
+  2. 实现 `EsFilterTranslator` / `MilvusFilterTranslator`；ES 建新索引+alias 双写校验；Milvus 原生 schema（id=segmentId 主键、tenant/knowledge/dept_ids ARRAY/perm/embedding）。
+  3. 按 C（alias 重建/逻辑对账/同步版本）→D（探针/延迟/专项测试）继续。
+- **阻塞证据**：B–D 尚未实现，无法在本会话内完成并验证门禁；按软停规则停在此处。
+- **回滚方式**：删除 `MilvusSdkSmokeTest` 与 pom 中 milvus-sdk-java 依赖；DB 回滚 SQL 见 20261204_kb_permission.sql 反操作；代码回退 `4555739e`。

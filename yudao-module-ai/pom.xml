@@ -158,6 +158,12 @@
         </dependency>
 
         <dependency>
+            <!-- 原生 Milvus Java SDK：alias/ARRAY 过滤/确定性主键（Spring AI 封装不满足） -->
+            <groupId>io.milvus</groupId>
+            <artifactId>milvus-sdk-java</artifactId>
+            <version>2.5.4</version>
+        </dependency>
+        <dependency>
             <!-- Elasticsearch 8.x Java Client：仅用关键词检索，不启用 Spring Data ES 自动配置 -->
             <groupId>co.elastic.clients</groupId>
             <artifactId>elasticsearch-java</artifactId>
