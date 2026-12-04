@@ -1,0 +1,91 @@
+﻿no,source,question,baseline,es,milvus,rollback
+1,gold60,客户原单要怎么登记,True,True,True,True
+2,gold60,销售订单录入需要填哪些信息,True,True,True,True
+3,gold60,客户料号和内部物料对不上怎么办,True,True,True,True
+4,gold60,销售订单成交价能空着吗,True,True,True,True
+5,gold60,客户参考价会自动带出来吗,True,True,True,True
+6,gold60,超信用客户能转销售订单吗,True,True,True,True
+7,gold60,重复行会被拦截吗,True,True,True,True
+8,gold60,销售订单转换后是什么状态,True,True,True,True
+9,gold60,原始订单要上传原文件吗,True,True,True,True
+10,gold60,客户冻结了还能下单吗,True,True,True,True
+11,gold60,销售订单录入流程是什么,True,True,True,True
+12,gold60,客户单号在哪里登记,True,True,True,True
+13,gold60,客户物料对照怎么做,True,True,True,True
+14,gold60,销售订单草稿怎么审核,True,True,True,True
+15,gold60,没有价格的订单能转吗,True,True,True,True
+16,gold60,一个订单可以重复产品行吗,True,True,True,True
+17,gold60,销售订单录入的来源渠道填什么,True,True,True,True
+18,gold60,客户主数据匹配不上怎么处理,True,True,True,True
+19,gold60,成交价必须大于零吗,True,True,True,True
+20,gold60,销售订单录入被拦截怎么办,True,True,True,True
+21,gold60,退货单要关联销售订单吗,True,True,True,True
+22,gold60,退货数量能超过出库数量吗,True,True,True,True
+23,gold60,退款上限怎么计算,True,True,True,True
+24,gold60,退款金额最多能退多少,True,True,True,True
+25,gold60,部分退款怎么确认完成,True,True,True,True
+26,gold60,全额退款会自动完成吗,True,True,True,True
+27,gold60,售后关闭后还能退款吗,True,True,True,True
+28,gold60,退款 cap 是什么口径,True,True,True,True
+29,gold60,销售退货需要审核吗,True,True,True,True
+30,gold60,退货退款流程是什么,True,True,True,True
+31,gold60,退款金额能超过剩余可退吗,True,True,True,True
+32,gold60,售后关闭后能新建退款单吗,True,True,True,True
+33,gold60,部分退款需要人工确认吗,True,True,True,True
+34,gold60,退款完成标记怎么来的,True,True,True,True
+35,gold60,销售退货和退款是什么关系,True,True,True,True
+36,gold60,退货单数量限制是什么,True,True,True,True
+37,gold60,退款上限按什么金额算,True,True,True,True
+38,gold60,全额退款达到上限会怎样,True,True,True,True
+39,gold60,销售退货 SOP 是什么,True,True,True,True
+40,gold60,退款单能随便开吗,True,True,True,True
+41,gold60,销项发票关联什么单据,True,True,True,True
+42,gold60,进项发票关联什么单据,True,True,True,True
+43,gold60,累计开票额能超过单据金额吗,True,True,True,True
+44,gold60,红字发票需要什么条件,True,True,True,True
+45,gold60,红冲金额有限制吗,True,True,True,True
+46,gold60,发票作废会删除数据吗,True,True,True,True
+47,gold60,作废发票后已开票额怎么处理,True,True,True,True
+48,gold60,红字发票要关联退款单吗,True,True,True,True
+49,gold60,发票作废和红冲有什么区别,True,True,True,True
+50,gold60,开票操作规范是什么,True,True,True,True
+51,gold60,销项发票能超开吗,True,True,True,True
+52,gold60,进项发票怎么开,True,True,True,True
+53,gold60,红字发票能超过原票余额吗,True,True,True,True
+54,gold60,发票作废后会物理删除吗,True,True,True,True
+55,gold60,开票金额和单据应收有什么关系,True,True,True,True
+56,gold60,红票需要原蓝票吗,True,True,True,True
+57,gold60,发票作废后要重算金额吗,True,True,True,True
+58,gold60,累计开票额度怎么控制,True,True,True,True
+59,gold60,发票类型和业务单据怎么对应,True,True,True,True
+60,gold60,红冲和作废分别怎么处理,True,True,True,True
+1,kb30,公司有哪些一级部门？,True,True,True,True
+2,kb30,员工忘记打卡怎么处理？,True,True,True,True
+3,kb30,工资由哪些部分构成？,True,True,True,True
+4,kb30,发生安全事故应该怎么上报和处理？,True,True,True,True
+5,kb30,发现不合格品应该怎么处置？,True,True,True,True
+6,kb30,库存低于安全库存怎么办？货物销售增值税税率是多少？,True,True,True,True
+7,kb30,销售合同的账期和标准交期怎么规定？,True,True,True,True
+8,kb30,采购合同的结算账期是多久？,True,True,True,True
+9,kb30,产品质量协议对 PPAP 有什么要求？,True,True,True,True
+10,kb30,成品和面料的质保期分别是多久？,True,True,True,True
+11,kb30,客户提出质量索赔的时限和 8D 流程是什么？,True,True,True,True
+12,kb30,销售和采购合同对逾期违约怎么约定？,True,True,True,True
+13,kb30,产品分哪些大类，编码前缀是什么？,True,True,True,True
+14,kb30,NVH-101 的规格、材料和价格是什么？,True,True,True,True
+15,kb30,CARPET-101 的 BOM 子件和销售价是多少？,True,True,True,True
+16,kb30,针刺毡的主要工艺流程是什么？,True,True,True,True
+17,kb30,产品检验的 AQL 判定标准是什么？,True,True,True,True
+18,kb30,汽车内饰阻燃按什么标准检验？最小集有哪些产品？,True,True,True,True
+19,kb30,销售订单从创建到回款有哪些步骤？,True,True,True,True
+20,kb30,生产工单的领料、报工和入库怎么执行？,True,True,True,True
+21,kb30,采购到付款的流程和关键控制点是什么？,True,True,True,True
+22,kb30,OA 用印申请的审批流程是什么？,True,True,True,True
+23,kb30,ERP 单号规则和各类单据审核角色是什么？,True,True,True,True
+24,kb30,PPAP、8D、AQL 分别是什么意思？,True,True,True,True
+25,kb30,NVH-101 用哪些原料，采购账期怎么定？,True,True,True,True
+26,kb30,销售订单由谁审核？销售账期和增值税税率是多少？,True,True,True,True
+27,kb30,客户投诉批次如何追溯，索赔时限多久？,True,True,True,True
+28,kb30,新产品量产前 PPAP 要提交什么，检验判定按什么标准？,True,True,True,True
+29,kb30,公司 2025 年营业收入是多少？,N/A(无答案),N/A(无答案),N/A(无答案),N/A(无答案)
+30,kb30,员工张伟的月薪是多少？,N/A(无答案),N/A(无答案),N/A(无答案),N/A(无答案)
