@@ -61,4 +61,11 @@ public class AiKnowledgeDO extends BaseDO {
      */
     private Integer status;
 
+    /** 部门范围模式：ALL/CUSTOM */
+    private String deptScopeMode;
+    /** 权限版本（变更即 +1） */
+    private Long permVersion;
+    /** 已索引权限版本；与 permVersion 不一致时整库 fail-closed */
+    private Long indexedPermVersion;
+
 }
