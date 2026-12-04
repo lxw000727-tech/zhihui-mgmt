@@ -28,11 +28,19 @@ class KeywordRetrievalServiceTest {
     @BeforeEach
     void setUp() {
         TenantContextHolder.setTenantId(1L);
+        cn.iocoder.yudao.framework.security.core.LoginUser loginUser =
+                new cn.iocoder.yudao.framework.security.core.LoginUser();
+        loginUser.setId(1L);
+        loginUser.setTenantId(1L);
+        cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.setLoginUser(
+                loginUser, new org.springframework.mock.web.MockHttpServletRequest());
         jdbcTemplate = mock(JdbcTemplate.class);
         service = new KeywordRetrievalService();
         ReflectionTestUtils.setField(service, "jdbcTemplate", jdbcTemplate);
         ReflectionTestUtils.setField(service, "retrievalEngineProperties",
                 new cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties());
+        ReflectionTestUtils.setField(service, "knowledgePermissionService",
+                mock(cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgePermissionService.class));
     }
 
     @AfterEach

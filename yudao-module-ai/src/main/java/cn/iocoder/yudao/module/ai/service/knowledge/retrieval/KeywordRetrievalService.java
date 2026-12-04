@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.ai.service.knowledge.retrieval;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.ai.dal.dataobject.knowledge.AiKnowledgeDO;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,7 @@ import java.util.regex.Pattern;
  * 结构化编号（订单号、合同号等）额外走 LOCATE 精确子串查询，不依赖全文分词——
  * ngram 对长编号常被切成无意义片段，编号类问题必须保留精确匹配通道。
  */
+@Slf4j
 @Service
 public class KeywordRetrievalService implements RetrievalService {
 
@@ -30,10 +32,25 @@ public class KeywordRetrievalService implements RetrievalService {
     private ElasticsearchIndexService elasticsearchIndexService;
     @Resource
     private cn.iocoder.yudao.module.ai.framework.retrieval.RetrievalEngineProperties retrievalEngineProperties;
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgePermissionService knowledgePermissionService;
 
     @Override
     public List<RetrievalHit> retrieve(AiKnowledgeDO knowledge, String query, int topK) {
         Long tenantId = TenantContextHolder.getRequiredTenantId();
+        cn.iocoder.yudao.framework.security.core.LoginUser loginUser =
+                cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
+        if (loginUser == null) {
+            return java.util.List.of();
+        }
+        try {
+            knowledgePermissionService.checkAndBuild(knowledge, loginUser);
+        } catch (cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterDeniedException
+                 | cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterVersionException ex) {
+            log.warn("[retrieve][KEYWORD][库不可见] tenant={} user={} knowledge={} reason={}",
+                    tenantId, loginUser.getId(), knowledge.getId(), ex.getMessage());
+            return java.util.List.of();
+        }
         if ("es".equalsIgnoreCase(retrievalEngineProperties.getKeywordBackend())
                 && elasticsearchIndexService.isAvailable()) {
             List<Long> ids = elasticsearchIndexService.search(query, tenantId, knowledge.getId(), topK);

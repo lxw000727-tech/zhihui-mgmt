@@ -159,6 +159,13 @@ public class KnowledgePermissionService {
             jdbcTemplate.update("INSERT INTO ai_knowledge_dept (knowledge_id, dept_id, tenant_id, creator) "
                     + "VALUES (?, ?, ?, ?)", knowledgeId, deptId, tenantId, operator);
         }
+        // 审计与版本递增同一事务：写失败必须阻断本次变更
+        jdbcTemplate.update("INSERT INTO system_operate_log " +
+                        "(trace_id, user_id, user_type, type, sub_type, biz_id, action, success, extra, " +
+                        "creator, tenant_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                "", 0L, 2, "AI_KB_PERM", "UPDATE_DEPT_SCOPE", knowledgeId,
+                "mode:" + oldMode + "->" + mode,
+                true, "depts:" + oldDepts + "->" + normalized, operator, tenantId);
         log.info("[updateDeptScope][AUDIT][权限变更] knowledge={} mode={} depts={} operator={} tenant={}",
                 knowledgeId, mode, normalized, operator, tenantId);
     }

@@ -30,9 +30,22 @@ public class VectorRetrievalService implements RetrievalService {
 
     @Resource
     private AiModelService modelService;
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgePermissionService knowledgePermissionService;
 
     @Override
     public List<RetrievalHit> retrieve(AiKnowledgeDO knowledge, String query, int topK) {
+        cn.iocoder.yudao.framework.security.core.LoginUser loginUser =
+                cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
+        if (loginUser == null) {
+            return List.of();
+        }
+        try {
+            knowledgePermissionService.checkAndBuild(knowledge, loginUser);
+        } catch (cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterDeniedException
+                 | cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterVersionException ex) {
+            return List.of();
+        }
         VectorStore vectorStore = modelService.getOrCreateVectorStore(knowledge.getEmbeddingModelId(), METADATA_TYPES);
         double threshold = knowledge.getSimilarityThreshold() != null ? knowledge.getSimilarityThreshold() : 0D;
         SearchRequest request = SearchRequest.builder()

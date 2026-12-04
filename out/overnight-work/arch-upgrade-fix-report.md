@@ -193,3 +193,38 @@
 - 下一步命令：把 `KnowledgePermissionService.checkAndBuild` 接入双引擎检索入口；执行任务 3（ES v2 索引+alias）→任务 4（原生 Milvus）→C→D。
 - 阻塞证据：任务 2 只完成服务与测试，尚未接入检索；任务 3/4 未开始。
 - 回滚：删除 permission 包与测试；DB 回滚见迁移脚本反操作；代码回退 `ce26176f`。
+
+---
+
+## 任务 2 收尾（2026-12-04 21:55，部分完成）
+
+### 已接入
+- 检索入口接入清单：
+  - `KeywordRetrievalService.retrieve`：入口强制 `KnowledgePermissionService.checkAndBuild`；无登录返回空；`KnowledgeFilterDeniedException`/`KnowledgeFilterVersionException` → 该库不可见（WARN 日志含租户/用户/库/原因，返回空）；其他异常不吞，向上抛出。
+  - `VectorRetrievalService.retrieve`：同上。
+  - 问答编排通过这两路继承；未发现其他直达 ES/Milvus/MySQL 段表的检索入口。
+- super_admin 例外仅在 `KnowledgePermissionService.isSuperAdmin` 内按可信会话判定，仍受租户与版本检查。
+- 审计落库：`updateDeptScope` 在同一 `@Transactional` 内 INSERT `system_operate_log`（type=AI_KB_PERM、sub_type=UPDATE_DEPT_SCOPE、biz_id=knowledgeId、action=mode 前后、extra=部门前后、creator=operator、tenant_id）；插入失败抛异常回滚变更。查询 SQL：
+  `SELECT id,type,sub_type,biz_id,action,extra,creator,tenant_id FROM system_operate_log WHERE type='AI_KB_PERM' ORDER BY id DESC;`
+
+### 测试
+- `KeywordRetrievalServiceTest` 适配权限门禁（MockHttpServletRequest + LoginUser），2 tests 通过。
+- `KnowledgeFilterBuilderTest` 9 tests 通过。
+- AI 模块全量：**186 F0/E0/S85**（较 175 +9 权限 builder +1 SDK smoke +1 数据面 smoke）。
+
+### 未完成 / 未验证
+- **实活探针未执行**：CUSTOM 测试库、部门 A/B 检索对比、版本不一致整库跳过、updateDeptScope 真实变更与审计记录核对，均未做。原因：当前没有对外暴露的权限变更 API/页面，服务方法无法从窗口直接触发；需补一个受权限保护的管理入口或允许窗口用测试代码调用（待主审定）。
+- 候选库服务端枚举（角色绑定 ∩ 请求范围）未在编排层实现；当前只做了单库入口校验。
+- 基础设施异常的单库跳过/降级标记未实现（当前向上抛出，整个请求失败）。
+- `system_operate_log` 审计尚无实际记录 id 证据。
+- 任务 3（ES 新索引/alias）、任务 4（原生 Milvus）、C、D 未开工。
+
+## 续批五断点（软停）
+
+- 最后成功：权限门禁接入 Keyword/Vector、审计同事务写入、AI 186 F0/E0。
+- 已改文件：`KnowledgePermissionService`（审计）、`KeywordRetrievalService`、`VectorRetrievalService`、`KeywordRetrievalServiceTest`、本报告。
+- 未推送 commit：本次提交。
+- DB/集合：`ai_knowledge` 三列 + `ai_knowledge_dept` 空表；4 库 ALL/1/1；ES/Milvus 各 143；无测试残留。
+- 下一步命令：补受保护的管理入口/测试调用 → 实活探针 → 任务 3 → 4 → C → D。
+- 阻塞证据：无变更入口，实活探针无法按“只经服务方法”执行；任务 3/4 未开始。
+- 回滚：回退 commit；DB 回滚见迁移脚本反操作。
