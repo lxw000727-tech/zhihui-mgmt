@@ -1,0 +1,228 @@
+{
+  "prodCollection" : "tuopu_kb_seg_native_v1",
+  "fixtureCollection" : "tuopu_it_eval_kb",
+  "fixtureAlias" : "tuopu_it_eval_read",
+  "prodRowsBefore" : 0,
+  "prodSchema" : {
+    "fields" : [ {
+      "name" : "id",
+      "type" : "Int64",
+      "isPrimaryKey" : true
+    }, {
+      "name" : "vector",
+      "type" : "FloatVector",
+      "isPrimaryKey" : false,
+      "dim" : "1024"
+    }, {
+      "name" : "tenant_id",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "knowledge_id",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "dept_all",
+      "type" : "Bool",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "dept_ids",
+      "type" : "Array",
+      "isPrimaryKey" : false,
+      "elementType" : "Int64"
+    }, {
+      "name" : "perm_version",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "status",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    } ],
+    "index" : "vector/metric_type=COSINE&params={}&index_type=FLAT"
+  },
+  "fixtureSchema" : {
+    "fields" : [ {
+      "name" : "id",
+      "type" : "Int64",
+      "isPrimaryKey" : true
+    }, {
+      "name" : "vector",
+      "type" : "FloatVector",
+      "isPrimaryKey" : false,
+      "dim" : "1024"
+    }, {
+      "name" : "tenant_id",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "knowledge_id",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "dept_all",
+      "type" : "Bool",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "dept_ids",
+      "type" : "Array",
+      "isPrimaryKey" : false,
+      "elementType" : "Int64"
+    }, {
+      "name" : "perm_version",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "status",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    } ],
+    "index" : "vector/metric_type=COSINE&params={}&index_type=FLAT"
+  },
+  "schemaDiff" : {
+    "fieldsEqual" : true,
+    "prodIndex" : "vector/metric_type=COSINE&params={}&index_type=FLAT",
+    "fixtureIndex" : "vector/metric_type=COSINE&params={}&index_type=FLAT",
+    "indexEqual" : true,
+    "diffDetail" : "无"
+  },
+  "embeddingBatches" : [ {
+    "from" : 0,
+    "to" : 4,
+    "size" : 5
+  }, {
+    "from" : 5,
+    "to" : 9,
+    "size" : 5
+  }, {
+    "from" : 10,
+    "to" : 14,
+    "size" : 5
+  }, {
+    "from" : 15,
+    "to" : 19,
+    "size" : 5
+  }, {
+    "from" : 20,
+    "to" : 24,
+    "size" : 5
+  }, {
+    "from" : 25,
+    "to" : 29,
+    "size" : 5
+  }, {
+    "from" : 30,
+    "to" : 34,
+    "size" : 5
+  }, {
+    "from" : 35,
+    "to" : 39,
+    "size" : 5
+  }, {
+    "from" : 40,
+    "to" : 44,
+    "size" : 5
+  }, {
+    "from" : 45,
+    "to" : 49,
+    "size" : 5
+  }, {
+    "from" : 50,
+    "to" : 54,
+    "size" : 5
+  }, {
+    "from" : 55,
+    "to" : 59,
+    "size" : 5
+  }, {
+    "from" : 60,
+    "to" : 64,
+    "size" : 5
+  }, {
+    "from" : 65,
+    "to" : 69,
+    "size" : 5
+  }, {
+    "from" : 70,
+    "to" : 74,
+    "size" : 5
+  }, {
+    "from" : 75,
+    "to" : 79,
+    "size" : 5
+  }, {
+    "from" : 80,
+    "to" : 84,
+    "size" : 5
+  }, {
+    "from" : 85,
+    "to" : 89,
+    "size" : 5
+  }, {
+    "from" : 90,
+    "to" : 94,
+    "size" : 5
+  }, {
+    "from" : 95,
+    "to" : 99,
+    "size" : 5
+  }, {
+    "from" : 100,
+    "to" : 104,
+    "size" : 5
+  }, {
+    "from" : 105,
+    "to" : 109,
+    "size" : 5
+  }, {
+    "from" : 110,
+    "to" : 114,
+    "size" : 5
+  }, {
+    "from" : 115,
+    "to" : 119,
+    "size" : 5
+  }, {
+    "from" : 120,
+    "to" : 124,
+    "size" : 5
+  }, {
+    "from" : 125,
+    "to" : 129,
+    "size" : 5
+  }, {
+    "from" : 130,
+    "to" : 134,
+    "size" : 5
+  }, {
+    "from" : 135,
+    "to" : 139,
+    "size" : 5
+  }, {
+    "from" : 140,
+    "to" : 142,
+    "size" : 3
+  } ],
+  "embeddingBatchCount" : 29,
+  "upserted" : 143,
+  "sampleRows" : 5,
+  "qualityAssertions" : {
+    "rows" : 143,
+    "uniqueIds" : 143,
+    "blankVector" : 0,
+    "badTenant" : 0,
+    "badKnowledge" : 0,
+    "badPerm" : 0,
+    "badStatus" : 0,
+    "deptAllRows" : 143,
+    "customRows" : 0,
+    "deptSemanticViolation" : 0
+  },
+  "probeQuery" : "# 销售订单录入规范（T",
+  "probeGold" : 241,
+  "probeHits" : "[241, 368, 375, 381, 369]",
+  "probeGoldHit" : true,
+  "fixtureRows" : 143,
+  "prodRowsAfter" : 0,
+  "prodWriteZero" : true
+}

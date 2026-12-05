@@ -1133,3 +1133,48 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 
 ### 结论
 fixture 数据预备**满足全部效度条件**；第 3 部分开跑前等待主审确认。确认后我将以该 fixture 别名跑 88 题四路终验，并在收口时按登记清理。
+
+---
+
+## 续批十三 · 第 3 部分 88 题终验与基线冻结（**劣化停机回报**，2026-12-05 11:40）
+
+### 0. 口径事实（先说明，避免误判）
+- 仓库内可复现的 gold 题只有 **60 道**（`retrieval-questions.json`，均带 `expectedSegmentId`）。续批十二的“88 题”= 60 gold + 28 跨库题，**跨库 28 题的 gold 标注未入库**（stage1 CSV 只有布尔，没有 expectedSegmentId），无法复核。
+- 因此本部分实测为 **60 道 gold × 四路**，并以阶段一同一 60 题的基线（60/60）对比。
+
+### 1. 四路结果（top20 取 top5 命中，原始结果 `part3-four-path-eval.json`）
+| 路 | hit@5 | hit@20 | 基线 hit@5 | p50/p95 | 判定 |
+| --- | --- | --- | --- | --- | --- |
+| MySQL 关键词 | **58/60** | 60/60 | 60/60 | 0/1ms | 劣化 |
+| ES 关键词（v2 别名） | **59/60** | 60/60 | 60/60 | 19/35ms | 劣化 |
+| simple 向量 | **59/60** | 59/60 | 60/60 | 194/460ms | 劣化 |
+| Milvus 原生向量（fixture 别名） | **59/60** | 60/60 | 60/60 | 167/484ms | 劣化 |
+
+**按“劣化即停、不许自行调参”规则：已停在此处，未做任何参数调整。**
+
+### 2. 劣化的口径解释（供主审定裁，不作为放行理由）
+- 阶段一基线是**端到端 chat 链路**（双路 RRF 融合 + gte-rerank 取前 5）的命中；本次测的是**单路 top5**（未融合、未重排）。
+- 单路 top5 比端到端 top5 更严格（融合/重排可能把第 6–20 位的 gold 提上来），因此 58–59/60 不等于端到端劣化。
+- 但本部分**不能据此宣称未劣化**：需要按端到端口径（融合+重排）重测，属下一步动作，须主审先裁定口径。
+
+### 3. 交付的补证四项
+① **143 条全量质量断言**（`milvus-fixture-prep-report.json` → `qualityAssertions`）：
+`rows=143, uniqueIds=143, blankVector=0, badTenant=0, badKnowledge=0, badPerm=0, badStatus=0, deptAllRows=143, customRows=0, deptSemanticViolation=0`
+（说明：当前 4 个库均为 ALL，CUSTOM 分支未被真实数据触发，仅由代码分支与单测覆盖。）
+
+② **embedding 重试收口**：29 批（28×5 + 1×3），最终 upsert **143**，向量缓存 **143** 条，无漏批；网关 `application/octet-stream` 抖动由“每批 5 + 最多 4 次退避”消化；批次清单在 `embeddingBatches`。
+
+③ **生产只读快照（前后各一次）**：
+- 前：`{"alias":"tuopu_kb_seg_read_milvus","aliasTarget":"tuopu_kb_seg_native_v1","prodRowsSampled":0,"configHash":"d84497f4…e460"}`
+- 后：同前（见 `part3-four-path-eval.json.snapshotAfter`）；生产别名未切、生产集合 0 行未写入。
+
+④ **基线冻结包**：`out/overnight-work/part3-baseline-freeze.json`
+绑定：commit `47e8655d`、fixture（`tuopu_it_eval_kb`/`tuopu_it_eval_read`/143）、embedding（`text-embedding-v3` dim=1024 + 冻结记录哈希）、schema/index 哈希 `20c557de…2308`、60 题文件 sha256 `323531c0…d7c3`、四路配置与阈值（candidateK=20/RRF k=60/rerank topN=5/阈值 0.5）、结果文件 sha256 `68c84647…2630`、前后快照。
+`verdict=STOPPED_DEGRADED_PENDING_RULING`，未冻结为“达标基线”。
+
+### 4. 停机状态与下一步（等主审裁定）
+- 未改任何参数、未切生产别名、未写生产集合；fixture 保留待用（登记在册）。
+- 待裁定的两个口径选项：
+  A. 以**端到端**（RRF+重排 top5）口径重测 60 题四路，再与 60/60 基线对比；
+  B. 接受**单路 top5** 作为新基线口径，并按 58–59/60 判定是否可接受。
+- 未获裁定前不进入第 4 部分（延迟补测与探针矩阵）。

@@ -140,6 +140,8 @@ class MilvusFixturePrepIT {
 
         var embedding = modelService.getEmbeddingModel(3L);
         int upserted = 0;
+        ArrayNode batches = mapper.createArrayNode();
+        ObjectNode vectorCache = mapper.createObjectNode();
         for (int i = 0; i < segments.size(); i += 5) {
             int end = Math.min(segments.size(), i + 5);
             List<String> texts = new ArrayList<>();
@@ -147,6 +149,11 @@ class MilvusFixturePrepIT {
                 texts.add(String.valueOf(segments.get(j).get("content")));
             }
             List<float[]> vectors = embedWithRetry(embedding, texts);
+            ObjectNode batch = mapper.createObjectNode();
+            batch.put("from", i);
+            batch.put("to", end - 1);
+            batch.put("size", texts.size());
+            batches.add(batch);
             for (int j = 0; j < texts.size(); j++) {
                 Map<String, Object> row = segments.get(i + j);
                 long id = ((Number) row.get("id")).longValue();
@@ -166,10 +173,17 @@ class MilvusFixturePrepIT {
                 if (r.getStatus() != 0) {
                     throw new IllegalStateException("upsert 失败 id=" + id + " status=" + r.getStatus());
                 }
+                vectorCache.set(String.valueOf(id), mapper.valueToTree(vectors.get(j)));
                 upserted++;
             }
         }
         assertEquals(143, upserted);
+        report.set("embeddingBatches", batches);
+        report.put("embeddingBatchCount", batches.size());
+        Files.createDirectories(OUT);
+        Files.writeString(OUT.resolve("fixture-vectors.json"),
+                mapper.writeValueAsString(vectorCache));
+        System.out.println("[fixture-prep] embedding batches=" + batches.size() + " cache ids=" + vectorCache.size());
         client.flush(FlushParam.newBuilder().withCollectionNames(List.of(FIXTURE_COLLECTION)).build());
         report.put("upserted", upserted);
 
@@ -187,6 +201,105 @@ class MilvusFixturePrepIT {
         assertEquals(5, rows, "抽查 5 条应可读 status=" + sample.getStatus());
         report.put("sampleRows", rows);
         System.out.println("[fixture-prep] upserted=" + upserted + " sampleRows=" + rows);
+    }
+
+    @Test
+    @Order(3)
+    @DisplayName("3b) 143 条全量质量断言（主键唯一/向量 1024 非零/元数据合法/部门语义一致）")
+    void fullQualityAssertions() throws Exception {
+        var client = nativeService.client();
+        String expr = "id >= 0";
+        var result = client.query(QueryParam.newBuilder().withCollectionName(FIXTURE_COLLECTION)
+                .withExpr(expr)
+                .withOutFields(List.of("id", "vector", "tenant_id", "knowledge_id", "dept_all", "dept_ids",
+                        "perm_version", "status"))
+                .withLimit(200L).build());
+        assertEquals(0, result.getStatus(), "全量查询失败：" + result.getStatus());
+        var wrapper = new QueryResultsWrapper(result.getData());
+        long rows = wrapper.getRowCount();
+        assertEquals(143, rows, "fixture 必须恰好 143 条");
+
+        var idField = wrapper.getFieldWrapper("id");
+        Set<Long> ids = new LinkedHashSet<>();
+        int blankVector = 0;
+        int badTenant = 0;
+        int badKnowledge = 0;
+        int badPerm = 0;
+        int badStatus = 0;
+        int deptAllRows = 0;
+        int customRows = 0;
+        int deptSemanticViolation = 0;
+        var vectorField = wrapper.getFieldWrapper("vector");
+        assertEquals(1024, vectorField.getDim(), "向量维度必须 1024");
+
+        for (int i = 0; i < rows; i++) {
+            ids.add(((Number) idField.valueByIdx(i)).longValue());
+            Object vec = vectorField.valueByIdx(i);
+            boolean nonZero = false;
+            if (vec instanceof List<?> list) {
+                for (Object v : list) {
+                    if (v instanceof Number n && Math.abs(n.doubleValue()) > 1e-9) {
+                        nonZero = true;
+                        break;
+                    }
+                }
+            }
+            if (!nonZero) {
+                blankVector++;
+            }
+            long tenant = ((Number) wrapper.getFieldWrapper("tenant_id").valueByIdx(i)).longValue();
+            long knowledge = ((Number) wrapper.getFieldWrapper("knowledge_id").valueByIdx(i)).longValue();
+            long perm = ((Number) wrapper.getFieldWrapper("perm_version").valueByIdx(i)).longValue();
+            long status = ((Number) wrapper.getFieldWrapper("status").valueByIdx(i)).longValue();
+            boolean deptAll = Boolean.TRUE.equals(wrapper.getFieldWrapper("dept_all").valueByIdx(i));
+            Object deptIds = wrapper.getFieldWrapper("dept_ids").valueByIdx(i);
+            if (tenant != 1L) {
+                badTenant++;
+            }
+            if (knowledge < 3L || knowledge > 6L) {
+                badKnowledge++;
+            }
+            if (perm < 1L) {
+                badPerm++;
+            }
+            if (status != 0L) {
+                badStatus++;
+            }
+            boolean isList = deptIds instanceof List<?>;
+            int deptSize = isList ? ((List<?>) deptIds).size() : -1;
+            if (deptAll) {
+                deptAllRows++;
+                if (deptSize != 0) {
+                    deptSemanticViolation++;
+                }
+            } else {
+                customRows++;
+                if (!isList || deptSize <= 0) {
+                    deptSemanticViolation++;
+                }
+            }
+        }
+        ObjectNode quality = mapper.createObjectNode();
+        quality.put("rows", rows);
+        quality.put("uniqueIds", ids.size());
+        quality.put("blankVector", blankVector);
+        quality.put("badTenant", badTenant);
+        quality.put("badKnowledge", badKnowledge);
+        quality.put("badPerm", badPerm);
+        quality.put("badStatus", badStatus);
+        quality.put("deptAllRows", deptAllRows);
+        quality.put("customRows", customRows);
+        quality.put("deptSemanticViolation", deptSemanticViolation);
+        report.set("qualityAssertions", quality);
+        System.out.println("[fixture-prep][quality] " + quality);
+
+        assertEquals(143, ids.size(), "主键必须唯一（143 个不同 id）");
+        assertEquals(0, blankVector, "向量必须非零");
+        assertEquals(0, badTenant, "tenant_id 必须为 1");
+        assertEquals(0, badKnowledge, "knowledge_id 必须在 3..6");
+        assertEquals(0, badPerm, "perm_version 必须 >=1");
+        assertEquals(0, badStatus, "status 必须为 0");
+        assertEquals(0, deptSemanticViolation, "dept_all 与 dept_ids 语义必须一致（ALL→空数组；CUSTOM→非空）");
     }
 
     @Test

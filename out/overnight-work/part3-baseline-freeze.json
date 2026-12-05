@@ -1,0 +1,86 @@
+{
+  "batch": "续批十三 第3部分",
+  "commit": "47e8655d957c412d0f93a9ae0efcb162c99664b9",
+  "fixture": {
+    "collection": "tuopu_it_eval_kb",
+    "alias": "tuopu_it_eval_read",
+    "rows": 143
+  },
+  "embedding": {
+    "model": "text-embedding-v3",
+    "dim": 1024,
+    "selectionFreezeSha": "d84497f4fed2b131bf324bc4fe20bcc42fdf8e7b47562fd8cb2a4ed40ea2e460"
+  },
+  "schemaIndexHash": "20c557de71b1f63797fac5e4cf6652a198a07f29a98882bc3ab55a065a8d2308",
+  "questions": {
+    "file": "yudao-module-ai/src/test/resources/ai-eval/retrieval-questions.json",
+    "count": 60,
+    "sha256": "323531c0be969f3f818b1ff336a77e51aeebb9246d00ac16f745c129f050d7c3"
+  },
+  "fourPathConfig": {
+    "topK": 20,
+    "hitAt": 5,
+    "paths": [
+      "mysql_keyword",
+      "es_keyword",
+      "simple_vector",
+      "milvus_vector"
+    ],
+    "engineSwitches": {
+      "keyword": "mysql|es",
+      "vector": "simple|milvus_override_fixture"
+    }
+  },
+  "thresholds": {
+    "candidateK": 20,
+    "rrfK": 60,
+    "rerankTopN": 5,
+    "similarityThreshold": 0.5
+  },
+  "resultFile": {
+    "path": "out/overnight-work/part3-four-path-eval.json",
+    "sha256": "68c8464740d4fa75da5b0c093904698735beb83b2b6cd9c3f44637ca71eb2630"
+  },
+  "totals": {
+    "mysql_keyword": {
+      "questions": 60,
+      "hitAt5": 58,
+      "hitAt20": 60,
+      "baselineHitAt5": 60,
+      "degraded": true,
+      "p50Ms": 0,
+      "p95Ms": 1
+    },
+    "es_keyword": {
+      "questions": 60,
+      "hitAt5": 59,
+      "hitAt20": 60,
+      "baselineHitAt5": 60,
+      "degraded": true,
+      "p50Ms": 19,
+      "p95Ms": 35
+    },
+    "simple_vector": {
+      "questions": 60,
+      "hitAt5": 59,
+      "hitAt20": 59,
+      "baselineHitAt5": 60,
+      "degraded": true,
+      "p50Ms": 194,
+      "p95Ms": 460
+    },
+    "milvus_vector": {
+      "questions": 60,
+      "hitAt5": 59,
+      "hitAt20": 60,
+      "baselineHitAt5": 60,
+      "degraded": true,
+      "p50Ms": 167,
+      "p95Ms": 484
+    }
+  },
+  "snapshotBefore": "{\"alias\":\"tuopu_kb_seg_read_milvus\",\"aliasTarget\":\"tuopu_kb_seg_native_v1\",\"prodRowsSampled\":0,\"configHash\":\"d84497f4fed2b131bf324bc4fe20bcc42fdf8e7b47562fd8cb2a4ed40ea2e460\"}",
+  "snapshotAfter": "{\"alias\":\"tuopu_kb_seg_read_milvus\",\"aliasTarget\":\"tuopu_kb_seg_native_v1\",\"prodRowsSampled\":0,\"configHash\":\"d84497f4fed2b131bf324bc4fe20bcc42fdf8e7b47562fd8cb2a4ed40ea2e460\"}",
+  "verdict": "STOPPED_DEGRADED_PENDING_RULING",
+  "note": "route-level top5 hit measured; stage1 baseline was end-to-end (RRF+rerank). Numbers not directly comparable; degradation declared per rule, no tuning applied."
+}
