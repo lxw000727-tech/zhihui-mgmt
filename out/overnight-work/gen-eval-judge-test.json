@@ -1,0 +1,5643 @@
+[
+  {
+    "id": "Q001",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A引用ID更忠实，B无具体来源支撑"
+    },
+    "usage": {
+      "prompt_tokens": 392,
+      "total_tokens": 439,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 392
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q002",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A完整包含审核流程，B遗漏状态及审核信息"
+    },
+    "usage": {
+      "prompt_tokens": 588,
+      "total_tokens": 636,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 588
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q003",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B引用更详实，含具体文档编号及原文"
+    },
+    "usage": {
+      "prompt_tokens": 337,
+      "total_tokens": 385,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 337
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q004",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "参考片段缺失，无法验证细节；B含额外信息"
+    },
+    "usage": {
+      "prompt_tokens": 248,
+      "total_tokens": 296,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 248
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q006",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用id=368未在参考中明确，存在轻微幻觉"
+    },
+    "usage": {
+      "prompt_tokens": 381,
+      "total_tokens": 432,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 381
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q007",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B遗漏参考368，但核心结论正确"
+    },
+    "usage": {
+      "prompt_tokens": 325,
+      "total_tokens": 372,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 325
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q009",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A引用具体ID更严谨，B未指明来源"
+    },
+    "usage": {
+      "prompt_tokens": 286,
+      "total_tokens": 333,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 286
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q010",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "A结构清晰含依据，B正确但格式较简略"
+    },
+    "usage": {
+      "prompt_tokens": 364,
+      "total_tokens": 413,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 364
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q012",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B中“交期要求”在参考片段未提及，属无支撑信息"
+    },
+    "usage": {
+      "prompt_tokens": 331,
+      "total_tokens": 383,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 331
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q013",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "A编造了具体步骤，B忠实但格式略乱"
+    },
+    "usage": {
+      "prompt_tokens": 415,
+      "total_tokens": 464,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 415
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q014",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造前置校验细节，A准确指出无草稿状态"
+    },
+    "usage": {
+      "prompt_tokens": 508,
+      "total_tokens": 557,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 508
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q015",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A直接准确；B结论正确但承认缺依据，略显保守"
+    },
+    "usage": {
+      "prompt_tokens": 375,
+      "total_tokens": 425,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 375
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q016",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A引用具体文档ID更忠实，B未明确来源但结论正确"
+    },
+    "usage": {
+      "prompt_tokens": 257,
+      "total_tokens": 308,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 257
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q017",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B暗示有具体填写要求但实际无枚举值，易误导"
+    },
+    "usage": {
+      "prompt_tokens": 363,
+      "total_tokens": 413,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 363
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q018",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "问题问主数据，回答均答料号映射；B有额外推断"
+    },
+    "usage": {
+      "prompt_tokens": 368,
+      "total_tokens": 420,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 368
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q019",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造具体文档名，无参考支撑"
+    },
+    "usage": {
+      "prompt_tokens": 283,
+      "total_tokens": 329,
+      "completion_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 283
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q022",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确引用参考，格式清晰可用"
+    },
+    "usage": {
+      "prompt_tokens": 315,
+      "total_tokens": 360,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 315
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q024",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造了全额/部分退款及售后关闭等未提及细节"
+    },
+    "usage": {
+      "prompt_tokens": 392,
+      "total_tokens": 443,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 392
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q026",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均准确引用参考，格式清晰，无差异"
+    },
+    "usage": {
+      "prompt_tokens": 262,
+      "total_tokens": 309,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 262
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q028",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "A引用具体编号但参考未提供，B无引用支撑"
+    },
+    "usage": {
+      "prompt_tokens": 284,
+      "completion_tokens": 49,
+      "total_tokens": 333,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 284
+      },
+      "completion_tokens_details": {
+        "text_tokens": 49
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q030",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确出现的文档标题和ID，存在幻觉风险"
+    },
+    "usage": {
+      "prompt_tokens": 543,
+      "total_tokens": 595,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 543
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q033",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用编号'参考242'无依据，属幻觉；A格式更优"
+    },
+    "usage": {
+      "prompt_tokens": 288,
+      "total_tokens": 343,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 288
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q035",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B引用ID更忠实，A无具体来源支撑"
+    },
+    "usage": {
+      "prompt_tokens": 564,
+      "total_tokens": 611,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 564
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q038",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均准确引用参考，格式清晰可用"
+    },
+    "usage": {
+      "prompt_tokens": 242,
+      "total_tokens": 287,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 242
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q039",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确出现的ID，存在轻微幻觉风险"
+    },
+    "usage": {
+      "prompt_tokens": 485,
+      "total_tokens": 535,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 485
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q041",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A包含关键约束条件，信息更完整；B仅回答关联单据，遗漏限制。"
+    },
+    "usage": {
+      "prompt_tokens": 228,
+      "total_tokens": 283,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 228
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q042",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确，B提供具体ID引用更忠实"
+    },
+    "usage": {
+      "prompt_tokens": 214,
+      "total_tokens": 261,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 214
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q046",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A引用了参考中未提及的《发票与税务》，存在幻觉；B忠实于参考。"
+    },
+    "usage": {
+      "prompt_tokens": 239,
+      "total_tokens": 296,
+      "completion_tokens": 57,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 239
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q048",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B补充了金额限制，参考片段未提及，属无支撑"
+    },
+    "usage": {
+      "prompt_tokens": 269,
+      "total_tokens": 319,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 269
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q053",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B未标注具体参考ID，引用支撑度略低"
+    },
+    "usage": {
+      "prompt_tokens": 275,
+      "total_tokens": 323,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 275
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q054",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A引用了参考中不存在的规范编号，属幻觉；B忠实于参考。"
+    },
+    "usage": {
+      "prompt_tokens": 244,
+      "total_tokens": 298,
+      "completion_tokens": 54,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 244
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q055",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B引用具体ID更忠实，A无引用支撑"
+    },
+    "usage": {
+      "prompt_tokens": 477,
+      "total_tokens": 524,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 477
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q057",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中不存在的规范编号"
+    },
+    "usage": {
+      "prompt_tokens": 254,
+      "total_tokens": 299,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 254
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q059",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确提及的ID376/378，存在轻微幻觉风险"
+    },
+    "usage": {
+      "prompt_tokens": 470,
+      "total_tokens": 528,
+      "completion_tokens": 58,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 470
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q060",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B引用ID更忠实，A无具体来源支撑"
+    },
+    "usage": {
+      "prompt_tokens": 415,
+      "total_tokens": 462,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 415
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q092",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A包含参考未提及的委外入库，B更忠实"
+    },
+    "usage": {
+      "prompt_tokens": 833,
+      "total_tokens": 882,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 833
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q093",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无A01信息，引用准确，格式清晰。"
+    },
+    "usage": {
+      "prompt_tokens": 341,
+      "total_tokens": 393,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 341
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q097",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A分析更全面，指出采购退货可能性；B遗漏部分上下文"
+    },
+    "usage": {
+      "prompt_tokens": 474,
+      "total_tokens": 523,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 474
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q098",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 1
+      },
+      "note": "B编造了参考文档的具体章节名和细节，且格式冗长"
+    },
+    "usage": {
+      "prompt_tokens": 429,
+      "total_tokens": 481,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 429
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q099",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造参考ID及未提及细节，A准确且指出歧义"
+    },
+    "usage": {
+      "prompt_tokens": 1078,
+      "total_tokens": 1130,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 1078
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q100",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无A01，B引用更详实"
+    },
+    "usage": {
+      "prompt_tokens": 377,
+      "total_tokens": 427,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 377
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q101",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，格式与忠实度皆满分"
+    },
+    "usage": {
+      "prompt_tokens": 227,
+      "total_tokens": 276,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 227
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q105",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体文档编号，若参考中无此编号则属幻觉"
+    },
+    "usage": {
+      "prompt_tokens": 480,
+      "total_tokens": 531,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 480
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q106",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均准确指出参考缺失完整权限表，并列举已知示例。"
+    },
+    "usage": {
+      "prompt_tokens": 558,
+      "completion_tokens": 51,
+      "total_tokens": 609,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 558
+      },
+      "completion_tokens_details": {
+        "text_tokens": 51
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q108",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无具体工单信息，忠实于参考。"
+    },
+    "usage": {
+      "prompt_tokens": 313,
+      "total_tokens": 363,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 313
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q109",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 0,
+        "faithfulness": 0,
+        "format": 0
+      },
+      "B": {
+        "correctness": 0,
+        "faithfulness": 0,
+        "format": 0
+      },
+      "note": "两回答均为空，无内容"
+    },
+    "usage": {
+      "prompt_tokens": 187,
+      "total_tokens": 230,
+      "completion_tokens": 43,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 187
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q110",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "A结构清晰，步骤完整；B虽正确但为段落式，可读性略逊。"
+    },
+    "usage": {
+      "prompt_tokens": 479,
+      "total_tokens": 535,
+      "completion_tokens": 56,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 479
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q111",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A完整列出参考规则，B遗漏部分细节且含建议"
+    },
+    "usage": {
+      "prompt_tokens": 446,
+      "total_tokens": 495,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 446
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q112",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "两者均正确指出无信息。B补充了参考内容细节，但略显冗余，A更简洁直接。"
+    },
+    "usage": {
+      "prompt_tokens": 259,
+      "total_tokens": 318,
+      "completion_tokens": 59,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 259
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q113",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B提供了具体审批角色示例，更完整；A仅声明未找到。"
+    },
+    "usage": {
+      "prompt_tokens": 523,
+      "total_tokens": 575,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 523
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q116",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出参考中无IPQC-12信息，并准确概括通用要求。"
+    },
+    "usage": {
+      "prompt_tokens": 401,
+      "total_tokens": 457,
+      "completion_tokens": 56,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 401
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q117",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A结构清晰，步骤完整；B提及具体仓库代码但参考片段未显式包含该细节，且格式较紧凑。"
+    },
+    "usage": {
+      "prompt_tokens": 660,
+      "total_tokens": 723,
+      "completion_tokens": 63,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 660
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q118",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 0,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A正确指出无具体单据记录；B误将通用制度当作该特定单据规定，且引用编号存疑"
+    },
+    "usage": {
+      "prompt_tokens": 780,
+      "total_tokens": 840,
+      "completion_tokens": 60,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 780
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q122",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A编造了参考中不存在的委外、职责分离等细节；B忠实于参考且正确指出无特定信息"
+    },
+    "usage": {
+      "prompt_tokens": 585,
+      "total_tokens": 647,
+      "completion_tokens": 62,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 585
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q123",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无OQC-5信息，A更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 461,
+      "total_tokens": 511,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 461
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q124",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 245,
+      "total_tokens": 292,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 245
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q125",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均准确概括制度，明确无特定单据记录，格式清晰。"
+    },
+    "usage": {
+      "prompt_tokens": 987,
+      "total_tokens": 1038,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 987
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q126",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B列举了参考内容细节，属无支撑推断"
+    },
+    "usage": {
+      "prompt_tokens": 267,
+      "total_tokens": 314,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 267
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q127",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，B列举更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 437,
+      "total_tokens": 484,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 437
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q128",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无M3规定，引用准确，格式清晰。"
+    },
+    "usage": {
+      "prompt_tokens": 458,
+      "total_tokens": 509,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 458
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q130",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A包含无关采购流程，B更精准指出无OQC-5规定"
+    },
+    "usage": {
+      "prompt_tokens": 581,
+      "total_tokens": 633,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 581
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q132",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造参考ID及内容，A正确指出无相关信息"
+    },
+    "usage": {
+      "prompt_tokens": 393,
+      "total_tokens": 442,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 393
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q137",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "A结构清晰含引用，B为纯文本段落"
+    },
+    "usage": {
+      "prompt_tokens": 564,
+      "total_tokens": 611,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 564
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q138",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B编造了参考中未提及的入库限制条款"
+    },
+    "usage": {
+      "prompt_tokens": 513,
+      "total_tokens": 561,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 513
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q139",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无具体单据信息，引用准确。"
+    },
+    "usage": {
+      "prompt_tokens": 433,
+      "total_tokens": 481,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 433
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q140",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出参考缺失，A补充了相关记录细节，B建议核实。"
+    },
+    "usage": {
+      "prompt_tokens": 338,
+      "total_tokens": 392,
+      "completion_tokens": 54,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 338
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q142",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 288,
+      "total_tokens": 334,
+      "completion_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 288
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q143",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B提及具体文档内容，若参考片段未明确列出则属无支撑"
+    },
+    "usage": {
+      "prompt_tokens": 227,
+      "total_tokens": 279,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 227
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q145",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造参考ID及内容，A正确指出无数据"
+    },
+    "usage": {
+      "prompt_tokens": 296,
+      "total_tokens": 345,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 296
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q146",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体ID但参考未提供，属无支撑细节"
+    },
+    "usage": {
+      "prompt_tokens": 354,
+      "total_tokens": 403,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 354
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q147",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，格式清晰"
+    },
+    "usage": {
+      "prompt_tokens": 240,
+      "total_tokens": 285,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 240
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q148",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 282,
+      "total_tokens": 329,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 282
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q149",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无信息，格式简洁可用"
+    },
+    "usage": {
+      "prompt_tokens": 218,
+      "total_tokens": 264,
+      "completion_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 218
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q150",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A详细解释缺失原因，B过于简略"
+    },
+    "usage": {
+      "prompt_tokens": 268,
+      "total_tokens": 314,
+      "completion_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 268
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q155",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出参考中无相关信息，格式简洁可用。"
+    },
+    "usage": {
+      "prompt_tokens": 242,
+      "total_tokens": 291,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 242
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q157",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A引用更准确，B含无支撑推断"
+    },
+    "usage": {
+      "prompt_tokens": 337,
+      "total_tokens": 383,
+      "completion_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 337
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q158",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B列举具体编码属无中生有，虽结论正确但引用不忠实"
+    },
+    "usage": {
+      "prompt_tokens": 268,
+      "total_tokens": 320,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 268
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q159",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体ID无参考支撑，属幻觉；A简洁准确。"
+    },
+    "usage": {
+      "prompt_tokens": 319,
+      "total_tokens": 370,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 319
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q160",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确提供的ID及具体流程细节，存在轻微幻觉"
+    },
+    "usage": {
+      "prompt_tokens": 467,
+      "total_tokens": 520,
+      "completion_tokens": 53,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 467
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q161",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 364,
+      "total_tokens": 411,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 364
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q162",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A引用更具体"
+    },
+    "usage": {
+      "prompt_tokens": 282,
+      "total_tokens": 329,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 282
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q165",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了具体ID，若参考中无此ID则属幻觉；A更稳妥。"
+    },
+    "usage": {
+      "prompt_tokens": 362,
+      "total_tokens": 418,
+      "completion_tokens": 56,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 362
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q166",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 302,
+      "total_tokens": 349,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 302
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q168",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 304,
+      "total_tokens": 351,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 304
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q174",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，回答A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 294,
+      "total_tokens": 342,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 294
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q176",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无信息，格式简洁"
+    },
+    "usage": {
+      "prompt_tokens": 232,
+      "total_tokens": 277,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 232
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q177",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B提及生产工单流程，若参考未含此内容则属幻觉"
+    },
+    "usage": {
+      "prompt_tokens": 265,
+      "total_tokens": 317,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 265
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q181",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A更准确指出无数据；B引用具体ID但参考未提供，略有不忠实"
+    },
+    "usage": {
+      "prompt_tokens": 292,
+      "total_tokens": 347,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 292
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q182",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造参考ID及内容，A正确指出无信息"
+    },
+    "usage": {
+      "prompt_tokens": 301,
+      "total_tokens": 350,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 301
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q187",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，格式清晰"
+    },
+    "usage": {
+      "prompt_tokens": 224,
+      "total_tokens": 269,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 224
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q189",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，B补充了文档内容细节"
+    },
+    "usage": {
+      "prompt_tokens": 239,
+      "completion_tokens": 49,
+      "total_tokens": 288,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 239
+      },
+      "completion_tokens_details": {
+        "text_tokens": 49
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q190",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "A更详尽，引用了参考中的无关项以证明缺失；B简洁但略显单薄"
+    },
+    "usage": {
+      "prompt_tokens": 388,
+      "total_tokens": 443,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 388
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q191",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，B补充细节更优"
+    },
+    "usage": {
+      "prompt_tokens": 253,
+      "total_tokens": 301,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 253
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q192",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B提及具体字段和示例值，若参考未包含则属幻觉；A更严谨。"
+    },
+    "usage": {
+      "prompt_tokens": 311,
+      "total_tokens": 367,
+      "completion_tokens": 56,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 311
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q193",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B编造了参考中具体的编码范围，无支撑"
+    },
+    "usage": {
+      "prompt_tokens": 279,
+      "total_tokens": 327,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 279
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q195",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 279,
+      "total_tokens": 326,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 279
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q196",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 267,
+      "total_tokens": 314,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 267
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q198",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，格式清晰"
+    },
+    "usage": {
+      "prompt_tokens": 222,
+      "total_tokens": 267,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 222
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q199",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无具体数值，引用忠实，格式清晰。"
+    },
+    "usage": {
+      "prompt_tokens": 351,
+      "total_tokens": 401,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 351
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q200",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无S20信息，A更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 476,
+      "total_tokens": 525,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 476
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q201",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出参考中无相关信息，格式与忠实度相当。"
+    },
+    "usage": {
+      "prompt_tokens": 258,
+      "total_tokens": 309,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 258
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q202",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，B解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 278,
+      "total_tokens": 325,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 278
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q203",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "两者均正确指出无数据。A提供查询建议，格式更完整；B过于简略。"
+    },
+    "usage": {
+      "prompt_tokens": 325,
+      "total_tokens": 382,
+      "completion_tokens": 57,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 325
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q204",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B提及具体文档内容属无中生有，A更忠实"
+    },
+    "usage": {
+      "prompt_tokens": 259,
+      "total_tokens": 308,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 259
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q205",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 244,
+      "total_tokens": 291,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 244
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q206",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造参考ID及内容，A正确指出无数据"
+    },
+    "usage": {
+      "prompt_tokens": 259,
+      "total_tokens": 308,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 259
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q207",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无M3数据，忠实且格式良好"
+    },
+    "usage": {
+      "prompt_tokens": 293,
+      "total_tokens": 342,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 293
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q208",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，忠实且格式良好。"
+    },
+    "usage": {
+      "prompt_tokens": 270,
+      "total_tokens": 318,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 270
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q210",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A完整回应了补充信息缺失，B遗漏该点"
+    },
+    "usage": {
+      "prompt_tokens": 234,
+      "total_tokens": 282,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 234
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q211",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 318,
+      "total_tokens": 365,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 318
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q213",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A罗列通用规则属过度解读，B准确指出无数据无法统计"
+    },
+    "usage": {
+      "prompt_tokens": 559,
+      "total_tokens": 610,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 559
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q216",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出参考中无此数据，回答简洁准确。"
+    },
+    "usage": {
+      "prompt_tokens": 295,
+      "total_tokens": 345,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 295
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q218",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出参考中无具体数据，回答简洁准确。"
+    },
+    "usage": {
+      "prompt_tokens": 266,
+      "total_tokens": 316,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 266
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q219",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A严格基于参考；B建议查MES/ERP属外部知识，略超范围"
+    },
+    "usage": {
+      "prompt_tokens": 368,
+      "total_tokens": 422,
+      "completion_tokens": 54,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 368
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q221",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出未找到，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 263,
+      "total_tokens": 310,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 263
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q222",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "两者均正确指出无数据。B开头冗余，格式略逊于A。"
+    },
+    "usage": {
+      "prompt_tokens": 295,
+      "total_tokens": 348,
+      "completion_tokens": 53,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 295
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q223",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A准确指出无数据；B虽结论正确但引用参考ID属编造，忠实度扣分。"
+    },
+    "usage": {
+      "prompt_tokens": 328,
+      "total_tokens": 386,
+      "completion_tokens": 58,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 328
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q224",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "两者均正确指出无信息。B列举参考细节略显冗余，A更简洁直接。"
+    },
+    "usage": {
+      "prompt_tokens": 305,
+      "total_tokens": 360,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 305
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q227",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B提及销售订单流程，参考未提供该信息"
+    },
+    "usage": {
+      "prompt_tokens": 280,
+      "total_tokens": 327,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 280
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q228",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体ID但参考未提供，属无支撑；A更忠实"
+    },
+    "usage": {
+      "prompt_tokens": 371,
+      "total_tokens": 423,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 371
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q229",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "两者均正确指出无信息，A更简洁"
+    },
+    "usage": {
+      "prompt_tokens": 260,
+      "total_tokens": 306,
+      "completion_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 260
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q231",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体ID但参考未提供，属无支撑细节"
+    },
+    "usage": {
+      "prompt_tokens": 324,
+      "total_tokens": 373,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 324
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q232",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，引用忠实，格式清晰"
+    },
+    "usage": {
+      "prompt_tokens": 298,
+      "total_tokens": 346,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 298
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q234",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造参考中不存在的隐私规定"
+    },
+    "usage": {
+      "prompt_tokens": 292,
+      "total_tokens": 337,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 292
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q235",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，引用忠实且格式规范。"
+    },
+    "usage": {
+      "prompt_tokens": 283,
+      "total_tokens": 332,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 283
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q236",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，格式清晰"
+    },
+    "usage": {
+      "prompt_tokens": 220,
+      "total_tokens": 265,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 220
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q238",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无具体状态数据，引用忠实且格式规范。"
+    },
+    "usage": {
+      "prompt_tokens": 285,
+      "total_tokens": 336,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 285
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q240",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，格式清晰"
+    },
+    "usage": {
+      "prompt_tokens": 291,
+      "completion_tokens": 45,
+      "total_tokens": 336,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 291
+      },
+      "completion_tokens_details": {
+        "text_tokens": 45
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q244",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体ID但参考未提供，属无支撑细节"
+    },
+    "usage": {
+      "prompt_tokens": 326,
+      "total_tokens": 375,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 326
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q246",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 279,
+      "total_tokens": 326,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 279
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q247",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，格式清晰"
+    },
+    "usage": {
+      "prompt_tokens": 243,
+      "total_tokens": 288,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 243
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q248",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无数据，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 247,
+      "total_tokens": 294,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 247
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q251",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B更准确，包含原始订单登记等关键前置步骤；A遗漏部分细节且权限描述存疑。"
+    },
+    "usage": {
+      "prompt_tokens": 770,
+      "total_tokens": 858,
+      "completion_tokens": 88,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 770
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q252",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造了参考中不存在的编码规则细节"
+    },
+    "usage": {
+      "prompt_tokens": 397,
+      "total_tokens": 444,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 397
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q255",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造参考ID及内容，未忠实于原文"
+    },
+    "usage": {
+      "prompt_tokens": 350,
+      "total_tokens": 398,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 350
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q258",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A编造参考内容且遗漏关键前置；B准确指出缺失并基于现有信息作答"
+    },
+    "usage": {
+      "prompt_tokens": 713,
+      "total_tokens": 768,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 713
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q259",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A引用ID更准确，B提及具体编码格式但参考中未明确列出所有示例"
+    },
+    "usage": {
+      "prompt_tokens": 595,
+      "total_tokens": 650,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 595
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q261",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无特定信息并补充通用流程，引用准确。"
+    },
+    "usage": {
+      "prompt_tokens": 509,
+      "total_tokens": 560,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 509
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q262",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "A结构清晰含建议，B简洁但缺格式"
+    },
+    "usage": {
+      "prompt_tokens": 435,
+      "total_tokens": 482,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 435
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q263",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B提及OA通用审批机制，参考中未明确该名称，属轻微无支撑"
+    },
+    "usage": {
+      "prompt_tokens": 489,
+      "total_tokens": 543,
+      "completion_tokens": 54,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 489
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q266",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体ID及编码规则，若参考未明确提及则属幻觉；A更稳妥。"
+    },
+    "usage": {
+      "prompt_tokens": 362,
+      "total_tokens": 419,
+      "completion_tokens": 57,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 362
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q267",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造参考ID及通用流程，无依据"
+    },
+    "usage": {
+      "prompt_tokens": 340,
+      "total_tokens": 387,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 340
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q268",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，A补充更多背景且格式更优"
+    },
+    "usage": {
+      "prompt_tokens": 454,
+      "total_tokens": 505,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 454
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q271",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "两者均正确指出无信息。A解释详尽，B过于简略。"
+    },
+    "usage": {
+      "prompt_tokens": 426,
+      "total_tokens": 478,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 426
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q273",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体文档编号，若参考中无此编号则属幻觉"
+    },
+    "usage": {
+      "prompt_tokens": 485,
+      "total_tokens": 536,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 485
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q274",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确出现的文档编号[380][378]，存在轻微幻觉风险"
+    },
+    "usage": {
+      "prompt_tokens": 488,
+      "total_tokens": 548,
+      "completion_tokens": 60,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 488
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q275",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B引用不存在的参考ID，属幻觉；A正确指出无信息"
+    },
+    "usage": {
+      "prompt_tokens": 332,
+      "total_tokens": 383,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 332
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q277",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B包含更多细节（如录入字段、校验规则），更完整准确"
+    },
+    "usage": {
+      "prompt_tokens": 545,
+      "total_tokens": 596,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 545
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q278",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无相关信息，A解释更详尽"
+    },
+    "usage": {
+      "prompt_tokens": 272,
+      "total_tokens": 319,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 272
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q279",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A编造参考内容且忽略缺失提示；B诚实指出无279并基于现有信息作答"
+    },
+    "usage": {
+      "prompt_tokens": 862,
+      "total_tokens": 920,
+      "completion_tokens": 58,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 862
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q280",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出无P100信息，A建议更具体"
+    },
+    "usage": {
+      "prompt_tokens": 506,
+      "total_tokens": 557,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 506
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q281",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 0,
+        "faithfulness": 0,
+        "format": 1
+      },
+      "note": "参考无WO-2026-001数据，B编造具体流转顺序"
+    },
+    "usage": {
+      "prompt_tokens": 458,
+      "total_tokens": 514,
+      "completion_tokens": 56,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 458
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q283",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 0,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A准确提取前置条件，B错误声称无信息"
+    },
+    "usage": {
+      "prompt_tokens": 479,
+      "total_tokens": 526,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 479
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q284",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确提及的ID及细节，存在过度推断"
+    },
+    "usage": {
+      "prompt_tokens": 391,
+      "total_tokens": 443,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 391
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q287",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A引用了参考中未明确出现的编码前缀，存在轻微幻觉；B更忠实"
+    },
+    "usage": {
+      "prompt_tokens": 652,
+      "total_tokens": 707,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 652
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q288",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体文档编号，若参考中无此编号则属幻觉；A更稳妥"
+    },
+    "usage": {
+      "prompt_tokens": 590,
+      "total_tokens": 645,
+      "completion_tokens": 55,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 590
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q289",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确指出参考缺失，引用准确，格式清晰。"
+    },
+    "usage": {
+      "prompt_tokens": 540,
+      "total_tokens": 589,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 540
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q292",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A准确引用参考，无编造；B含建议性内容且未引证"
+    },
+    "usage": {
+      "prompt_tokens": 316,
+      "total_tokens": 370,
+      "completion_tokens": 54,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 316
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q293",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B引用了参考中不存在的id 252，属编造；A指出问题模糊并基于现有参考作答，更准确。"
+    },
+    "usage": {
+      "prompt_tokens": 547,
+      "total_tokens": 613,
+      "completion_tokens": 66,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 547
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q296",
+    "swapped": true,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确提供的ID编号，存在轻微幻觉"
+    },
+    "usage": {
+      "prompt_tokens": 517,
+      "total_tokens": 567,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 517
+      }
+    },
+    "double_review": false,
+    "model_a": "deepseek-v4.1-flash",
+    "model_b": "qwen3.8-flash"
+  },
+  {
+    "id": "Q297",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B补充了参考未提及的MRP/安全库存细节，忠实度略低"
+    },
+    "usage": {
+      "prompt_tokens": 521,
+      "total_tokens": 575,
+      "completion_tokens": 54,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 521
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q300",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A编造采购/付款细节，B忠实指出参考缺失"
+    },
+    "usage": {
+      "prompt_tokens": 754,
+      "total_tokens": 803,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 754
+      }
+    },
+    "double_review": false,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q001",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A未引用具体ID，B引用准确且格式简洁"
+    },
+    "usage": {
+      "prompt_tokens": 392,
+      "total_tokens": 440,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 392
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q002",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造了审核流程及状态，参考片段未提及。"
+    },
+    "usage": {
+      "prompt_tokens": 588,
+      "total_tokens": 667,
+      "completion_tokens": 79,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 588
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q003",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体条款号无参考支撑，属幻觉；A引用准确。"
+    },
+    "usage": {
+      "prompt_tokens": 337,
+      "total_tokens": 389,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 337
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q004",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造了参考片段中不存在的“客户参考价”细节"
+    },
+    "usage": {
+      "prompt_tokens": 248,
+      "total_tokens": 298,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 248
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q006",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 1
+      },
+      "note": "A逻辑清晰引用准确；B有ID笔误且格式紧凑"
+    },
+    "usage": {
+      "prompt_tokens": 381,
+      "total_tokens": 431,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 381
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q007",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确引用参考，A更全面，B更简洁"
+    },
+    "usage": {
+      "prompt_tokens": 325,
+      "total_tokens": 373,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 325
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q009",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 0,
+        "format": 2
+      },
+      "note": "B编造具体ID，A未引用但正确"
+    },
+    "usage": {
+      "prompt_tokens": 286,
+      "total_tokens": 362,
+      "completion_tokens": 76,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 286
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q010",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "A结构清晰含引用ID，B内容正确但格式较简略"
+    },
+    "usage": {
+      "prompt_tokens": 364,
+      "completion_tokens": 51,
+      "total_tokens": 415,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 364
+      },
+      "completion_tokens_details": {
+        "text_tokens": 51
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q012",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B中“交期要求”在参考片段未提及，属无支撑信息"
+    },
+    "usage": {
+      "prompt_tokens": 331,
+      "total_tokens": 383,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 331
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q013",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 1
+      },
+      "note": "A编造了具体步骤，B忠实但格式稍乱"
+    },
+    "usage": {
+      "prompt_tokens": 415,
+      "total_tokens": 464,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 415
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q014",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B准确指出无独立草稿状态，逻辑更严谨"
+    },
+    "usage": {
+      "prompt_tokens": 508,
+      "total_tokens": 555,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 508
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q015",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A直接准确；B结论正确但表述犹豫且引入无关审核逻辑"
+    },
+    "usage": {
+      "prompt_tokens": 375,
+      "total_tokens": 426,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 375
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q016",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "A引用具体文档ID更忠实；B未指明来源细节"
+    },
+    "usage": {
+      "prompt_tokens": 257,
+      "total_tokens": 306,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 257
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q017",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 1,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A误称需填写具体值，B准确指出参考未提供枚举值。"
+    },
+    "usage": {
+      "prompt_tokens": 363,
+      "total_tokens": 445,
+      "completion_tokens": 82,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 363
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q018",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用具体文档名及条款号，参考片段未提供该细节，属无支撑。"
+    },
+    "usage": {
+      "prompt_tokens": 368,
+      "total_tokens": 424,
+      "completion_tokens": 56,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 368
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q019",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B中“客户参考价”细节未在参考片段体现，属无支撑"
+    },
+    "usage": {
+      "prompt_tokens": 283,
+      "total_tokens": 334,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 283
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q022",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确引用参考，格式清晰可用"
+    },
+    "usage": {
+      "prompt_tokens": 315,
+      "total_tokens": 360,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 315
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q024",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均准确回答核心限制，引用忠实，格式清晰。"
+    },
+    "usage": {
+      "prompt_tokens": 392,
+      "total_tokens": 441,
+      "completion_tokens": 49,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 392
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q026",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均准确引用参考，格式清晰可用"
+    },
+    "usage": {
+      "prompt_tokens": 262,
+      "total_tokens": 307,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 262
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q028",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B引用具体来源更忠实，A无来源支撑"
+    },
+    "usage": {
+      "prompt_tokens": 284,
+      "total_tokens": 331,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 284
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q030",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确出现的文档名和ID，存在幻觉风险"
+    },
+    "usage": {
+      "prompt_tokens": 543,
+      "total_tokens": 595,
+      "completion_tokens": 52,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 543
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q033",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用编号'参考242'无支撑，疑似编造"
+    },
+    "usage": {
+      "prompt_tokens": 288,
+      "total_tokens": 339,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 288
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q035",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B引用ID更忠实，A无具体来源支撑"
+    },
+    "usage": {
+      "prompt_tokens": 564,
+      "total_tokens": 611,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 564
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q038",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均准确引用参考，格式清晰可用"
+    },
+    "usage": {
+      "prompt_tokens": 242,
+      "total_tokens": 287,
+      "completion_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 242
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q039",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未明确出现的ID，存在轻微幻觉风险"
+    },
+    "usage": {
+      "prompt_tokens": 485,
+      "total_tokens": 535,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 485
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q041",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确，B引用更规范"
+    },
+    "usage": {
+      "prompt_tokens": 228,
+      "total_tokens": 272,
+      "completion_tokens": 44,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 228
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q042",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "两者均正确，B提供具体ID引用更忠实"
+    },
+    "usage": {
+      "prompt_tokens": 214,
+      "total_tokens": 261,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 214
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q046",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A引用了参考中未提及的《发票与税务》，存在幻觉；B忠实于参考。"
+    },
+    "usage": {
+      "prompt_tokens": 239,
+      "total_tokens": 296,
+      "completion_tokens": 57,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 239
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q048",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B补充了金额限制，参考片段未提及，属无支撑"
+    },
+    "usage": {
+      "prompt_tokens": 269,
+      "total_tokens": 319,
+      "completion_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 269
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q053",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "A未引用具体ID，B引用准确且简洁"
+    },
+    "usage": {
+      "prompt_tokens": 275,
+      "total_tokens": 322,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 275
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q054",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "note": "B引用了参考中未出现的文档编号，存在幻觉"
+    },
+    "usage": {
+      "prompt_tokens": 244,
+      "total_tokens": 292,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 244
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  },
+  {
+    "id": "Q055",
+    "swapped": false,
+    "raw": {
+      "A": {
+        "correctness": 2,
+        "faithfulness": 1,
+        "format": 2
+      },
+      "B": {
+        "correctness": 2,
+        "faithfulness": 2,
+        "format": 2
+      },
+      "note": "B引用具体ID更忠实，A无引用支撑"
+    },
+    "usage": {
+      "prompt_tokens": 477,
+      "total_tokens": 524,
+      "completion_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 477
+      }
+    },
+    "double_review": true,
+    "model_a": "qwen3.8-flash",
+    "model_b": "deepseek-v4.1-flash"
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "models": [
+    "qwen3.8-flash",
+    "deepseek-v4.1-flash"
+  ],
+  "questions": 162,
+  "per_model": {
+    "qwen3.8-flash": {
+      "avg_scores": {
+        "correctness": 1.809,
+        "faithfulness": 1.488,
+        "format": 1.951
+      },
+      "n_scored": 162,
+      "latency_p50_ms": 1625,
+      "latency_p95_ms": 3611,
+      "runs": 481,
+      "prompt_tokens": 765631,
+      "completion_tokens": 59842,
+      "cost_cny": 0.3015
+    },
+    "deepseek-v4.1-flash": {
+      "avg_scores": {
+        "correctness": 1.932,
+        "faithfulness": 1.827,
+        "format": 1.938
+      },
+      "n_scored": 162,
+      "latency_p50_ms": 1051,
+      "latency_p95_ms": 1940,
+      "runs": 483,
+      "prompt_tokens": 752645,
+      "completion_tokens": 35046,
+      "cost_cny": 0.4464
+    }
+  },
+  "cost": {
+    "generation_total_cny": 0.7479,
+    "price_snapshot": "price-snapshot.json"
+  },
+  "double_review": {
+    "count": 32
+  }
+}

@@ -162,7 +162,9 @@ def prf(gold, pred, labels):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--limit", type=int, default=40, help="dev 集取样条数")
+    parser.add_argument("--limit", type=int, default=0, help="取样条数（0=该 split 全量）")
+    parser.add_argument("--split", default="dev", choices=["dev", "test"], help="分层：dev 定阈值，test 做 go/no-go")
+    parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--reps", type=int, default=3)
     parser.add_argument("--budget-cny", type=float, default=5.0)
     parser.add_argument("--model", default="qwen3.8-flash")
@@ -171,18 +173,22 @@ def main():
     key = load_key()
     prices = load_prices()
     payload = json.loads(QUESTIONS.read_text(encoding="utf-8"))
-    dev = [x for x in payload["items"] if x["split"] == "dev" and x["expected_intent"] in ACTIONS]
-    # 分层取样：每个动作各取 ceil(limit/5)
-    per_class = max(1, args.limit // len(ACTIONS))
-    sample = []
-    for action in ACTIONS:
-        sample.extend([x for x in dev if x["expected_intent"] == action][:per_class])
+    pool_items = [x for x in payload["items"]
+                  if x["split"] == args.split and x["expected_intent"] in ACTIONS]
+    if args.limit and args.limit > 0:
+        per_class = max(1, args.limit // len(ACTIONS))
+        sample = []
+        for action in ACTIONS:
+            sample.extend([x for x in pool_items if x["expected_intent"] == action][:per_class])
+    else:
+        sample = pool_items
+        per_class = "all"
 
     results = []
     spent = 0.0
     price_known = True
     status = "ok"
-    raw_path = WORK / f"intent-eval-raw-{args.model}.jsonl"
+    raw_path = WORK / f"intent-eval-raw-{args.model}-{args.split}.jsonl"
     raw_file = raw_path.open("w", encoding="utf-8")
 
     def run_one(job):
@@ -201,7 +207,7 @@ def main():
 
     jobs = [(mode, item, rep) for mode in ("function_call", "json_schema")
             for item in sample for rep in range(args.reps)]
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
         for rec in pool.map(run_one, jobs):
             results.append(rec)
             raw_file.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -213,7 +219,7 @@ def main():
                 break
     raw_file.close()
 
-    summary = {"model": args.model, "status": status, "calls": len(results),
+    summary = {"model": args.model, "split": args.split, "status": status, "calls": len(results),
                "spent_cny_estimated": round(spent, 4), "price_known": price_known,
                "sample_per_class": per_class, "reps": args.reps, "modes": {}}
 
@@ -255,7 +261,7 @@ def main():
             "latency_p95_ms": pct(latencies, 95),
         }
 
-    out = WORK / f"intent-eval-summary-{args.model}.json"
+    out = WORK / f"intent-eval-summary-{args.model}-{args.split}.json"
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

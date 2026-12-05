@@ -1005,3 +1005,33 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 后续部分的前置状态提示
 - 第 3/4 部分需要四路评测，其中 Milvus 向量路当前集合**无业务数据**（0 条），执行前需先把 KB 数据写入原生集合（走重建服务，使用 fixture 别名或生产集合按主审裁定）。
 - 第 0 部分无生产写入、无 alias 变更。
+
+---
+
+## 续批十三 · 第 1 部分 全量评测补跑与冻结门禁回溯（完成，2026-12-05 10:20）
+
+### 交付物清单
+| # | 交付物 | 路径 |
+| --- | --- | --- |
+| 1 | 选型冻结记录（含参数哈希） | `out/overnight-work/selection-freeze.md` / `.json`（sha256 `a86d45f8…283e`） |
+| 2 | 意图原始结果（test 全量） | `intent-eval-raw-qwen3.8-flash-test.jsonl`（1548 条）、`intent-eval-summary-qwen3.8-flash-test.json` |
+| 3 | 生成原始结果（test 全量） | `gen-eval-answers-test.json`（162 题 × 2 模型 × 3 次）、`gen-eval-contexts-test.json` |
+| 4 | 评分记录（盲评 + 20% 双评） | `gen-eval-judge-test.json`（194 条，双评 32） |
+| 5 | 价格快照 | `price-snapshot.json`（2026-12-05，含口径说明） |
+| 6 | 决策卡 v2 | `out/overnight-work/model-routing-decision-card-v2.md` |
+
+### 冻结门禁回溯
+- 补记续批十二**不符合项**：未先落字选型冻结记录即进入第 5/6 部分；已在本记录中说明影响（实现未依赖临时参数，不返工），并明确后续“先冻结、后实现”。
+
+### 关键结果
+- 意图（258 题 × 3 次）：json_schema schema 合格率 **100%**、macro-F1 **0.6596**、p95 **1407ms**；function_call schema 99.61%、F1 0.6907、p95 1712ms。
+  - 门禁：schema ≥99% ✅；macro-F1 ≥0.90 ❌；p95 ≤300ms ❌。
+- 生成（162 题 × 2 模型 × 3 次，盲评）：qwen 1.809/1.488/1.951（p50 1625，p95 3611）；deepseek 1.932/1.827/1.938（p50 1051，p95 1940）。
+  - 非劣效成立且质量更优；但 deepseek 生成成本 ¥0.4464 vs qwen ¥0.3015。
+- 成本总账：本部分 **¥1.0493**；新方案净节省率 **−72.4%**（成本上升）→ 成本门禁未达。
+- **决策：证据充分、阶段三不启用模型意图与分工路由**（不沿用 pilot 的 no-go 表述）。
+
+### 环境与合规
+- 评测只直调百炼兼容模式；密钥仅在临时文件，**未打印、未入库**，跑完即删。
+- 未改在线管线代码、未改 48082 的 ai_model 配置、未改三开关默认值。
+- VM 保持开机。

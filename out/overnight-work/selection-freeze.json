@@ -1,0 +1,59 @@
+{
+  "embedding": {
+    "modelId": 3,
+    "name": "百炼向量",
+    "platform": "TongYi",
+    "model": "text-embedding-v3",
+    "dimension": 1024
+  },
+  "rerank": {
+    "modelId": 8,
+    "name": "百炼重排 gte-rerank-v2",
+    "platform": "TongYi",
+    "model": "gte-rerank-v2"
+  },
+  "recall": {
+    "topKPerKnowledge": [
+      5
+    ],
+    "candidateFactor": 4,
+    "routeTopK": [
+      20
+    ],
+    "rrfK": 60,
+    "rerankTopN": [
+      5
+    ]
+  },
+  "knowledgeTopK": {
+    "3": {
+      "top_k": 5,
+      "threshold": 0.5
+    },
+    "4": {
+      "top_k": 5,
+      "threshold": 0.5
+    },
+    "5": {
+      "top_k": 5,
+      "threshold": 0.5
+    },
+    "6": {
+      "top_k": 5,
+      "threshold": 0.5
+    }
+  },
+  "milvus": {
+    "collection": "tuopu_kb_seg_native_v1",
+    "alias": "tuopu_kb_seg_read_milvus",
+    "index": "FLAT",
+    "metric": "COSINE",
+    "consistency": "Strong"
+  },
+  "es": {
+    "readAlias": "tuopu_kb_seg_read",
+    "indexV2": "tuopu_kb_seg_v2_20261205",
+    "analyzer": "ngram 2-3"
+  },
+  "sha256": "a86d45f8fd409734cf70205f3b1ed9e765ce12eccaccdb74ee1162a54523283e"
+}
