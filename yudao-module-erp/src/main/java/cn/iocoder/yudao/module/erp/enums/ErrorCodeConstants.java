@@ -325,4 +325,11 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
 
     // ========== 发运通知 1-030-608-000 ==========
     ErrorCode SHIPMENT_NOTIFY_NOT_EXISTS = new ErrorCode(1_030_608_000, "发运通知不存在或不属于当前用户");
+
+    // ========== 销售订单批量导入 1-030-609-000 ==========
+    ErrorCode SALE_ORDER_IMPORT_TASK_NOT_EXISTS = new ErrorCode(1_030_609_000, "导入任务不存在或不属于当前用户");
+    ErrorCode SALE_ORDER_IMPORT_FILE_EMPTY = new ErrorCode(1_030_609_001, "导入文件为空或只有表头");
+    ErrorCode SALE_ORDER_IMPORT_CUSTOMER_NOT_FOUND = new ErrorCode(1_030_609_002, "客户不存在：{}");
+    ErrorCode SALE_ORDER_IMPORT_PRODUCT_NOT_FOUND = new ErrorCode(1_030_609_003, "产品不存在：{}");
+    ErrorCode SALE_ORDER_IMPORT_ROW_INVALID = new ErrorCode(1_030_609_004, "行数据不合法：{}");
 }

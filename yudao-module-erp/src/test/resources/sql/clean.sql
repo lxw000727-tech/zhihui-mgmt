@@ -22,3 +22,5 @@ DELETE FROM erp_finance_payment;
 DELETE FROM erp_finance_receipt_item;
 DELETE FROM erp_finance_receipt;
 DELETE FROM erp_shipment_notify;
+DELETE FROM erp_sale_order_import_task;
+DELETE FROM erp_sale_order_import_row;

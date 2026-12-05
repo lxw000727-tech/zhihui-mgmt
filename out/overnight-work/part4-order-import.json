@@ -1,0 +1,49 @@
+{
+  "file": "C:/Users/15239/AppData/Local/Temp/part4-import.xlsx",
+  "fileHash": "0e3425b85037ad3ae791969874eb2425d65f9cf742b6b255f8b79f1715c15e6d",
+  "taskId": 1,
+  "task": {
+    "status": "PARTIAL_FAILED",
+    "totalRows": 23,
+    "successRows": 20,
+    "failedRows": 3
+  },
+  "rowCounts": {
+    "done": 20,
+    "failed": 3
+  },
+  "failedDetails": [
+    {
+      "rowNo": 22,
+      "errorCode": 1030609002,
+      "errorMsg": "客户不存在：不存在的客户XYZ"
+    },
+    {
+      "rowNo": 23,
+      "errorCode": 1030609003,
+      "errorMsg": "产品不存在：不存在的产品XYZ"
+    },
+    {
+      "rowNo": 24,
+      "errorCode": 1030609004,
+      "errorMsg": "行数据不合法：数量不是合法数字：abc"
+    }
+  ],
+  "successOrderIds": [
+    15125,
+    15126,
+    15127,
+    15128,
+    15129
+  ],
+  "ordersBefore": 50,
+  "ordersAfter": 70,
+  "ordersDelta": 20,
+  "idempotent": {
+    "secondUploadTaskId": 1,
+    "sameTask": true,
+    "taskRowsForHash": 1,
+    "ordersDeltaAfterSecond": 0,
+    "statusStill": "PARTIAL_FAILED"
+  }
+}

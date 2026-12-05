@@ -12,7 +12,7 @@
 | 二 | 1 RabbitMQ + outbox | **已完成，待门禁统一签收** | `ba23a04d` |
 | 二 | 2 发运通知 | **已完成，待门禁统一签收** | 见「第 2 部分」节 |
 | 二 | 3 索引同步上 MQ | **已完成，待门禁统一签收** | 见「第 3 部分」节 |
-| 二 | 4 批量导入异步专道 | 未开始 | — |
+| 二 | 4 批量导入异步专道 | **已完成，待门禁统一签收** | 见「第 4 部分」节 |
 | 二 | 5 预占超时释放（111） | 未开始 | — |
 | 二 | 6 挂起项三件（107/108/109） | 未开始 | — |
 | 二 | 7 前端默认角色治本（L211） | 未开始 | — |
@@ -389,3 +389,72 @@ MQ 延迟只影响**内容新鲜度**，不产生越权窗口——由下面 3.4
 | 多实例部署 | 当前单队列单消费者；多实例时每实例一个队列（同交换机、不同队列名），代码已按分片键设计，无需改逻辑 |
 | 生产集合写入 | live 验收确实往生产 Milvus 集合与 ES 索引写了 1 条测试分段，随后经 DELETE 事件删除并 STRONG 复核为空；未触碰任何生产 alias（读别名只用于查询） |
 | 重建入口 | 生产入口统一走 `KbRebuildService`（持写锁）；直接调 `MilvusRebuildService` 只允许 fixture 演练。当前没有在线重建端点，属运维脚本范畴 |
+
+---
+
+## 阶段二 · 第 4 部分：销售订单批量导入异步专道
+
+### 4.1 做了什么
+
+**A. 表与状态机**
+
+- `erp_sale_order_import_task`：`TODO → PROCESSING → DONE | PARTIAL_FAILED | FAILED`；
+  唯一键 `(tenant_id, file_hash, operator_id)` —— **同一个人重复上传同一文件只会有一个任务**。
+- `erp_sale_order_import_row`：保存每行的原始文本（客户名/产品名/数量/单价）与结果（订单号 / 错误码 / 原因）。
+
+**B. 异步专道**
+
+`POST /erp/sale-order/import/upload` 只做三件事：算文件 SHA-256 → 幂等检查 → 解析行落库 + 写 outbox；
+真正建单在 MQ 消费端（队列 `tuopu.erp.sale-order-import`）执行，**逐行独立事务**，一行失败不影响其它行。
+
+**C. 行级校验复用手工建单**
+
+消费端按名称解析客户/产品 id 后，直接调 `ErpSaleOrderService.createSaleOrder(...)`：
+- 成功 → 记录生成的订单号；
+- 业务失败 → `ServiceException` 的 `code` 与 `message` **原样落库**（与手工建单同码同文）；
+- 仅「名称解析不到 / 数量不是数字」这类**导入专有**问题使用导入自有错误码（1_030_609_002/003/004）。
+
+**D. 前端**
+
+`销售管理 / 销售业务 / 订单批量导入`（菜单 13563，权限串 `erp:sale-order:import`，仅授 tenant 1 的 super_admin/gm/sale_manager/sale_staff）：
+上传、任务列表（状态/成功/失败行数）、行级结果弹窗、模板下载、结果文件下载。
+
+### 4.2 改动文件清单
+
+**新增（后端）**：`ErpSaleOrderImportTaskDO` / `ErpSaleOrderImportRowDO` / 两个 Mapper / `ErpSaleOrderImportService(+Impl)` /
+`ErpSaleOrderImportController` / `ErpSaleOrderImportMqConfiguration` / `ErpSaleOrderImportConsumer` /
+`ErpSaleOrderImportPageReqVO` / `ErpSaleOrderImportTaskRespVO` / `ErpSaleOrderImportRowRespVO` /
+`sql/mysql/upgrade/20261205_erp_sale_order_import.sql` + `_menu.sql` / `ErpSaleOrderImportTest`（5 例）/
+`out/overnight-work/part4_order_import_live.py` + `part4-order-import.json`
+
+**修改**：`ErrorCodeConstants`（1_030_609_xxx 五个码）、ERP 测试 schema 与 clean 脚本。
+**新增（前端）**：`src/api/erp/sale/order-import/index.ts`、`src/views/erp/sale/order-import/index.vue`。
+
+### 4.3 测试与计数
+
+| 范围 | 结果 |
+| --- | --- |
+| 导入专项 | **5 F0/E0/S0** |
+| ERP 全量 | **215 F0/E0/S0**（210 + 5） |
+| 前端 | `vue-tsc` / `eslint` 均 0 错误 |
+
+导入专项 5 例：全成功→DONE｜混合→PARTIAL_FAILED 且失败行保留码与原因｜**手工建单的 ServiceException 原样透传（码 + 文案）**｜终态任务重复处理不重复建单｜`(file_hash, operator)` 唯一键生效。
+
+### 4.4 live 证据
+
+| 项 | 证据 |
+| --- | --- |
+| 文件 | 23 行（表头 + 20 合法 + 3 非法），SHA-256 `0e3425b8…e6d` |
+| 任务 | id=1，`PARTIAL_FAILED`，total=23 / success=20 / failed=3 |
+| 成功行 | 20 张订单落库（15125…15144），`ordersDelta=20` |
+| 失败行 | 行 22 `1_030_609_002 客户不存在：不存在的客户XYZ`；行 23 `1_030_609_003 产品不存在：不存在的产品XYZ`；行 24 `1_030_609_004 行数据不合法：数量不是合法数字：abc` |
+| 幂等 | 同文件第二次上传 → 返回**同一 taskId=1**；该 hash 的任务行数 **1**；`ordersDelta=0`；任务状态仍 PARTIAL_FAILED |
+
+### 4.5 未做 / 已知边界
+
+| 项 | 说明 |
+| --- | --- |
+| 测试订单保留 | 20 张真实订单（15125–15144）留在租户 1，属正常业务数据，未删除（红线：不删既有业务数据） |
+| 失败行重试 | 本批不提供「只重跑失败行」的按钮；重跑口径是修文件后重新上传（新文件 = 新 hash = 新任务） |
+| 上传文件不落盘 | 只存行数据与 hash，原文件不留存（结果文件由行表动态生成） |
+| 单文件上限 | 5000 行（防单任务过大），超限直接拒绝 |

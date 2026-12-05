@@ -251,3 +251,24 @@ CREATE TABLE erp_shipment_notify (
     deleted BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT uk_shipment_notify_event_receiver UNIQUE (event_key, receiver_id)
 );
+DROP TABLE IF EXISTS erp_sale_order_import_task;
+CREATE TABLE erp_sale_order_import_task (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    file_name VARCHAR(255), file_hash VARCHAR(64) NOT NULL, operator_id BIGINT NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'TODO', total_rows INT DEFAULT 0,
+    success_rows INT DEFAULT 0, failed_rows INT DEFAULT 0, error_msg VARCHAR(512),
+    tenant_id BIGINT NOT NULL DEFAULT 0,
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT uk_import_task_hash_operator UNIQUE (tenant_id, file_hash, operator_id)
+);
+DROP TABLE IF EXISTS erp_sale_order_import_row;
+CREATE TABLE erp_sale_order_import_row (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    task_id BIGINT NOT NULL, row_no INT NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'TODO',
+    customer_name VARCHAR(255), product_name VARCHAR(255), quantity VARCHAR(64), price VARCHAR(64),
+    order_id BIGINT, error_code INT, error_msg VARCHAR(512),
+    tenant_id BIGINT NOT NULL DEFAULT 0,
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
