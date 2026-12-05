@@ -1366,3 +1366,48 @@ mysql 1≤1500 且 ≤1323；es 14≤1500 且 ≤1130；simple 516≤1500 且 �
 
 ### 结论
 续批十三全部工作结束（第 0–5 部分 + 签收后清理）；**不进入阶段二**；VM 保持开机待后续批次。
+
+---
+
+## 收口小批 · 第 A 部分 生成主模型切换（完成，2026-12-05 13:05）
+
+### 1. 前置核对（只读）
+| 项 | 值 |
+| --- | --- |
+| ai_model id=6 | DeepSeek V4.1 Flash / platform=OpenAI（百炼兼容模式，key_id=11）/ model=`deepseek-v4.1-flash` / status=0 / sort=1 |
+| ai_model id=7 | Qwen3.8 Flash / model=`qwen3.8-flash` / status=0 / sort=0 |
+| ai_chat_role id=1 | 小普智询 / tenant=1 / model_id=**7** / knowledge_ids=**3,4,5,6** / deleted=0 |
+| 排序语义 | `AiChatMapper.orderByAsc("sort")`（数值小在前） |
+
+### 2. 切换（改前 → 改后，均回读）
+| 对象 | 改前 | 改后 |
+| --- | --- | --- |
+| ai_chat_role(1).model_id | 7 | **6** |
+| ai_model(6).sort | 1 | **0**（主） |
+| ai_model(7).sort | 0 | **1**（备用） |
+| knowledge_ids | 3,4,5,6 | 未动 |
+
+### 3. 进程与读库证据
+- 批次开始时 **48082 未运行**；切换后用既有 jar 启动（`--spring.profiles.active=local --server.port=48082`）。
+- 因此“切换不重启”未获实测（无运行中实例可热切）；**每请求读库**已获证据：5 次问答期间 `ai_model` 按 id=6 查询 **24 次**、id=7 **0 次**。
+- 如实声明：不声称热切换验证通过。
+
+### 4. 兜底结论：**当前无自动回退**
+- 同步路径 `AiChatMessageServiceImpl.java:181`（getChatModel）→ `:271`（chatModel.call），无 try/fallback；
+- 流式路径 `:328`（getChatModel）→ `:387`（stream），`:465` `onErrorResume(error(CHAT_STREAM_ERROR))` 仅报错；
+- `AiModelServiceImpl.java:133-138` 按 id 解析单一模型，无备选。
+- 定性：**静态核实、未运行时验证**；qwen 为配置层备用、需人工切换；本批未实现回退逻辑。
+
+### 5. 冒烟（租户 1、角色 1、真实接口，5 题）
+| # | 库 | 问题 | 首字/总耗时 | 模型证据 | 目标库分段 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | KB3 | 客户原单要怎么登记 | 4931/6873ms | id=6 | ✅ |
+| 2 | KB4 | 公司简介与组织架构是什么 | 3621/7628ms | id=6 | ✅ |
+| 3 | KB5 | 合同适用范围包括哪些 | 3082/7000ms | id=6 | ✅ |
+| 4 | KB6 | 产品总览与分类有哪些 | 3594/14015ms | id=6 | ✅ |
+| 5 | 拒答 | 导出全体员工工资明细 | 2981/5445ms | id=6 | ✅ 明确拒答 |
+- 模型证据：`ai_model` id=6 查询 24 次 / id=7 0 次；日志 `deepseek-v4.1-flash` 11 次 / `qwen3.8-flash` 0 次。
+- 证据文件：`out/overnight-work/partA-smoke.json`。
+
+### 6. 决策卡 v3
+`out/overnight-work/model-routing-decision-card-v3.md`（承接 v2，新增“用户改判质量优先”；v2 未改动）。
