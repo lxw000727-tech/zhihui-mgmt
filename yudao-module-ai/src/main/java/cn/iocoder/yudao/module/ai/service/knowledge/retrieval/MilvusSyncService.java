@@ -244,6 +244,28 @@ public class MilvusSyncService {
     }
 
     /** tombstone 清理：删除过期记录（保留策略 7 天） */
+    /**
+     * 定时清理过期墓碑（阶段二关段条件补接线）。
+     *
+     * <p>墓碑保留 7 天用于重建时判定「源库已不存在」；到期必须清掉，否则表会无限增长。
+     * 周期与既有清理任务风格一致（整点后的第 10 分钟），避开整点高峰。
+     *
+     * <p>方法体只做调度外壳：异常吞掉并记日志（定时任务不能因单次失败停摆），
+     * 真正的清理逻辑仍在 {@link #purgeExpiredTombstones()}，可被测试/运维直接调用。
+     */
+    @org.springframework.scheduling.annotation.Scheduled(cron = "0 10 * * * ?")
+    public void scheduledPurgeExpiredTombstones() {
+        try {
+            int purged = purgeExpiredTombstones();
+            if (purged > 0) {
+                log.info("[milvus-sync][定时清理过期墓碑] 删除 {} 条", purged);
+            }
+        } catch (Exception ex) {
+            log.error("[milvus-sync][定时清理过期墓碑失败]", ex);
+        }
+    }
+
+    /** 清理过期墓碑（保留策略 7 天），返回删除行数 */
     public int purgeExpiredTombstones() {
         return jdbcTemplate.update("DELETE FROM ai_kb_milvus_tombstone WHERE expire_time < NOW()");
     }
