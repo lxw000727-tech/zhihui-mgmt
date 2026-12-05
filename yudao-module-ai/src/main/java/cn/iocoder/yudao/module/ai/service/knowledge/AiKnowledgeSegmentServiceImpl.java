@@ -96,6 +96,9 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     /** 阶段二第 3 部分：分段变更事件（ES / 原生 Milvus 走 MQ 增量同步） */
     @jakarta.annotation.Resource
     private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KbSegmentSyncEventPublisher kbSegmentSyncEventPublisher;
+    /** ISSUE-107：候选库服务端按权限枚举 */
+    @jakarta.annotation.Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgePermissionService knowledgePermissionService;
 
     @Resource
     private TokenCountEstimator tokenCountEstimator;
@@ -299,10 +302,46 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         if (CollUtil.isEmpty(knowledgeIds)) {
             return AiKnowledgeSegmentRecallRespBO.empty();
         }
-        // 候选库去重保序；任一库不存在/停用即报错（角色配置损坏不应静默）
-        List<AiKnowledgeDO> knowledges = knowledgeIds.stream().distinct()
-                .map(knowledgeService::validateKnowledgeExists).toList();
-        return doSearch(knowledges, null, content, null);
+        // ISSUE-107：候选库**服务端按当前用户权限枚举**。
+        // 前端/角色配置传来的 id 只作「意愿过滤」：不存在或未授权的 id **静默剔除**并记安全日志，
+        // 绝不让越权 id 进入召回（伪造 id 探针在关键词/向量两路都命中不了未授权库）。
+        Long tenantId = cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getTenantId();
+        var loginUser = cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
+        List<AiKnowledgeDO> authorized = new ArrayList<>();
+        for (Long knowledgeId : new java.util.LinkedHashSet<>(knowledgeIds)) {
+            if (knowledgeId == null) {
+                continue;
+            }
+            AiKnowledgeDO knowledge;
+            try {
+                knowledge = knowledgeService.getKnowledge(knowledgeId);
+            } catch (Exception ex) {
+                knowledge = null;
+            }
+            if (knowledge == null || !cn.iocoder.yudao.framework.common.enums.CommonStatusEnum.isEnable(
+                    knowledge.getStatus())) {
+                // 不存在/停用：按越权处理，静默剔除（不向调用方暴露「该库存在与否」）
+                securityMetrics.recordDeny(new cn.iocoder.yudao.module.ai.service.knowledge.permission
+                                .KnowledgeFilterDeniedException(
+                                cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeDenyCode.KB_NOT_FOUND,
+                                cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeDenyInternalReason.TRUE_NOT_FOUND,
+                                "候选库不存在或停用"),
+                        loginUser == null ? null : loginUser.getId(), tenantId, knowledgeId,
+                        cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeSecurityMetrics.QueryPhase.READ);
+                continue;
+            }
+            try {
+                knowledgePermissionService.authorize(knowledge, loginUser);
+                authorized.add(knowledge);
+            } catch (cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeFilterDeniedException ex) {
+                // 越权：静默剔除 + 安全日志（审计在异常构造时已记录）
+                log.warn("[searchKnowledgeSegments][剔除未授权候选库 {}：{}]", knowledgeId, ex.getDenyCode());
+            }
+        }
+        if (authorized.isEmpty()) {
+            return AiKnowledgeSegmentRecallRespBO.empty();
+        }
+        return doSearch(authorized, null, content, null);
     }
 
     /**

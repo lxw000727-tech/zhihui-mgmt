@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.ai.controller.admin.chat.vo.conversation.AiChatConversationCreateMyReqVO;
+import cn.iocoder.yudao.module.ai.controller.admin.chat.vo.conversation.AiChatConversationDefaultRoleRespVO;
 import cn.iocoder.yudao.module.ai.controller.admin.chat.vo.conversation.AiChatConversationPageReqVO;
 import cn.iocoder.yudao.module.ai.controller.admin.chat.vo.conversation.AiChatConversationRespVO;
 import cn.iocoder.yudao.module.ai.controller.admin.chat.vo.conversation.AiChatConversationUpdateMyReqVO;
@@ -39,6 +40,8 @@ public class AiChatConversationController {
     private AiChatConversationService chatConversationService;
     @Resource
     private AiChatMessageService chatMessageService;
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.model.AiChatRoleService chatRoleService;
 
     @PostMapping("/create-my")
     @Operation(summary = "创建【我的】聊天对话")
@@ -127,6 +130,31 @@ public class AiChatConversationController {
     public CommonResult<Boolean> deleteChatConversationByAdmin(@RequestParam("id") Long id) {
         chatConversationService.deleteChatConversationByAdmin(id);
         return success(true);
+    }
+
+
+    /**
+     * 默认聊天角色（L211 治本）：前端不再写死 roleId，统一由此端点解析。
+     *
+     * <p>口径：返回当前租户**第一个启用的公开角色**；没有配置时返回 {@code null}，
+     * 由前端给出「未配置聊天角色」的真实原因，而不是随便挑一个 id 试。
+     */
+    @GetMapping("/default-role")
+    @Operation(summary = "获得默认聊天角色（无配置时返回 null）")
+    public CommonResult<AiChatConversationDefaultRoleRespVO> getDefaultRole() {
+        cn.iocoder.yudao.module.ai.dal.dataobject.model.AiChatRoleDO role =
+                chatRoleService.getChatRolePage(new cn.iocoder.yudao.module.ai.controller.admin.model.vo.chatRole.AiChatRolePageReqVO())
+                        .getList().stream()
+                        .filter(r -> cn.iocoder.yudao.framework.common.enums.CommonStatusEnum.isEnable(r.getStatus()))
+                        .filter(r -> Boolean.TRUE.equals(r.getPublicStatus()) || r.getUserId() == null)
+                        .findFirst().orElse(null);
+        if (role == null) {
+            return success(null);
+        }
+        AiChatConversationDefaultRoleRespVO respVO = new AiChatConversationDefaultRoleRespVO();
+        respVO.setRoleId(role.getId());
+        respVO.setRoleName(role.getName());
+        return success(respVO);
     }
 
 }

@@ -14,8 +14,8 @@
 | 二 | 3 索引同步上 MQ | **已完成，待门禁统一签收** | 见「第 3 部分」节 |
 | 二 | 4 批量导入异步专道 | **已完成，待门禁统一签收** | 见「第 4 部分」节 |
 | 二 | 5 预占超时释放（111） | **已完成，待门禁统一签收** | 见「第 5 部分」节 |
-| 二 | 6 挂起项三件（107/108/109） | 未开始 | — |
-| 二 | 7 前端默认角色治本（L211） | 未开始 | — |
+| 二 | 6 挂起项三件（107/108/109） | **已完成，待门禁统一签收** | 见「第 6 部分」节 |
+| 二 | 7 前端默认角色治本（L211） | **已完成，待门禁统一签收** | 见「第 7 部分」节 |
 | 三 | 8–10 Python 编排 | 未开始（阶段二签收后才开） | — |
 | 四 | 11–15 部署与尾巴 | 未开始（阶段三签收后才开） | — |
 
@@ -518,3 +518,92 @@ H2 测试 schema（补列与表）。
 | 阈值默认值依据 | 7 天：出库单通常按周对账/审核，超过一周未审核基本可判作废。已在报告与代码注释写明 |
 | 不提供手工释放入口 | 本批只做超时自动释放；人工释放可走「取消出库单」（既有路径） |
 | live 留下的单据 | 15616（已释放预占）、15618（正常持有 1 件预占，将在 7 天后被自动释放），均为真实业务数据，未删除 |
+
+---
+
+## 阶段二 · 第 6 部分：挂起项三件（ISSUE-107 / 108 / 109）
+
+### 6.1 ISSUE-107：候选库由服务端按权限枚举（已关闭）
+
+- 多库检索入口 `searchKnowledgeSegments(ids, content)` 改为**服务端枚举**：
+  逐 id 校验「存在 + 启用 + 有权限」，任一不满足即**静默剔除**并记安全指标/日志；
+  传进来的 id 只作「意愿过滤」，越权 id 永远不会进入召回。
+- 与旧行为的差别：旧实现用 `validateKnowledgeExists`，**不存在的 id 会抛「知识库不存在」**，
+  一个伪造 id 就能让整个检索失败；现在按越权静默处理（不暴露库存在性）。
+- 定向测试 `KnowledgeCandidateEnumerationTest` 3 例：不存在 id 剔除不抛错｜停用库剔除｜
+  **越权库剔除且不影响其它库**（授权库仍进编排）。
+
+### 6.2 ISSUE-108：权限变更管理入口（已关闭）
+
+- 新端点 `PUT /ai/knowledge/update-dept-scope`（VO：id / mode=ALL|CUSTOM / deptIds），
+  权限串 **`ai:knowledge:perm`**，菜单已建（13564）且**只授 super_admin**（tenant 1）。
+- 实现上**直接调既有 `KnowledgePermissionService.updateDeptScope`**（同事务：perm_version+1 + 部门行重建 + 审计），
+  **没有新开第二条变更通道**。
+- 实测：非超管调用 → `code=403`；超管 `ALL → CUSTOM(部门 20001) → ALL`，`perm_version` **1 → 2 → 3**，
+  `dept_scope_mode` 随之为 ALL→CUSTOM→ALL。
+
+### 6.3 ISSUE-109：前端消费 incomplete（已关闭）
+
+- `MessageList.vue` 在回答气泡内新增提示条（`el-alert` warning）：
+  「知识库检索结果不完整 / 部分知识库本次未能召回（基础设施临时不可用）…」；
+- `index.vue` 在流式回调里检测顶层 `data.incomplete`，把它挂到当前回答上；
+- `ChatMessageVO` 增加可选字段 `knowledgeIncomplete?: boolean`。
+- 也就是说：后端 `partialFailure=true` 时前端**显式提示**，不再静默当完整结果展示。
+- 校验：`vue-tsc` 与 `eslint` 均 0 错误；**live 未造出引擎故障场景**（见 6.4 边界说明）。
+
+### 6.4 本部分边界
+
+| 项 | 说明 |
+| --- | --- |
+| 109 的 live 证据 | 需要“某一检索引擎临时不可用”才能触发 `incomplete`；本批没有对生产链路做故障注入（避免污染索引），因此 109 的证据是「代码路径 + 前端类型/构建校验」，不是运行截图 |
+| 107 的 live 证据 | 同上：伪造 id 的端到端表现由单测覆盖（3 例）；live 侧只验证了 108 的权限与版本推进 |
+
+---
+
+## 阶段二 · 第 7 部分：前端默认角色治本（L211）
+
+- 删除 `ConversationList.vue` 里写死的 `const AI_DEFAULT_ROLE_ID = 1`。
+- 新建 `GET /ai/chat/conversation/default-role`：返回当前租户**第一个启用的公开角色**（`{roleId, roleName}`），
+  没有配置时返回 `null`。
+- 前端新建会话改为：先取默认角色 → 取不到就提示「当前租户没有可用的聊天角色，请管理员在 AI 控制台启用公开角色并绑定模型」；
+  取到了再建会话，失败时**透传后端 `msg`**（不再一律显示“未完成初始化”的假象文案）。
+- 实测：`GET /ai/chat/conversation/default-role` → `{"roleId":1,"roleName":"小普智询"}`。
+- 前端 `vue-tsc` + `eslint` 0 错误。
+
+---
+
+## 阶段二门禁自检（2026-12-05 18:20）
+
+### 已达成
+
+| 门禁项 | 结果 |
+| --- | --- |
+| 第 1–7 部分代码完成 | ✅ 七个部分全部实现并推送 |
+| 后端四线单测 | system **534** / erp **219** / ai **329** / mes **230** / mq **8**，全部 **F0/E0** |
+| 前端 tsc + eslint | 新增/修改文件 0 错误 |
+| 三开关默认值 | `keyword-backend=mysql`、`vector-backend=simple`、`chat-backend=java` 未改动 |
+| 红线 diff | `updateStockCountReserved` / `updateSaleOrderDeliveryStatus` 函数体、退款双通道口径**零改动**；预占释放只在 cadence 外层编排调用 |
+| 生产 alias | `tuopu_kb_seg_read_milvus → tuopu_kb_seg_native_v1` 全程只读，本批无任何 alias 切换 |
+| ISSUE 关闭 | 107 / 108 / 109 / 111 均有关闭证据节；113 为上一批已关，本批仅回引 |
+
+### ⚠ 未达成（外部依赖阻塞，非代码缺陷）
+
+**阿里云百炼账户欠费**：`{"code":"Arrearage","message":"Access denied, please make sure your account is in good standing."}`，
+embedding 与生成调用全部 400。导致依赖真实 embedding 的 IT 无法通过：
+
+| IT | 结果 | 归因 |
+| --- | --- | --- |
+| `MqOutboxIT` | 3 F0/E0 ✅ | 不依赖 embedding |
+| `MilvusSyncIT` | 6 F0/E0 ✅ | 不依赖 embedding（用固定向量） |
+| `KnowledgeScaffoldIT` | 4 F0/E0 ✅ | 不依赖 embedding |
+| `KnowledgeProbeIT` / `MilvusRebuildIT` / `NativeMilvusIT` | setUp 失败 | **Arrearage**（setUp 里要算 embedding） |
+| `ElasticsearchMetadataIT` | 2 失败 | 语义检索路依赖 embedding，**Arrearage** 导致空结果 |
+
+补充证据：ES 索引本身完好（`_count=143`，gold 文档 241「销售订单录入规范」phrase 命中 1 条），
+说明失败不是数据或代码问题。
+
+**处理**：按「外部依赖不可用、不硬撑降质」的纪律，此处**不宣称门禁通过**，停在本节等主审裁定：
+1. 充值/换可用的百炼 key 后，我重跑这四套 IT 补证；或
+2. 主审书面接受「这四套 IT 因外部欠费暂缺证据、其余门禁项已达成」，作为带条件签收。
+
+在此之前，阶段二**不进入阶段三**。

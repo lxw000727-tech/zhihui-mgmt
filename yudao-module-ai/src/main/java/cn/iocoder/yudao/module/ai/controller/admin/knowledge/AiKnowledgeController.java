@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.ai.service.knowledge.AiKnowledgeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import cn.iocoder.yudao.module.ai.controller.admin.knowledge.vo.knowledge.AiKnowledgeUpdateDeptScopeReqVO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,6 +29,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 @RequestMapping("/ai/knowledge")
 @Validated
 public class AiKnowledgeController {
+
+    @Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgePermissionService knowledgePermissionService;
 
     @Resource
     private AiKnowledgeService knowledgeService;
@@ -70,6 +74,24 @@ public class AiKnowledgeController {
     @PreAuthorize("@ss.hasPermission('ai:knowledge:delete')")
     public CommonResult<Boolean> deleteKnowledge(@RequestParam("id") Long id) {
         knowledgeService.deleteKnowledge(id);
+        return success(true);
+    }
+
+    /**
+     * 变更知识库部门范围（ISSUE-108）。
+     *
+     * <p>走既有同事务路径（库内 perm_version+1 + 部门行重建 + 审计），**不新开第二条变更通道**；
+     * 权限串独立为 {@code ai:knowledge:perm}，仅授超管。
+     */
+    @PutMapping("/update-dept-scope")
+    @Operation(summary = "变更知识库部门范围（仅超管）")
+    @PreAuthorize("@ss.hasPermission('ai:knowledge:perm')")
+    public CommonResult<Boolean> updateDeptScope(
+            @Valid @RequestBody AiKnowledgeUpdateDeptScopeReqVO reqVO) {
+        knowledgePermissionService.updateDeptScope(reqVO.getId(),
+                cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getRequiredTenantId(),
+                reqVO.getMode(), reqVO.getDeptIds(),
+                String.valueOf(cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId()));
         return success(true);
     }
 
