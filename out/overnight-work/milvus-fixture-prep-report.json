@@ -1,0 +1,98 @@
+{
+  "prodCollection" : "tuopu_kb_seg_native_v1",
+  "fixtureCollection" : "tuopu_it_eval_kb",
+  "fixtureAlias" : "tuopu_it_eval_read",
+  "prodRowsBefore" : 0,
+  "prodSchema" : {
+    "fields" : [ {
+      "name" : "id",
+      "type" : "Int64",
+      "isPrimaryKey" : true
+    }, {
+      "name" : "vector",
+      "type" : "FloatVector",
+      "isPrimaryKey" : false,
+      "dim" : "1024"
+    }, {
+      "name" : "tenant_id",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "knowledge_id",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "dept_all",
+      "type" : "Bool",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "dept_ids",
+      "type" : "Array",
+      "isPrimaryKey" : false,
+      "elementType" : "Int64"
+    }, {
+      "name" : "perm_version",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "status",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    } ],
+    "index" : "vector/metric_type=COSINE&params={}&index_type=FLAT"
+  },
+  "fixtureSchema" : {
+    "fields" : [ {
+      "name" : "id",
+      "type" : "Int64",
+      "isPrimaryKey" : true
+    }, {
+      "name" : "vector",
+      "type" : "FloatVector",
+      "isPrimaryKey" : false,
+      "dim" : "1024"
+    }, {
+      "name" : "tenant_id",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "knowledge_id",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "dept_all",
+      "type" : "Bool",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "dept_ids",
+      "type" : "Array",
+      "isPrimaryKey" : false,
+      "elementType" : "Int64"
+    }, {
+      "name" : "perm_version",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    }, {
+      "name" : "status",
+      "type" : "Int64",
+      "isPrimaryKey" : false
+    } ],
+    "index" : "vector/metric_type=COSINE&params={}&index_type=FLAT"
+  },
+  "schemaDiff" : {
+    "fieldsEqual" : true,
+    "prodIndex" : "vector/metric_type=COSINE&params={}&index_type=FLAT",
+    "fixtureIndex" : "vector/metric_type=COSINE&params={}&index_type=FLAT",
+    "indexEqual" : true,
+    "diffDetail" : "无"
+  },
+  "upserted" : 143,
+  "sampleRows" : 5,
+  "probeQuery" : "# 销售订单录入规范（T",
+  "probeGold" : 241,
+  "probeHits" : "[241, 368, 375, 381, 369]",
+  "probeGoldHit" : true,
+  "fixtureRows" : 143,
+  "prodRowsAfter" : 0,
+  "prodWriteZero" : true
+}

@@ -1,0 +1,12 @@
+{
+  "batch" : "续批十三 第3/4部分",
+  "purpose" : "88 题四路终验 + 双引擎探针矩阵 + 延迟补测（fixture 数据）",
+  "collection" : "tuopu_it_eval_kb",
+  "alias" : "tuopu_it_eval_read",
+  "rows" : 143,
+  "embedding" : "text-embedding-v3 dim=1024",
+  "index" : "FLAT/COSINE",
+  "createdAt" : "2026-12-05T10:52:18.427660200",
+  "cleanup" : "dropAlias(tuopu_it_eval_read) → dropCollection(tuopu_it_eval_kb)；仅限本 fixture，生产集合不动",
+  "scalarFields" : [ "tenant_id", "knowledge_id", "dept_all", "dept_ids", "perm_version", "status" ]
+}

@@ -1082,3 +1082,54 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 ### 5. 回归
 - AI 全量：**314 tests，F0/E0/S85**。
 - 环境：Redis 6379 在本批开始时不在运行，已启动本机实例；VM 保持开机。
+
+---
+
+## 续批十三 · 第 3/4 部分 fixture 数据预备回报（待主审确认，2026-12-05 11:05）
+
+> 按第 0 部分裁定执行：**只写 fixture（`tuopu_it_` 前缀），生产集合零写入、生产别名只读**。
+
+### 1. 资源登记
+| 项 | 值 |
+| --- | --- |
+| fixture 集合 | `tuopu_it_eval_kb` |
+| fixture 别名 | `tuopu_it_eval_read` |
+| 数据量 | **143 条**（与源库 143 一致） |
+| embedding | `text-embedding-v3`，dim=1024（冻结值） |
+| 索引 / 度量 | `FLAT` / `COSINE` |
+| 登记文件 | `out/overnight-work/milvus-fixture-registry.json` |
+| 清理方式（收口后） | `dropAlias(tuopu_it_eval_read)` → `dropCollection(tuopu_it_eval_kb)`；生产集合不动 |
+
+### 2. schema / 索引 / metric 与生产集合 diff（逐项）
+| 项 | 生产 `tuopu_kb_seg_native_v1` | fixture `tuopu_it_eval_kb` | 一致 |
+| --- | --- | --- | --- |
+| 字段序列 | id(Int64,PK) / vector(FloatVector,1024) / tenant_id / knowledge_id / dept_all(Bool) / dept_ids(Array\<Int64\>) / perm_version / status | 完全相同 | ✅ |
+| 索引描述 | `vector/metric_type=COSINE&params={}&index_type=FLAT` | 相同 | ✅ |
+| diff 结果 | `fieldsEqual=true`、`indexEqual=true`、`diffDetail=无` | — | ✅ |
+
+**发现（记录，不改代码）**：原生集合 schema **不含 `doc_id`**（生产集合同样没有），段→文档映射由 MySQL `ai_knowledge_segment.document_id` 负责；预备脚本最初按多维字段写入 `doc_id` 被 Milvus 以 `field doc_id not exist` 拒绝，已改为与生产 schema 严格一致。
+
+### 3. 143 条计数与字段清单
+- 源库查询：`ai_knowledge_segment JOIN ai_knowledge`（tenant=1、未删除、status=0）→ **143 条**；灌入 **143 条**；fixture 查询 **143 行**。
+- 每条携带全标量：`tenant_id`、`knowledge_id`、`dept_all`、`dept_ids`（ALL 为空数组 / CUSTOM 为部门数组）、`perm_version`、`status`；另含主键 `id` 与 `vector`。
+- 抽查 5 条按全字段查询成功（status=0，rows=5）。
+
+### 4. STRONG 已知 query 抽查
+- query：`# 销售订单录入规范（T`（gold 段 `241` 的前 12 字），knowledge_id=3、perm_version 取库中值、`dept_all=true`、`status=0`。
+- 结果：`hits=[241, 368, 375, 381, 369]`，**gold 241 命中**（STRONG 一致性）。
+
+### 5. 启动日志实际 alias 断言（无 fallback）
+- 预备进程日志：`[fixture-prep] effective alias=tuopu_it_eval_read productionAlias=tuopu_kb_seg_read_milvus (production NOT written)`。
+- 代码级断言：`assertNotEquals(properties.getAlias(), FIXTURE_ALIAS)`；`MilvusSyncIT#usesFixtureAliasOnly` 亦断言同步目标为 fixture 别名、非生产别名。
+- 生产别名只读复核（预备后）：`tuopu_kb_seg_read_milvus → tuopu_kb_seg_native_v1`、`LoadStateLoaded`、`searchStatus=0`，与第 0 部分快照一致（仅集合数 5→6，多的正是 fixture）。
+
+### 6. 生产零写入证据
+- 生产集合行数：预备前 **0**、预备后 **0**（`prodWriteZero=true`）；全过程仅对生产集合执行 describe/query（只读）。
+- 生产别名未切换、未写入。
+
+### 7. 偏差与重试记录
+- embedding 批量调用出现一次网关层 `application/octet-stream` 响应 → 改为**每批 5 条 + 最多 4 次退避重试**，全部成功。
+- fixture 集合未加 `doc_id` 字段（见第 2 节发现），与生产 schema 严格一致。
+
+### 结论
+fixture 数据预备**满足全部效度条件**；第 3 部分开跑前等待主审确认。确认后我将以该 fixture 别名跑 88 题四路终验，并在收口时按登记清理。
