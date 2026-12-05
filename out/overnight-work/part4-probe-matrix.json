@@ -1,0 +1,60 @@
+{
+  "cells" : [ {
+    "keyword" : "mysql",
+    "vector" : "simple",
+    "allPositive" : true,
+    "deptEngineLevel" : false,
+    "deptFiltered" : false,
+    "deptEnforcedBy" : "permission-layer(KnowledgePermissionService)",
+    "tenantEngineLevel" : true,
+    "tenantFiltered" : true,
+    "tenantEnforcedBy" : "engine",
+    "versionEngineLevel" : false,
+    "versionFiltered" : false,
+    "versionEnforcedBy" : "permission-layer(KnowledgeFilterBuilder)",
+    "pass" : true
+  }, {
+    "keyword" : "es",
+    "vector" : "simple",
+    "allPositive" : true,
+    "deptEngineLevel" : true,
+    "deptFiltered" : true,
+    "deptEnforcedBy" : "engine",
+    "tenantEngineLevel" : true,
+    "tenantFiltered" : true,
+    "tenantEnforcedBy" : "engine",
+    "versionEngineLevel" : true,
+    "versionFiltered" : true,
+    "versionEnforcedBy" : "engine",
+    "pass" : true
+  }, {
+    "keyword" : "mysql",
+    "vector" : "milvus",
+    "allPositive" : true,
+    "deptEngineLevel" : true,
+    "deptFiltered" : true,
+    "deptEnforcedBy" : "engine",
+    "tenantEngineLevel" : true,
+    "tenantFiltered" : true,
+    "tenantEnforcedBy" : "engine",
+    "versionEngineLevel" : true,
+    "versionFiltered" : true,
+    "versionEnforcedBy" : "engine",
+    "pass" : true
+  }, {
+    "keyword" : "es",
+    "vector" : "milvus",
+    "allPositive" : true,
+    "deptEngineLevel" : true,
+    "deptFiltered" : true,
+    "deptEnforcedBy" : "engine",
+    "tenantEngineLevel" : true,
+    "tenantFiltered" : true,
+    "tenantEnforcedBy" : "engine",
+    "versionEngineLevel" : true,
+    "versionFiltered" : true,
+    "versionEnforcedBy" : "engine",
+    "pass" : true
+  } ],
+  "allPass" : true
+}
