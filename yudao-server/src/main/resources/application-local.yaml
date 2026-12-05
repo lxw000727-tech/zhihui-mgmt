@@ -127,11 +127,21 @@ rocketmq:
 
 spring:
   # RabbitMQ 配置项，对应 RabbitProperties 配置类
+  # 阶段二（2026-12-05）：本地 broker 在 VM 192.168.150.101（容器 tuopu-rabbitmq）。
+  # 凭据只从环境变量注入，仓库内不保存口令；未注入时启动即连接失败，不静默降级。
   rabbitmq:
-    host: 127.0.0.1 # RabbitMQ 服务的地址
-    port: 5672 # RabbitMQ 服务的端口
-    username: rabbit # RabbitMQ 服务的账号
-    password: rabbit # RabbitMQ 服务的密码
+    host: ${RABBITMQ_HOST:192.168.150.101} # RabbitMQ 服务的地址
+    port: ${RABBITMQ_PORT:5672} # RabbitMQ 服务的端口
+    username: ${RABBITMQ_USER:tuopu} # RabbitMQ 服务的账号
+    password: ${RABBITMQ_PASSWORD:} # 必须由环境变量 RABBITMQ_PASSWORD 注入
+    virtual-host: ${RABBITMQ_VHOST:tuopu}
+    connection-timeout: 5s
+    publisher-confirm-type: correlated # outbox 投递需要 broker 确认
+    publisher-returns: true
+    template:
+      mandatory: true # 路由不到队列时退回（否则 broker 直接丢弃）
+      retry:
+        enabled: false # 重试由 outbox 退避控制，避免双重重试放大
   # Kafka 配置项，对应 KafkaProperties 配置类
   kafka:
     bootstrap-servers: 127.0.0.1:9092 # 指定 Kafka Broker 地址，可以设置多个，以逗号分隔

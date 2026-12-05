@@ -103,11 +103,19 @@ rocketmq:
 
 spring:
   # RabbitMQ 配置项，对应 RabbitProperties 配置类
+  # 阶段二（2026-12-05）：与 local 同一套环境变量口径，凭据不入仓
   rabbitmq:
-    host: 127.0.0.1 # RabbitMQ 服务的地址
-    port: 5672 # RabbitMQ 服务的端口
-    username: guest # RabbitMQ 服务的账号
-    password: guest # RabbitMQ 服务的密码
+    host: ${RABBITMQ_HOST:192.168.150.101} # RabbitMQ 服务的地址
+    port: ${RABBITMQ_PORT:5672} # RabbitMQ 服务的端口
+    username: ${RABBITMQ_USER:tuopu} # RabbitMQ 服务的账号
+    password: ${RABBITMQ_PASSWORD:} # 必须由环境变量注入，仓库内不保存口令
+    virtual-host: ${RABBITMQ_VHOST:tuopu}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+      retry:
+        enabled: false
   # Kafka 配置项，对应 KafkaProperties 配置类
   kafka:
     bootstrap-servers: 127.0.0.1:9092 # 指定 Kafka Broker 地址，可以设置多个，以逗号分隔

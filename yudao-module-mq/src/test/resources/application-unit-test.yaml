@@ -1,0 +1,32 @@
+spring:
+  main:
+    banner-mode: off
+  datasource:
+    url: jdbc:h2:mem:mq_outbox_test;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=15000
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:/sql/outbox-test-schema.sql
+
+mybatis:
+  lazy-initialization: true
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: AUTO
+
+yudao:
+  info:
+    base-package: cn.iocoder.yudao.module.mq.dal.mysql
+  mq:
+    outbox:
+      enabled: true
+      # 单测不依赖定时器：用例里显式调用 dispatchBatch / dispatchOne
+      immediate-dispatch: false
+      batch-size: 50
+      max-retry: 5
+      backoff-seconds: [1, 2, 3]
+      confirm-timeout-ms: 500

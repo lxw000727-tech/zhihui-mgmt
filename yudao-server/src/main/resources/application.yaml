@@ -293,6 +293,17 @@ yudao:
 yudao:
   captcha:
     enable: true # 登录验证码安全默认值：保持开启。本地开发由 application-local.yaml 覆盖为 false，禁止反向改默认值
+  # 阶段二第 1 部分：事务性发件箱（outbox）投递器参数。显式写出便于运维核对，取值与代码默认一致
+  mq:
+    outbox:
+      enabled: true # 关闭后不发不收，outbox 行照常落库，恢复后补投
+      immediate-dispatch: true # 事务提交后即时触发一次投递（不等定时扫描）
+      batch-size: 50 # 每轮最多捞取行数
+      max-retry: 5 # 重试次数上限（不含首投）：首投 + 5 次重试 = 共 6 次，超限置 DEAD
+      backoff-seconds: [10, 30, 120, 600, 1800] # 第 n 次失败后的等待秒数
+      scan-interval-ms: 2000 # 定时扫描间隔（兜底补投，正常路径靠 immediate-dispatch）
+      confirm-timeout-ms: 3000 # publisher confirm 等待超时
+      dispatch-threads: 2 # 投递线程数（顺序由 exchange 侧保证，不靠这里）
   file:
     presigned:
       allowed-directories: avatar,attachment,knowledge,editor-default,editor-default-image,editor-default-video,erp,mes,mall # L199 前端直传目录白名单
