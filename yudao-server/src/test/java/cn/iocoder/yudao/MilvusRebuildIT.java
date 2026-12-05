@@ -126,6 +126,7 @@ class MilvusRebuildIT {
         assertEquals(vectors.size(), firstReport.getLogicalCount());
         assertEquals(0, firstReport.getReconcileMissing());
         assertEquals(0, firstReport.getReconcileExtraDeleted());
+        assertTrue(firstReport.isCompactTerminal(), "物理实体数必须在 compact 终态后报告");
         assertEquals(Long.valueOf(vectors.size()), Long.valueOf(firstReport.getPhysicalCount()),
                 "flush 完成后物理实体数应等于逻辑数（compaction 前可能有墓碑，容差见下一步）");
         assertEquals(0L, jdbc.queryForObject(

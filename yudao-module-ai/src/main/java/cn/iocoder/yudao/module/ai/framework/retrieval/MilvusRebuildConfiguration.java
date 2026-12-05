@@ -12,6 +12,15 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class MilvusRebuildConfiguration {
 
+    /** 增量同步服务：复用原生客户端 + 生产读别名（写与读同一别名指向的集合） */
+    @Bean
+    public cn.iocoder.yudao.module.ai.service.knowledge.retrieval.MilvusSyncService milvusSyncService(
+            MilvusNativeProperties properties, NativeMilvusRetrievalService nativeService,
+            org.springframework.jdbc.core.JdbcTemplate jdbcTemplate) {
+        return new cn.iocoder.yudao.module.ai.service.knowledge.retrieval.MilvusSyncService(
+                jdbcTemplate, nativeService.client(), properties.getAlias());
+    }
+
     @Bean
     public MilvusRebuildService milvusRebuildService(MilvusNativeProperties properties,
                                                      NativeMilvusRetrievalService nativeService) {

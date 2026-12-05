@@ -76,7 +76,14 @@
 - 现象：Milvus 3.0.0 测试环境 `flush` 返回 `error code 8 rate limit exceeded[rate=0.1]`，连续 flush 被拒。
 - 影响：批量写入/重建若按行频繁 flush 会部分失败；需限速/退避或批量合并 flush。
 - 建议：重建流程按批写、flush 间隔≥10s 并退避；失败批次按主键 STRONG 对账。
-- 状态：OPEN
+- **关闭记录（2026-12-05，续批十三第 2 部分）**：
+  - flush 纪律已实现：全局串行调用 + 指数退避（base 10s、×2、上限 60s、最多 5 次、总超时 5 分钟），
+    每次尝试记录 `operation/collection/attempt`（`MilvusRebuildService.flushWithDiscipline`）。
+  - **code-8 注入验证**：`MilvusFlushDisciplineTest` 3 例（mock 客户端返回 RateLimit 两次后成功 → 3 次尝试且退避 50+100ms；
+    连续限流达上限 → 抛错不静默；退避序列 10s/20s/40s/60s/60s）。
+  - **物理实体数口径**：compact 轮询到 `CompactionState.Completed` 后才采集 `row_count`，`RebuildReport.compactTerminal`
+    与 `physicalCount` 分开标注；`MilvusRebuildIT` 断言 `compactTerminal=true` 且逻辑=物理。
+- 状态：**CLOSED**
 
 ## ISSUE-107（功能偏差，挂起）服务端候选库枚举未实现
 
@@ -137,7 +144,18 @@
   - compact 轮询到终态后再报告物理实体数（当前仅 flush 后统计 row_count）。
 - 影响：整库重建可用；若后续接 MQ/CDC 做增量，需要补齐上述四项，否则可能出现乱序覆盖与删除丢失。
 - 处置：阶段二实现；实现前增量只允许“整库重建”路径。
-- 状态：OPEN（明确未实现，不计入门禁）
+- **关闭记录（2026-12-05，续批十三第 2 部分）**：三项已实现并通过用例——
+  - 排序键/水位：`MilvusSyncService`，键 `(perm_version, segment_updated_at, event_id)`，水位持久化于
+    `ai_kb_milvus_sync_watermark`（唯一键 tenant+knowledge）；进程重启后从 DB 恢复（`MilvusSyncIT#watermarkSurvivesRestart`）。
+  - 乱序/落后拒绝：键小于水位 → 返回 `STALE_REJECTED`，**不写 Milvus**，WARN 日志含 watermark 三元组
+    （`MilvusSyncIT#outOfOrderIsRejected` / `#staleRejectionIsObservable`）。
+  - 重复幂等：键相等 → `DUPLICATE_IGNORED`，水位表仍一行（`#duplicateIsIgnored`）。
+  - 删除传播：先写 tombstone（唯一键 segment_id，保留 7 天）→ 删 Milvus 实体 → 推进水位
+    （`#deletePropagates`，按 STRONG 轮询到实体消失）。
+  - tombstone 保留/清理：`ai_kb_milvus_tombstone.expire_time` 默认 7 天，`purgeExpiredTombstones()` 清理；
+    整库重建后旧集合保留供回滚，墓碑在新集合生效前仍有效。
+  - 全部用例仅使用 fixture 集合/别名（`tuopu_it_sync*`），**未触碰生产别名**。
+- 状态：**CLOSED**
 
 ## ISSUE-114（批次未完成）第 8/9 部分未执行（时间与预算上限）
 

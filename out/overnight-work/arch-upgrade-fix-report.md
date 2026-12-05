@@ -1035,3 +1035,50 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 - 评测只直调百炼兼容模式；密钥仅在临时文件，**未打印、未入库**，跑完即删。
 - 未改在线管线代码、未改 48082 的 ai_model 配置、未改三开关默认值。
 - VM 保持开机。
+
+### 第 1 部分记录修正（主审验收意见）
+1. **成本口径**：新方案总成本 = 意图调用 ¥0.0735 + 生成 ¥0.4464 = **¥0.5199**；基线 = qwen 单模型全程 **¥0.3015**（规则意图无 API 成本）。**“−72.4%”即成本上升 72.4%**。
+2. **双评一致性**：32 条双评、192 个维度对，逐维完全一致率 **85.94%**，平均绝对差 **0.1615**（0/1/2 分制），最大差 2。
+3. **决策卡补充**：分工路由不启用是**意图与生成替换双双未过门禁**的联合结果（意图 F1/p95 未达；生成替换在成本优先口径下净成本 +72.4% 未达），非仅意图单项。
+
+---
+
+## 续批十三 · 第 2 部分 ISSUE-113 / ISSUE-106 收口（完成，2026-12-05 10:55）
+
+### 1. 增量同步三项（ISSUE-113）
+实现：`MilvusSyncService` + 两张表（`sql/mysql/upgrade/20261205_kb_milvus_sync.sql`）
+- `ai_kb_milvus_sync_watermark`：唯一键 `(tenant_id, knowledge_id)`，存 `perm_version / segment_updated_at / event_id`。
+- `ai_kb_milvus_tombstone`：唯一键 `segment_id`，含 `expire_time`（保留 7 天）。
+
+| 用例 | 断言 | 结果 |
+| --- | --- | --- |
+| 乱序到达 | 先 perm=2 生效，后到 perm=1 → `STALE_REJECTED`，水位不回退 | 通过 |
+| 重复幂等 | 同键再次到达 → `DUPLICATE_IGNORED`，水位表仍 1 行 | 通过 |
+| 删除传播 | DELETE → 墓碑写入 + Milvus 实体删除 + 水位推进（STRONG 轮询到 0 行） | 通过 |
+| 重启恢复 | 新建 service 实例从 DB 读回水位，旧事件仍被拒 | 通过 |
+| 落后拒绝记录方式 | 返回 `STALE_REJECTED` + WARN 日志含 `watermark=(perm,updatedAt,eventId)` | 通过 |
+| fixture 隔离 | 同步目标为 `tuopu_it_sync_read`，非生产别名 | 通过 |
+
+- tombstone 策略：默认 7 天过期，`purgeExpiredTombstones()` 清理；整库重建后旧集合保留供回滚，新集合生效前墓碑仍有效。
+- `MilvusSyncIT`：**6 tests，F0/E0/S0**，仅用 fixture 集合/别名，**未触碰生产别名**。
+
+### 2. ISSUE-106 关闭验证
+- flush 纪律：串行 + 指数退避（base 10s、×2、上限 60s、最多 5 次、总 5 分钟），记录 `operation/collection/attempt`。
+- **code-8 注入**（`MilvusFlushDisciplineTest` 3 例）：
+  - 两次 RateLimit 后成功 → 3 次尝试，退避 50+100ms；
+  - 连续限流达上限 → 抛错（不静默成功）；
+  - 退避序列 10s/20s/40s/60s/60s。
+- compact 终态：`compactAndWaitTerminal` 轮询到 `Completed` 后才采集 `row_count`；`MilvusRebuildIT` 断言
+  `compactTerminal=true` 且**逻辑=物理**（4 tests 全过，独立 fixture 别名）。
+
+### 3. 第 1 部分记录修正（三项）
+1. 成本口径：新方案 **¥0.5199**（意图 ¥0.0735 + 生成 ¥0.4464）vs 基线 qwen 全程 **¥0.3015**；**−72.4% 即成本上升 72.4%**。
+2. 双评一致性：32 条 / 192 维度对，完全一致率 **85.94%**，平均绝对差 **0.1615**，最大 2。
+3. 决策卡：路由不启用系**意图与生成替换双双未过门禁**的联合结果。
+
+### 4. ISSUE 状态
+- **ISSUE-106 CLOSED**、**ISSUE-113 CLOSED**（关闭证据见问题清单）。
+
+### 5. 回归
+- AI 全量：**314 tests，F0/E0/S85**。
+- 环境：Redis 6379 在本批开始时不在运行，已启动本机实例；VM 保持开机。

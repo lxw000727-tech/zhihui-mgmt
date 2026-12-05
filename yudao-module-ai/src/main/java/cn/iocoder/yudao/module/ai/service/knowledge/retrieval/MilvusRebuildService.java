@@ -136,6 +136,10 @@ public class MilvusRebuildService {
         flushWithDiscipline(targetCollection);
         report.state = State.FLUSHED;
 
+        // 3.1 compact 并轮询到终态：物理实体数只在终态后报告（ISSUE-106 口径）
+        report.compactTerminal = compactAndWaitTerminal(targetCollection);
+        report.physicalCount = collectionRowCount(targetCollection);
+
         // 4) 建索引 + load（Milvus 查询要求集合已加载，故对账放在 load 之后）
         createIndex(targetCollection);
         report.state = State.INDEXED;
@@ -205,7 +209,7 @@ public class MilvusRebuildService {
         versionSyncer.run();
         report.state = State.VERSION_SYNCED;
 
-        // 10) 物理实体数：flush 完成后统计；compact 终态由调用方轮询（此处仅记录标记）
+        // 10) 物理实体数已在 compact 终态后采集；此处仅刷新一次确保为最新
         report.physicalCount = collectionRowCount(targetCollection);
         log.info("[rebuild][DONE] {}", report);
         return report;
@@ -308,7 +312,7 @@ public class MilvusRebuildService {
             }
             // ISSUE-106：Milvus 3.0 的 flush 限流（merr code 8，rate=0.1）表现为 status!=0，必须退避
             log.warn("[flush][限流/失败，将退避重试] operation=flush collection={} attempt={} status={} msg={}",
-                    collection, attempt, flush.getStatus(), flush.getMessage());
+                    collection, attempt, flush.getStatus(), msg(flush));
             if (System.nanoTime() > deadline) {
                 throw new IllegalStateException("flush 总超时（" + flushTotalTimeoutMs + "ms）：" + collection);
             }
@@ -316,6 +320,32 @@ public class MilvusRebuildService {
             delay = Math.min(delay * 2, flushMaxMs);
         }
         throw new IllegalStateException("flush 连续失败 " + flushMaxAttempts + " 次：" + collection);
+    }
+
+    /** manualCompact + 轮询到 Completed；超时返回 false（不阻塞切别名） */
+    boolean compactAndWaitTerminal(String collection) throws InterruptedException {
+        R<io.milvus.grpc.ManualCompactionResponse> compact = client.manualCompact(
+                io.milvus.param.control.ManualCompactParam.newBuilder()
+                        .withCollectionName(collection).build());
+        if (compact.getStatus() != 0 || compact.getData() == null) {
+            log.warn("[compact][触发失败] collection={} status={}", collection, compact.getStatus());
+            return false;
+        }
+        long compactionId = compact.getData().getCompactionID();
+        long deadline = System.nanoTime() + 120_000L * 1_000_000L;
+        while (System.nanoTime() < deadline) {
+            R<io.milvus.grpc.GetCompactionStateResponse> state = client.getCompactionState(
+                    io.milvus.param.control.GetCompactionStateParam.newBuilder()
+                            .withCompactionID(compactionId).build());
+            if (state.getStatus() == 0 && state.getData() != null
+                    && state.getData().getState() == io.milvus.grpc.CompactionState.Completed) {
+                log.info("[compact][Completed] collection={} id={}", collection, compactionId);
+                return true;
+            }
+            Thread.sleep(500L);
+        }
+        log.warn("[compact][未到终态] collection={} id={}", collection, compactionId);
+        return false;
     }
 
     Set<Long> queryAllIds(String collection) {
