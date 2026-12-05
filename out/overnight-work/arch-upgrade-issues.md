@@ -151,3 +151,36 @@
   3. 用 `MilvusNativeIT`/`ElasticsearchMetadataIT` 扩成矩阵用例，Milvus 侧 consistency=STRONG；
   4. 延迟用 88×(2 热身+30 测)×4 路，报告 p50/p95/p99 与错误率（门禁看 p95 与错误率，p99 仅记录）。
 - 状态：OPEN（未执行；导致收口门禁未通过）
+
+## INCIDENT-001（生产 Milvus 别名被测试误切，已修复）续批十二 · 事故复盘
+
+### 时间线（2026-12-05）
+1. 续批十二第 7 部分编写 `MilvusRebuildIT` 时，早期版本直接对**生产别名** `tuopu_kb_seg_read_milvus` 执行 `alterAlias`，指向测试集合 `tuopu_kb_seg_it_rebuild`。
+2. 同一用例的 `@AfterAll` 先删除了该测试集合，别名因此**悬空**（指向不存在的集合）。
+3. 后续用例与回归出现异常（`alterAlias` 返回非 0、SDK `R.getMessage()` NPE），暴露问题。
+4. 编写一次性 `MilvusAliasRepairIT`（只读诊断 + alterAlias 恢复）：检测到别名指向 `tuopu_kb_seg_it_rebuild`，随后恢复到 `tuopu_kb_seg_native_v1` 并复查通过。
+5. 此后重建演练改为独立 fixture 别名 `tuopu_it_read`，全程不触碰生产别名。
+
+### 根因
+- 测试代码把“演练别名”与“生产别名”混用，缺少 fixture 别名隔离；
+- 清理顺序错误（先删集合后未恢复别名），且缺少 finally 级恢复；
+- 缺少“禁止切换生产别名”的硬性规约。
+
+### 影响评估
+- 悬空事实成立：约数分钟内生产别名指向不存在的集合。
+- **线上检索无实际影响**的依据：默认 `vector-backend=simple`（`RetrievalEngineProperties` 默认值与 `application.yaml` 默认均未改），线上向量路走 SimpleVectorStore，不读取该 Milvus 别名；且原生 Milvus 服务仅在显式配置 `vector-backend=milvus` 时启用。
+- 影响面限制在：本机测试进程与手工 Milvus 操作；无业务数据写入/删除。
+
+### 修复与复查证据
+- `MilvusAliasRepairIT` 输出：`alias tuopu_kb_seg_read_milvus -> tuopu_kb_seg_it_rebuild` → `alter status=0` → `after=tuopu_kb_seg_native_v1`。
+- 续批十三第 0 部分只读快照：别名指向 `tuopu_kb_seg_native_v1`、`LoadStateLoaded`、`searchStatus=0`（见 `milvus-alias-snapshot.json`）。
+
+### 防再发规约（自本批起生效）
+1. **生产 alias 只读**：一切 alias 切换、重建、回滚演练只许使用 fixture 别名（`tuopu_it_*`）；生产 alias 只允许 showCollections/describeCollection/getLoadState/search 四类只读操作。
+2. 测试若确需生产 alias 操作：立即硬停、报告留断点、等主审裁定。
+3. 任何切换必须在 `finally` 中恢复原指向，并在用例末尾断言“恢复后指向 == 原指向”。
+4. 清理顺序：先恢复别名，再删 fixture 集合；禁止在别名仍指向时删除集合。
+5. 演练别名与集合统一使用 `tuopu_it_` 前缀，避免与生产命名空间混淆。
+
+### 状态
+- **FIXED**（别名已恢复并复查；规约已落字并纳入续批十三全局约束）

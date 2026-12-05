@@ -970,3 +970,38 @@ surefire：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`，报告 `yudao-se
 - 测试中一次误切生产 Milvus 别名已用 `MilvusAliasRepairIT` 恢复到 `tuopu_kb_seg_native_v1` 并复查；重建演练此后全程使用独立 fixture 别名。
 - 临时解密密钥文件已删除；评测脚本与产物在 `out/overnight-work/`，报告与日志中无密钥。
 - fixture 集合 `tuopu_kb_seg_it_rebuild` 已删除；`tuopu_kb_seg_it_rebuild_old` 在演练 finally 中删除。
+
+---
+
+## 续批十三 · 第 0 部分 别名事故复盘与前置核验（完成，2026-12-05 08:20）
+
+### 1. 只读核验（生产 alias）
+命令（只读，不含任何 create/alter/drop/upsert/delete）：
+`mvn -o -pl yudao-server -Dtest=MilvusAliasSnapshotIT test`
+
+| 项 | 值 |
+| --- | --- |
+| 别名 | `tuopu_kb_seg_read_milvus` |
+| 指向集合 | **`tuopu_kb_seg_native_v1`**（符合预期） |
+| 加载状态 | `LoadStateLoaded` |
+| 可读性抽查（STRONG，tenant_id==1，topK=1） | `searchStatus=0`，hits=0 |
+| 集合清单 | `insurance_collection222, insurance_collection, tuopu_knowledge_segment, tuopu_kb_seg_native_v1, langchain_collection` |
+
+- 快照文件：`out/overnight-work/milvus-alias-snapshot.json`
+  `{"alias":"tuopu_kb_seg_read_milvus","target":"tuopu_kb_seg_native_v1","loadState":"LoadStateLoaded","searchStatus":0,"searchHits":0,"collections":5}`
+- 说明：hits=0 是**预期**——生产默认 `vector-backend=simple`，原生集合仅用于探针，探针 fixture 已按 id 清理；集合“可读”由 searchStatus=0 证明。
+- 环境事实：批次开始时 VM 处于关机（端口“可连”系 FlClash 假接受），已启动 VM 并用 `ES=200` 确认就绪；本批结束前不关。
+
+### 2. 事故入账
+`arch-upgrade-issues.md` 新增 **INCIDENT-001**：时间线、根因（演练别名与生产别名混用 + 清理顺序错误 + 缺硬规约）、影响评估（悬空事实成立；因默认 simple 故线上检索无实际影响）、修复与复查证据（`MilvusAliasRepairIT` + 本部分只读快照）、五条防再发规约。
+
+### 3. alias 硬规（本批生效，写入报告与问题清单）
+1. 生产 alias **只读**：一切 alias 切换/重建/回滚演练只用 fixture 别名 `tuopu_it_*`；
+2. 确需生产 alias 操作 → 立即硬停、留断点、等主审裁定；
+3. 任何切换必须 `finally` 恢复，并断言恢复后指向等于原指向；
+4. 先恢复别名，再删 fixture 集合；
+5. fixture 一律 `tuopu_it_` 前缀。
+
+### 后续部分的前置状态提示
+- 第 3/4 部分需要四路评测，其中 Milvus 向量路当前集合**无业务数据**（0 条），执行前需先把 KB 数据写入原生集合（走重建服务，使用 fixture 别名或生产集合按主审裁定）。
+- 第 0 部分无生产写入、无 alias 变更。
