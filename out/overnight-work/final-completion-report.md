@@ -640,3 +640,44 @@ embedding 与生成调用全部 400。导致依赖真实 embedding 的 IT 无法
 | ISSUE 101/102/103/106/107/108/109/110/111/113/115/116/117 | 全部 CLOSED |
 
 **阶段二门禁：全部达成**，等主审签收后进阶段三。
+
+---
+
+## 阶段二关段条件：墓碑定时清理接线（微提交 `b88ba674`）
+
+**背景（主审指出）**：`MilvusSyncService.purgeExpiredTombstones()` 此前只有方法、**没有任何调用方**——
+第 3 部分本应顺带完成、补证裁定第 3 步也列了，两次未做且报告未提，证据链差最后一环。
+
+**本提交（独立、不夹带）**
+
+| 项 | 内容 |
+| --- | --- |
+| 文件 1 | `MilvusSyncService.java`：新增 `scheduledPurgeExpiredTombstones()`，`@Scheduled(cron = "0 10 * * * ?")`（与既有 Redis 清理任务同风格：整点后第 10 分钟）；异常吞掉并记 ERROR，不让定时线程停摆；清理逻辑仍在 `purgeExpiredTombstones()`，保持可测/可运维直调 |
+| 文件 2 | `MilvusTombstoneScheduleWiringTest.java`（新，2 例） |
+| 提交哈希 | **`b88ba674`** |
+
+**测试证据**
+
+| 用例 | 断言 | 结果 |
+| --- | --- | --- |
+| `cronIsRegistered` | 起最小 Spring 上下文（`@EnableScheduling` + 真实 `MilvusSyncService` bean），从 `ScheduledTaskHolder.getScheduledTasks()` 里找到 `CronTask` 且表达式等于 `0 10 * * * ?` | ✅ 证明是**接线生效**，不是只写注解 |
+| `purgeRemovesOnlyExpired` | 造 1 条过期 + 1 条未过期墓碑，调用后过期被删、未过期保留 | ✅ |
+
+**回归**：AI 全量 **331 F0/E0/S85**（329 + 2 新增）；`MilvusSyncIT` **6 F0/E0**。
+**改动范围**：仅上述 2 个文件（`git status` 可核），无其它改动。
+
+> 生产上下文同样满足条件：`RetrievalEngineConfiguration` 已 `@EnableScheduling`，
+> `MilvusSyncService` 由 `MilvusRebuildConfiguration` 以 `@Bean` 装配，`ScheduledAnnotationBeanPostProcessor`
+> 对所有 bean（含 `@Bean` 产物）生效。
+
+### 阶段三交叉影响预判
+
+阶段三只动 Python 编排层（调 Java 检索接口、不直连 ES/Milvus、不碰权限链路），
+与本次接线无耦合；第 8 部分报告将按主审要求复核并标注任何耦合点。
+
+### 运维兜底（即日起有效，写入第 8 部分报告）
+
+经 108 端点做**纯部门范围变更**后，目前没有自动再索引触发——该库会保持 fail-closed 不可见，
+直到下一次分段事件同步或人工重建。**临时口径**：权限变更后由操作人手动触发一次该库重建
+（`KbRebuildService`），并检索验证恢复后再收工。
+长期解法已登记为阶段四第 12 部分事项（「权限变更自动触发再索引」）。
