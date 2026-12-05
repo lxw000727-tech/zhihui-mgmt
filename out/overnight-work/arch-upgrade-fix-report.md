@@ -1218,7 +1218,7 @@ fixture 数据预备**满足全部效度条件**；第 3 部分开跑前等待�
 | 项 | 判定规则 | 参照基线 |
 | --- | --- | --- |
 | 测量口径 | 每条路由：60 道 gold 题 ×（热身 2 次 + 测 30 次），单线程采样顺序记录，剔除热身 | — |
-| p95 | **≤ 1500ms** 且 **≤ max(1500, 1.5 × 第 3 部分同路径端到端 p95)** | 第 3 部分端到端 p95：mysql+simple 882 / es+simple 753 / mysql+milvus 1047 / es+milvus 1032ms |
+| p95 | **≤ 1500ms 且 ≤ 1.5 × 第 3 部分同路径端到端 p95**（两者同时满足；“≤ max(...)”写法有误，见勘误） | 第 3 部分端到端 p95：mysql+simple 882 / es+simple 753 / mysql+milvus 1047 / es+milvus 1032ms |
 | p99 | **≤ 2500ms**（只记录，不作为门禁否决项；超出需在报告说明） | 同上 |
 | 错误率 | **≤ 0.5%**（超时/异常/空结果异常均计错误；正常空结果不计） | 0 基线（第 3 部分无错误） |
 | max | 仅记录，不设否决线 | — |
@@ -1274,3 +1274,72 @@ Milvus 侧一致性为 **Strong**（fixture 别名）。
 - 评测入口：`mvn -o -pl yudao-server -Dtest='ProbeMatrixAndLatencyIT' test`（矩阵 + 延迟同文件）
 - 机器可读结果：`part4-probe-matrix.json`、`part4-latency.json`（sha256 如上）
 - 开关：测试内临时改 properties，结束已恢复 `mysql` / `simple`；生产别名全程未切、生产集合未写。
+
+### 3. 门禁表述勘误（2026-12-05，第 5 部分）
+- 第 4 部分报告中曾将 p95 门禁写作“≤ max(1500, 1.5×基线)”，与预注册的**“≤1500ms **且** ≤1.5×基线”**不一致。
+- 现勘误回预注册原文：**两项同时满足**。按更严读法复核第 4 部分数据：
+  - mysql 1ms ≤1500 且 ≤1.5×882=1323 ✅；es 14 ≤1500 且 ≤1.5×753=1130 ✅；
+  - simple 516 ≤1500 且 ≤1.5×882=1323 ✅；milvus 501 ≤1500 且 ≤1.5×1047=1571 ✅。
+- **结论不变（全过）**；收口自检以预注册为唯一口径。
+
+---
+
+## 续批十三 · 第 5 部分 统一全量回归 + 收口门禁自检（完成，2026-12-05 13:20）
+
+### 1. 逐项点名的回归结果
+| 专项 | 命令 | 结果 |
+| --- | --- | --- |
+| AI 模块全量 | `mvn -o -pl yudao-module-ai test` | **316 tests，F0/E0/S85** |
+| 实活探针 | `-Dtest=KnowledgeProbeIT` | **6 F0/E0/S0** |
+| 集成脚手架（含并发 IT） | `-Dtest=KnowledgeScaffoldIT` | **4 F0/E0/S0** |
+| 步 4 故障注入（14 例） | `KnowledgeFaultInjectionTest` 13 + `ElasticsearchFaultInjectionTest` 10 | **23 F0/E0**（模块全量内） |
+| Milvus 重建 | `-Dtest=MilvusRebuildIT` | **4 F0/E0/S0** |
+| 增量同步 | `-Dtest=MilvusSyncIT` | **6 F0/E0/S0** |
+| 原生 Milvus | `-Dtest=NativeMilvusIT` | **6 F0/E0/S0** |
+| ES 元数据/别名 | `-Dtest=ElasticsearchMetadataIT` | **3 F0/E0/S0** |
+| 错误映射契约 | `KnowledgeRetrievalStateContractTest` 17 + `RetrievalExceptionClassifierTest` 11 + `KnowledgeRetrievalExceptionHandlerTest` 7 + `RetrievalErrorMatrixTest` 5 + `KnowledgeRetrievalOpenApiContractTest` 4 | **44 F0/E0**（模块全量内） |
+| 超时专项（含 117 兜底实测） | `OuterBudgetTruncationTest` 2 + `KnowledgeRecallOrchestratorBudgetTest` 6 + `MilvusFlushDisciplineTest` 3 | **11 F0/E0**（模块全量内） |
+| 六套 IT 合跑 | `-Dtest='KnowledgeProbeIT,KnowledgeScaffoldIT,MilvusRebuildIT,MilvusSyncIT,NativeMilvusIT,ElasticsearchMetadataIT'` | **29 F0/E0/S0** |
+
+### 2. ISSUE-117 实测兜底（非阻断项办结）
+`OuterBudgetTruncationTest` 证明：
+- **截断生效**：10s 慢调用在 1s 总预算内返回（实测 <3s）；
+- **取消传播**：`cancel(true)` 中断工作线程（替身观测到中断位），线程池回基线；
+- **错误映射**：`RETRIEVAL_TIMEOUT` → 业务码 **1_040_004_005**，可重试，非 INTERNAL/空结果；
+- **截断后错误率**：1 次超时 + 200 次正常 = **0.0050 ≤ 0.5%**。
+→ 4s 预算能拦住 247s 级毛刺，**不升级阻断**；ISSUE-117 关闭（毛刺根因留 trace 跟踪）。
+
+### 3. 门禁表述勘误（办结）
+p95 门禁勘误回预注册原文：**≤1500ms 且 ≤1.5×基线（同时满足）**。按更严读法复核第 4 部分：
+mysql 1≤1500 且 ≤1323；es 14≤1500 且 ≤1130；simple 516≤1500 且 ≤1323；milvus 501≤1500 且 ≤1571 —— **全过，结论不变**。
+
+### 4. 收口门禁逐项自检
+| 项 | 结果 |
+| --- | --- |
+| ISSUE-101 关闭 | ✅（权限公式与双引擎接入） |
+| ISSUE-102 关闭 | ✅（重建/幂等/别名/回滚） |
+| ISSUE-103 关闭 | ✅（四路由 p95/p99/错误率达标，测前写死门禁） |
+| ISSUE-106 关闭 | ✅（code-8 注入 + compact 终态） |
+| ISSUE-110 关闭 | ✅（原生 R.getStatus() 细分） |
+| ISSUE-113 | ✅ CLOSED（三项实现 + 6 用例） |
+| ISSUE-115/116/117 | ✅ CLOSED（口径收窄双轨、Q26≡L220、兜底实测） |
+| 生产别名快照前后一致 | ✅ 前（第 0 部分）与门禁时：`tuopu_kb_seg_read_milvus → tuopu_kb_seg_native_v1`、Loaded、searchStatus=0（collections 5→6 仅新增 fixture） |
+| 基线冻结检查点在册 | ✅ `part3-baseline-freeze-v2.json`（commit `6d0f3711`，结果 `4b571839…`） |
+| 双引擎探针矩阵全过 | ✅ 4/4（`part4-probe-matrix.json`） |
+| 延迟双指标达标 | ✅ p95 全部 ≤1500 且 ≤1.5×基线；错误率 0/0/0/0.052% ≤0.5% |
+| 第 5 部分最终回归 | ✅ **316 F0/E0**；六套 IT **29 F0/E0** |
+| 红线 diff 零 | ✅ `git diff c5a7cf49..HEAD -- '*/erp/**' '*/mes/**'` 为空 |
+| 三开关默认未动 | ✅ `mysql`/`simple`/`java`（代码默认 + application.yaml 默认一致） |
+| 评测成本总账 | ✅ `eval-cost-ledger.json`：已知项 **¥1.0793**；rerank 240 次**未计价**（价目未快照，如实标注） |
+| 总回报节 | ✅ 见下 |
+
+### 5. 总回报
+- 第 0 部分：完成（只读快照 + INCIDENT-001 + alias 硬规）
+- 第 1 部分：完成（选型冻结 + 430 题全量评测 + 决策卡 v2 + 三项修正）
+- 第 2 部分：完成（ISSUE-113 三项 + ISSUE-106 注入，均关闭）
+- 第 3 部分：完成（fixture 预备 + 端到端四组合 60/60 + 基线冻结 v2；口径收窄 ISSUE-115）
+- 第 4 部分：完成（探针矩阵 4/4 + 延迟四路由达标，ISSUE-103 关闭；Q26≡L220 关闭 116）
+- 第 5 部分：完成（316 F0/E0 + 六套 IT 29 F0/E0 + 117 兜底实测 + 门禁勘误 + 全项自检）
+- 未关 ISSUE：ISSUE-107/108/109（功能/产品/前端挂起）、ISSUE-111（阶段二候选）、ISSUE-118 未新建；
+  **无阻塞项**。
+- 结论：**收口门禁全过**，停下等主审签收；签收前不进入阶段二、VM 保持开机。

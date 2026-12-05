@@ -1,0 +1,15 @@
+{
+  "part1_intent_function_call_cny": 0.1942,
+  "part1_intent_json_schema_cny": 0.0735,
+  "part1_generation_qwen_cny": 0.3015,
+  "part1_generation_deepseek_cny": 0.4464,
+  "part1_judge_cny": 0.0337,
+  "part3_rerank_calls": 240,
+  "part3_embedding_calls": 240,
+  "part3_rerank_cost": "未计价（价目未快照）",
+  "part4_embedding_calls_est": 3840,
+  "part4_embedding_cost_est_cny": 0.02,
+  "fixture_embedding_calls_est": 200,
+  "fixture_embedding_cost_est_cny": 0.01,
+  "total_known_cny": 1.0793
+}
