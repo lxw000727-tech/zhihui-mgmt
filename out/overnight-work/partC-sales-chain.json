@@ -1,0 +1,54 @@
+{
+  "t0": {
+    "point": "T0_before(reconstructed)",
+    "stock": 5279.0,
+    "receivable": 47840.68,
+    "ts": 1796446098,
+    "orderId": 15123,
+    "resumed": true
+  },
+  "t1": {
+    "point": "T1_after_approve",
+    "stock": 5279.0,
+    "receivable": 47857.68,
+    "ts": 1796446098,
+    "orderId": 15123,
+    "resumed": true
+  },
+  "t2": {
+    "point": "T2_after_out",
+    "stock": 5277.0,
+    "receivable": 47857.68,
+    "ts": 1796446099,
+    "orderId": 15123,
+    "outId": 15614
+  },
+  "t3": {
+    "point": "T3_after_receipt",
+    "stock": 5277.0,
+    "receivable": 47840.68,
+    "ts": 1796446099,
+    "orderId": 15123,
+    "outId": 15614,
+    "receiptId": 17048
+  },
+  "steps": [
+    {
+      "step": "resume_existing_order",
+      "orderId": 15123
+    }
+  ],
+  "orderId": 15123,
+  "outId": 15614,
+  "receiptId": 17048,
+  "stockRecords": [
+    "371\t50\t15614\t-2.0000\t2026-12-05 12:48:19"
+  ],
+  "consistency": {
+    "T2_eq_T0_minus_2": true,
+    "T1_eq_T0": true,
+    "T3_receivable_back_to_T0": true,
+    "T1_receivable_plus_total": true,
+    "T2_receivable_same_as_T1": true
+  }
+}

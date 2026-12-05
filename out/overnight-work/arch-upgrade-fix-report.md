@@ -1411,3 +1411,48 @@ mysql 1≤1500 且 ≤1323；es 14≤1500 且 ≤1130；simple 516≤1500 且 �
 
 ### 6. 决策卡 v3
 `out/overnight-work/model-routing-decision-card-v3.md`（承接 v2，新增“用户改判质量优先”；v2 未改动）。
+
+---
+
+## 收口小批 · 第 B 部分 规格维护（完成，2026-12-05 12:55）
+
+- 成稿：`out/overnight-work/spec-maintenance-2026-12-05.md`。
+- 内容：退款双通道 §2.3 字段表（`refund_type`/`reason`/`after_sale_id`、`return_id` 规则）+ §2.4 双通道扣减模型
+  （type1 只经 `SUM(refund_price)`；type2 只经负数收款单 `receipt_price`；一笔只能走一条通道的红线；共享现金上限
+  `已收−已执行退货退款−占用中`，占用=max(退货单 refundPrice, 未取消退款单合计)；type2 无出库单抛 `NO_SALE_OUT`）；
+  AI 草稿生命周期/提交双路径/分页作用域/删除语义/ai_draft 标记/draftJson 与 sourceText；按日聚合指标与 unsupportedMetrics、
+  `ai:audit:query` 仅 super_admin、L205 `tool_name` 触发条件与历史不回填。
+- **逐条代码自核**（当前 HEAD）：
+  - 退款：`ErpSaleRefundServiceImpl.java:106-116`（类型/退货单校验）、`:164-176`（独立退款与 reason）、
+    `:190-198`（独立 cap）、`:204-217`（NO_SALE_OUT 与负数收款）、`:560-580`（cap 本体）、`:761-775`（占用公式）、
+    `ErpSaleRefundDO.java:70/74/78/88`、`ErrorCodeConstants.java:176`；
+  - 草稿：`AiSaleOrderDraftService.java:88-93/107-121/125-149/157-175/449-456`、`AiSaleOrderDraftRespVO.java:25-30`；
+  - 可观测：`AiAuditController.java:30-38`、`AiAuditDailyStatsService.java:17-49`、`AiAuditDailyStatsRespVO.java:19-27`、
+    `AiToolCallAuditService.java:26`。
+- 差异清单 3 条（表述层，无功能不一致）已列在文末；**未改任何代码/表结构/接口**。
+
+---
+
+## 收口小批 · 第 C 部分 销售链复走（完成，2026-12-05 12:50）
+
+### 单号链
+销售订单 **15123**（客户 6056 特斯拉上海/租户 1，产品 7217 涤纶短纤，数量 2、单价 8.5、合计 17.00）
+→ 销售出库 **15614**（仓库 8010 原料仓）
+→ 收款单 **17048**（账户 9007 中国银行平湖支行基本户，全额 17.00，挂销售出库）
+库存流水：`erp_stock_record id=371, biz_type=50, biz_id=15614, count=-2.0000`。
+
+### 四时点（应收=客户级已审核订单合计−已审核收款合计，均 tenant_id=1）
+| 时点 | 库存（7217/8010） | 应收余额 | 说明 |
+| --- | --- | --- | --- |
+| T0 建单前 | **5279** | **47840.68** | 基线（续跑时由 T1−17.00 回推） |
+| T1 审核后 | 5279 | **47857.68** | 应收 +17.00 |
+| T2 出库后 | **5277** | 47857.68 | 库存 −2，有流水 |
+| T3 收款后 | 5277 | **47840.68** | 应收回到 T0 |
+
+自洽校验：`T2 库存 = T0 − 2` ✅；`T1 库存 = T0` ✅；`T3 应收 = T0` ✅；`T1 应收 = T0 + 17.00` ✅；`T2 应收 = T1` ✅。
+证据：`out/overnight-work/partC-sales-chain.json`。新建单据按要求**留存不删除**。
+
+### 异常与处置
+- 首次选品误读**租户 100** 商品/仓库（只读），发现即停、改用租户 1 数据并全脚本加 `tenant_id=1` 强制条件 →
+  登记 **INCIDENT-002**（无写入、无数据变更，规约已落字）。
+- 首次出库调用缺 `accountId` 被拒（`结算账户不存在`），补齐账户后成功；首次建单 15123 复用续跑，未重复建单。
