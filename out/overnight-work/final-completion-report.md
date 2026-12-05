@@ -786,3 +786,51 @@ embedding 与生成调用全部 400。导致依赖真实 embedding 的 IT 无法
 
 第 8 部分预判的「多库检索端点」已确认是硬阻塞，且**比预想更大**：不只是多库，还包括配额/前置/审计三段共四处。
 其余（Prompt、生成、流式语义）无耦合，已按 Java 同文实现。
+
+---
+
+# 阶段三 · 第 9 部分（方案 A）：Java 内部端点已落地（Python 侧与双跑待续）
+
+## 9A.1 交付：4 个 `/ai/internal/**` 端点
+
+| 端点 | 复用的 Java 实现 | 关键口径 |
+| --- | --- | --- |
+| `POST /ai/internal/chat/quota/increment` | `AiChatQuotaService.checkAndIncrement` | 按 `(tenant, requestId, endpoint)` 幂等：双跑同 requestId 只计一次 |
+| `POST /ai/internal/chat/precheck` | `AiBizDataQueryService.classifyDomain` / `AiSensitiveGuard.check` / `AiBizDataQueryService.query` | 返回 domain / sensitive / bizData，规则与词表**零复制** |
+| `POST /ai/internal/knowledge/recall` | `KnowledgeRecallOrchestrator.recall`（授权 + 双路）+ `RrfFusionService` + `RerankModel`（仅 `includeStages=true`） | **返回双路原始候选**（ID/分数/名次/正文），不 RRF、不 rerank、不截 top5；`includeStages` 只是给三层对齐用的 Java 基准 |
+| `POST /ai/internal/chat/audit` | `AiChatObservabilityService.record` | 写同一张 `ai_chat_observability`，回填 `backend` / `run_mode`（新增列，默认 java/live） |
+
+**安全（硬条件 2）**：独立 `SecurityFilterChain`（`@Order(1)`，`securityMatcher=/admin-api/ai/internal/**`），
+要求 `AI_INTERNAL` 权限——该权限只由 `AiInternalAuthFilter` 在「服务令牌（常量时间）+ HMAC-SHA256 签名 + 短时效」三关通过后授予。
+**没有 permitAll、不挂菜单**；令牌/密钥只从 `TUOPU_AI_SHARED_TOKEN` / `TUOPU_AI_INTERNAL_HMAC_SECRET` 注入，缺失时内部端点整体 401。
+签名串：`tenantId \n userId \n expireAt \n requestId`，TTL 60s、时钟偏差 5s。
+
+**新增 DDL**：`ai_chat_observability` 加 `backend`/`run_mode` 列 + 联合索引；`ai_internal_request_log` 幂等台账。
+
+## 9A.2 实测证据（宿主机 48082）
+
+| 场景 | 结果 |
+| --- | --- |
+| 无鉴权头 | **401** |
+| 错签名 | **401** |
+| 过期签名（ttl=-600） | **401** |
+| 签名超出 TTL 上限（ttl=120 > 60+5） | **401**（说明 TTL 校验生效） |
+| 正确签名 → precheck | **200**，`sensitive.hit=false`、`bizData.type=NONE`、`domain=null`（该问句不命中域关键词，符合既有规则） |
+| 配额首次 / 重复 | `{counted:true,duplicated:false}` / `{counted:false,duplicated:true}` |
+| 召回（4 库，topKPerRoute=20） | 200，`routes=4`，keyword `[10,13,18,6]`、vector `[11,12,10,1]`（库内实际命中数，未人为补足 20） |
+| 命中样例 | `segmentId=368 score=12.93 rank=1 route=KEYWORD`，正文已带回 |
+| 三层基准（includeStages） | kb=3：`rrf=14`，`rerankTop=[241,368,380,383,369]`（gold 241 居首） |
+| 审计 | 200 `{recorded:true}`；库内 `trace_id=probe-… backend=python run_mode=shadow` |
+| 幂等台账 | `ai_internal_request_log` 中 quota/audit 各 1 行 |
+
+## 9A.3 未完成项（断点，续跑照此接）
+
+| 项 | 状态 | 续跑步骤 |
+| --- | --- | --- |
+| Python 侧 RRF(k=60) + gte-rerank-v2 + 生成 | **未做** | 改 `ai-service/app/pipeline.py`：把 `_quota/_precheck/_recall/_audit` 四处改为调用上述端点（HMAC 签名客户端），RRF 用 `score=Σ1/(60+rank)`，rerank 调 DashScope `gte-rerank-v2`（topN=5），再拼 Prompt 生成 |
+| 30 题双跑 + 三层对齐 | **未做** | 需先完成上一行；对齐口径：①候选集（Python 收到的 raw == Java `stage=raw`）②RRF 后顺序逐库比对（Python 算的 vs `rrfOrder`）③rerank 后前 5（Python vs `rerankTop`） |
+| 伪造上下文探针（终端直连） | **部分** | 已证「无/错/过期签名 → 401」；还需补「带普通用户 Bearer 直连内部端点 → 401」与「Python 无密钥时无法构造有效签名」 |
+| 全量回归 | 待跑 | 4 端点落地后需重跑四线 + IT，确认无回归 |
+
+**未完成原因**：本会话上下文已接近上限，按「预算/额度触顶：收尾成节、登记断点、不硬撑降质」的口径停在此处。
+Java 侧已完整可用（探针全过），Python 侧只差接线与双跑，均有明确续跑路径。

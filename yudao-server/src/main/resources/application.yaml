@@ -226,6 +226,12 @@ spring:
 
 yudao:
   ai:
+    internal: # 阶段三第 9 部分（方案 A）：内部端点。令牌与 HMAC 密钥只从环境变量注入，缺失即不可用
+      token: ${TUOPU_AI_SHARED_TOKEN:}
+      hmac-secret: ${TUOPU_AI_INTERNAL_HMAC_SECRET:}
+      sign-ttl-seconds: 60
+      clock-skew-seconds: 5
+      per-route-top-k: 20
     retrieval: # 阶段一/三开关：默认全部旧行为，验收通过后逐项切换
       keyword-backend: ${TUOPU_KB_KEYWORD_BACKEND:mysql} # mysql|es
       vector-backend: ${TUOPU_KB_VECTOR_BACKEND:simple} # simple|milvus
