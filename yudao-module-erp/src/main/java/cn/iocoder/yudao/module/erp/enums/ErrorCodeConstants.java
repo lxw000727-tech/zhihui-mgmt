@@ -322,4 +322,7 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     // ========== 售后记录 1-030-607-000 ==========
     ErrorCode AFTER_SALE_ORDER_NOT_EXISTS = new ErrorCode(1_030_607_000, "销售订单({})不存在");
     ErrorCode AFTER_SALE_STATUS_INVALID = new ErrorCode(1_030_607_001, "售后记录当前状态不允许该流转");
+
+    // ========== 发运通知 1-030-608-000 ==========
+    ErrorCode SHIPMENT_NOTIFY_NOT_EXISTS = new ErrorCode(1_030_608_000, "发运通知不存在或不属于当前用户");
 }

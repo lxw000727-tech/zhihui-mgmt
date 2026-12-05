@@ -239,3 +239,15 @@ CREATE TABLE erp_finance_invoice (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+DROP TABLE IF EXISTS erp_shipment_notify;
+CREATE TABLE erp_shipment_notify (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    shipment_id BIGINT NOT NULL, shipment_no VARCHAR(32), order_id BIGINT, order_no VARCHAR(32),
+    node_type VARCHAR(16) NOT NULL, node_time DATETIME,
+    title VARCHAR(128) NOT NULL, content VARCHAR(512) NOT NULL,
+    receiver_id BIGINT NOT NULL, read_status BOOLEAN NOT NULL DEFAULT FALSE, read_time DATETIME,
+    event_key VARCHAR(191) NOT NULL, tenant_id BIGINT NOT NULL DEFAULT 0,
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT uk_shipment_notify_event_receiver UNIQUE (event_key, receiver_id)
+);

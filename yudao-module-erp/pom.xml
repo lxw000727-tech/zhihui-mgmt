@@ -24,6 +24,13 @@
             <version>${revision}</version>
         </dependency>
 
+        <!-- 可靠消息（阶段二第 2 部分：发运通知走 outbox → MQ） -->
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-module-mq</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
         <!-- 业务组件 -->
 
         <!-- Web 相关 -->

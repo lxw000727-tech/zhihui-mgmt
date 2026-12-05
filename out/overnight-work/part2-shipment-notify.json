@@ -1,0 +1,64 @@
+{
+  "shipmentId": 21,
+  "shipmentNo": "FY20261205000001",
+  "orderId": 15124,
+  "outId": 15615,
+  "steps": [
+    {
+      "step": "sale_order",
+      "orderId": 15124
+    },
+    {
+      "step": "sale_out",
+      "outId": 15615
+    },
+    {
+      "step": "shipment",
+      "shipmentId": 21,
+      "shipmentNo": "FY20261205000001"
+    },
+    {
+      "step": "load",
+      "ok": true
+    },
+    {
+      "step": "ship",
+      "ok": true
+    },
+    {
+      "step": "sign",
+      "ok": true
+    }
+  ],
+  "outbox": [
+    "shipment:21:LOADED:80\tSENT\t0",
+    "shipment:21:SHIPPED:81\tSENT\t0",
+    "shipment:21:SIGNED:82\tSENT\t0"
+  ],
+  "consumed": [
+    "shipment:21:LOADED:80\tDONE\tNOTIFIED_6",
+    "shipment:21:SHIPPED:81\tDONE\tNOTIFIED_6",
+    "shipment:21:SIGNED:82\tDONE\tNOTIFIED_6"
+  ],
+  "notifyCount": 18,
+  "notifyRows": [
+    "LOADED\t9500\t发运单已装车\t\\0",
+    "LOADED\t9525\t发运单已装车\t\\0",
+    "LOADED\t9718\t发运单已装车\t\\0",
+    "LOADED\t9719\t发运单已装车\t\\0",
+    "LOADED\t9720\t发运单已装车\t\\0",
+    "LOADED\t9721\t发运单已装车\t\\0",
+    "SHIPPED\t9500\t发运单已发运\t\\0",
+    "SHIPPED\t9525\t发运单已发运\t\\0",
+    "SHIPPED\t9718\t发运单已发运\t\\0",
+    "SHIPPED\t9719\t发运单已发运\t\\0",
+    "SHIPPED\t9720\t发运单已发运\t\\0",
+    "SHIPPED\t9721\t发运单已发运\t\\0",
+    "SIGNED\t9500\t发运单已签收\t\\0",
+    "SIGNED\t9525\t发运单已签收\t\\0",
+    "SIGNED\t9718\t发运单已签收\t\\0",
+    "SIGNED\t9719\t发运单已签收\t\\0",
+    "SIGNED\t9720\t发运单已签收\t\\0",
+    "SIGNED\t9721\t发运单已签收\t\\0"
+  ]
+}

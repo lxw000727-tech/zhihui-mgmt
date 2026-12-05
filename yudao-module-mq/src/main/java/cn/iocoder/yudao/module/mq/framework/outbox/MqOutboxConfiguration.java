@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.util.concurrent.Executor;
@@ -26,6 +27,9 @@ import java.util.concurrent.ThreadPoolExecutor;
 @Slf4j
 @Configuration
 @EnableScheduling // 投递器是定时任务；此处重复声明无副作用（项目内已有多处开启）
+// 开启 @RabbitListener 处理：没有它监听容器不会启动，队列也不会被 RabbitAdmin 声明
+// （RabbitTemplate 是懒连接，只有监听容器才会在启动时建连并声明队列/绑定）
+@EnableRabbit
 @EnableConfigurationProperties(MqOutboxProperties.class)
 @ConditionalOnProperty(prefix = "yudao.mq.outbox", name = "enabled", matchIfMissing = true)
 public class MqOutboxConfiguration {

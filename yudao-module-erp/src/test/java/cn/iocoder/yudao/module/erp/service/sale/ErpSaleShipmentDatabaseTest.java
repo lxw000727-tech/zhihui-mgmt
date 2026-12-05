@@ -104,6 +104,9 @@ class ErpSaleShipmentDatabaseTest extends BaseDbUnitTest {
     private ErpStockRecordService stockRecordService;
     @MockitoBean
     private AdminUserApi adminUserApi;
+    /** 阶段二第 2 部分：发运通知事件只写 outbox，单测用替身隔离 MQ 基建 */
+    @MockitoBean
+    private cn.iocoder.yudao.module.erp.service.sale.mq.ErpShipmentNotifyEventPublisher notifyEventPublisher;
 
     @BeforeEach
     void configureIsolatedCollaborators() {

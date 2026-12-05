@@ -36,4 +36,14 @@ public interface RoleMapper extends BaseMapperX<RoleDO> {
         return selectList(RoleDO::getStatus, statuses);
     }
 
+    /**
+     * 按角色编码批量查询（阶段二第 2 部分：发运通知按 ship_staff 定位接收人）
+     */
+    default List<RoleDO> selectListByCodes(Collection<String> codes) {
+        if (codes == null || codes.isEmpty()) {
+            return List.of();
+        }
+        return selectList(RoleDO::getCode, codes);
+    }
+
 }

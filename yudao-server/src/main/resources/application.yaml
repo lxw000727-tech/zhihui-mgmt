@@ -93,6 +93,18 @@ spring:
     redis:
       repositories:
         enabled: false # 项目未使用到 Spring Data Redis 的 Repository，所以直接禁用，保证启动速度
+  # 阶段二第 2 部分：MQ 消费端重试与死信行为（全局约定，不按监听器单独配）
+  rabbitmq:
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false # 重试耗尽后不再重投，交给队列 dead-letter 转死信队列
+        retry:
+          enabled: true
+          max-attempts: 3 # 首次 + 2 次重试
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 5s
 
 # VO 转换（数据翻译）相关
 easy-trans:

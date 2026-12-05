@@ -21,3 +21,4 @@ DELETE FROM erp_finance_payment_item;
 DELETE FROM erp_finance_payment;
 DELETE FROM erp_finance_receipt_item;
 DELETE FROM erp_finance_receipt;
+DELETE FROM erp_shipment_notify;

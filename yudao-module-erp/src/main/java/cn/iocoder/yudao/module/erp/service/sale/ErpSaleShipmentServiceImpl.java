@@ -103,6 +103,8 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
     private ErpWarehouseService warehouseService;
     @Resource
     private ApplicationEventPublisher eventPublisher;
+    @Resource
+    private cn.iocoder.yudao.module.erp.service.sale.mq.ErpShipmentNotifyEventPublisher notifyEventPublisher;
 
     // ==================== 查询 ====================
 
@@ -281,6 +283,8 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
         ErpSaleShipmentDO shipment = validateShipmentExists(id);
         // 2. 节点：已装车（source=2 系统自动）
         Long nodeId = insertActionNode(shipment, 1, nodeReq, false);
+        // 2.1 通知事件入 outbox（与状态变更同一事务，回滚则一起回滚）
+        notifyEventPublisher.publishLoaded(shipment, nodeId, shipment.getLoadTime());
         // 3. 自提单（方式4）：装车即全量签收，同一动作内直达已完成，不经历在途
         if (Objects.equals(shipment.getDeliveryMethod(), 4)) {
             List<ErpSaleShipmentItemDO> items = shipmentItemMapper.selectListByShipmentId(id);
@@ -295,7 +299,10 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
             }
             shipment = validateShipmentExists(id);
             // 自提全量签收节点（source=2），并做两级聚合回写
-            insertNodeAndRefreshCurrent(shipment, 4, systemNodeTime(), null, 2, null, false);
+            Long signNodeId = insertNodeAndRefreshCurrent(shipment, 4, systemNodeTime(), null, 2, null, false);
+            // 自提单在同一次动作里完成装车 + 签收，两个节点各发一条通知
+            notifyEventPublisher.publishSigned(shipment, signNodeId, shipment.getSignTime(),
+                    ErpSaleShipmentDO.SIGN_RESULT_ALL_SIGNED);
             writeBackSignStatus(shipment.getOutId());
         }
         return nodeId;
@@ -321,6 +328,8 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
         }
         // 3. 节点：已发运运输中（source=2 系统自动）
         Long nodeId = insertActionNode(shipment, 2, nodeReq, false);
+        // 3.1 已发运通知入 outbox
+        notifyEventPublisher.publishShipped(shipment, nodeId, shipment.getShipTime());
         // 4. 按 erpOutNo 单向回填 MES mes_wm_product_sales 的 carrier/shippingNumber：
         //    事件同步发布、监听方失败只记日志不回滚发运；禁止反向同步、禁止双录入口
         eventPublisher.publishEvent(new ErpSaleShipmentCarrierEvent(this)
@@ -397,6 +406,8 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
             // 5. 节点：按签收结果落节点（source=2 系统自动），与签收逻辑同一事务
             //    结果 2→5、3→6 是签收完成的终态节点，须回写单头（过程登记不回写）；本方法入口已持有发运单行锁
             Long nodeId = insertActionNode(shipment, terminalNodeStatus, nodeReq, true);
+            // 5.1 签收通知入 outbox（带签收结果：1 全签 / 2 部分 / 3 全拒）
+            notifyEventPublisher.publishSigned(shipment, nodeId, shipment.getSignTime(), signResult);
             // 6. 两级聚合回写（出库单 → 订单），同一事务
             writeBackSignStatus(shipment.getOutId());
             return nodeId;

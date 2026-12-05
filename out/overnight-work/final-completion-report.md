@@ -9,8 +9,8 @@
 
 | 阶段 | 部分 | 状态 | commit |
 | --- | --- | --- | --- |
-| 二 | 1 RabbitMQ + outbox | **已完成，待门禁统一签收** | 见「第 1 部分」节 |
-| 二 | 2 发运通知 | 未开始 | — |
+| 二 | 1 RabbitMQ + outbox | **已完成，待门禁统一签收** | `ba23a04d` |
+| 二 | 2 发运通知 | **已完成，待门禁统一签收** | 见「第 2 部分」节 |
 | 二 | 3 索引同步上 MQ | 未开始 | — |
 | 二 | 4 批量导入异步专道 | 未开始 | — |
 | 二 | 5 预占超时释放（111） | 未开始 | — |
@@ -150,3 +150,125 @@
 | 课程容器 `mq`（rabbitmq:3.8，已退出） | 占位 `0.0.0.0:5672/15672`，与本次容器**端口共存**；当前 `exited` 不冲突，若被启动会抢占端口。**按红线未动课程容器**，仅登记风险 |
 | 扫描空转 | 每 2s 一次 `SELECT`（走 `idx_outbox_due`）；正常路径靠 immediate-dispatch，扫描仅兜底，如需降频改 `scan-interval-ms` 即可 |
 | 业务侧尚无写入方 | 本部分只交基础设施；首个业务投递（发运通知）在第 2 部分 |
+---
+
+## 阶段二 · 第 2 部分：发运通知（outbox 首个业务投递）
+
+### 2.1 做了什么
+
+**A. 存储选型：新建独立表 `erp_shipment_notify`（不复用 `system_notify_message`）**
+
+开工先盘点了两条路，取舍理由：
+
+| 方案 | 优点 | 否决/采纳理由 |
+| --- | --- | --- |
+| 复用 `system_notify_message`（+ `system_notify_template`） | 与系统站内信中心统一，前端页面现成 | **不采纳**：①本页权限串明确要求 `erp:shipment-notify:query`，复用则要么改 system 权限串（越界改 system 安全模型）、要么前端用 erp 权限调 system 接口（权限与数据域不一致）；②system 站内信是"我的全部通知"，没有发运单/节点维度，无法按单据追溯；③该表没有 `(event_key, receiver_id)` 级唯一键，消费幂等只能靠应用层，不如数据库约束硬 |
+| 新建 `erp_shipment_notify` | 权限串、查询维度、幂等约束都能按需求设计；不动 system 模块 | **采纳** |
+
+代价是新增一张表与一套 CRUD，换来领域边界清晰、未触碰 system 模块（其 534 个测试零改动即通过）。
+
+**B. 生产端：状态变更只写 outbox，不直接发 MQ**
+
+- 三个节点接入 `ErpSaleShipmentServiceImpl`：装车 `doLoad`、发运 `doShip`、签收 `doSign`（finish=true）。
+- 调用点都在**同一业务事务**内 → 状态回滚则事件一起回滚，状态提交则事件必达。
+- 幂等键 `shipment:{shipmentId}:{node}:{nodeId}`，`nodeId` 是每次动作新建的 `erp_sale_shipment_node` 行 id：
+  同一次动作重试不重复通知；下一次动作（哪怕同类型节点）仍是新事件。
+- 自提单（配送方式 4）在 `doLoad` 里装车即全量签收 → **同一事务发 LOADED + SIGNED 两条**，与实际发生的两个节点一致。
+
+**C. 消费端：幂等 + 租户 + 接收人**
+
+- 队列 `tuopu.erp.shipment-notify` 绑 `tuopu.mq.topic` / `tuopu.mq.shipment.status.changed`；死信 `tuopu.erp.shipment-notify.dlq` 绑 `tuopu.mq.dlx`。
+- 消费链路：校验信封 → `TenantUtils.execute(tenantId)` 还原租户 → `tryAcquire(eventKey, group)` 占位 → 解析 payload → 计算接收人 → 逐人落库 → `markDone`，**整段一个事务**。
+- 接收人 = **订单创建人**（`erp_sale_order.creator`，非用户 id 时忽略）+ **发运岗**（`ship_staff` 角色启用成员），`LinkedHashSet` 去重。
+- 双重幂等：`mq_consumed_event` 唯一键（事件级）+ `erp_shipment_notify` 唯一键 `(event_key, receiver_id)`（人级）。
+- 失败处理：容器重试 3 次（1s/2s 退避）后 `default-requeue-rejected=false` → broker 按队列 DLX 参数转死信，不静默丢。
+
+**D. 前端页面 + 权限**
+
+- 页面：`销售管理 / 销售业务 / 发运通知`（菜单 id 13561），权限串 `erp:shipment-notify:query`；按钮"标记已读/全部已读"用 `erp:shipment-notify:update`（按钮 id 13562）。
+- 功能：未读红点+浅色底、节点标签、按时间倒序分页、单条已读、全部已读、未读计数、按单号/节点/已读状态筛选。
+- 授权：**仅 tenant_id=1** 的 `super_admin`(1) / `gm`(20103) / `sale_manager`(20105) / `sale_staff`(20106) / `ship_staff`(20121) 各授 2 项（菜单+按钮）。同 code 的 10103/10105/… 属 **tenant 100**，按红线**未触碰**。
+
+**E. 顺带修复的两个阻塞项（不修则功能不可用）**
+
+- `@EnableRabbit` 缺失：`@RabbitListener` 不生效，监听容器不启动，RabbitTemplate 是懒连接 → 队列/绑定根本不会被声明（第一部分只在 IT 里临时建连，所以当时看不到问题）。补在 `MqOutboxConfiguration`。
+- 消费端重试/死信参数：补 `spring.rabbitmq.listener.simple.*`（3 次重试 + 不 requeue），否则失败消息会无限重投。
+
+### 2.2 改动文件清单
+
+**新增（后端）**
+
+| 文件 | 说明 |
+| --- | --- |
+| `yudao-module-erp/.../dal/dataobject/sale/ErpShipmentNotifyDO.java` | 通知 DO |
+| `yudao-module-erp/.../dal/mysql/sale/ErpShipmentNotifyMapper.java` | 我的分页/未读数/已读/全部已读 |
+| `yudao-module-erp/.../service/sale/ErpShipmentNotifyService.java` + `Impl` | 查询与落库（含幂等跳过） |
+| `yudao-module-erp/.../service/sale/mq/ErpShipmentNotifyEventPublisher.java` | 生产端：写 outbox |
+| `yudao-module-erp/.../service/sale/mq/ShipmentNotifyHandler.java` | 消费逻辑（事务边界、接收人、文案） |
+| `yudao-module-erp/.../service/sale/mq/ShipmentNotifyConsumer.java` | `@RabbitListener` 薄壳（租户还原 + 异常上抛） |
+| `yudao-module-erp/.../framework/mq/ErpShipmentNotifyMqConfiguration.java` | 队列/DLQ/绑定声明 |
+| `yudao-module-erp/.../controller/admin/sale/ErpShipmentNotifyController.java` | 4 个端点（my-page / unread-count / read / read-all） |
+| `yudao-module-erp/.../vo/shipment/ErpShipmentNotifyPageReqVO.java`、`ErpShipmentNotifyRespVO.java` | VO |
+| `yudao-module-erp/src/test/.../mq/ErpShipmentNotifyTest.java` | 9 例 |
+| `sql/mysql/upgrade/20261205_erp_shipment_notify.sql` | 表 DDL |
+| `sql/mysql/upgrade/20261205_erp_shipment_notify_menu.sql` | 菜单+按钮+授权（幂等，仅 tenant 1） |
+| `out/overnight-work/part2_shipment_notify_live.py` / `part2-shipment-notify.json` | live 脚本与证据 |
+
+**修改（后端）**
+
+| 文件 | 改动 |
+| --- | --- |
+| `yudao-module-erp/pom.xml` | 依赖 `yudao-module-mq` |
+| `ErpSaleShipmentServiceImpl.java` | 三处节点后发事件（**未动** `updateStockCountReserved` / `updateSaleOrderDeliveryStatus` 红线函数） |
+| `ErrorCodeConstants.java` | 新增 `SHIPMENT_NOTIFY_NOT_EXISTS`(1_030_608_000) |
+| `ErpSaleShipmentDatabaseTest.java` | 新增 `@MockitoBean` 隔离事件发布器 |
+| `shipment-test-schema.sql` / `clean.sql` | 新增通知表 |
+| `MqOutboxConfiguration.java` | 补 `@EnableRabbit` |
+| `application.yaml` | 消费端 retry/DLQ 参数 |
+| `PermissionApi.java` + `Impl` + `RoleMapper.java` | 新增 `getUserIdsByRoleCodes`（只取启用角色，租户按上下文） |
+
+**新增（前端 `E:\xm\tuopu-ui`）**
+
+| 文件 | 说明 |
+| --- | --- |
+| `src/api/erp/sale/shipment-notify/index.ts` | 4 个接口封装 + 节点选项 |
+| `src/views/erp/sale/shipment-notify/index.vue` | 列表页（未读标记/已读/全部已读/倒序分页/筛选） |
+
+### 2.3 测试与计数
+
+| 范围 | 命令 | 结果 |
+| --- | --- | --- |
+| 发运通知专项 | `mvn -o -pl yudao-module-erp -Dtest=ErpShipmentNotifyTest test` | **9 F0/E0/S0** |
+| ERP 全量 | `mvn -o -pl yudao-module-erp test` | **210 F0/E0/S0**（201 基线 + 9 新增） |
+| system | 同上五模块合并跑 | **534 F0/E0/S8**（基线 534） |
+| ai | 同上 | **316 F0/E0/S85**（基线 316） |
+| mes | 同上 | **230 F0/E0/S0**（基线 230） |
+| mq | 同上 | **8 F0/E0/S0** |
+| 六套既有 IT + MqOutboxIT | `-Dtest=KnowledgeProbeIT,…,MqOutboxIT` | **32 F0/E0/S0**（29 + 3） |
+| 前端 | `vue-tsc --noEmit` / `eslint` 新文件 | 双 **0 错误** |
+
+`ErpShipmentNotifyTest` 9 例覆盖：装车/发运/签收三节点标题与正文（含签收三种结果文案）｜订单创建人 + 发运岗去重｜无创建人时只发发运岗｜创建人本身是发运岗不重复｜同一事件重复投递不增加通知｜**幂等台账失效时唯一键兜底**｜未读数与倒序分页｜单条已读幂等｜**越权标已读被拒（1_030_608_000）且状态不变**。
+
+### 2.4 live 证据（真 broker + 真库 + 真前端）
+
+| 项 | 证据 |
+| --- | --- |
+| 走的单据 | 订单 **15124** → 出库 **15615** → 发运单 **FY20261205000001**（id 21，方式 1 厂家配送） |
+| 三节点 | 装车 15:49:40 → 发运 15:49:42 → 签收 15:49:44（全部通过接口调用完成） |
+| outbox | `shipment:21:LOADED:80` / `SHIPPED:81` / `SIGNED:82`，三条均 `status=SENT retry_count=0` |
+| 消费 | 三个事件均 `mq_consumed_event.status=DONE result=NOTIFIED_6` |
+| 通知落库 | 18 条 = 3 节点 × 6 人（创建人 9500 + 发运岗 9525/9718/9719/9720/9721） |
+| 前端可见 | 菜单「销售管理/销售业务/发运通知」可见；列表 3 条倒序（签收→发运→装车）；未读 3 条 |
+| 单条已读 | 点第 1 条「标记已读」→ 未读 2 条 |
+| 全部已读 | 点「全部已读」→ 未读 **0 条**，按钮置灰 |
+| 作用域正确 | 库内核对：admin(9500) 3 条 `read_status=1`；其余 5 人 15 条仍 `read_status=0`（"全部已读"只影响自己） |
+| 截图 | 已读后页面截图（未读 0 条 / 共 3 条 / 节点标签与倒序正确） |
+
+### 2.5 未做 / 已知边界
+
+| 项 | 说明 |
+| --- | --- |
+| 通知只做站内 | 未接短信/邮件/企微（任务只要求站内通知） |
+| 无"通知详情"页 | 列表用 `show-overflow-tooltip` 展示全文；内容短（≤512 字），暂不需要详情页 |
+| 消费端分区串行 | 本部分不需要（单队列、单消费者、事件本身带幂等键）；按 key 分区串行是第 3 部分的前置要求 |
+| 前端构建 | 只做了 `vue-tsc` + `eslint` 与 dev 实跑；未跑 `build:prod`（阶段二门禁统一跑全量前端冒烟） |
