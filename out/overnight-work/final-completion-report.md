@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | 二 | 1 RabbitMQ + outbox | **已完成，待门禁统一签收** | `ba23a04d` |
 | 二 | 2 发运通知 | **已完成，待门禁统一签收** | 见「第 2 部分」节 |
-| 二 | 3 索引同步上 MQ | 未开始 | — |
+| 二 | 3 索引同步上 MQ | **已完成，待门禁统一签收** | 见「第 3 部分」节 |
 | 二 | 4 批量导入异步专道 | 未开始 | — |
 | 二 | 5 预占超时释放（111） | 未开始 | — |
 | 二 | 6 挂起项三件（107/108/109） | 未开始 | — |
@@ -272,3 +272,120 @@
 | 无"通知详情"页 | 列表用 `show-overflow-tooltip` 展示全文；内容短（≤512 字），暂不需要详情页 |
 | 消费端分区串行 | 本部分不需要（单队列、单消费者、事件本身带幂等键）；按 key 分区串行是第 3 部分的前置要求 |
 | 前端构建 | 只做了 `vue-tsc` + `eslint` 与 dev 实跑；未跑 `build:prod`（阶段二门禁统一跑全量前端冒烟） |
+
+---
+
+## 阶段二 · 第 3 部分：索引同步上 MQ（承接 ISSUE-113）
+
+### 3.1 做了什么
+
+**A. 传输通道：一致性哈希交换机 + 单消费者**
+
+- 交换机 `tuopu.mq.kb-sync`（`x-consistent-hash`，durable），队列 `tuopu.ai.kb-sync`（绑定权重 100），死信 `tuopu.ai.kb-sync.dlq`。
+- **分片键 = routing key = `tenantId:knowledgeId`**：同一知识库的事件必落同一队列；队列单消费者（`concurrency="1"`）→ 同库串行。
+  多实例扩展时每实例一个队列（同一交换机），同键仍只进一个消费者，**不依赖 JVM 锁**。
+- 生产端 `KbSegmentSyncEventPublisher` 只写 outbox；消费端 `KbSegmentSyncConsumer`（薄壳）+ `KbSegmentSyncHandler`（逻辑）。
+
+**B. 接入点：分段的增/改/删/启停**
+
+| 入口 | 事件 |
+| --- | --- |
+| `createKnowledgeSegment`（单条新增） | UPSERT |
+| `createKnowledgeSegmentBySplitContent`（文档切片批量） | 逐分段 UPSERT |
+| `updateKnowledgeSegment` | UPSERT |
+| `updateKnowledgeSegmentStatus`（启停） | UPSERT（停用由消费端按库判定为删除） |
+| `deleteKnowledgeSegment` / `deleteKnowledgeSegmentByDocumentId` | DELETE |
+
+`simple` 向量引擎仍同步写（旧行为不变）；**ES 与原生 Milvus 改为经 MQ 异步同步**，这正是「只换传输通道、不重写同步逻辑」：
+`MilvusSyncService.applyUpsert/applyDelete` 与 `ElasticsearchIndexService.syncSegment/deleteSegment` 都是续批十三已有实现。
+
+**C. 以 MySQL 为真相源（防覆盖的关键）**
+
+事件只作「触发信号」：消费端**现查库**拿 content / status / `perm_version` / `dept_scope_mode` / `dept_ids`，再写引擎。
+因此乱序或重复投递都不会把旧内容写回去；删除时库里已无行，按删除处理（墓碑 + 双引擎删除）。
+
+**D. 串行域（本部分门禁项）**
+
+新增 `SerialGuard`（Redisson 实现，跨进程）：
+- 增量同步持**全局读锁** + 该 `tenant:knowledge` 的独占锁；
+- 全量重建持**全局写锁**（`KbRebuildService` 是唯一运维/接口入口），与增量天然互斥，增量之间仍可并行；
+- 拿不到锁 → 抛异常 → MQ 重试 → 重试耗尽进死信，**不静默跳过**。
+
+**E. 水位条件推进（防御纵深）**
+
+`advanceWatermark` 从「无条件覆盖」改为「`WHERE 旧值 < 新值` 才更新，否则保持」：
+只防水位被旧事件回退，**不防数据覆盖**（覆盖由 C/D 两项共同防住）。墓碑 SQL 也改为 Java 侧算过期时间，去掉 `DATE_ADD(... INTERVAL ? DAY)` 这种只有 MySQL 认的写法。
+
+**F. 权限口径不变**
+
+权限变更仍走库事务 + `perm_version+1`，检索侧 `perm_version != indexed_perm_version` 直接 fail-closed；
+MQ 延迟只影响**内容新鲜度**，不产生越权窗口——由下面 3.4 的实测证明。
+
+### 3.2 改动文件清单
+
+**新增**
+
+| 文件 | 说明 |
+| --- | --- |
+| `ai/framework/retrieval/KbSyncMqConfiguration.java` | 一致性哈希交换机 / 队列 / DLQ / 绑定 |
+| `ai/service/knowledge/retrieval/KbSegmentSyncEventPublisher.java` | 生产端（写 outbox） |
+| `ai/service/knowledge/retrieval/KbSegmentSyncConsumer.java` | `@RabbitListener(concurrency=1)` 薄壳 |
+| `ai/service/knowledge/retrieval/KbSegmentSyncHandler.java` | 消费逻辑（真相源 / 判定 / 双引擎 / 失败上抛） |
+| `ai/service/knowledge/retrieval/SerialGuard.java` + `RedissonSerialGuard.java` | 串行域抽象与 Redisson 实现 |
+| `ai/service/knowledge/retrieval/KbRebuildService.java` | 全量重建唯一入口（持全局写锁） |
+| `ai/src/test/.../MilvusWatermarkConcurrencyTest.java` | 4 例（门禁项：乱序/重复/并发/删后旧 upsert） |
+| `ai/src/test/.../KbSegmentSyncHandlerTest.java` | 6 例（真相源/删除判定/停用/STALE/失败上抛/库不存在） |
+| `out/overnight-work/part3_kb_sync_live.py` / `part3-kb-sync.json` | live 脚本与证据 |
+
+**修改**
+
+| 文件 | 改动 |
+| --- | --- |
+| `ai/pom.xml` | 依赖 `yudao-module-mq` |
+| `AiKnowledgeSegmentServiceImpl.java` | 5 个写路径发事件（**未动**任何检索/权限逻辑） |
+| `MilvusSyncService.java` | 水位条件推进；墓碑过期时间移到 Java 侧 |
+| `MilvusRebuildConfiguration.java` | 装配 `SerialGuard` |
+
+### 3.3 测试与计数
+
+| 范围 | 结果 |
+| --- | --- |
+| AI 全量 | **326 F0/E0/S85**（316 基线 + 10 新增） |
+| ERP / system / mes / mq | **210 / 534 / 230 / 8**（均 F0/E0，与基线持平） |
+| 七套 IT（含 MqOutboxIT） | **32 F0/E0/S0** |
+| 前端 | 本部分无前端改动 |
+
+`MilvusWatermarkConcurrencyTest`（门禁项）4 例：旧事件后到 → `STALE_REJECTED` 且水位不回退｜同事件重复 → `DUPLICATE_IGNORED`｜**同库并发（串行域内）→ 水位必为新值**｜删除后旧 upsert 被拒且墓碑保留。
+
+`KbSegmentSyncHandlerTest` 6 例：以库为准（CUSTOM 部门必须带 deptIds，不能放开）｜删除落双引擎｜停用视同删除｜**STALE 时两个引擎都不写**｜Milvus 失败向上抛（不吞）｜知识库不存在时跳过。
+
+### 3.4 live 证据（真 broker + 真 ES + 真 Milvus + 真库）
+
+| 阶段 | 证据 |
+| --- | --- |
+| 新增分段 446 | `POST /ai/knowledge/segment/create` → outbox `kb-seg:446:UPSERT:…` SENT；**ES `_source.content` 与提交内容一致**；**Milvus STRONG 查询返回该 id（knowledge_id=3, perm_version=1）** |
+| 修改 | `PUT /ai/knowledge/segment/update` → 第二条 UPSERT SENT；ES 内容变为 v2；Milvus 该 id 仍在 |
+| 删除 | `DELETE /ai/knowledge/segment/delete?id=446` → DELETE SENT；**ES 404**；**Milvus STRONG 查询为空**；`ai_kb_milvus_sync_watermark` 推进到 `…DELETE…`；`ai_kb_milvus_tombstone` 有 446 |
+| 权限口径 | 用户 zhangwei(9506, sale_staff)：改 `perm_version` 前检索 **5 条命中**；`perm_version+1` 后立即检索 **0 条**，服务端日志 `[retrieval][DENY] stage=PERMISSION knowledge=3 reason=PERM_VERSION_MISMATCH`（DENY→空数组，HTTP 200；不是返回旧权限结果）。测完版本已还原、临时角色绑定已删除 |
+| 清理 | 生产 Milvus 集合 STRONG 查询为空；ES 索引回到 **143**（与源库一致）；测试分段与临时绑定均清除 |
+
+### 3.5 踩坑与处置（都已修，留档）
+
+① **`CommonStatusEnum.ENABLE = 0`（不是 1）**。handler 一开始写死 `status == 1`，把「启用」判成「停用」，导致所有 UPSERT 都走删除分支、Milvus 永远写不进去。改用 `CommonStatusEnum.isEnable(...)`。这类魔法数字必须在评审时抓。
+
+② **MySQL DATETIME 秒级四舍五入破坏排序键**。UPSERT 用库里 `update_time`（16:43:46.718 存成 16:43:47.000），同秒内的 DELETE 事件（…46.999）会被判「更旧」而 `STALE_REJECTED`，删除永远不生效。改用**事件时间（毫秒）**作排序键，UPSERT/DELETE 同一基准。与第 1 部分 outbox `next_retry_time` 是同一类坑。
+
+③ **Milvus 删除是异步可见的**。`delete` 之后立刻 query 仍能读到，必须用 `consistency_level='Strong'` 或轮询；`num_entities` 也包含未 compact 的已删数据（显示 155，实际 2）。验收脚本已改用 STRONG。
+
+④ **单条新增路径漏发事件**。最初只改了「文档切片批量」路径，`createKnowledgeSegment`（单条）没发事件，表现为「ES 有、Milvus 没有」。补齐后通过。**教训：接入点要按 controller 端点逐个对表，不能只改看起来"主"的那条。**
+
+⑤ **ES 孤儿文档**。诊断阶段用 SQL 直删过两条分段（没走 API、没发事件），ES 里留下 2 条孤儿，把 `ElasticsearchMetadataIT` 的「索引数=源库数」断言打破（145 vs 143）。已按 chunk_id 精确定位并删除，回归恢复。**这也反证了「以库为准 + 事件驱动」的必要性：绕过入口改库会造成索引漂移。**
+
+### 3.6 未做 / 已知边界
+
+| 项 | 说明 |
+| --- | --- |
+| kb-sync 未用 `mq_consumed_event` | 幂等由「以库为准 + 水位 gate」保证，再加一层台账对单消费者是冗余；发运通知（多接收人）才需要人级台账 |
+| 多实例部署 | 当前单队列单消费者；多实例时每实例一个队列（同交换机、不同队列名），代码已按分片键设计，无需改逻辑 |
+| 生产集合写入 | live 验收确实往生产 Milvus 集合与 ES 索引写了 1 条测试分段，随后经 DELETE 事件删除并 STRONG 复核为空；未触碰任何生产 alias（读别名只用于查询） |
+| 重建入口 | 生产入口统一走 `KbRebuildService`（持写锁）；直接调 `MilvusRebuildService` 只允许 fixture 演练。当前没有在线重建端点，属运维脚本范畴 |

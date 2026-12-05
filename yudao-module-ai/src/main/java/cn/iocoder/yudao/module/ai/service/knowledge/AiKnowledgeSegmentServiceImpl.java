@@ -93,6 +93,9 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
     private cn.iocoder.yudao.module.ai.service.knowledge.permission.KnowledgeSecurityMetrics securityMetrics;
     @jakarta.annotation.Resource
     private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.ElasticsearchIndexService elasticsearchIndexService;
+    /** 阶段二第 3 部分：分段变更事件（ES / 原生 Milvus 走 MQ 增量同步） */
+    @jakarta.annotation.Resource
+    private cn.iocoder.yudao.module.ai.service.knowledge.retrieval.KbSegmentSyncEventPublisher kbSegmentSyncEventPublisher;
 
     @Resource
     private TokenCountEstimator tokenCountEstimator;
@@ -131,6 +134,11 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
             AiKnowledgeSegmentDO segmentDO = segmentDOs.get(i);
             writeVectorStore(vectorStore, segmentDO, segment);
         }
+        // 4. 阶段二第 3 部分：ES / 原生 Milvus 走 outbox → MQ 增量同步（simple 向量仍同步写，行为不变）
+        long nowMs = System.currentTimeMillis();
+        segmentDOs.stream().filter(java.util.Objects::nonNull)
+                .forEach(segmentDO -> kbSegmentSyncEventPublisher.publishUpsert(
+                        segmentDO.getKnowledgeId(), segmentDO.getId(), nowMs));
     }
 
     @Override
@@ -150,6 +158,9 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
             newSegment.setKnowledgeId(oldSegment.getKnowledgeId()).setDocumentId(oldSegment.getDocumentId());
             writeVectorStore(vectorStore, newSegment, new Document(newSegment.getContent()));
         }
+        // 4. 阶段二第 3 部分：ES / 原生 Milvus 走 outbox → MQ 增量同步
+        kbSegmentSyncEventPublisher.publishUpsert(oldSegment.getKnowledgeId(), reqVO.getId(),
+                System.currentTimeMillis());
     }
 
     @Override
@@ -163,6 +174,8 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
 
         // 3. 删除段落记录
         segmentMapper.deleteById(id);
+        // 4. 阶段二第 3 部分：双引擎删除走 outbox → MQ 增量同步（消费端以库为准，库中已无此行）
+        kbSegmentSyncEventPublisher.publishDelete(segment.getKnowledgeId(), id, System.currentTimeMillis());
     }
 
     @Override
@@ -180,6 +193,10 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         VectorStore vectorStore = getVectorStoreById(segments.get(0).getKnowledgeId());
         vectorStore.delete(convertList(segments, AiKnowledgeSegmentDO::getVectorId));
         segments.forEach(segment -> elasticsearchIndexService.deleteSegment(segment.getId()));
+        // 4. 阶段二第 3 部分：双引擎删除走 outbox → MQ（逐分段一条事件，消费端按库判定已删除）
+        long nowMs = System.currentTimeMillis();
+        segments.forEach(segment -> kbSegmentSyncEventPublisher.publishDelete(
+                segment.getKnowledgeId(), segment.getId(), nowMs));
     }
 
     @Override
@@ -199,6 +216,9 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
         } else {
             deleteVectorStore(vectorStore, segment);
         }
+        // 5. 阶段二第 3 部分：启停也视为内容变更——启用走 upsert、停用按删除处理（消费端以库中 status 为准）
+        kbSegmentSyncEventPublisher.publishUpsert(segment.getKnowledgeId(), segment.getId(),
+                System.currentTimeMillis());
     }
 
     @Override
@@ -608,6 +628,9 @@ public class AiKnowledgeSegmentServiceImpl implements AiKnowledgeSegmentService 
 
         // 3. 向量化
         writeVectorStore(getVectorStoreById(knowledge), segment, new Document(segment.getContent()));
+        // 4. 阶段二第 3 部分：ES / 原生 Milvus 走 outbox → MQ 增量同步
+        kbSegmentSyncEventPublisher.publishUpsert(knowledge.getId(), segment.getId(),
+                System.currentTimeMillis());
         return segment.getId();
     }
 

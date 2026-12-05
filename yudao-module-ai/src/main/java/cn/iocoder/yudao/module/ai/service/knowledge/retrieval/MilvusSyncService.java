@@ -188,23 +188,54 @@ public class MilvusSyncService {
     }
 
     private void writeTombstone(SyncEvent event) {
+        // 过期时间在 Java 侧算好再落库：避免 DATE_ADD(NOW(), INTERVAL ? DAY) 这类
+        // 厂商私有语法，测试用的 H2（MySQL 兼容模式）也能跑同一段代码
+        java.time.LocalDateTime expireTime =
+                java.time.LocalDateTime.now().plusDays(TOMBSTONE_RETENTION_DAYS);
         jdbcTemplate.update("INSERT INTO ai_kb_milvus_tombstone "
                         + "(tenant_id, knowledge_id, segment_id, perm_version, segment_updated_at, event_id, expire_time) "
-                        + "VALUES (?,?,?,?,?,?, DATE_ADD(NOW(), INTERVAL ? DAY)) "
+                        + "VALUES (?,?,?,?,?,?,?) "
                         + "ON DUPLICATE KEY UPDATE perm_version = VALUES(perm_version), "
                         + "segment_updated_at = VALUES(segment_updated_at), event_id = VALUES(event_id), "
                         + "expire_time = VALUES(expire_time)",
                 event.tenantId(), event.knowledgeId(), event.segmentId(), event.permVersion(),
-                event.segmentUpdatedAt(), event.eventId(), TOMBSTONE_RETENTION_DAYS);
+                event.segmentUpdatedAt(), event.eventId(), expireTime);
     }
 
+    /**
+     * 推进水位。
+     *
+     * <p><b>条件推进</b>（阶段二第 3 部分）：只有本次事件的排序键严格大于库中现值才更新，
+     * 否则保持原值。这是<b>防御纵深</b>——它只防水位被旧事件回退，<b>不防数据覆盖</b>；
+     * 防覆盖的主防线是消费端按 {@code (tenant_id, knowledge_id)} 分区串行
+     * （一致性哈希交换机 + 单消费者 + 分布式锁）。
+     */
     private void advanceWatermark(SyncEvent event, boolean deleted) {
-        jdbcTemplate.update("INSERT INTO ai_kb_milvus_sync_watermark "
-                        + "(tenant_id, knowledge_id, perm_version, segment_updated_at, event_id) VALUES (?,?,?,?,?) "
-                        + "ON DUPLICATE KEY UPDATE perm_version = VALUES(perm_version), "
-                        + "segment_updated_at = VALUES(segment_updated_at), event_id = VALUES(event_id)",
-                event.tenantId(), event.knowledgeId(), event.permVersion(), event.segmentUpdatedAt(),
-                event.eventId());
+        // 1) 条件更新：新事件必须比库里旧值更新
+        int updated = jdbcTemplate.update("UPDATE ai_kb_milvus_sync_watermark "
+                        + "SET perm_version = ?, segment_updated_at = ?, event_id = ? "
+                        + "WHERE tenant_id = ? AND knowledge_id = ? AND ("
+                        + "  perm_version < ? "
+                        + "  OR (perm_version = ? AND segment_updated_at < ?) "
+                        + "  OR (perm_version = ? AND segment_updated_at = ? AND event_id < ?))",
+                event.permVersion(), event.segmentUpdatedAt(), event.eventId(),
+                event.tenantId(), event.knowledgeId(),
+                event.permVersion(), event.permVersion(), event.segmentUpdatedAt(),
+                event.permVersion(), event.segmentUpdatedAt(), event.eventId());
+        // 2) 没有行（首次）或条件不成立时尝试插入；并发下唯一键会挡住重复
+        if (updated == 0) {
+            try {
+                jdbcTemplate.update("INSERT INTO ai_kb_milvus_sync_watermark "
+                                + "(tenant_id, knowledge_id, perm_version, segment_updated_at, event_id) "
+                                + "VALUES (?,?,?,?,?)",
+                        event.tenantId(), event.knowledgeId(), event.permVersion(), event.segmentUpdatedAt(),
+                        event.eventId());
+            } catch (org.springframework.dao.DuplicateKeyException ignored) {
+                // 已存在且值更新（或并发抢先）：保持库中更新值，不回退
+                log.debug("[milvus-sync][watermark keep] knowledge={} 库中已有更新的水位",
+                        event.knowledgeId());
+            }
+        }
         if (deleted) {
             // 删除事件：墓碑即水位旁证，供重建时判定“源库已不存在”
             log.debug("[milvus-sync] tombstone+watermark advanced knowledge={} segment={}",

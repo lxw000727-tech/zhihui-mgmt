@@ -30,4 +30,14 @@ public class MilvusRebuildConfiguration {
         }
         return MilvusRebuildService.withIssue106Discipline(properties, client);
     }
+
+    /**
+     * 串行域守卫（阶段二第 3 部分）：增量同步持全局读锁，全量重建持全局写锁。
+     * 用 Redisson 而非 JVM 锁，多实例部署时同样互斥。
+     */
+    @Bean
+    public cn.iocoder.yudao.module.ai.service.knowledge.retrieval.SerialGuard serialGuard(
+            org.redisson.api.RedissonClient redissonClient) {
+        return new cn.iocoder.yudao.module.ai.service.knowledge.retrieval.RedissonSerialGuard(redissonClient);
+    }
 }

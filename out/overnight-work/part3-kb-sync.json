@@ -1,0 +1,59 @@
+{
+  "knowledgeId": 3,
+  "collection": "tuopu_kb_seg_native_v1",
+  "esAlias": "tuopu_kb_seg_read",
+  "segmentId": 446,
+  "create": {
+    "status": 200,
+    "segmentId": 446
+  },
+  "afterCreate": {
+    "esFound": true,
+    "esContentMatched": true,
+    "milvusRows": [
+      {
+        "perm_version": 1,
+        "id": 446,
+        "knowledge_id": 3
+      }
+    ]
+  },
+  "update": {
+    "status": 200
+  },
+  "afterUpdate": {
+    "esContentIsV2": true,
+    "esContent": "阶段二第3部分索引同步验收：修改后的内容 v2，唯一标记 1796460945",
+    "milvusStillPresent": true
+  },
+  "delete": {
+    "status": 200
+  },
+  "afterDelete": {
+    "esGone": true,
+    "milvusGone": true
+  },
+  "outbox": [
+    "kb-seg:446:UPSERT:1796460943805\tSENT\t0",
+    "kb-seg:446:UPSERT:1796460945541\tSENT\t0",
+    "kb-seg:446:DELETE:1796460945833\tSENT\t0"
+  ],
+  "watermark": [
+    "1\t1796460945833\tkb-seg:446:DELETE:1796460945833"
+  ],
+  "tombstone": [
+    "446\t1"
+  ],
+  "permProbe": {
+    "user": "zhangwei(9506, sale_staff)",
+    "permBefore": 1,
+    "permAfterBump": 2,
+    "baselineHttp": 200,
+    "baselineCode": 0,
+    "baselineHits": 5,
+    "httpStatus": 200,
+    "code": 0,
+    "msg": "",
+    "hitsAfterBump": 0
+  }
+}
