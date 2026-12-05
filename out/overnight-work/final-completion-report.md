@@ -740,3 +740,49 @@ embedding 与生成调用全部 400。导致依赖真实 embedding 的 IT 无法
 | 流式输出 | Java 侧 SSE | Python 侧需等价语义（首字/增量/结束标记/异常中断），第 10 部分验收 |
 
 **本部分未发现强耦合**；上述"多库检索端点"是唯一可能需要 Java 侧配合的点，第 9 部分开工前先给结论。
+
+---
+
+# 阶段三 · 第 9 部分（进行中，遇架构级阻塞，先报裁定）
+
+## 9.1 已交付
+
+| 项 | 内容 |
+| --- | --- |
+| 管线骨架 | `ai-service/app/pipeline.py`：节点与 Java 管线**一一对应**（配额 → 前置(域分类/敏感词/业务数据) → 召回 → Prompt → 生成 → 审计），每段标注 Java 出处 |
+| 已实现段 | **Prompt 组装**（与 Java `KNOWLEDGE_USER_MESSAGE_TEMPLATE` 同文：`<Reference>` 包裹 + 「避免提及来源」要求 + `<BizData>` 注入）；**生成**（百炼兼容模式，主 deepseek / 备 qwen，不自动回退） |
+| 同值同义常量 | `RRF_K=60`、`RERANK_TOP_N=5`、`PER_ROUTE_TOP_K=20`、无召回标记 `NO_BASIS`（与 Java 现状一致：标记但照常生成，不拒答） |
+| 失败语义 | 依赖未就绪时 `POST /v1/orchestrate` → **503 + `JAVA_DEPENDENCY_NOT_EXPOSED`**，响应体附四段缺口清单；**不返回假回答、不在 Python 侧另建一套** |
+| 契约补充 | `docs/contract.md` §6：四段所需 Java 端点的建议形状、安全要求、常量清单 |
+| 单测 | `pytest` **9 passed**（含「依赖未就绪返回 503 且缺口清单完整」） |
+| 部署验证 | 容器重建后 healthy；`/v1/orchestrate` 实测 **503**，`stage=quota`，缺口 `[quota, precheck, recall, audit]` |
+
+## 9.2 阻塞：四段必须由 Java 新增内部端点（请主审裁定）
+
+读 Java 实现后确认，下列能力**只存在于 Java 服务内部方法**，没有 HTTP 入口：
+
+| 段 | Java 现状 | 为什么不能在 Python 就地实现 |
+| --- | --- | --- |
+| 配额 | `AiChatQuotaService.checkAndIncrement`（Redis 原子计数） | 任务明确「仍走 Java 侧同一 Redis 计数，不许 Python 另起一套」 |
+| 前置 | `AiBizDataQueryService.classifyDomain` / `AiSensitiveGuard.check` / `AiBizDataQueryService.query` | 词表与域规则在 Java 侧（DB/配置），Python 复制一份必然与原口径漂移 |
+| 召回 | `searchKnowledgeSegments`（多库统一召回：逐库授权 + 双路 + RRF + gte-rerank-v2） | ① 多库入口**未对 HTTP 暴露**；② 现有单库端点在内部已完成 RRF+rerank，只返回 top5，Python 拿不到 RRF 前候选，**无法用同参数重做 RRF/重排**，二次重排会与 Java 口径不一致 |
+| 审计 | `observabilityService.record` → `ai_query_audit` | 任务明确「经 Java 接口写同一审计表，不直写库表」 |
+
+**三个可选方案（请主审择一）**
+
+| 方案 | 做法 | 代价 | 风险 |
+| --- | --- | --- | --- |
+| **A（推荐）** | Java 新增 4 个 `/ai/internal/**` 端点（配额/前置/召回原始候选/审计），用对称内部 token + 仅容器网段；Python 严格按契约编排 | Java 侧约 300–400 行 + 一轮回归 | 接口设计与鉴权需评审；但口径 100% 同源 |
+| B | Python 直连 Redis（配额）与 MySQL（审计），敏感词/域规则导出成共享文件 | 改动最小 | **违背任务红线**（不直连、不另起计数），不推荐 |
+| C | 阶段三缩水：Python 只做「检索→生成→流式」，配额/前置/审计仍由 Java 外壳承担（即 Java 继续持有完整链路，Python 仅作内嵌引擎） | 最小 | 不是「管线迁移」，第 10 部分的「chat-backend=python 切换」会名不副实 |
+
+## 9.3 未做（等裁定后继续）
+
+- 30 题 Java/Python 双跑对比（需方案 A 的召回端点才能同口径）
+- 运行态 Redis 键规范与 TTL（第 9 部分要求写进报告）—— 依赖管线跑通后再定，避免先定后改
+- 第 10 部分切换/回滚演练与伪造上下文探针
+
+## 9.4 阶段三耦合点复核结论
+
+第 8 部分预判的「多库检索端点」已确认是硬阻塞，且**比预想更大**：不只是多库，还包括配额/前置/审计三段共四处。
+其余（Prompt、生成、流式语义）无耦合，已按 Java 同文实现。

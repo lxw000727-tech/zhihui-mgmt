@@ -20,6 +20,7 @@ from app.auth import verify_internal_request
 from app.config import ConfigError, Settings, load_settings
 from app.java_client import JavaClient
 from app.llm_client import LlmClient
+from app.pipeline import Orchestrator, PipelineDependencyUnavailable, REQUIRED_JAVA_ENDPOINTS
 
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -36,6 +37,8 @@ async def lifespan(instance: FastAPI):
     instance.state.settings = settings
     instance.state.java_client = JavaClient(settings)
     instance.state.llm_client = LlmClient(settings)
+    instance.state.orchestrator = Orchestrator(settings, instance.state.java_client,
+                                               instance.state.llm_client)
     logger.info("[startup] java_base=%s llm_primary=%s llm_configured=%s",
                 settings.java_base, settings.llm_primary_model,
                 instance.state.llm_client.configured)
@@ -79,15 +82,32 @@ class OrchestrateRequest(BaseModel):
 @app.post("/v1/orchestrate")
 async def orchestrate(payload: OrchestrateRequest,
                       caller: str = Depends(verify_internal_request)) -> JSONResponse:
-    """编排入口——**阶段三第 9 部分实现**。
+    """编排入口（阶段三第 9 部分：管线骨架已按 Java 阶段对齐）。
 
-    这里明确返回 501，而不是返回一个"看起来能用"的空回答：
-    没有检索、没有生成、没有拒答口径之前，任何回答都是不可信的。
+    Prompt 组装与生成已实现；配额/前置/召回/审计四段依赖 Java 侧新增接口，
+    未就绪时返回 **503 + `JAVA_DEPENDENCY_NOT_EXPOSED`**，并带上缺口清单——
+    不返回假回答，也不在 Python 侧另起一套实现。
     """
-    return JSONResponse(status_code=501, content={
-        "code": "NOT_IMPLEMENTED",
-        "message": "编排管线将在阶段三第 9 部分实现（当前仅骨架与鉴权）",
+    orchestrator: Orchestrator = app.state.orchestrator
+    try:
+        result = await orchestrator.run(
+            tenant_id=payload.tenant_id, user_id=payload.user_id, query=payload.query,
+            knowledge_ids=payload.knowledge_ids, conversation_id=payload.conversation_id)
+    except PipelineDependencyUnavailable as ex:
+        return JSONResponse(status_code=503, content={
+            "code": "JAVA_DEPENDENCY_NOT_EXPOSED",
+            "stage": ex.stage,
+            "message": str(ex),
+            "requiredEndpoints": REQUIRED_JAVA_ENDPOINTS,
+        })
+    return JSONResponse(status_code=200, content={
+        "answer": result.answer,
+        "refused": result.refused,
+        "refuseReason": result.refuse_reason,
+        "incomplete": result.incomplete,
+        "noBasis": result.no_basis,
+        "segments": result.segments,
+        "model": result.model,
+        "stageMs": result.stage_ms,
         "caller": caller,
-        "echo": {"tenantId": payload.tenant_id, "userId": payload.user_id,
-                 "knowledgeIds": payload.knowledge_ids, "queryLength": len(payload.query)},
     })

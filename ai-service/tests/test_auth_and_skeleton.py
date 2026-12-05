@@ -60,11 +60,16 @@ def test_diagnostics_rejects_bad_auth(client, token, caller):
     assert TOKEN not in resp.text
 
 
-def test_orchestrate_placeholder_returns_501_with_auth(client):
+def test_orchestrate_reports_missing_java_endpoints(client):
+    """第 9 部分：管线依赖未就绪时返回 503 + 缺口清单，不返回假回答。"""
     resp = client.post("/v1/orchestrate", headers=_headers(), json={
         "tenantId": 1, "userId": 9500, "query": "客户原单怎么登记", "knowledgeIds": [3]})
-    assert resp.status_code == 501
-    assert resp.json()["code"] == "NOT_IMPLEMENTED"
+    assert resp.status_code == 503
+    body = resp.json()
+    assert body["code"] == "JAVA_DEPENDENCY_NOT_EXPOSED"
+    assert body["stage"] == "quota"
+    stages = {item["stage"] for item in body["requiredEndpoints"]}
+    assert stages == {"quota", "precheck", "recall", "audit"}
 
 
 def test_orchestrate_requires_auth(client):

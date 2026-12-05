@@ -112,3 +112,22 @@ GET /v1/diagnostics        # 需鉴权：Java 连通性 + LLM 配置摘要（不
 2. Python **不实现**权限判断；拿到什么用什么。
 3. 流式输出必须带结束标记；异常中断必须显式告知调用方（第 10 部分验收）。
 4. 模型与阈值必须与 Java 侧同值同义；模型切换（deepseek 主 / qwen 备）按配置，不自动回退。
+
+## 6. 阶段三第 9 部分：需要 Java 侧新增的接口（阻塞项，待主审裁定）
+
+按「等价迁移」口径，以下四段**无法在 Python 侧就地实现**（会形成第二套逻辑或口径漂移），
+需要 Java 暴露内部端点。Python 侧已按此契约写好骨架（`app/pipeline.py`），
+未就绪时 `POST /v1/orchestrate` 返回 **503 + `JAVA_DEPENDENCY_NOT_EXPOSED`** 并附缺口清单。
+
+| 段 | 建议端点 | 请求体 | 为什么必须由 Java 提供 |
+| --- | --- | --- | --- |
+| 配额 | `POST /admin-api/ai/internal/chat/quota/increment` | `{tenantId,userId}` | 任务要求「仍走 Java 侧同一 Redis 计数，不许 Python 另起一套」 |
+| 前置 | `POST /admin-api/ai/internal/chat/precheck` | `{tenantId,userId,content}` | 返回 domain / sensitive / bizData，词表与规则在 Java（DB/配置），Python 复制必然漂移 |
+| 召回 | `POST /admin-api/ai/internal/knowledge/recall` | `{tenantId,userId,knowledgeIds,content}` | 需返回 **RRF 前的原始候选**（每库每路 topK=20）；现有单库端点返回的是已 RRF+rerank 的 top5，Python 再用会二次重排 |
+| 审计 | `POST /admin-api/ai/internal/chat/audit` | `{traceId,userId,conversationId,domain,costs,refused,refuseType}` | 任务要求「经 Java 接口写同一审计表，不直写库表」 |
+
+**内部端点安全要求（建议）**：与 Python 侧对称的 `X-Internal-Token` 校验 + 只允许容器网段/本机，
+且**不接受终端用户直连**（仅 Python 服务调用）。
+
+**同值同义参数（Python 侧已常量固定，改动须同步 Java）**：`RRF_K=60`、`RERANK_TOP_N=5`、
+`PER_ROUTE_TOP_K=20`、无召回时审计标记 `NO_BASIS`（Java 现状：标记但照常生成，不拒答）。
