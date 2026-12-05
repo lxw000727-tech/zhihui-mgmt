@@ -1,0 +1,78 @@
+{
+  "batch": "续批十三 第3部分（裁定A：端到端口径）",
+  "commit": "6d0f3711bab86500870dac4ec2e60761dca001ed",
+  "scope": "60 道可复现 gold（88 题口径收窄；28 道跨库题无 gold 标注，不重标）",
+  "fixture": {
+    "collection": "tuopu_it_eval_kb",
+    "alias": "tuopu_it_eval_read",
+    "rows": 143
+  },
+  "embedding": {
+    "model": "text-embedding-v3",
+    "dim": 1024,
+    "selectionFreezeSha": "d84497f4fed2b131bf324bc4fe20bcc42fdf8e7b47562fd8cb2a4ed40ea2e460"
+  },
+  "schemaIndexHash": "20c557de71b1f63797fac5e4cf6652a198a07f29a98882bc3ab55a065a8d2308",
+  "questions": {
+    "file": "yudao-module-ai/src/test/resources/ai-eval/retrieval-questions.json",
+    "count": 60,
+    "sha256": "323531c0be969f3f818b1ff336a77e51aeebb9246d00ac16f745c129f050d7c3"
+  },
+  "protocol": {
+    "pipeline": "dual-route → RRF(k=60) → gte-rerank-v2 topN=5",
+    "candidateK": 20,
+    "rerankModel": "gte-rerank-v2",
+    "similarityThreshold": 0.5,
+    "topKFinal": 5
+  },
+  "combos": [
+    {
+      "keyword": "mysql",
+      "vector": "simple",
+      "questions": 60,
+      "hitAt5": 60,
+      "hitAt20": 60,
+      "full": true,
+      "p50Ms": 494,
+      "p95Ms": 882
+    },
+    {
+      "keyword": "es",
+      "vector": "simple",
+      "questions": 60,
+      "hitAt5": 60,
+      "hitAt20": 60,
+      "full": true,
+      "p50Ms": 460,
+      "p95Ms": 753
+    },
+    {
+      "keyword": "mysql",
+      "vector": "milvus",
+      "questions": 60,
+      "hitAt5": 60,
+      "hitAt20": 60,
+      "full": true,
+      "p50Ms": 535,
+      "p95Ms": 1047
+    },
+    {
+      "keyword": "es",
+      "vector": "milvus",
+      "questions": 60,
+      "hitAt5": 60,
+      "hitAt20": 60,
+      "full": true,
+      "p50Ms": 490,
+      "p95Ms": 1032
+    }
+  ],
+  "allFull": true,
+  "prodRowsBefore": 0,
+  "prodRowsAfter": 0,
+  "resultFile": {
+    "path": "out/overnight-work/part3-endtoend-four-combo.json",
+    "sha256": "4b571839659a7fd39c58bbb07cd1557f19cafbcc2ce5c2d086c4b6a54557b84b"
+  },
+  "verdict": "FROZEN_BASELINE_60GOLD_ENDTOEND"
+}
