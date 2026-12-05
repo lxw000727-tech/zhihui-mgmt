@@ -1,0 +1,1 @@
+{"before":{"phase":"before","collections":6,"fixtureCollections":[tuopu_it_eval_kb],"prodAlias":"tuopu_kb_seg_read_milvus","prodAliasTarget":"tuopu_kb_seg_native_v1","prodAliasReadable":true},"after":{"phase":"after","collections":5,"fixtureCollections":[],"prodAlias":"tuopu_kb_seg_read_milvus","prodAliasTarget":"tuopu_kb_seg_native_v1","prodAliasReadable":true}}

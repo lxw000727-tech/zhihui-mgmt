@@ -1343,3 +1343,26 @@ mysql 1≤1500 且 ≤1323；es 14≤1500 且 ≤1130；simple 516≤1500 且 �
 - 未关 ISSUE：ISSUE-107/108/109（功能/产品/前端挂起）、ISSUE-111（阶段二候选）、ISSUE-118 未新建；
   **无阻塞项**。
 - 结论：**收口门禁全过**，停下等主审签收；签收前不进入阶段二、VM 保持开机。
+
+---
+
+## 续批十三 · 签收后清理（fixture 资源，2026-12-05 13:40）
+
+主审签收「阶段一关」后按登记执行清理，**只删 `tuopu_it_` 前缀资源，生产只读核验**。
+
+### 清理前 / 后（`milvus-fixture-cleanup.json`）
+| 时点 | 集合总数 | fixture 集合 | 生产别名 | 生产别名指向 | 可读 |
+| --- | --- | --- | --- | --- | --- |
+| 清理前 | 6 | `[tuopu_it_eval_kb]` | `tuopu_kb_seg_read_milvus` | `tuopu_kb_seg_native_v1` | true |
+| 清理后 | 5 | `[]` | `tuopu_kb_seg_read_milvus` | `tuopu_kb_seg_native_v1` | true |
+
+### 执行动作（全部 status=0）
+- `dropAlias tuopu_it_eval_read` / `tuopu_it_read` / `tuopu_it_sync_read`
+- `dropCollection tuopu_it_eval_kb`
+- 严格前缀校验：仅删除 `tuopu_it_` 前缀集合；生产集合与生产别名未做任何写操作。
+
+### 资源登记状态
+`milvus-fixture-registry.json` → `status=CLEANED`，附清理证据引用。
+
+### 结论
+续批十三全部工作结束（第 0–5 部分 + 签收后清理）；**不进入阶段二**；VM 保持开机待后续批次。
