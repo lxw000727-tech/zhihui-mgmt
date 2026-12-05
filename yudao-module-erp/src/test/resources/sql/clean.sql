@@ -24,3 +24,4 @@ DELETE FROM erp_finance_receipt;
 DELETE FROM erp_shipment_notify;
 DELETE FROM erp_sale_order_import_task;
 DELETE FROM erp_sale_order_import_row;
+DELETE FROM erp_stock_reservation_release;

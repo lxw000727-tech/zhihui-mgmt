@@ -305,6 +305,12 @@ yudao:
 yudao:
   captcha:
     enable: true # 登录验证码安全默认值：保持开启。本地开发由 application-local.yaml 覆盖为 false，禁止反向改默认值
+  # 阶段二第 5 部分：库存预占超时释放（ISSUE-111）。默认 7 天，可用环境变量覆盖（仅运维/演练）
+  erp:
+    stock:
+      reservation-timeout-hours: ${YUDO_ERP_STOCK_RESERVATION_TIMEOUT_HOURS:168}
+      scan-interval-ms: ${YUDO_ERP_STOCK_SCAN_INTERVAL_MS:600000}
+      batch-size: ${YUDO_ERP_STOCK_SCAN_BATCH_SIZE:100}
   # 阶段二第 1 部分：事务性发件箱（outbox）投递器参数。显式写出便于运维核对，取值与代码默认一致
   mq:
     outbox:

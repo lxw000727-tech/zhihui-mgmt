@@ -60,6 +60,36 @@ public interface ErpSaleOutMapper extends BaseMapperX<ErpSaleOutDO> {
                 .eq(ErpSaleOutDO::getId, id).eq(ErpSaleOutDO::getStatus, status));
     }
 
+    /**
+     * 条件推进预占状态（阶段二第 5 部分）。
+     *
+     * <p>超时释放与审核释放靠这条语句竞争：只有把 {@code reserved_released}
+     * 从期望值改成目标值的那一方，才允许动库存预占；另一方行数为 0，直接让行。
+     * 手写 SQL 显式带 {@code tenant_id} 与 {@code deleted=0}。
+     *
+     * @param expectFrom 期望原状态（0 有效 / 1 超时释放 / 2 随审核释放）
+     * @return 影响行数：1 = 抢到，0 = 已被对方处理
+     */
+    @org.apache.ibatis.annotations.Update("UPDATE erp_sale_out SET reserved_released = #{to}, "
+            + "update_time = NOW() WHERE id = #{id} AND tenant_id = #{tenantId} "
+            + "AND reserved_released = #{from} AND deleted = 0")
+    int casReservationReleased(@org.apache.ibatis.annotations.Param("id") Long id,
+                               @org.apache.ibatis.annotations.Param("tenantId") Long tenantId,
+                               @org.apache.ibatis.annotations.Param("from") int expectFrom,
+                               @org.apache.ibatis.annotations.Param("to") int to);
+
+    /**
+     * 扫描「未审核且仍持有预占」的超时出库单（跨租户，调用方需在 executeIgnore 内使用）
+     */
+    default List<ErpSaleOutDO> selectTimeoutReservations(java.time.LocalDateTime deadline, int limit) {
+        return selectList(new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ErpSaleOutDO>()
+                .eq("status", 10)
+                .eq("reserved_released", 0)
+                .lt("create_time", deadline)
+                .orderByAsc("id")
+                .last("LIMIT " + Math.max(1, limit)));
+    }
+
     default ErpSaleOutDO selectByNo(String no) {
         return selectOne(ErpSaleOutDO::getNo, no);
     }

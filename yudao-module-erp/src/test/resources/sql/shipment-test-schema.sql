@@ -35,6 +35,10 @@ CREATE TABLE erp_sale_out_items (
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
+-- 阶段二第 5 部分：H2 里补列（MySQL 用 ALTER 脚本）
+ALTER TABLE erp_sale_out ADD COLUMN IF NOT EXISTS reserved_released TINYINT NOT NULL DEFAULT 0;
+ALTER TABLE erp_sale_out ADD COLUMN IF NOT EXISTS tenant_id BIGINT NOT NULL DEFAULT 1;
+ALTER TABLE erp_sale_order ADD COLUMN IF NOT EXISTS tenant_id BIGINT NOT NULL DEFAULT 1;
 DROP TABLE IF EXISTS erp_sale_shipment;
 CREATE TABLE erp_sale_shipment (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, no VARCHAR(32) NOT NULL, out_id BIGINT NOT NULL,
@@ -269,6 +273,16 @@ CREATE TABLE erp_sale_order_import_row (
     customer_name VARCHAR(255), product_name VARCHAR(255), quantity VARCHAR(64), price VARCHAR(64),
     order_id BIGINT, error_code INT, error_msg VARCHAR(512),
     tenant_id BIGINT NOT NULL DEFAULT 0,
+    creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+DROP TABLE IF EXISTS erp_stock_reservation_release;
+CREATE TABLE erp_stock_reservation_release (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    sale_out_id BIGINT NOT NULL, sale_out_no VARCHAR(32), order_id BIGINT,
+    product_id BIGINT NOT NULL, warehouse_id BIGINT NOT NULL, release_count DECIMAL(24,6) NOT NULL,
+    reason VARCHAR(64) NOT NULL DEFAULT 'TIMEOUT', tenant_id BIGINT NOT NULL DEFAULT 0,
     creator VARCHAR(64), create_time DATETIME, updater VARCHAR(64), update_time DATETIME,
     deleted BOOLEAN NOT NULL DEFAULT FALSE
 );

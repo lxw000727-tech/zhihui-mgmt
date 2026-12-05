@@ -13,7 +13,7 @@
 | 二 | 2 发运通知 | **已完成，待门禁统一签收** | 见「第 2 部分」节 |
 | 二 | 3 索引同步上 MQ | **已完成，待门禁统一签收** | 见「第 3 部分」节 |
 | 二 | 4 批量导入异步专道 | **已完成，待门禁统一签收** | 见「第 4 部分」节 |
-| 二 | 5 预占超时释放（111） | 未开始 | — |
+| 二 | 5 预占超时释放（111） | **已完成，待门禁统一签收** | 见「第 5 部分」节 |
 | 二 | 6 挂起项三件（107/108/109） | 未开始 | — |
 | 二 | 7 前端默认角色治本（L211） | 未开始 | — |
 | 三 | 8–10 Python 编排 | 未开始（阶段二签收后才开） | — |
@@ -458,3 +458,63 @@ MQ 延迟只影响**内容新鲜度**，不产生越权窗口——由下面 3.4
 | 失败行重试 | 本批不提供「只重跑失败行」的按钮；重跑口径是修文件后重新上传（新文件 = 新 hash = 新任务） |
 | 上传文件不落盘 | 只存行数据与 hash，原文件不留存（结果文件由行表动态生成） |
 | 单文件上限 | 5000 行（防单任务过大），超限直接拒绝 |
+
+---
+
+## 阶段二 · 第 5 部分：预占超时释放（ISSUE-111）
+
+### 5.1 做了什么
+
+- **规则**：销售出库单创建即预占库存；超过阈值（默认 **168 小时 = 7 天**，与「出库周结」节奏一致）仍未审核的，
+  自动释放其明细占用的预占 —— 长期挂着的预占会压低可用库存，直接影响 MRP 与接单。
+- **配置化**：`yudao.erp.stock.reservation-timeout-hours` / `scan-interval-ms` / `batch-size`，
+  均可用环境变量覆盖（演练时临时调短，生产默认 7 天 / 10 分钟）。
+- **不改红线**：预占本身仍走既有 `ErpStockService.updateStockCountReserved`，新服务只在**外层编排**调用，
+  函数体零改动。
+- **并发安全**：出库单新增 `reserved_released`（0 有效 / 1 超时释放 / 2 随审核释放），
+  超时释放与「审核通过」通过**条件更新**抢同一行（0→1 vs 0→2），只有抢到的一方才动预占；
+  审核时若发现已被超时释放，则跳过预占释放（库存扣减照常，货已出），避免重复释放造成超卖。
+- **审计与通知**：每次释放写 `erp_stock_reservation_release`（单号/商品/仓库/数量/原因），
+  并打结构化审计日志 `ERP_STOCK_RESERVATION_AUDIT`；同时通过系统站内信（模板 `stock_reservation_released`）
+  通知**订单创建人**。
+
+### 5.2 改动文件清单
+
+**新增**：`ErpStockReservationProperties` / `ErpStockReservationConfiguration` / `ErpStockReservationReleaseDO` /
+`ErpStockReservationReleaseMapper` / `ErpStockReservationReleaseService` /
+`sql/mysql/upgrade/20261205_erp_stock_reservation_release.sql`（含 ALTER 幂等、通知模板、审计表）/
+`ErpStockReservationReleaseServiceTest`（4 例）/ `out/overnight-work/part5_reservation_release_live.py` +
+`part5-reservation-release.json`
+
+**修改**：`ErpSaleOutDO`（加 `reservedReleased`）、`ErpSaleOutMapper`（加 CAS 与超时扫描）、
+`ErpSaleOutServiceImpl.updateSaleOutStatus`（审核/反审核走 CAS）、`application.yaml`（配置项 + 环境变量占位）、
+H2 测试 schema（补列与表）。
+
+### 5.3 测试与计数
+
+| 范围 | 结果 |
+| --- | --- |
+| 预占释放专项 | **4 F0/E0/S0** |
+| ERP 全量 | **219 F0/E0/S0**（215 + 4） |
+
+专项 4 例：超时释放生效（预占回退一次、状态置 1、审计 1 行、通知 1 次）｜**未过期不误放**（零调用、状态保持 0）｜
+**审核先抢到时释放让行**（不双释放、不产生审计）｜**释放先抢到时审核 CAS 失败**（调用方据此跳过）。
+
+### 5.4 live 证据
+
+| 项 | 证据 |
+| --- | --- |
+| 造预占 | 订单 15145 → 出库单 15616（不审核），`reserved_count` 0 → **2** |
+| 模拟超时 | `create_time` 前移 2 小时（阈值临时设为 1h、扫描 10s） |
+| 释放 | 自动扫描后 `reserved_count` 2 → **0**，`reserved_released = 1` |
+| 审计 | `erp_stock_reservation_release`：`15616 / 7217 / 8010 / 2.000000 / TIMEOUT` |
+| 通知 | `system_notify_message` id=97 → 用户 9500（订单创建人），模板 `stock_reservation_released`，未读 |
+| 未过期对照 | 另一张出库单 15618（1 件、未改时间）等一轮扫描后 `reserved_released` 仍为 **0**，`reserved_count` 保持 **1** |
+
+### 5.5 未做 / 已知边界
+
+| 项 | 说明 |
+| --- | --- |
+| 阈值默认值依据 | 7 天：出库单通常按周对账/审核，超过一周未审核基本可判作废。已在报告与代码注释写明 |
+| 不提供手工释放入口 | 本批只做超时自动释放；人工释放可走「取消出库单」（既有路径） |
+| live 留下的单据 | 15616（已释放预占）、15618（正常持有 1 件预占，将在 7 天后被自动释放），均为真实业务数据，未删除 |

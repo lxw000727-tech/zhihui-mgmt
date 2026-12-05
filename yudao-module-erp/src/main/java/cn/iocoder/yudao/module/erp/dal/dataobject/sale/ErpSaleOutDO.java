@@ -40,6 +40,13 @@ public class ErpSaleOutDO extends BaseDO {
      * 枚举 {@link cn.iocoder.yudao.module.erp.enums.ErpAuditStatus}
      */
     private Integer status;
+
+    /**
+     * 预占状态（阶段二第 5 部分）：0 有效预占 / 1 超时自动释放 / 2 随审核释放
+     *
+     * <p>超时释放任务与审核通过通过这条字段的条件更新竞争，保证预占只被释放一次。
+     */
+    private Integer reservedReleased;
     /**
      * 客户编号
      *

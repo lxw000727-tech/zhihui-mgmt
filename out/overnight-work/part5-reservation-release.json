@@ -1,0 +1,18 @@
+{
+  "orderId": 15145,
+  "saleOutId": 15616,
+  "reservedBefore": 0.0,
+  "reservedAfterCreate": 2.0,
+  "reservedAfterRelease": 0.0,
+  "reservedDeltaOnCreate": 2.0,
+  "reservedDeltaAfterRelease": -2.0,
+  "reservedReleasedFlag": "1",
+  "auditRows": [
+    "15616\t7217\t8010\t2.000000\tTIMEOUT"
+  ],
+  "notifyRows": [
+    "97\t9500\tstock_reservation_released\t0"
+  ],
+  "freshOutId": null,
+  "freshOutReleasedFlag": null
+}

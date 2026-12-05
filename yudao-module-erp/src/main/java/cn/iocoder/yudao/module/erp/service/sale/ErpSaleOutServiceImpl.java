@@ -50,6 +50,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@lombok.extern.slf4j.Slf4j
 public class ErpSaleOutServiceImpl implements ErpSaleOutService {
 
     @Resource
@@ -234,10 +235,25 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
                     bizType, saleOutItem.getOutId(), saleOutItem.getId(), saleOut.getNo()));
         });
 
-        // 4. 预占联动：审核通过 = 预占转扣减（释放预占）；反审核 = 回冲库存后重新预占
-        saleOutItems.forEach(saleOutItem -> stockService.updateStockCountReserved(
-                saleOutItem.getProductId(), saleOutItem.getWarehouseId(),
-                approve ? saleOutItem.getCount().negate() : saleOutItem.getCount()));
+        // 4. 预占联动：审核通过 = 预占转扣减（释放预占）；反审核 = 回冲库存后重新预占。
+        //    阶段二第 5 部分：与「预占超时释放」竞争同一行（reserved_released 0→2 / 0→1），
+        //    只有抢到的一方才真正动预占，避免超时释放后又审核导致重复释放（超卖）。
+        Long tenantId = cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getRequiredTenantId();
+        if (approve) {
+            if (saleOutMapper.casReservationReleased(id, tenantId, 0, 2) == 1) {
+                saleOutItems.forEach(saleOutItem -> stockService.updateStockCountReserved(
+                        saleOutItem.getProductId(), saleOutItem.getWarehouseId(),
+                        saleOutItem.getCount().negate()));
+            } else {
+                // 预占已被超时释放：库存扣减照常（货已出），但不再重复释放预占
+                log.warn("[updateSaleOutStatus][出库单 {} 预占已被超时释放，跳过预占释放]", id);
+            }
+        } else {
+            saleOutItems.forEach(saleOutItem -> stockService.updateStockCountReserved(
+                    saleOutItem.getProductId(), saleOutItem.getWarehouseId(),
+                    saleOutItem.getCount()));
+            saleOutMapper.casReservationReleased(id, tenantId, 2, 0);
+        }
 
         // 5. 发货状态重算：批次审核 = 发货；反审核 = 回退（全部批次发完订单才变已发货）
         saleOrderService.updateSaleOrderDeliveryStatus(saleOut.getOrderId());
