@@ -16,7 +16,9 @@
 | 二 | 5 预占超时释放（111） | **已完成，待门禁统一签收** | 见「第 5 部分」节 |
 | 二 | 6 挂起项三件（107/108/109） | **已完成，待门禁统一签收** | 见「第 6 部分」节 |
 | 二 | 7 前端默认角色治本（L211） | **已完成，待门禁统一签收** | 见「第 7 部分」节 |
-| 三 | 8–10 Python 编排 | 未开始（阶段二签收后才开） | — |
+| 三 | 8 Python 骨架与契约 | **已完成** | 见「阶段三 第 8 部分」节 |
+| 三 | 9 编排管线迁移 | 未开始 | — |
+| 三 | 10 切换演练与探针 | 未开始 | — |
 | 四 | 11–15 部署与尾巴 | 未开始（阶段三签收后才开） | — |
 
 ---
@@ -681,3 +683,60 @@ embedding 与生成调用全部 400。导致依赖真实 embedding 的 IT 无法
 直到下一次分段事件同步或人工重建。**临时口径**：权限变更后由操作人手动触发一次该库重建
 （`KbRebuildService`），并检索验证恢复后再收工。
 长期解法已登记为阶段四第 12 部分事项（「权限变更自动触发再索引」）。
+
+---
+
+# 阶段三 · 第 8 部分：Python 编排服务骨架与契约
+
+> 阶段二已由主审正式关段（条件签收，关段条件 `b88ba674` 已补齐并回读确认）。
+
+## 8.1 交付物
+
+| 项 | 内容 |
+| --- | --- |
+| 服务 | `E:\xm\tuopu-erp\ai-service\`（FastAPI，代码入仓便于复核） |
+| 端点 | `GET /health`（无鉴权）、`GET /v1/diagnostics`（鉴权，返回 Java 连通性 + LLM 配置摘要）、`POST /v1/orchestrate`（鉴权，**第 9 部分实现**，当前 501） |
+| 部署 | VM `/opt/tuopu-ai-service` → `docker compose` 的 `ai-service`，容器 `tuopu-ai-service`，`192.168.150.101:48090`，`mem_limit 512m`，healthcheck 走 `/health` |
+| 鉴权 | `X-Internal-Token`（常量时间比较）+ `X-Caller-Id`（白名单 `yudao-server`/`tuopu-ops`）；缺任一或 token 错 → 401，不回显期望值 |
+| 令牌来源 | VM `/opt/tuopu-compose/.env` 的 `TUOPU_AI_SHARED_TOKEN`（随机 40 位，600，**不入仓**）；compose 用 `${...:?}` 强制注入，镜像与仓库内均无默认值 |
+| 契约 | `ai-service/docs/contract.md`：「Java 做权限与检索、Python 只做编排与生成」的职责边界、请求/响应形状、错误码、不变量 |
+
+**为什么代码入仓**：契约与骨架需要主审直接 review；部署仍走 compose 的 `/opt/tuopu-ai-service`（代码用 tar 同步到该目录），本地开发目录与部署目录分离。
+
+## 8.2 边界（写进契约，第 9/10 部分必须遵守）
+
+- Python **不直连** ES / Milvus / MySQL；一切检索走 Java 接口（`app/java_client.py`）。
+- Python **不实现权限判定**：拿到什么段落用什么；越权判定在 Java。
+- 配额仍走 Java 侧 Redis 同一套计数，Python 不另起一套。
+- 模型：主 `deepseek-v4.1-flash`、备 `qwen3.8-flash`，与收口小批切换结果一致；**不自动回退**。
+- `orchestrate` 在管线未实现前返回 **501**，不返回假回答。
+
+## 8.3 验证
+
+| 项 | 结果 |
+| --- | --- |
+| 单测 | `pytest tests -q` → **9 passed**（健康无鉴权、diagnostics 正例且不回显 token、缺 token/缺 caller/错 token/未知 caller 四类 401、orchestrate 501、orchestrate 需鉴权、缺令牌启动失败） |
+| 容器 | `tuopu-ai-service \| Up (healthy) \| 192.168.150.101:48090->48090/tcp` |
+| 启动日志 | `[startup] java_base=http://192.168.150.1:48082 llm_primary=deepseek-v4.1-flash llm_configured=False` |
+| 鉴权反例 | 无 token **401**、错 token **401**、缺 caller **401** |
+| 鉴权正例 | 正确 token+caller → **200**，`caller=yudao-server` |
+| 跨 VM→宿主连通 | `java_reachable=true`（容器访问 `192.168.150.1:48082/admin-api/actuator/health` 返回 200） |
+| health 无鉴权 | **200** |
+
+## 8.4 运维兜底（主审要求，长期有效）
+
+> **权限变更后必须手动重建索引**：经 108 端点做纯部门范围变更后，目前没有自动再索引触发，
+> 该知识库会保持 fail-closed（检索不可见）直到下一次分段事件同步或人工重建。
+> 操作口径：变更成功后立即用 `KbRebuildService` 触发一次该库重建，并检索验证恢复后再收工。
+> 自动触发已登记为阶段四第 12 部分事项。
+
+## 8.5 阶段三与 Java 侧的耦合点（预判，第 9 部分复核）
+
+| 耦合点 | 现状 | 阶段三影响 |
+| --- | --- | --- |
+| 多库检索 | Java 的 `searchKnowledgeSegments` 只在聊天链路内部，**未对 HTTP 暴露** | 第 9 部分若要 Python 做多库编排，需 Java 新增批量检索端点，属新增接口，须按 ISSUE 流程报主审 |
+| 配额 | Java 已有 Redis 原子计数 | Python 需经 Java 接口调用，不新建计数 |
+| 审计 | Java 侧 `ai_query_audit` | Python 经 Java 接口回写，不直连表 |
+| 流式输出 | Java 侧 SSE | Python 侧需等价语义（首字/增量/结束标记/异常中断），第 10 部分验收 |
+
+**本部分未发现强耦合**；上述"多库检索端点"是唯一可能需要 Java 侧配合的点，第 9 部分开工前先给结论。
