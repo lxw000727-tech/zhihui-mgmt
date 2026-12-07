@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmEmployeeFileServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(HrmEmployeeFileServiceImpl.class)
 public class HrmEmployeeFileServiceImplTest extends BaseDbUnitTest {

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * ERP 销售出库 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "erp_sale_out")
 @KeySequence("erp_sale_out_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -111,17 +111,17 @@ public class ErpSaleOutDO extends BaseDO {
     private BigDecimal invoicePrice;
 
     /**
-     * 配送方式（拓普定制）：1厂家配送自有车、2第三方物流托运、3送中转仓VMI、4客户自提
+     * 配送方式（平台定制）：1厂家配送自有车、2第三方物流托运、3送中转仓VMI、4客户自提
      */
     private Integer deliveryMethod;
     /**
-     * 签收状态（拓普定制，发运单聚合回写）：0未签收、1已签收、2部分签收、3含拒收
+     * 签收状态（平台定制，发运单聚合回写）：0未签收、1已签收、2部分签收、3含拒收
      *
      * 与发货状态 delivery_status 平行，互不改写
      */
     private Integer signStatus;
     /**
-     * 全部签收完成时间（拓普定制）
+     * 全部签收完成时间（平台定制）
      */
     private LocalDateTime signedTime;
 

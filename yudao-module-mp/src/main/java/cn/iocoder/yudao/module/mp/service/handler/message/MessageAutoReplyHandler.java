@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * 自动回复消息的事件处理器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

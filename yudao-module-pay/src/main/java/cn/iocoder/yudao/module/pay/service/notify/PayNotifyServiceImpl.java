@@ -55,7 +55,7 @@ import static cn.iocoder.yudao.module.pay.framework.job.config.PayJobConfigurati
 /**
  * 支付通知 Core Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Valid

@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * MES 装箱明细 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesWmPackageLineMapper extends BaseMapperX<MesWmPackageLineDO> {

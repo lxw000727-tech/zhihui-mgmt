@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.wms.enums;
 /**
  * WMS 字典类型常量
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface DictTypeConstants {
 

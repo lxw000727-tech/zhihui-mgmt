@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * {@link MesProTaskMapper#selectPage(MesProTaskPageReqVO)} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class MesProTaskMapperTest extends BaseDbUnitTest {
 

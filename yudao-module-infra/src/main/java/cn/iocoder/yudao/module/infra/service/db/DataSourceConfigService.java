@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 数据源配置 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface DataSourceConfigService {
 

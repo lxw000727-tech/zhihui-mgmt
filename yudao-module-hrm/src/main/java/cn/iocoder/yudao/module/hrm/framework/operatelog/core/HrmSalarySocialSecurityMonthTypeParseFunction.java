@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 /**
  * HRM 薪资对应社保月份类型的 {@link IParseFunction} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class HrmSalarySocialSecurityMonthTypeParseFunction implements IParseFunction {

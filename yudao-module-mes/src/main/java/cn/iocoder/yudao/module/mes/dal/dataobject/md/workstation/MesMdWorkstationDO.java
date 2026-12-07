@@ -13,7 +13,7 @@ import lombok.*;
 /**
  * MES 工作站 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_md_workstation")
 @KeySequence("mes_md_workstation_seq")

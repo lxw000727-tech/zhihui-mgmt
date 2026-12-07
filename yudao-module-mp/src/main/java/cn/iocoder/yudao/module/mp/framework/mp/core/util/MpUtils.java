@@ -10,7 +10,7 @@ import jakarta.validation.Validator;
 /**
  * 公众号工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class MpUtils {

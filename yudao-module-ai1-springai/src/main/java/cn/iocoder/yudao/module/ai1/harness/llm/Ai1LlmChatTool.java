@@ -29,7 +29,7 @@ import java.util.function.Consumer;
  * 只负责「按给定模型与消息执行一次流式会话」：接收已装配好的系统指令、历史消息、工具与 Advisor，
  * 经 ChatClient 流式会话，增量通过回调输出；传输方式（SSE、Redis Stream）由调用方决定
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class Ai1LlmChatTool {

@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 取消绑定社交用户 Request DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @NoArgsConstructor

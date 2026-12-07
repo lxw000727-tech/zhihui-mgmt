@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * crm 模块的 web 组件的 Configuration
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Configuration(proxyBeanMethods = false)
 public class CrmWebConfiguration {

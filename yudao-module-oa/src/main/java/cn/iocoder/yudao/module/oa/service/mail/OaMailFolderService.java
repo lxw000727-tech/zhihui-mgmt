@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * 企业邮箱文件夹 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface OaMailFolderService {
 

@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * 限流 Redis DAO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 public class RateLimiterRedisDAO {

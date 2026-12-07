@@ -21,7 +21,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * IoT Modbus TCP Client 配置缓存服务
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Slf4j

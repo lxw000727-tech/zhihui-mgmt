@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * PMS 工作项工时记录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_work_item_work_log")
 @KeySequence("pms_work_item_work_log_seq")

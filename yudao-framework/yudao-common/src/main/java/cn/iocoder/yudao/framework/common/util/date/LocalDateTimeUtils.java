@@ -30,7 +30,7 @@ import static cn.hutool.core.date.DatePattern.*;
 /**
  * 时间工具类，用于 {@link LocalDate}、{@link LocalDateTime}
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class LocalDateTimeUtils {
 

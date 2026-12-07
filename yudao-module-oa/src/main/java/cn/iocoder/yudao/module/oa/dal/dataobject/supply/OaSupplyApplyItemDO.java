@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * OA 用品申请明细 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_supply_apply_item", autoResultMap = true)
 @KeySequence("oa_supply_apply_item_seq")

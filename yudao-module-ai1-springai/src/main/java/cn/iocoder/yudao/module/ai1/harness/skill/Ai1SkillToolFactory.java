@@ -48,7 +48,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
  *
  * 注意：执行类工具（Shell、FileSystem 等）会在服务器上执行命令，与源工程行为一致，多租户不可信部署需自行评估
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

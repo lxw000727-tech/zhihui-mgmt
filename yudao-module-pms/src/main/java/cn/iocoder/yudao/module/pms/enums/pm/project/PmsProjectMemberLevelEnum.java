@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * PMS 项目成员权限级别枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

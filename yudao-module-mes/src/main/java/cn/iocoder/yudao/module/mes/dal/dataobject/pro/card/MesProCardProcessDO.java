@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * MES 流转卡工序记录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_pro_card_process")
 @KeySequence("mes_pro_card_process_seq")

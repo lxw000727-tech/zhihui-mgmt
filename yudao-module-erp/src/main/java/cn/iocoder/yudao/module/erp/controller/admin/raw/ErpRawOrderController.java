@@ -24,7 +24,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * 原始单定位：留痕与需求凭证，不是第二套订单系统；正式净需求仍只吃已审核系统订单。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - ERP 原始订单")
 @RestController

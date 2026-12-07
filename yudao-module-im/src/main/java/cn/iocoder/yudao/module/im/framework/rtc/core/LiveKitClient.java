@@ -31,7 +31,7 @@ import java.util.Objects;
  * <p>
  * 由 {@link cn.iocoder.yudao.module.im.framework.rtc.config.ImRtcConfiguration} 注册为 Bean，本类不带 {@code @Component}
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class LiveKitClient {

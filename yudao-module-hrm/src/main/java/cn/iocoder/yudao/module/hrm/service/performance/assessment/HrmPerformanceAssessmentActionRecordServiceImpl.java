@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * HRM 员工绩效考核动作记录 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class HrmPerformanceAssessmentActionRecordServiceImpl

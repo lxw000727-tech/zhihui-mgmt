@@ -15,7 +15,7 @@ import java.time.LocalDate;
  * 蓝字票：销项关联销售出库、进项关联采购入库；
  * 红字票：必须关联原蓝字票与一张退款成功的退款单（refund_id）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_finance_invoice")
 @KeySequence("erp_finance_invoice_seq")

@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * MES 生产工单 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesProWorkOrderMapper extends BaseMapperX<MesProWorkOrderDO> {

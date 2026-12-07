@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * MES 设备保养记录状态枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

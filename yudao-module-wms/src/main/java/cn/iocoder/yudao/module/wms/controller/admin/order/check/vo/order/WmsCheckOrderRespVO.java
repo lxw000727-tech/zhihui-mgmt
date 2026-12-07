@@ -65,7 +65,7 @@ public class WmsCheckOrderRespVO {
 
     @Schema(description = "创建者", example = "1")
     private String creator;
-    @Schema(description = "创建者名称", example = "拓普")
+    @Schema(description = "创建者名称", example = "智慧管理平台")
     private String creatorName;
 
     @Schema(description = "更新时间", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -73,7 +73,7 @@ public class WmsCheckOrderRespVO {
 
     @Schema(description = "更新者", example = "1")
     private String updater;
-    @Schema(description = "更新者名称", example = "拓普")
+    @Schema(description = "更新者名称", example = "智慧管理平台")
     private String updaterName;
 
 }

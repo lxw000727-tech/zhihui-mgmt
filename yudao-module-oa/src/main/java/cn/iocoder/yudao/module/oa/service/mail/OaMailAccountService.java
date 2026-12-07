@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * 企业邮箱账号 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface OaMailAccountService {
 

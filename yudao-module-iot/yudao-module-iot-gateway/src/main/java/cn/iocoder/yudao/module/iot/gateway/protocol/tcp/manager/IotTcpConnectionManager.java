@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 2. 管理设备会话和在线状态
  * 3. 管理消息发送到设备
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotTcpConnectionManager {

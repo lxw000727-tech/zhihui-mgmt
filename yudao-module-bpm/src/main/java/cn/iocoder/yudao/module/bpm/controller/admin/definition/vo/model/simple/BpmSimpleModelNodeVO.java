@@ -35,7 +35,7 @@ public class BpmSimpleModelNodeVO {
     @Schema(description = "模型节点名称", example = "领导审批")
     private String name;
 
-    @Schema(description = "节点展示内容", example = "指定成员: 拓普 ERP")
+    @Schema(description = "节点展示内容", example = "指定成员: 智慧管理平台")
     private String showText;
 
     @Schema(description = "子节点")

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 短信发送消息
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class SmsSendMessage {

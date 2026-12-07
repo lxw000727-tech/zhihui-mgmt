@@ -13,10 +13,10 @@ public class BpmUserGroupRespVO {
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "组名", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普")
+    @Schema(description = "组名", requiredMode = Schema.RequiredMode.REQUIRED, example = "智慧管理平台")
     private String name;
 
-    @Schema(description = "描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普 ERP")
+    @Schema(description = "描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "智慧管理平台")
     private String description;
 
     @Schema(description = "成员编号数组", requiredMode = Schema.RequiredMode.REQUIRED, example = "1,2,3")

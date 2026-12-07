@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * ERP 原始订单转换映射 Mapper
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpRawOrderConvertMapMapper extends BaseMapperX<ErpRawOrderConvertMapDO> {

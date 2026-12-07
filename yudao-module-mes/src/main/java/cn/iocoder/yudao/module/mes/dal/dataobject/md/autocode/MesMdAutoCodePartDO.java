@@ -10,7 +10,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 编码规则组成 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_md_auto_code_part")
 @KeySequence("mes_md_auto_code_part_seq")

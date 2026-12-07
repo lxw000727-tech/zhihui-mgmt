@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link Ai1AgentServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(Ai1AgentServiceImpl.class)
 public class Ai1AgentServiceImplTest extends BaseDbUnitTest {

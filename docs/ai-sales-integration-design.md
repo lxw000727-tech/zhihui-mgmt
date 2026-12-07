@@ -19,7 +19,7 @@
 | music | `AiMusicController` (`/ai/music`) | `AiMusicServiceImpl` | `ai_music` |
 | workflow | `AiWorkflowController` (`/ai/workflow`) | `AiWorkflowServiceImpl` | `ai_workflow` |
 | write | `AiWriteController` (`/ai/write`) | `AiWriteServiceImpl` | `ai_write` |
-| 拓普定制 | `AiChatMessageController` 内联业务问答 | `AiBizDataQueryService` / `AiSensitiveGuard` | `ai_query_audit`（无 DO，`JdbcTemplate` 直写，见 `AiBizDataQueryService.java:344`） |
+| 平台定制 | `AiChatMessageController` 内联业务问答 | `AiBizDataQueryService` / `AiSensitiveGuard` | `ai_query_audit`（无 DO，`JdbcTemplate` 直写，见 `AiBizDataQueryService.java:344`） |
 
 代码位置：`yudao-module-ai/src/main/java/cn/iocoder/yudao/module/ai/`（`controller/admin/*`、`service/*`、`dal/dataobject/*`）。
 

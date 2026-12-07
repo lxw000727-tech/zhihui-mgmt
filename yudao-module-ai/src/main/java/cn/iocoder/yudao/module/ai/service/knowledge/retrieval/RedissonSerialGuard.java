@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * 基于 Redisson 的串行域实现（跨进程生效，不依赖 JVM 锁）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 public class RedissonSerialGuard implements SerialGuard {

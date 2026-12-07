@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verify;
 /**
  * {@link MesQcRqcServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(MesQcRqcServiceImpl.class)
 public class MesQcRqcServiceImplTest extends BaseDbUnitTest {

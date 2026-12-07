@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - ERP 销售发运单分页 Request VO（拓普定制）")
+@Schema(description = "管理后台 - ERP 销售发运单分页 Request VO（平台定制）")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)

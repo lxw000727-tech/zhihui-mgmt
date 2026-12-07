@@ -67,7 +67,7 @@ public class MesWmProductSalesMapperTest extends BaseDbUnitTest {
         insertNotice(9001L, "XSFH20261130000001", 0L);
         insertNotice(9002L, "XSFH20261130000002", 0L);
         insertNotice(9003L, "XSFH20261130000003", 0L);
-        insertSales(1001L, "PS2026113000001", "成品出库-拓普", 9001L, "XSCK20261130000005", 4, T);
+        insertSales(1001L, "PS2026113000001", "成品出库-智慧管理平台", 9001L, "XSCK20261130000005", 4, T);
         insertSales(1002L, "PS2026113000002", "半成品出库-奇瑞", 9002L, "XSCK20261130000006", 2, T);
         insertSales(1003L, "PS2026113000003", "成品出库-无通知", null, null, 0, T.minusHours(1));
         insertSales(1004L, "PS2026113000004", "原材料出库-宝钢", 9001L, "XSCK20261130000007", 2, T.plusHours(1));
@@ -116,8 +116,8 @@ public class MesWmProductSalesMapperTest extends BaseDbUnitTest {
         // 发货通知单号：三张单共用通知 9001
         assertEquals(List.of(1004L, 1006L, 1001L),
                 ids(productSalesMapper.selectPage(req("XSFH20261130000001", null, null, null, 20))));
-        // 中文关键字：三个覆盖字段均不含「拓普」（name 不在覆盖范围）→ 未命中
-        assertEquals(0, productSalesMapper.selectPage(req("拓普", null, null, null, 20)).getTotal());
+        // 中文关键字：三个覆盖字段均不含「智慧管理平台」（name 不在覆盖范围）→ 未命中
+        assertEquals(0, productSalesMapper.selectPage(req("智慧管理平台", null, null, null, 20)).getTotal());
         // 完全不存在
         assertEquals(0, productSalesMapper.selectPage(req("NOT-EXIST-999", null, null, null, 20)).getTotal());
     }
@@ -175,7 +175,7 @@ public class MesWmProductSalesMapperTest extends BaseDbUnitTest {
         String[][] cases = {
                 {null, null}, {null, "XSFH20261130000001"},
                 {"XSFH20261130000001", null}, {"XSCK20261130000005", null}, {"PS202611300000", null},
-                {"%", null}, {"_", null}, {"拓普", null}, {"NOT-EXIST-999", null},
+                {"%", null}, {"_", null}, {"智慧管理平台", null}, {"NOT-EXIST-999", null},
                 {"XSCK", "XSFH20261130000001"}, {"XSFH20261130000003", "XSFH20261130000001"},
         };
         for (String[] c : cases) {

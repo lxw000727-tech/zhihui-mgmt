@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.framework.common.util.json.JsonUtils.toJsonString
  *
  * // TODO 芋艿：未详细测试，因为手头没 App
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class WxAppPayClient extends AbstractWxPayClient {

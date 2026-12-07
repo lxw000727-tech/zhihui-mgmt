@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 多租户的 API 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class TenantApiImpl implements TenantCommonApi {

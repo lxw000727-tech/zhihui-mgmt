@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  * converted_count 为正表示正向转换、为负表示系统单作废/减量生成的反向回退；
  * 幂等键 (tenant_id, idempotency_key) 唯一索引兜底重复提交。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_raw_order_convert_map")
 @KeySequence("erp_raw_order_convert_map_seq")

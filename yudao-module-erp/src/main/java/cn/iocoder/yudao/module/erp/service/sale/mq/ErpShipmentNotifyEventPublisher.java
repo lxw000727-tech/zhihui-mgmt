@@ -21,7 +21,7 @@ import java.util.Map;
  * <p>幂等键用 {@code shipment:{id}:{node}:{nodeId}}——nodeId 是每次动作新建的节点行 id，
  * 所以同一次动作重试不会重复通知，而下一次动作（哪怕同节点类型）仍会通知。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service

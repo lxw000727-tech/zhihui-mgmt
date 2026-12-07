@@ -11,7 +11,7 @@ import lombok.*;
 /**
  * MES SN 码 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_wm_sn")
 @KeySequence("mes_wm_sn_seq")

@@ -19,7 +19,7 @@ import java.util.Objects;
 /**
  * ERP 销售退货 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpSaleReturnMapper extends BaseMapperX<ErpSaleReturnDO> {

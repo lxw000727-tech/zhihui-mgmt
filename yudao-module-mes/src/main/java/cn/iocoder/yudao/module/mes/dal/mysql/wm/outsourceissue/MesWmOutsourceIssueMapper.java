@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * MES 外协发料单 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesWmOutsourceIssueMapper extends BaseMapperX<MesWmOutsourceIssueDO> {

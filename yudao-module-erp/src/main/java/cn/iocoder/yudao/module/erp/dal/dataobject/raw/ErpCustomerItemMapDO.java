@@ -11,7 +11,7 @@ import java.time.LocalDate;
 /**
  * ERP 客户物料对照表 DO（独立多对多主数据）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_customer_item_map")
 @KeySequence("erp_customer_item_map_seq")

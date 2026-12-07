@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.hrm.dal.redis;
 /**
  * HRM Redis Key 常量
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface RedisKeyConstants {
 

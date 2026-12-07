@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 /**
  * MES 工艺路线产品 BOM DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_pro_route_product_bom")
 @KeySequence("mes_pro_route_product_bom_seq")

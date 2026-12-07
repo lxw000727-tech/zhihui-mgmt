@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * 短信的模板类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

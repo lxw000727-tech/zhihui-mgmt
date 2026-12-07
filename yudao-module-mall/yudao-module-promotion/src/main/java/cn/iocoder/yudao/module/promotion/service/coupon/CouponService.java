@@ -13,7 +13,7 @@ import java.util.*;
 /**
  * 优惠劵 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface CouponService {
 

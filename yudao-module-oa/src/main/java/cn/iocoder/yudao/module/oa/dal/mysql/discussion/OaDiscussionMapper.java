@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OA 讨论 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaDiscussionMapper extends BaseMapperX<OaDiscussionDO> {

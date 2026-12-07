@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.MAIL_SEND_SCOPE_NO_PERMISSION;
 
 /**
- * 内部邮件服务（拓普定制：邮件中心）
+ * 内部邮件服务（平台定制：邮件中心）
  *
  * 两层结构：system_mail_main / system_mail_recipient 为业务主体；
  * 发送时同步写 system_notify_message（复用右上角铃铛通知通道）。

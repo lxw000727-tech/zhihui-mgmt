@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 /**
  * 钱包 API 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class PayWalletApiImpl implements PayWalletApi {

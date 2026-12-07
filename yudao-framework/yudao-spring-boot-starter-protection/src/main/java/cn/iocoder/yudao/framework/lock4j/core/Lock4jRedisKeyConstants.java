@@ -3,7 +3,7 @@ package cn.iocoder.yudao.framework.lock4j.core;
 /**
  * Lock4j Redis Key 枚举类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface Lock4jRedisKeyConstants {
 

@@ -9,9 +9,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * ERP 销售发运单明细 Mapper（拓普定制）
+ * ERP 销售发运单明细 Mapper（平台定制）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpSaleShipmentItemMapper extends BaseMapperX<ErpSaleShipmentItemDO> {

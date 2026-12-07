@@ -15,13 +15,13 @@ public class FileRespVO {
     @Schema(description = "配置编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11")
     private Long configId;
 
-    @Schema(description = "文件路径", requiredMode = Schema.RequiredMode.REQUIRED, example = "tuopu.jpg")
+    @Schema(description = "文件路径", requiredMode = Schema.RequiredMode.REQUIRED, example = "demo.jpg")
     private String path;
 
-    @Schema(description = "原文件名", requiredMode = Schema.RequiredMode.REQUIRED, example = "tuopu.jpg")
+    @Schema(description = "原文件名", requiredMode = Schema.RequiredMode.REQUIRED, example = "demo.jpg")
     private String name;
 
-    @Schema(description = "文件 URL", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn/tuopu.jpg")
+    @Schema(description = "文件 URL", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://example.com/logo.png")
     private String url;
 
     @Schema(description = "文件MIME类型", example = "application/octet-stream")

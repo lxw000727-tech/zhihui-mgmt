@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理后台 - ERP 发运节点登记 Request VO（拓普定制，9.9）")
+@Schema(description = "管理后台 - ERP 发运节点登记 Request VO（平台定制，9.9）")
 @Data
 public class ErpSaleShipmentNodeCreateReqVO {
 

@@ -108,7 +108,7 @@ ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_00
     // L160：销售出库明细的订单行归属/产品一致性
     ErrorCode SALE_OUT_ORDER_ITEM_INVALID = new ErrorCode(1_020_202_011, "销售出库单明细订单行({})不属于订单({})或产品不一致");
 
-    // ========== ERP 销售发运单 1-020-205-000（拓普定制，规格书第⑨项） ==========
+    // ========== ERP 销售发运单 1-020-205-000（平台定制，规格书第⑨项） ==========
     ErrorCode SALE_SHIPMENT_NOT_EXISTS = new ErrorCode(1_020_205_000, "发运单不存在");
     ErrorCode SALE_SHIPMENT_NO_EXISTS = new ErrorCode(1_020_205_001, "生成发运单号失败，请重新提交");
     ErrorCode SALE_SHIPMENT_OUT_NOT_APPROVE = new ErrorCode(1_020_205_002, "出库单({})未审核，不能创建发运单");

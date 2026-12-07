@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 /**
  * MES 过程检验单行 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_qc_ipqc_line")
 @KeySequence("mes_qc_ipqc_line_seq")

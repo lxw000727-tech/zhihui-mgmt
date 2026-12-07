@@ -46,7 +46,7 @@ public class ErpSaleOrderMapperTest extends BaseDbUnitTest {
 
     @BeforeEach
     public void setUp() {
-        topCustomer = insertCustomer("拓普集团");
+        topCustomer = insertCustomer("智慧管理平台集团");
         percentCustomer = insertCustomer("含%客户");
         // 测试库 id 为自增，按插入顺序递增
         o1 = insertOrder("XSDD20261130000004", topCustomer, 20, T);
@@ -83,7 +83,7 @@ public class ErpSaleOrderMapperTest extends BaseDbUnitTest {
         assertEquals(List.of(o3, o2, o1, o4), ids(saleOrderMapper.selectPage(req("XSDD202611300000", null, 20))));
         assertEquals(List.of(o1), ids(saleOrderMapper.selectPage(req("XSDD20261130000004", null, 20))));
         // 客户名称（需 LEFT JOIN erp_customer）
-        assertEquals(List.of(o3, o1), ids(saleOrderMapper.selectPage(req("拓普", null, 20))));
+        assertEquals(List.of(o3, o1), ids(saleOrderMapper.selectPage(req("智慧管理平台", null, 20))));
         assertEquals(List.of(o2), ids(saleOrderMapper.selectPage(req("客户", null, 20))));
         // 未命中
         assertEquals(0, saleOrderMapper.selectPage(req("不存在的客户", null, 20)).getTotal());
@@ -101,10 +101,10 @@ public class ErpSaleOrderMapperTest extends BaseDbUnitTest {
     @Test
     @DisplayName("keyword：OR 组括号包裹，与 status / no 等既有条件 AND")
     void testKeyword_andWithExisting() {
-        assertEquals(List.of(o3, o1), ids(saleOrderMapper.selectPage(req("拓普", 20, 20))));
-        assertEquals(0, saleOrderMapper.selectPage(req("拓普", 10, 20)).getTotal());
+        assertEquals(List.of(o3, o1), ids(saleOrderMapper.selectPage(req("智慧管理平台", 20, 20))));
+        assertEquals(0, saleOrderMapper.selectPage(req("智慧管理平台", 10, 20)).getTotal());
         // 既有 no 参数仍独立生效（与 keyword AND）
-        ErpSaleOrderPageReqVO reqVO = req("拓普", 20, 20);
+        ErpSaleOrderPageReqVO reqVO = req("智慧管理平台", 20, 20);
         reqVO.setNo("XSDD20261130000004");
         assertEquals(List.of(o1), ids(saleOrderMapper.selectPage(reqVO)));
     }

@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 企业邮箱邮件索引 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_mail_message", autoResultMap = true)
 @KeySequence("oa_mail_message_seq")

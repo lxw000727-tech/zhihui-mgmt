@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * ERP 其它出库单项 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpStockOutItemMapper extends BaseMapperX<ErpStockOutItemDO> {

@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.fms.dal.dataobject.config.FmsFinanceParameterDO;
 /**
  * FMS 财务参数 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface FmsFinanceParameterService {
 

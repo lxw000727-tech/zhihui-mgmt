@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.pms.enums;
 /**
  * PMS 消息模板常量
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MessageTemplateConstants {
 

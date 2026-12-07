@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * OA 公告接收关系 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaAnnouncementReceiverMapper extends BaseMapperX<OaAnnouncementReceiverDO> {

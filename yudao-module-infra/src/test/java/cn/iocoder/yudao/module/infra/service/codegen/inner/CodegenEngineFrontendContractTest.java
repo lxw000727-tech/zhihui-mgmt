@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link CodegenEngine} 的前端组件契约回归测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest {
 

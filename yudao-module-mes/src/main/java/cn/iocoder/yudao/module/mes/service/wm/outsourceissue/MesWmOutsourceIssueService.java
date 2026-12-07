@@ -9,7 +9,7 @@ import jakarta.validation.Valid;
 /**
  * MES 外协发料单 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MesWmOutsourceIssueService {
 

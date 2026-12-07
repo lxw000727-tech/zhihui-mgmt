@@ -55,7 +55,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 /**
- * 拓普 AI 自动配置
+ * 平台 AI 自动配置
  *
  * @author fansili
  */

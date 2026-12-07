@@ -45,7 +45,7 @@ import static cn.iocoder.yudao.framework.excel.core.util.PoiExcelUtils.writeText
 /**
  * FMS 初始余额 Excel 工具
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @UtilityClass
 public final class FmsInitialBalanceExcelHelper {

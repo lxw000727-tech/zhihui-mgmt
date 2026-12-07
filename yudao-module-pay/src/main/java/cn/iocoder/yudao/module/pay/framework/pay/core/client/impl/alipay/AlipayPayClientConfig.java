@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
  * 支付宝的 PayClientConfig 实现类
  * 属性主要来自 {@link com.alipay.api.AlipayConfig} 的必要属性
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class AlipayPayClientConfig implements PayClientConfig {

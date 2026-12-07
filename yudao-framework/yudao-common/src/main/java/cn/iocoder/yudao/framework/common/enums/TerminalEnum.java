@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * 终端的枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Getter

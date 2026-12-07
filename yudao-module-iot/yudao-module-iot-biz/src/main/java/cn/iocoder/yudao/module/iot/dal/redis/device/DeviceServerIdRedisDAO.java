@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 /**
  * 设备关联的网关 serverId 的 Redis DAO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Repository
 public class DeviceServerIdRedisDAO {

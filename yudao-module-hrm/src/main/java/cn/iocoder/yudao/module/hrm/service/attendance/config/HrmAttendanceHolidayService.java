@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * HRM 考勤节假日 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface HrmAttendanceHolidayService {
 

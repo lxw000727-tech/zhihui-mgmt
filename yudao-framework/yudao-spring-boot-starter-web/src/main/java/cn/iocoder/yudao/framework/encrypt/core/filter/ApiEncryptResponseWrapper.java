@@ -17,7 +17,7 @@ import java.io.PrintWriter;
 /**
  * 加密响应 {@link HttpServletResponseWrapper} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class ApiEncryptResponseWrapper extends HttpServletResponseWrapper {
 

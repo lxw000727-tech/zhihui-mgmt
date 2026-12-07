@@ -57,7 +57,7 @@ public class AiBizDataQueryService {
         put("EQUIPMENT", "设备");
     }};
 
-    /** 业务域 → AI 数据查询工具名（拓普定制：工具调用与矩阵同源，防止工具绕过矩阵） */
+    /** 业务域 → AI 数据查询工具名（平台定制：工具调用与矩阵同源，防止工具绕过矩阵） */
     private static final Map<String, String> DOMAIN_TOOLS = new LinkedHashMap<>() {{
         put("STOCK", "erp_stock_query");
         put("WORK_ORDER", "mes_work_order_query");
@@ -73,7 +73,7 @@ public class AiBizDataQueryService {
      * 未直接命中的部门沿 parent_id 链向上继承最近祖先的域；全链未命中才 DENY。
      */
     private static final Map<Long, Set<String>> DEPT_MATRIX = new LinkedHashMap<>() {{
-        // 20001 平湖拓普特种织物有限公司（根节点）：非业务实体，显式 NONE
+        // 20001 示例公司（根节点）：非业务实体，显式 NONE
         put(20001L, Set.of());
         // 20002 总经理室：全域
         put(20002L, Set.of("STOCK", "WORK_ORDER", "QC", "PURCHASE", "SALE", "EQUIPMENT"));
@@ -411,7 +411,7 @@ public class AiBizDataQueryService {
     }
 
     /**
-     * 拓普定制：计算登录用户可用的 AI 业务查询工具名集合（与上下游矩阵同源）
+     * 平台定制：计算登录用户可用的 AI 业务查询工具名集合（与上下游矩阵同源）
      * 矩阵未覆盖的部门（如专员/班组长所在无业务域岗位）只保留"本人考勤"工具
      */
     public Set<String> getAllowedToolNames(Long userId) {
@@ -442,7 +442,7 @@ public class AiBizDataQueryService {
     }
 
     /**
-     * 拓普定制：AI 敏感/业务查询审计（后台留痕，含越权拒绝与正常查询）
+     * 平台定制：AI 敏感/业务查询审计（后台留痕，含越权拒绝与正常查询）
      */
     public void insertAudit(Long userId, String question, String auditType, String domain) {
         String nickname = String.valueOf(userId);

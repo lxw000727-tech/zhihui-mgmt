@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 /**
  * 满减送活动 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface RewardActivityMapper extends BaseMapperX<RewardActivityDO> {

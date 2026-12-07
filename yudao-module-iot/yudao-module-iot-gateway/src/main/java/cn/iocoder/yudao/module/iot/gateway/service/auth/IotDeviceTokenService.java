@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.iot.core.topic.IotDeviceIdentity;
 /**
  * IoT 设备 Token Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface IotDeviceTokenService {
 

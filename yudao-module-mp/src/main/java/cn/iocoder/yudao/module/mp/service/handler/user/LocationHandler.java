@@ -23,7 +23,7 @@ import java.util.Map;
  *
  * 逻辑：粉丝上传地理位置时，也可以触发自动回复
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

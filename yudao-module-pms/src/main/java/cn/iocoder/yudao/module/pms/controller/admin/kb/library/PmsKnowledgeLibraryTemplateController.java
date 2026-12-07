@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * 管理后台 - PMS 知识库模板 Controller
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - PMS 知识库模板")
 @RestController

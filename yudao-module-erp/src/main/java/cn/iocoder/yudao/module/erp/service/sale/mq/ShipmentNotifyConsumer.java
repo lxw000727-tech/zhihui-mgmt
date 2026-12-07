@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  * <p>失败处理：容器重试（application.yaml 的 listener retry）后 reject 且不 requeue，
  * 由队列 dead-letter 参数转投 {@code tuopu.erp.shipment-notify.dlq}。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Component

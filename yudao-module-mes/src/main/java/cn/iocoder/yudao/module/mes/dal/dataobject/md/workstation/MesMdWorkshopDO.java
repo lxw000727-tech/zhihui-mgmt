@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 /**
  * MES 车间 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_md_workshop")
 @KeySequence("mes_md_workshop_seq")

@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * PMS 项目分组关系 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_project_group_relation")
 @KeySequence("pms_project_group_relation_seq")

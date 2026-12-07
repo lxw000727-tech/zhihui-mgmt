@@ -16,7 +16,7 @@ import java.util.Map;
  *
  * 供应商即模型提供方（OpenAI 兼容端点），维护接口地址与密钥
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "ai1_provider", autoResultMap = true)
 @KeySequence("ai1_provider_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

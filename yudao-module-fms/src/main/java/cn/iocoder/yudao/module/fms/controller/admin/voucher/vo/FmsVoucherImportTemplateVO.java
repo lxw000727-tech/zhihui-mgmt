@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * FMS 凭证导入模板 VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @AllArgsConstructor

@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.bpm.enums.definition.BpmModelTypeEnum;
 /**
  * BPMN XML 常量信息
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface BpmnModelConstants {
 

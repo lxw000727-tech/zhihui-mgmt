@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * MES 物料消耗记录行 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

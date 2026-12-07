@@ -25,7 +25,7 @@ import static java.util.Collections.singletonList;
  *
  * 主要实现对 {@link TradePriceCalculateRespBO} 计算结果的操作
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class TradePriceCalculatorHelper {
 

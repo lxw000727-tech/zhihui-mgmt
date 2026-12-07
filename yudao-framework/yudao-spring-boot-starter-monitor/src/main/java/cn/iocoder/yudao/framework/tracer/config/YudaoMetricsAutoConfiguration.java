@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Bean;
 /**
  * Metrics 配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AutoConfiguration
 @ConditionalOnClass({MeterRegistryCustomizer.class})

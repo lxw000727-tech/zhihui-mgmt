@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * PMS 知识库回收站到期清理 Job
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

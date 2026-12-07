@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
  * <p>确认语义：只有 broker 回了 ack 才算成功；nack / 无响应超时都抛异常，
  * 交给发件箱走退避重试。<b>宁可重投，不可静默丢</b>——消费端有幂等台账兜底。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @Component

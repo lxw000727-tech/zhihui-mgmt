@@ -38,7 +38,7 @@ class AiDeptMatrixCompletenessTest extends BaseMockitoUnitTest {
     };
 
     private static final Map<Long, String> NAME = new LinkedHashMap<>() {{
-        put(20001L, "平湖拓普特种织物有限公司");
+        put(20001L, "示例公司");
         put(20002L, "总经理室");
         put(20003L, "销售部");
         put(20004L, "大客户组");

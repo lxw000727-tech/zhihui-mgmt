@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /**
  * {@link AiBoChaWebSearchClient} 集成测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class AiBoChaWebSearchClientTest {
 

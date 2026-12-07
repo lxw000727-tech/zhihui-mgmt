@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * MES 编码规则 - 流水号策略
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class MesMdAutoCodeSerialNumberPartStrategy implements MesMdAutoCodePartStrategy {

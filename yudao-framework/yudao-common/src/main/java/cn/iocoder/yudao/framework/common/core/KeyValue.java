@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * Key Value 的键值对
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @NoArgsConstructor

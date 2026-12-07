@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 员工离职信息 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_employee_quit_info")
 @KeySequence("hrm_employee_quit_info_seq")

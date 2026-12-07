@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 /**
  * 字符串工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class StrUtils {
 

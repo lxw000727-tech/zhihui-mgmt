@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * MES 班组排班 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_cal_team_shift")
 @KeySequence("mes_cal_team_shift_seq")

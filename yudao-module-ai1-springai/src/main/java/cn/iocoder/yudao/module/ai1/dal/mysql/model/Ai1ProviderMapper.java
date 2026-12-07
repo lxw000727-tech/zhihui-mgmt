@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * AI1 供应商 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface Ai1ProviderMapper extends BaseMapperX<Ai1ProviderDO> {

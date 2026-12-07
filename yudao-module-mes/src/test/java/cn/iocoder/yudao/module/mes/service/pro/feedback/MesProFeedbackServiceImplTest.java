@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link MesProFeedbackServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(MesProFeedbackServiceImpl.class)
 public class MesProFeedbackServiceImplTest extends BaseDbUnitTest {

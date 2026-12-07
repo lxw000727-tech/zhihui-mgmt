@@ -37,7 +37,7 @@ import java.util.Map;
  * <p><b>不改红线</b>：预占本身仍走既有 {@link ErpStockService#updateStockCountReserved}，
  * 本类只在**外层编排**调用它（函数体零改动）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service

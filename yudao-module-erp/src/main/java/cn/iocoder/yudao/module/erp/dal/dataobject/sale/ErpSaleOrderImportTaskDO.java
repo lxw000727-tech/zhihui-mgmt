@@ -14,7 +14,7 @@ import lombok.ToString;
  * <p>状态机：{@code TODO → PROCESSING → DONE | PARTIAL_FAILED | FAILED}。
  * 幂等：{@code (tenant_id, file_hash, operator_id)} 唯一——同一个人重复上传同一文件只会有一个任务。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_sale_order_import_task")
 @KeySequence("erp_sale_order_import_task_seq")

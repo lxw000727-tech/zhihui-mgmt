@@ -17,7 +17,7 @@ public class BpmUserGroupPageReqVO extends PageParam {
     @Schema(description = "编号", example = "1024")
     private Long id;
 
-    @Schema(description = "组名", example = "拓普")
+    @Schema(description = "组名", example = "智慧管理平台")
     private String name;
 
     @Schema(description = "状态", example = "1")

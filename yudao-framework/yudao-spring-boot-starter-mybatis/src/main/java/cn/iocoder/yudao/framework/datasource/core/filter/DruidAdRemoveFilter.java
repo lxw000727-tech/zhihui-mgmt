@@ -12,7 +12,7 @@ import java.io.IOException;
 /**
  * Druid 底部广告过滤器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class DruidAdRemoveFilter extends OncePerRequestFilter {
 

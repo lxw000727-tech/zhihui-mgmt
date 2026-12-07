@@ -8,7 +8,7 @@ import java.util.Set;
 /**
  * 部门的数据权限 Response DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class DeptDataPermissionRespDTO {

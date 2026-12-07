@@ -10,7 +10,7 @@ import cn.iocoder.yudao.module.erp.api.mes.dto.ErpWorkOrderPushResultDTO;
  * （{@code MesProWorkOrderErpBridge#createWorkOrdersFromSaleOrder}），
  * 从而沿用其剩余量口径与防超推能力，不另开建单通道。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpWorkOrderPushProvider {
 

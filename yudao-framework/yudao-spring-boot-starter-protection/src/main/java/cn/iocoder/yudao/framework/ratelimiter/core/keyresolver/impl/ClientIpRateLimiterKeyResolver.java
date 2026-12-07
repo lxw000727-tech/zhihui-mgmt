@@ -12,7 +12,7 @@ import org.aspectj.lang.JoinPoint;
  *
  * 为了避免 Key 过长，使用 MD5 进行“压缩”
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class ClientIpRateLimiterKeyResolver implements RateLimiterKeyResolver {
 

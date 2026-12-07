@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 /**
  * ERP 产品库存 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface ErpStockService {
 

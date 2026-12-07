@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * OA 考勤 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("oa_attendance")
 @KeySequence("oa_attendance_seq")

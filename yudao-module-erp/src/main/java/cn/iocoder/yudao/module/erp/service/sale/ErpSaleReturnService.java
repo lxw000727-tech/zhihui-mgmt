@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * ERP 销售退货 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface ErpSaleReturnService {
 
@@ -57,21 +57,21 @@ public interface ErpSaleReturnService {
     void lockSaleReturnForUpdate(Long id);
 
     /**
-     * 关闭售后（拓普定制）：需货物环节与退款环节均完成，缺一不可，否则报错指明缺哪一环
+     * 关闭售后（平台定制）：需货物环节与退款环节均完成，缺一不可，否则报错指明缺哪一环
      *
      * @param id 编号
      */
     void closeSaleReturn(Long id);
 
     /**
-     * 开启售后（拓普定制）
+     * 开启售后（平台定制）
      *
      * @param id 编号
      */
     void openSaleReturn(Long id);
 
     /**
-     * 回写货物环节完成标记（拓普定制，服务层专用）
+     * 回写货物环节完成标记（平台定制，服务层专用）
      *
      * MES 退货收货上架完成后按 ERP 退货单号回写；仅退款类型的售后货物环节天然完成，忽略
      *
@@ -80,7 +80,7 @@ public interface ErpSaleReturnService {
     void updateSaleReturnGoodsFinished(String erpReturnNo);
 
     /**
-     * 回写退款环节完成标记（拓普定制，服务层专用）
+     * 回写退款环节完成标记（平台定制，服务层专用）
      *
      * @param id 编号
      */

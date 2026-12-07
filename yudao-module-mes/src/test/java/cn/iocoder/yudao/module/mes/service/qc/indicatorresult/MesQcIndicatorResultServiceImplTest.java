@@ -37,7 +37,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link MesQcIndicatorResultServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(MesQcIndicatorResultServiceImpl.class)
 public class MesQcIndicatorResultServiceImplTest extends BaseDbUnitTest {

@@ -22,7 +22,7 @@ import java.util.Objects;
 /**
  * ERP 采购订单 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpPurchaseOrderMapper extends BaseMapperX<ErpPurchaseOrderDO> {
@@ -118,7 +118,7 @@ public interface ErpPurchaseOrderMapper extends BaseMapperX<ErpPurchaseOrderDO> 
     int decreaseInCount(@Param("id") Long id, @Param("delta") BigDecimal delta);
 
     /**
-     * 按状态查询采购订单列表（拓普定制：采购在途统计取已审核订单）
+     * 按状态查询采购订单列表（平台定制：采购在途统计取已审核订单）
      *
      * 使用标准查询构造器，多租户条件由租户插件自动追加
      */

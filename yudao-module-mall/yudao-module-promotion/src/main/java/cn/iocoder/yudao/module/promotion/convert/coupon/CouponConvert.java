@@ -18,7 +18,7 @@ import java.util.Collection;
 /**
  * 优惠劵 Convert
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface CouponConvert {

@@ -13,7 +13,7 @@ import org.springframework.web.socket.WebSocketSession;
 /**
  * WebSocket 示例：单发消息
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class DemoWebSocketMessageListener implements WebSocketMessageListener<DemoSendMessage> {

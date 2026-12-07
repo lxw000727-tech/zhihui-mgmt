@@ -12,7 +12,7 @@ package cn.iocoder.yudao.module.ai.service.knowledge.retrieval;
  *   <li>全量重建 → 全局<b>写锁</b>，增量持有全局<b>读锁</b>，两者互斥（读写锁天然支持增量之间并行）。</li>
  * </ul>
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface SerialGuard {
 

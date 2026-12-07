@@ -17,7 +17,7 @@ import java.util.Map;
  *
  * 逻辑：粉丝点击菜单时，触发对应的回复
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class MenuHandler implements WxMpMessageHandler {

@@ -50,7 +50,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link HrmRecruitInterviewServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(HrmRecruitInterviewServiceImpl.class)
 public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {

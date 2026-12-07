@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * 办公用品分类枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

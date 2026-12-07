@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * IoT Modbus TCP Server 下行消息订阅器：订阅消息总线的下行消息并转发给处理器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotModbusTcpServerDownstreamSubscriber extends AbstractIotProtocolDownstreamSubscriber {

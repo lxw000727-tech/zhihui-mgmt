@@ -13,7 +13,7 @@ import java.io.InputStreamReader;
 /**
  *  Request Body 缓存 Wrapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class CacheRequestBodyWrapper extends HttpServletRequestWrapper {
 

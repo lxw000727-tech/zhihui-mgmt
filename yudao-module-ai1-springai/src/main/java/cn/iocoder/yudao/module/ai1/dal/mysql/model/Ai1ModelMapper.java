@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * AI1 模型 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface Ai1ModelMapper extends BaseMapperX<Ai1ModelDO> {

@@ -6,11 +6,11 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 /**
- * ERP 寄售（VMI）统计 Response VO（拓普定制，规格书 9.x VMI）
+ * ERP 寄售（VMI）统计 Response VO（平台定制，规格书 9.x VMI）
  *
  * 只读聚合统计，严禁走调拨单或 MES transfer 记账
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - 寄售（VMI）统计 Response VO")
 @Data
@@ -25,7 +25,7 @@ public class ErpSaleVmiStatsRespVO {
     @Schema(description = "中转仓编号", example = "8002")
     private Long destWarehouseId;
 
-    @Schema(description = "中转仓名称", example = "成品库（平湖一厂）")
+    @Schema(description = "中转仓名称", example = "成品库（一厂）")
     private String destWarehouseName;
 
     @Schema(description = "寄售在途数量 = 方式3 在途发运明细 Σ(count - signed - rejected)", example = "10.00")

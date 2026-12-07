@@ -23,7 +23,7 @@ import cn.hutool.core.lang.Assert;
  *   <li>自定义字符串</li>
  * </ul>
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotTcpDelimiterFrameCodec implements IotTcpFrameCodec {

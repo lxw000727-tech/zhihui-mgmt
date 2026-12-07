@@ -7,7 +7,7 @@ import cn.iocoder.yudao.framework.common.exception.ErrorCode;
  *
  * OA 系统，使用 1-054-000-000 段
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface ErrorCodeConstants {
 

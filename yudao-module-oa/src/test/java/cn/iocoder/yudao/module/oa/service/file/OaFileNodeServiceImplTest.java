@@ -39,7 +39,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaFileNodeServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import({OaFileNodeServiceImpl.class, OaProperties.class, ValidationAutoConfiguration.class})
 public class OaFileNodeServiceImplTest extends BaseDbUnitTest {

@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * IM 用户私有表情 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ImFaceUserItemMapper extends BaseMapperX<ImFaceUserItemDO> {

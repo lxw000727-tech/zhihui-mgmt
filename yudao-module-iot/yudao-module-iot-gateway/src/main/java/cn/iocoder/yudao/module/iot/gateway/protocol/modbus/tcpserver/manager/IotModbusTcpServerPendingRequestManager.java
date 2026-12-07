@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentLinkedDeque;
  * - TCP 模式：按 transactionId 精确匹配
  * - RTU 模式：按 slaveId + functionCode FIFO 匹配
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotModbusTcpServerPendingRequestManager {

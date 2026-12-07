@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * IM 私聊消息 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("im_private_message")
 @KeySequence("im_private_message_seq")

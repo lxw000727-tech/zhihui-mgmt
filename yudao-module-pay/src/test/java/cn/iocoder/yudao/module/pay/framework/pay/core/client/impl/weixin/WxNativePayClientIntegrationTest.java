@@ -21,7 +21,7 @@ import static cn.iocoder.yudao.module.pay.framework.pay.core.client.impl.weixin.
 /**
  * {@link WxNativePayClient} 的集成测试，用于快速调试微信扫码支付
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Disabled
 public class WxNativePayClientIntegrationTest {

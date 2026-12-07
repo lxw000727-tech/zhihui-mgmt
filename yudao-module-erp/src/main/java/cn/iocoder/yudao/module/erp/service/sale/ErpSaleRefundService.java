@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * ERP 售后退款单 Service 接口
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpSaleRefundService {
 
@@ -49,7 +49,7 @@ public interface ErpSaleRefundService {
     void cancelSaleRefund(Long id);
 
     /**
-     * 设置红冲标记（拓普定制：本期只置标记，不生成红字发票）
+     * 设置红冲标记（平台定制：本期只置标记，不生成红字发票）
      *
      * @param id 编号
      * @param invoiceRedFlag 红冲标记：0无需红冲、1待红冲、2已红冲
@@ -72,7 +72,7 @@ public interface ErpSaleRefundService {
      */
     PageResult<ErpSaleRefundDO> getSaleRefundPage(ErpSaleRefundPageReqVO pageReqVO);
 
-    // ==================== 拓普定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
+    // ==================== 平台定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
 
     /**
      * 退款收口预览：已退款 / 应退上限（与退款单校验同口径）/ 剩余应退 / 能否人工确认及阻塞原因
@@ -92,7 +92,7 @@ public interface ErpSaleRefundService {
      */
     void confirmSaleRefundFinished(@Valid ErpSaleReturnRefundConfirmReqVO reqVO);
 
-    // ==================== 拓普定制 L119：列表页 cap 口径字段 ====================
+    // ==================== 平台定制 L119：列表页 cap 口径字段 ====================
 
     /**
      * 批量取退货单的退款额度汇总（已退款 / 应退上限 / 剩余应退），口径与退款收口预览完全一致

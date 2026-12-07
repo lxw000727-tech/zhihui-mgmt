@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * PMS 知识库回收站记录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_knowledge_recycle_record")
 @KeySequence("pms_knowledge_recycle_record_seq")

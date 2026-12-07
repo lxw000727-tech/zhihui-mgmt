@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 示例联系人 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface Demo01ContactService {
 

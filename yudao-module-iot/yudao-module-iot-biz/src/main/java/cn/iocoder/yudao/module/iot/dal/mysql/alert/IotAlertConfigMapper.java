@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * IoT 告警配置 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface IotAlertConfigMapper extends BaseMapperX<IotAlertConfigDO> {

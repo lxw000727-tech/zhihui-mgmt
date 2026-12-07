@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * FMS 结账期间 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface FmsClosingPeriodMapper extends BaseMapperX<FmsClosingPeriodDO> {

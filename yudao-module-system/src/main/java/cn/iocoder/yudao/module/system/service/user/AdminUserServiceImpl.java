@@ -61,7 +61,7 @@ import static cn.iocoder.yudao.module.system.enums.LogRecordConstants.*;
 /**
  * 后台用户 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service("adminUserService")
 @Slf4j

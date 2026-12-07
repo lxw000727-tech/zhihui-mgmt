@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * AI1 知识文档 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface Ai1KnowledgeDocumentMapper extends BaseMapperX<Ai1KnowledgeDocumentDO> {

@@ -40,7 +40,7 @@ public class PmsKnowledgeContentPermissionRespVO {
         @Schema(description = "用户编号", example = "1")
         private Long userId;
 
-        @Schema(description = "用户昵称", example = "拓普")
+        @Schema(description = "用户昵称", example = "智慧管理平台")
         private String userName;
 
         @Schema(description = "部门编号", example = "100")

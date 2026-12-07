@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 /**
  * FMS 币别保存 Request VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - FMS 币别保存 Request VO")
 @Data

@@ -8,7 +8,7 @@ import lombok.Data;
  * <p>
  * 文档参考：<a href="https://docs.livekit.io/home/server/webhook/">webhook 文档</a>
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)

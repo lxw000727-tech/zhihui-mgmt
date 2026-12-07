@@ -21,7 +21,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 /**
  * 微信公众号的配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Configuration
 public class MpConfiguration {

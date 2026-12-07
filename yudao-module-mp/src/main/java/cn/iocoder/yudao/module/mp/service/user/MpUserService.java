@@ -15,7 +15,7 @@ import static cn.iocoder.yudao.module.mp.enums.ErrorCodeConstants.USER_NOT_EXIST
 /**
  * 公众号粉丝 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MpUserService {
 

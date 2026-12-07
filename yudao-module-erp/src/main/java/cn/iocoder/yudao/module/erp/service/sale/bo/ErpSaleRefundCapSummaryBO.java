@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * 三个金额与 {@code GET /erp/sale-return/refund-finish-preview} 同一口径、同一份公式：
  * 已退款 = 退货单 refundPrice；应退上限 = calculateCapAmount；剩余应退 = 上限 − 占用额（下限 0）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Data
 @Accessors(chain = true)

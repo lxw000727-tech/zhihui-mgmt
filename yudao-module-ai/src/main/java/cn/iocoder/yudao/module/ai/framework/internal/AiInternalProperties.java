@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <p>令牌与 HMAC 密钥**只从环境变量注入**，缺项时内部端点直接不可用（启动告警、请求一律 401），
  * 绝无默认值、绝不入仓。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @ConfigurationProperties(prefix = "yudao.ai.internal")
 @Data

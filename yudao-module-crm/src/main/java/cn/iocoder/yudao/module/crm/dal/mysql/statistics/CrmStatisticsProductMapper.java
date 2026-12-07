@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * CRM 产品分析 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface CrmStatisticsProductMapper {

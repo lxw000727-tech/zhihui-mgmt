@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link DataPermissionRuleFactoryImpl} 单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 class DataPermissionRuleFactoryImplTest extends BaseMockitoUnitTest {
 

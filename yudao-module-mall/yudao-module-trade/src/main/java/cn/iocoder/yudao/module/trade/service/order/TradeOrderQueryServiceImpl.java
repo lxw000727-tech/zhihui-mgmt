@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_NOT_F
 /**
  * 交易订单【读】 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {

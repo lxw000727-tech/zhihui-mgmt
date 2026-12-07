@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * FMS 科目使用情况 Response VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - FMS 科目使用情况 Response VO")
 @Data

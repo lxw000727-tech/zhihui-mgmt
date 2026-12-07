@@ -9,9 +9,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * ERP 销售发运单 Response VO（拓普定制）
+ * ERP 销售发运单 Response VO（平台定制）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - ERP 销售发运单 Response VO")
 @Data
@@ -77,7 +77,7 @@ public class ErpSaleShipmentRespVO {
     @Schema(description = "中转仓编号", example = "8002")
     private Long destWarehouseId;
 
-    @Schema(description = "中转仓名称", example = "成品库（平湖一厂）")
+    @Schema(description = "中转仓名称", example = "成品库（一厂）")
     private String destWarehouseName;
 
     @Schema(description = "收货人快照", example = "王五")

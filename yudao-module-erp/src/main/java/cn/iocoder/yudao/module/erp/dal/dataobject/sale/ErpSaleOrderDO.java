@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * ERP 销售订单 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "erp_sale_order")
 @KeySequence("erp_sale_order_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -135,7 +135,7 @@ public class ErpSaleOrderDO extends BaseDO {
      */
     private Integer deliveryStatus;
     /**
-     * 签收状态（拓普定制，出库单聚合回写）：0未签收/1已签收/2部分签收/3含拒收
+     * 签收状态（平台定制，出库单聚合回写）：0未签收/1已签收/2部分签收/3含拒收
      *
      * 与 delivery_status 平行、互不改写
      */

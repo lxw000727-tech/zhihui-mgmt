@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * 优惠劵领取方式
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Getter

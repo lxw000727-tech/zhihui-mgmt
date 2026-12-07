@@ -15,7 +15,7 @@ import lombok.ToString;
 /**
  * HRM 社保方案 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_insurance_scheme")
 @KeySequence("hrm_insurance_scheme_seq")

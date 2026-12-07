@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * IM 频道素材内容类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

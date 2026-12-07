@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.report.controller.admin.goview.vo.data.GoViewData
 /**
  * GoView 数据 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface GoViewDataService {
 

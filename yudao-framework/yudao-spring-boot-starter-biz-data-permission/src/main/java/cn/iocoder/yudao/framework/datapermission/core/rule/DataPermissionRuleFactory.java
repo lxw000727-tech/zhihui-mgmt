@@ -6,7 +6,7 @@ import java.util.List;
  * {@link DataPermissionRule} 工厂接口
  * 作为 {@link DataPermissionRule} 的容器，提供管理能力
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface DataPermissionRuleFactory {
 

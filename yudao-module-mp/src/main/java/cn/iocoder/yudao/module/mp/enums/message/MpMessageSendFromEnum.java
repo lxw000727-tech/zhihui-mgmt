@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * 微信公众号消息的发送来源
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

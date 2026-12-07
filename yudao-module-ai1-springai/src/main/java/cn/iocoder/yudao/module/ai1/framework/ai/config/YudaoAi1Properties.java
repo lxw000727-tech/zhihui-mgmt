@@ -4,9 +4,9 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 拓普 AI1 配置类
+ * 平台 AI1 配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @ConfigurationProperties(prefix = "yudao.ai1")
 @Data

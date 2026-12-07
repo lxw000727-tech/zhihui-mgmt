@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * FMS 辅助核算项目导入结果 Response VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - FMS 辅助核算项目导入结果 Response VO")
 @Data

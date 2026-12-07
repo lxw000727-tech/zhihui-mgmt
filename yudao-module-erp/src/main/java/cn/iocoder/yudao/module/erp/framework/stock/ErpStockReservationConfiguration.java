@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * 库存预占配置装配（阶段二第 5 部分）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Configuration
 @EnableConfigurationProperties(ErpStockReservationProperties.class)

@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OA 办公用品 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaSupplyItemMapper extends BaseMapperX<OaSupplyItemDO> {

@@ -39,7 +39,7 @@
     </modules>
 
     <name>${project.artifactId}</name>
-    <description>拓普项目基础脚手架</description>
+    <description>智慧管理平台项目基础脚手架</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <properties>

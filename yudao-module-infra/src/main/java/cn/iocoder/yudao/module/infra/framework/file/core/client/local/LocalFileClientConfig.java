@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotEmpty;
 /**
  * 本地文件客户端的配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class LocalFileClientConfig implements FileClientConfig {

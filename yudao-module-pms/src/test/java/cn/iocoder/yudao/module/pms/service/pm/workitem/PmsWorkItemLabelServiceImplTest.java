@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * {@link PmsWorkItemLabelServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(PmsWorkItemLabelServiceImpl.class)
 public class PmsWorkItemLabelServiceImplTest extends BaseDbUnitTest {

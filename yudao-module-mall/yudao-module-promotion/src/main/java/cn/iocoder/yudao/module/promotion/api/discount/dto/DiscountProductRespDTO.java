@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 /**
  * 限时折扣活动商品 Response DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class DiscountProductRespDTO {

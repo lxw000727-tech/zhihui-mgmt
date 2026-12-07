@@ -10,7 +10,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 /**
  * 基于 RabbitMQ 的 {@link WebSocketMessageSender} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class RabbitMQWebSocketMessageSender extends AbstractWebSocketMessageSender {

@@ -71,12 +71,12 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT
 import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_SHIPMENT_VMI_WAREHOUSE_REQUIRED;
 
 /**
- * ERP 销售发运单 Service 实现类（拓普定制，规格书第⑨项）
+ * ERP 销售发运单 Service 实现类（平台定制，规格书第⑨项）
  *
  * 三单分工：发货通知单管仓内指令、销售出库单管库存与应收、发运单管运输与签收；
  * 发运单不记库存账、不记应收账，不触碰 updateStockCountReserved / updateSaleOrderDeliveryStatus
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -570,7 +570,7 @@ public class ErpSaleShipmentServiceImpl implements ErpSaleShipmentService {
     // ==================== 签收两级聚合回写 ====================
 
     /**
-     * 两级聚合回写（拓普定制，第六部分）：
+     * 两级聚合回写（平台定制，第六部分）：
      * 第一级（出库单）：全部未取消发运单 status=3 且未取消发运数量合计=出库数量时才重算——
      *   全部 sign_result=1 → 1已签收；有 2 无 3 → 2部分签收；有 3 或任一行 rejected>0 → 3含拒收；
      *   条件未满足时保持 0，不做中间态回写；signed_time 取最后完成的发运单 sign_time

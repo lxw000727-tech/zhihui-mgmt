@@ -21,7 +21,7 @@ import static cn.iocoder.yudao.module.mp.enums.ErrorCodeConstants.*;
 /**
  * 公众号统计 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class MpStatisticsServiceImpl implements MpStatisticsService {

@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 /**
  * {@link MesWmReturnIssueLineServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(MesWmReturnIssueLineServiceImpl.class)
 public class MesWmReturnIssueLineServiceImplTest extends BaseDbUnitTest {

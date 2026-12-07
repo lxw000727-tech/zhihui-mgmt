@@ -7,7 +7,7 @@ import org.springframework.scheduling.annotation.Async;
 /**
  * API 访问日志的 API 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface ApiAccessLogCommonApi {
 

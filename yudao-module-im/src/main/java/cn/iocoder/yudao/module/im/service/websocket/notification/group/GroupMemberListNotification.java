@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 群事件成员列表通知基类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public abstract class GroupMemberListNotification extends BaseGroupNotification {

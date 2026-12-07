@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * PMS 工作项看板状态 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_work_item_status")
 @KeySequence("pms_work_item_status_seq")

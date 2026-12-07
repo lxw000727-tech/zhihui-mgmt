@@ -14,7 +14,7 @@ import lombok.ToString;
  * <p>用法：消费端在同一事务里先 {@code insert}（唯一键冲突 = 已处理过，直接 ack），
  * 业务成功后把 status 置 DONE。业务失败回滚，占位一并回滚，重投可正常再来一次。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mq_consumed_event")
 @KeySequence("mq_consumed_event_seq")

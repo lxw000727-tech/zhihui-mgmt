@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * 会议室预定审批结果监听器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class OaMeetingRoomBookingStatusListener extends BpmProcessInstanceStatusEventListener {

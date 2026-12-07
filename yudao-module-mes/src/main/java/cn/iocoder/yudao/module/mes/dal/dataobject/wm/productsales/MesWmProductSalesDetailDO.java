@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 /**
  * MES 销售出库明细 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_wm_product_sales_detail")
 @KeySequence("mes_wm_product_sales_detail_seq")

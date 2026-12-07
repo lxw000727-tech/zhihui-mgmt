@@ -51,7 +51,7 @@ import static cn.iocoder.yudao.module.bpm.framework.flowable.core.util.BpmnModel
  * 流程模型实现：主要进行 Flowable {@link Model} 的维护
  *
  * @author yunlongn
- * @author 拓普 ERP
+ * @author 智慧管理平台
  * @author jason
  */
 @Service

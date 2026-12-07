@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * MES 物料产品分类 - 物料/产品标识枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

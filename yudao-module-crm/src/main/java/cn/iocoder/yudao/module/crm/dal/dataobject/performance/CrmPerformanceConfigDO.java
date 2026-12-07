@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 /**
  * CRM 业绩目标 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("crm_performance_config")
 @KeySequence("crm_performance_config_seq")

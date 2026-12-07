@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
  * <p>配额按 {@code (tenant, requestId, endpoint)} 只处理一次：双跑（Python 与影子对照）
  * 用同一 requestId，不会重复计数。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service

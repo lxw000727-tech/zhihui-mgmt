@@ -17,7 +17,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 安灯呼叫记录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_pro_andon_record")
 @KeySequence("mes_pro_andon_record_seq")

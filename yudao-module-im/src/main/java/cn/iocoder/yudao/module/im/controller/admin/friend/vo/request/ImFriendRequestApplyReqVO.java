@@ -10,7 +10,7 @@ import lombok.Data;
 /**
  * IM 好友申请 - 发起 Request VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - IM 好友申请发起 Request VO")
 @Data

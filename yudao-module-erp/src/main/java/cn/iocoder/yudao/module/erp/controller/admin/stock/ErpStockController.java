@@ -106,11 +106,11 @@ public class ErpStockController {
                 convertSet(pageResult.getList(), ErpStockDO::getProductId));
         Map<Long, ErpWarehouseDO> warehouseMap = warehouseService.getWarehouseMap(
                 convertSet(pageResult.getList(), ErpStockDO::getWarehouseId));
-        // 拓普定制：批量计算采购在途（仅统计，不参与可用量计算）
+        // 平台定制：批量计算采购在途（仅统计，不参与可用量计算）
         Map<Long, BigDecimal> transitCountMap = purchaseOrderService.getPurchaseTransitCountMap(
                 convertSet(pageResult.getList(), ErpStockDO::getProductId));
         return BeanUtils.toBean(pageResult, ErpStockRespVO.class, stock -> {
-            // 拓普定制：可用数量 = 账面库存 - 预占数量
+            // 平台定制：可用数量 = 账面库存 - 预占数量
             stock.setAvailableCount(stock.getCount().subtract(
                     stock.getReservedCount() != null ? stock.getReservedCount() : java.math.BigDecimal.ZERO));
             stock.setTransitCount(transitCountMap.getOrDefault(stock.getProductId(), java.math.BigDecimal.ZERO));
@@ -121,7 +121,7 @@ public class ErpStockController {
     }
 
     @GetMapping("/transit-detail")
-    @Operation(summary = "获得采购在途明细", description = "拓普定制：返回指定产品仍为未到数量 > 0 的已审核采购订单行")
+    @Operation(summary = "获得采购在途明细", description = "平台定制：返回指定产品仍为未到数量 > 0 的已审核采购订单行")
     @Parameter(name = "productId", description = "产品编号", required = true, example = "10")
     @PreAuthorize("@ss.hasPermission('erp:stock:query')")
     public CommonResult<List<ErpPurchaseTransitDetailRespVO>> getPurchaseTransitDetailList(

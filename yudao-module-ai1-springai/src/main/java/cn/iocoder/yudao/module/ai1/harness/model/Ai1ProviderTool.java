@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.module.ai1.harness.llm.Ai1LlmModelFactory.normali
  *
  * 入参为已解析 ${ENV} 占位符的地址、密钥、Header，不感知供应商的存储与租户归属
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

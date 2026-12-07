@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * API 访问日志 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ApiAccessLogMapper extends BaseMapperX<ApiAccessLogDO> {

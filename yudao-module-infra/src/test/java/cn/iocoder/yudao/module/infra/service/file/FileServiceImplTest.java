@@ -188,7 +188,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
             byte[] content;
             try (Workbook workbook = "xls".equals(extension) ? new HSSFWorkbook() : new XSSFWorkbook();
                  ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-                workbook.createSheet("用户").createRow(0).createCell(0).setCellValue("拓普 ERP");
+                workbook.createSheet("用户").createRow(0).createCell(0).setCellValue("智慧管理平台");
                 workbook.write(outputStream);
                 content = outputStream.toByteArray();
             }

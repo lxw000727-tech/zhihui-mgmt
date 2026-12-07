@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * JSON 格式的 WebSocket 消息帧
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class JsonWebSocketMessage implements Serializable {

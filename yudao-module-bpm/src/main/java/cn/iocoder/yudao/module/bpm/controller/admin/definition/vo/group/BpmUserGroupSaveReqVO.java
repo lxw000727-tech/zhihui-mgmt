@@ -12,11 +12,11 @@ public class BpmUserGroupSaveReqVO {
     @Schema(description = "编号", example = "1024")
     private Long id;
 
-    @Schema(description = "组名", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普")
+    @Schema(description = "组名", requiredMode = Schema.RequiredMode.REQUIRED, example = "智慧管理平台")
     @NotNull(message = "组名不能为空")
     private String name;
 
-    @Schema(description = "描述", example = "拓普 ERP")
+    @Schema(description = "描述", example = "智慧管理平台")
     private String description;
 
     @Schema(description = "成员编号数组", requiredMode = Schema.RequiredMode.REQUIRED, example = "1,2,3")

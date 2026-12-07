@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * HRM 工资条模板 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "hrm_salary_slip_template", autoResultMap = true)
 @KeySequence("hrm_salary_slip_template_seq")

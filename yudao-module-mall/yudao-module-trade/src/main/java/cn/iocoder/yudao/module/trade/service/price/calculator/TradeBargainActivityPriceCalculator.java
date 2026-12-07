@@ -17,7 +17,7 @@ import jakarta.annotation.Resource;
 /**
  * 砍价活动的 {@link TradePriceCalculator} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Order(TradePriceCalculator.ORDER_BARGAIN_ACTIVITY)

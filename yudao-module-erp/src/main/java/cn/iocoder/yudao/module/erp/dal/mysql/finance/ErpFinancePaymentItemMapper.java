@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * ERP 付款单项 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpFinancePaymentItemMapper extends BaseMapperX<ErpFinancePaymentItemDO> {

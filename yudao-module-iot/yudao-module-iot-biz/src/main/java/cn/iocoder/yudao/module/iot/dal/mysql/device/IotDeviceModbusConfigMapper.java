@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * IoT 设备 Modbus 连接配置 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface IotDeviceModbusConfigMapper extends BaseMapperX<IotDeviceModbusConfigDO> {

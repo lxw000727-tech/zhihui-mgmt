@@ -19,7 +19,7 @@ import static cn.iocoder.yudao.module.pay.framework.pay.core.client.impl.alipay.
  *
  * 文档：<a href="https://opendocs.alipay.com/apis/02890k">扫码支付</a>
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class AlipayQrPayClient extends AbstractAlipayPayClient {

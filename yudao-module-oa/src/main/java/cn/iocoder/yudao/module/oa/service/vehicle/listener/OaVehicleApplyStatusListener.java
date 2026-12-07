@@ -11,7 +11,7 @@ import cn.iocoder.yudao.module.bpm.api.event.BpmProcessInstanceStatusEventListen
 /**
  * 用车申请审批结果监听器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class OaVehicleApplyStatusListener extends BpmProcessInstanceStatusEventListener {

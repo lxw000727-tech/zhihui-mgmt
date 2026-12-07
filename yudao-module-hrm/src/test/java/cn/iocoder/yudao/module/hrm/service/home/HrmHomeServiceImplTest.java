@@ -63,7 +63,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmHomeServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class HrmHomeServiceImplTest extends BaseMockitoUnitTest {
 

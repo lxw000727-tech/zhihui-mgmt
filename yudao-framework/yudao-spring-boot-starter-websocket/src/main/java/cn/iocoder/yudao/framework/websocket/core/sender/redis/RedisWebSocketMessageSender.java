@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 基于 Redis 的 {@link WebSocketMessageSender} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class RedisWebSocketMessageSender extends AbstractWebSocketMessageSender {

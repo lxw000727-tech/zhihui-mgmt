@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 /**
  * OA 车辆 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_vehicle", autoResultMap = true)
 @KeySequence("oa_vehicle_seq")

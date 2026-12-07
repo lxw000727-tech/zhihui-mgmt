@@ -6,12 +6,12 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 /**
- * ERP 销售退货 - 退款收口预览 Response VO（拓普定制 L75：人工确认退款完成）
+ * ERP 销售退货 - 退款收口预览 Response VO（平台定制 L75：人工确认退款完成）
  *
  * 口径：保留累计口径；部分退款（质量折让等）累计达不到应退上限时 refund_finished 永不置 1，售后关不掉，
  * 由本接口给出当前口径并供人工确认收口。
  */
-@Schema(description = "管理后台 - ERP 销售退货退款收口预览 Response VO（拓普定制）")
+@Schema(description = "管理后台 - ERP 销售退货退款收口预览 Response VO（平台定制）")
 @Data
 public class ErpSaleReturnRefundFinishPreviewRespVO {
 

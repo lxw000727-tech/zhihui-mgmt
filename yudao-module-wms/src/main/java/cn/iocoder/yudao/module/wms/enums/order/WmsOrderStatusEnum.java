@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * WMS 单据状态枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

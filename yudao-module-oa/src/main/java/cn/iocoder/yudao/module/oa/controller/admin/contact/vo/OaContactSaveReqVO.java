@@ -41,7 +41,7 @@ public class OaContactSaveReqVO {
     @Size(max = 255, message = "地址长度不能超过 255 个字符")
     private String address;
 
-    @Schema(description = "公司名称", example = "拓普科技有限公司")
+    @Schema(description = "公司名称", example = "智慧管理平台科技有限公司")
     @Size(max = 100, message = "公司名称长度不能超过 100 个字符")
     private String companyName;
 

@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
 /**
  * ERP 销售出库 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -73,7 +73,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     @Resource
     private ErpStockService stockService;
     @Resource
-    private ErpSaleShipmentMapper saleShipmentMapper; // 拓普定制：反审核拦截校验用
+    private ErpSaleShipmentMapper saleShipmentMapper; // 平台定制：反审核拦截校验用
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -211,7 +211,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
                 && saleOut.getReceiptPrice().compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_OUT_PROCESS_FAIL_EXISTS_RECEIPT);
         }
-        // 1.4 拓普定制：存在未取消发运单时禁止反审核（只加校验，不改动既有预占增减与 delivery_status 回写逻辑本体）
+        // 1.4 平台定制：存在未取消发运单时禁止反审核（只加校验，不改动既有预占增减与 delivery_status 回写逻辑本体）
         if (!approve && saleShipmentMapper.selectCountByOutIdExcludeStatuses(id,
                 java.util.List.of(ErpSaleShipmentDO.STATUS_CANCELED)) > 0) {
             throw exception(SALE_OUT_PROCESS_FAIL_EXISTS_SHIPMENT, saleOut.getNo());

@@ -6,7 +6,7 @@ import lombok.experimental.Accessors;
 /**
  * IM 消息已读同步通知
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @Accessors(chain = true)

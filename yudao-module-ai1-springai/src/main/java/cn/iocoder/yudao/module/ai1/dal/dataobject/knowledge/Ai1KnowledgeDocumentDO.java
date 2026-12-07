@@ -10,7 +10,7 @@ import lombok.*;
 /**
  * AI1 知识文档 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("ai1_knowledge_document")
 @KeySequence("ai1_knowledge_document_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

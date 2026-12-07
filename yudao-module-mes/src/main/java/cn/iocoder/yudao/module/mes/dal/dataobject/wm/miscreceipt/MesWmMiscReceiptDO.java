@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * MES 杂项入库单 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_wm_misc_receipt")
 @KeySequence("mes_wm_misc_receipt_seq")

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * CRM 业绩目标完成情况 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface CrmStatisticsPerformanceTargetMapper {

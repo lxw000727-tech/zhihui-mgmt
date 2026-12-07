@@ -30,7 +30,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link ImWebSocketServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class ImWebSocketServiceImplTest extends BaseMockitoUnitTest {
 

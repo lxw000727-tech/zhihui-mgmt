@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * HRM 定薪调薪原因枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

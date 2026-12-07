@@ -13,7 +13,7 @@ import static cn.iocoder.yudao.module.pay.dal.redis.RedisKeyConstants.PAY_WALLET
 /**
  * 支付钱包的锁 Redis DAO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Repository
 public class PayWalletLockRedisDAO {

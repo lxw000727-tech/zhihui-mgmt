@@ -3,7 +3,7 @@ package cn.iocoder.yudao.framework.quartz.core.handler;
 /**
  * 任务处理器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface JobHandler {
 

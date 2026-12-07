@@ -43,7 +43,7 @@ public class MesWmProductSalesMapperCompareTest extends BaseDbUnitTest {
         insertNotice(9002L, "XSFH20261130000002");
         insertNotice(9003L, "XSFH20261130000003");
         // id 递增，createTime 同步递增；notice 9001 被两张单引用（N:1）
-        insertSales(1001L, "PS2026113000001", "成品出库-拓普", 9001L, "XSCK20261130000005", 11L, 4, 0);
+        insertSales(1001L, "PS2026113000001", "成品出库-智慧管理平台", 9001L, "XSCK20261130000005", 11L, 4, 0);
         insertSales(1002L, "PS2026113000002", "半成品出库-奇瑞", 9002L, "XSCK20261130000006", 12L, 2, 1);
         insertSales(1003L, "PS2026113000003", "成品出库-无通知", null, null, 11L, 0, 2);
         insertSales(1004L, "PS2026113000004", "原材料出库-宝钢", 9001L, "XSCK20261130000007", 13L, 2, 3);

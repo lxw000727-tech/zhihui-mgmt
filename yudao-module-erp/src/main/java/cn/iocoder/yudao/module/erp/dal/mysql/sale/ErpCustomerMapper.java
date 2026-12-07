@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * ERP 客户 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpCustomerMapper extends BaseMapperX<ErpCustomerDO> {

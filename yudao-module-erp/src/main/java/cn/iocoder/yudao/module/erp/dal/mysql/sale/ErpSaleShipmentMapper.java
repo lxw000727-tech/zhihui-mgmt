@@ -13,9 +13,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * ERP 销售发运单 Mapper（拓普定制）
+ * ERP 销售发运单 Mapper（平台定制）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpSaleShipmentMapper extends BaseMapperX<ErpSaleShipmentDO> {
@@ -66,7 +66,7 @@ public interface ErpSaleShipmentMapper extends BaseMapperX<ErpSaleShipmentDO> {
     }
 
     /**
-     * 状态条件更新（拓普定制：所有状态推进的防重复与并发兜底，后到事务更新 0 行即被拒）
+     * 状态条件更新（平台定制：所有状态推进的防重复与并发兜底，后到事务更新 0 行即被拒）
      */
     default int updateStatusByStatus(Long id, Integer fromStatus, ErpSaleShipmentDO updateObj) {
         return update(updateObj, new LambdaUpdateWrapper<ErpSaleShipmentDO>()
@@ -84,7 +84,7 @@ public interface ErpSaleShipmentMapper extends BaseMapperX<ErpSaleShipmentDO> {
     }
 
     /**
-     * 统计出库单下指定状态的发运单数量（拓普定制：反审核拦截用，未取消 = 排除已取消）
+     * 统计出库单下指定状态的发运单数量（平台定制：反审核拦截用，未取消 = 排除已取消）
      */
     default Long selectCountByOutIdExcludeStatuses(Long outId, Collection<Integer> excludeStatuses) {
         return selectCount(new LambdaQueryWrapperX<ErpSaleShipmentDO>()
@@ -94,7 +94,7 @@ public interface ErpSaleShipmentMapper extends BaseMapperX<ErpSaleShipmentDO> {
     }
 
     /**
-     * 待补录运单号清单：方式2 且 status ∈ {1已装车, 2在途} 且运单号为空（拓普定制）
+     * 待补录运单号清单：方式2 且 status ∈ {1已装车, 2在途} 且运单号为空（平台定制）
      */
     default List<ErpSaleShipmentDO> selectWaybillPendingList() {
         return selectList(new LambdaQueryWrapperX<ErpSaleShipmentDO>()

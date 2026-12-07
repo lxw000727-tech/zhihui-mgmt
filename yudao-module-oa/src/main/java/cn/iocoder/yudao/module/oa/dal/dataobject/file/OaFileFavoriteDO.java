@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * OA 云盘收藏 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_file_favorite", autoResultMap = true)
 @KeySequence("oa_file_favorite_seq")

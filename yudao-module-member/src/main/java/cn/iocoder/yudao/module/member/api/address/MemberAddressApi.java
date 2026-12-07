@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.member.api.address.dto.MemberAddressRespDTO;
 /**
  * 用户收件地址 API 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MemberAddressApi {
 

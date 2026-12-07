@@ -10,7 +10,7 @@ import lombok.Getter;
 /**
  * IoT TCP 拆包类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Getter

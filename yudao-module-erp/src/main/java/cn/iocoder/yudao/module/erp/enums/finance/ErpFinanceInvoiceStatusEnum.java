@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * ERP 发票状态枚举
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

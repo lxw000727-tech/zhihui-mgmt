@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * AI API 密钥 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface AiApiKeyMapper extends BaseMapperX<AiApiKeyDO> {

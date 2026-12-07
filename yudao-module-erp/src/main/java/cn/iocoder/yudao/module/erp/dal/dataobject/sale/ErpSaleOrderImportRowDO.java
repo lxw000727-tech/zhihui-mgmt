@@ -14,7 +14,7 @@ import lombok.ToString;
  * <p>保存原始文本（客户名/产品名/数量/单价）与处理结果：
  * 失败行的 {@code errorCode} 与手工建单**同一套错误码**（直接透传 ServiceException）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_sale_order_import_row")
 @KeySequence("erp_sale_order_import_row_seq")

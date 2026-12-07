@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * AI API 密钥 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface AiApiKeyService {
 

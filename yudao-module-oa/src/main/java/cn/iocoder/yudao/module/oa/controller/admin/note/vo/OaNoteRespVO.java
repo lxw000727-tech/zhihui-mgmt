@@ -16,7 +16,7 @@ public class OaNoteRespVO {
     @Schema(description = "创建人用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long creatorUserId;
 
-    @Schema(description = "创建人用户昵称", example = "拓普 ERP")
+    @Schema(description = "创建人用户昵称", example = "智慧管理平台")
     private String creatorUserName;
 
     @Schema(description = "目录编号", example = "1024")

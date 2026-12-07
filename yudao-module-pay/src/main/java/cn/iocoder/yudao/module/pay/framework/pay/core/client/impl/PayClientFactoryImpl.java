@@ -23,7 +23,7 @@ import static cn.iocoder.yudao.module.pay.enums.PayChannelEnum.*;
 /**
  * 支付客户端的工厂实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class PayClientFactoryImpl implements PayClientFactory {

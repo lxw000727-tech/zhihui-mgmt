@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * FMS 结账方案 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface FmsClosingSchemeMapper extends BaseMapperX<FmsClosingSchemeDO> {

@@ -41,7 +41,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - ERP 销售发运单（拓普定制）")
+@Tag(name = "管理后台 - ERP 销售发运单（平台定制）")
 @RestController
 @RequestMapping("/erp/sale-shipment")
 @Validated

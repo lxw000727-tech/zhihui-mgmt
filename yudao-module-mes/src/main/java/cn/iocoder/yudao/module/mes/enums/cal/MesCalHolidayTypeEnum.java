@@ -11,7 +11,7 @@ import java.util.Arrays;
  *
  * 对应字典 mes_cal_holiday_type
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

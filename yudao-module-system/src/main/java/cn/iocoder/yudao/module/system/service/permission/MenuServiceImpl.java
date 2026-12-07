@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 /**
  * 菜单 Service 实现
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Slf4j

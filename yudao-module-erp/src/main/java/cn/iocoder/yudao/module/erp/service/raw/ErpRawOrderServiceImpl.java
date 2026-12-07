@@ -66,7 +66,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
  * 7. 信用：转换事务内先锁客户行（SELECT ... FOR UPDATE），再按“由原始单转出且已审核未关闭”的系统单累计已用额度；
  *    credit_limit 为 NULL 不控制，为 0 视为零额度（任何正金额转换都会被拦截）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Service
 @Validated

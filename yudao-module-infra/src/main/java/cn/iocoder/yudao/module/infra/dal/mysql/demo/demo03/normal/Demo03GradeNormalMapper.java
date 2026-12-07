@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 学生班级 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface Demo03GradeNormalMapper extends BaseMapperX<Demo03GradeDO> {

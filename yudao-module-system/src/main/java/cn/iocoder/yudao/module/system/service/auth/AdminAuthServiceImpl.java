@@ -54,7 +54,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 /**
  * Auth Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Slf4j
@@ -84,7 +84,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     private cn.iocoder.yudao.module.system.service.auth.AccountUnlockService accountUnlockService;
 
     /**
-     * 拓普定制：只读用户角色编码，仅持有该角色（或无角色）的账号禁止登录
+     * 平台定制：只读用户角色编码，仅持有该角色（或无角色）的账号禁止登录
      */
     private static final String VIEWER_ROLE_CODE = "viewer";
 
@@ -104,7 +104,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             createLoginLog(null, username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
-        // 拓普定制：密码连续错误达阈值锁定（L127：计数键为租户+用户，仅密码失败计入，滚动窗口）
+        // 平台定制：密码连续错误达阈值锁定（L127：计数键为租户+用户，仅密码失败计入，滚动窗口）
         if (accountUnlockService.isLocked(user.getTenantId(), username, user.getId())) {
             createLoginLog(user.getId(), username, logTypeEnum, LoginResultEnum.USER_DISABLED);
             throw exception(AUTH_LOGIN_LOCKED);
@@ -291,12 +291,12 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             createLoginLog(user.getId(), username, logType, LoginResultEnum.USER_DISABLED);
             throw exception(AUTH_LOGIN_USER_DISABLED);
         }
-        // 拓普定制：普通员工（仅持有“只读用户”角色，或无任何角色）无登录权限，仅管理层可登录
+        // 平台定制：普通员工（仅持有“只读用户”角色，或无任何角色）无登录权限，仅管理层可登录
         validateUserRole(user, username, logType);
     }
 
     /**
-     * 拓普定制：校验用户角色，仅持有 viewer 只读角色或无任何角色的账号禁止登录
+     * 平台定制：校验用户角色，仅持有 viewer 只读角色或无任何角色的账号禁止登录
      */
     private void validateUserRole(AdminUserDO user, String username, LoginLogTypeEnum logType) {
         Set<Long> roleIds = permissionService.getUserRoleIdListByUserId(user.getId());

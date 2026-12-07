@@ -23,7 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  *
  * <p>优先级 {@code @Order(1)}：先于主链匹配，互不影响。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Configuration
 @EnableConfigurationProperties(AiInternalProperties.class)

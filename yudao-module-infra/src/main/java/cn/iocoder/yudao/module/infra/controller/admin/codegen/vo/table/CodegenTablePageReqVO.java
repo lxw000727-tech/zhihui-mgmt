@@ -13,10 +13,10 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @Data
 public class CodegenTablePageReqVO extends PageParam {
 
-    @Schema(description = "表名称，模糊匹配", example = "tuopu")
+    @Schema(description = "表名称，模糊匹配", example = "demo")
     private String tableName;
 
-    @Schema(description = "表描述，模糊匹配", example = "拓普")
+    @Schema(description = "表描述，模糊匹配", example = "智慧管理平台")
     private String tableComment;
 
     @Schema(description = "实体，模糊匹配", example = "Yudao")

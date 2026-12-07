@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * PMS 项目 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_project")
 @KeySequence("pms_project_seq")

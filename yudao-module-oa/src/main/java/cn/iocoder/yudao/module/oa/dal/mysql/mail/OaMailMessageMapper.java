@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * 企业邮箱邮件索引 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaMailMessageMapper extends BaseMapperX<OaMailMessageDO> {

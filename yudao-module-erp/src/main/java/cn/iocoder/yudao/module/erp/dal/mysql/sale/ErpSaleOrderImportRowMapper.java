@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 销售订单导入明细行 Mapper。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpSaleOrderImportRowMapper extends BaseMapperX<ErpSaleOrderImportRowDO> {

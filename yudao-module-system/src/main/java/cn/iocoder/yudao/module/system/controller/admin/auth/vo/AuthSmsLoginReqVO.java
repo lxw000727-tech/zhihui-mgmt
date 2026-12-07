@@ -16,7 +16,7 @@ import jakarta.validation.constraints.NotEmpty;
 @Builder
 public class AuthSmsLoginReqVO {
 
-    @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "tuopuyuanma")
+    @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "demo")
     @NotEmpty(message = "手机号不能为空")
     @Mobile
     private String mobile;

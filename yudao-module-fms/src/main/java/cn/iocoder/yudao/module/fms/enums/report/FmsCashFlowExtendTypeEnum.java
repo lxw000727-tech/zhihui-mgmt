@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * FMS 现金流量扩展公式类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

@@ -15,7 +15,7 @@ import java.util.Set;
 /**
  * IoT 设备【属性】数据 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface IotDevicePropertyService {
 

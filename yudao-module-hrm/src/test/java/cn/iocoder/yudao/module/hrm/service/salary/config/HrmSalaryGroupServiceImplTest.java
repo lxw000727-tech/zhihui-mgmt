@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmSalaryGroupServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(HrmSalaryGroupServiceImpl.class)
 public class HrmSalaryGroupServiceImplTest extends BaseDbUnitTest {

@@ -50,9 +50,9 @@ public class ErpStockMoveRespVO {
     @Schema(description = "附件 URL", example = "https://www.iocoder.cn/1.doc")
     private String fileUrl;
 
-    @Schema(description = "创建人", example = "拓普")
+    @Schema(description = "创建人", example = "智慧管理平台")
     private String creator;
-    @Schema(description = "创建人名称", example = "拓普")
+    @Schema(description = "创建人名称", example = "智慧管理平台")
     private String creatorName;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)

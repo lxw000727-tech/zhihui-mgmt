@@ -8,12 +8,12 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * 发运单承运信息回填监听器（拓普定制，规格书第⑨项 9.x）
+ * 发运单承运信息回填监听器（平台定制，规格书第⑨项 9.x）
  *
  * 按 erpOutNo 单向回填 MES mes_wm_product_sales 的 carrier/shippingNumber：
  * 回填失败只记日志不回滚发运；禁止反向同步、禁止双录入口
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.PRICE_CALCU
 /**
  * 优惠劵的 {@link TradePriceCalculator} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Order(TradePriceCalculator.ORDER_COUPON)

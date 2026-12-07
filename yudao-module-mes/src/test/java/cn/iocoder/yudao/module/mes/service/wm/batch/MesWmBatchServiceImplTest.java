@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link MesWmBatchServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(MesWmBatchServiceImpl.class)
 public class MesWmBatchServiceImplTest extends BaseDbUnitTest {

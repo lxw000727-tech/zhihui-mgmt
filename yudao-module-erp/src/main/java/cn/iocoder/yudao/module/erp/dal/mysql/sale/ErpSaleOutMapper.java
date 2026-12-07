@@ -18,7 +18,7 @@ import java.util.Objects;
 /**
  * ERP 销售出库 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpSaleOutMapper extends BaseMapperX<ErpSaleOutDO> {
@@ -112,7 +112,7 @@ public interface ErpSaleOutMapper extends BaseMapperX<ErpSaleOutDO> {
     }
 
     /**
-     * 按编号查询出库单，并对订单行加 FOR UPDATE 行锁（拓普定制：发运建单守恒复查串行化用）
+     * 按编号查询出库单，并对订单行加 FOR UPDATE 行锁（平台定制：发运建单守恒复查串行化用）
      */
     default ErpSaleOutDO selectByIdForUpdate(Long id) {
         return selectOne(new LambdaQueryWrapperX<ErpSaleOutDO>()

@@ -14,7 +14,7 @@ public class BpmFormRespVO {
     @Schema(description = "表单编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "表单名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普")
+    @Schema(description = "表单名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "智慧管理平台")
     @NotNull(message = "表单名称不能为空")
     private String name;
 

@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 /**
  * 优惠劵模板 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface CouponTemplateMapper extends BaseMapperX<CouponTemplateDO> {

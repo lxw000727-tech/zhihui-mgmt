@@ -6,7 +6,7 @@ import com.alibaba.ttl.TransmittableThreadLocal;
 /**
  * 多租户上下文 Holder
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class TenantContextHolder {
 

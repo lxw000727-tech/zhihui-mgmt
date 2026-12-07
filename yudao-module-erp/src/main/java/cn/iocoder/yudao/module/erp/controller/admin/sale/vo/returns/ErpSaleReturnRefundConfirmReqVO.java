@@ -6,9 +6,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * ERP 销售退货 - 人工确认退款完成 Request VO（拓普定制 L75）
+ * ERP 销售退货 - 人工确认退款完成 Request VO（平台定制 L75）
  */
-@Schema(description = "管理后台 - ERP 销售退货人工确认退款完成 Request VO（拓普定制）")
+@Schema(description = "管理后台 - ERP 销售退货人工确认退款完成 Request VO（平台定制）")
 @Data
 public class ErpSaleReturnRefundConfirmReqVO {
 

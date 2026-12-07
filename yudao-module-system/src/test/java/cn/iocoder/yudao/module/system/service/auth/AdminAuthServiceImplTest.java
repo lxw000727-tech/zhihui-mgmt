@@ -80,7 +80,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         // 注入一个 Validator 对象
         ReflectUtil.setFieldValue(authService, "validator",
                 Validation.buildDefaultValidatorFactory().getValidator());
-        // 拓普定制：登录要求至少一个启用的非 viewer 管理角色，默认给普通管理角色
+        // 平台定制：登录要求至少一个启用的非 viewer 管理角色，默认给普通管理角色
         RoleDO role = new RoleDO();
         role.setId(1L);
         role.setCode("admin");

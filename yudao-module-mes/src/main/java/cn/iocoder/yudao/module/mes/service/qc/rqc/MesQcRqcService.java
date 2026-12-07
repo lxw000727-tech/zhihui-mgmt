@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 退货检验单（RQC） Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MesQcRqcService {
 

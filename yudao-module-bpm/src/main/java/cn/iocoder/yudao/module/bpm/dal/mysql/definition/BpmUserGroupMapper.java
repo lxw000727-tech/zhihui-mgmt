@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 用户组 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface BpmUserGroupMapper extends BaseMapperX<BpmUserGroupDO> {

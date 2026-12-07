@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * {@link MidjourneyApi} 集成测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class MidjourneyApiTests {
 

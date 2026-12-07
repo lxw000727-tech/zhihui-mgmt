@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * 管理员用户 Producer
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @Component

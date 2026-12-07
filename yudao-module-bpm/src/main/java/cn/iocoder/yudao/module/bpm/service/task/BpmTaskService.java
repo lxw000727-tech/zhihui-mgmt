@@ -22,7 +22,7 @@ import java.util.Set;
  * 流程任务实例 Service 接口
  *
  * @author jason
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface BpmTaskService {
 

@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.module.system.enums.LogRecordConstants.*;
 /**
  * 角色 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Slf4j
@@ -115,7 +115,7 @@ public class RoleServiceImpl implements RoleService {
     public void deleteRole(Long id) {
         // 1. 校验是否可以更新
         RoleDO role = validateRoleForUpdate(id);
-        // 1.1 拓普加固：角色已分配用户时禁止删除（原设计为级联静默解绑，误删会瞬间清空一批人权限）
+        // 1.1 平台加固：角色已分配用户时禁止删除（原设计为级联静默解绑，误删会瞬间清空一批人权限）
         if (userRoleMapper.selectCountByRoleId(id) > 0) {
             throw exception(ROLE_HAS_USER);
         }

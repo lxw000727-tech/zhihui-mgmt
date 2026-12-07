@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * OA 云盘收藏 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaFileFavoriteMapper extends BaseMapperX<OaFileFavoriteDO> {

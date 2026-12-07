@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 外协发料单行 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesWmOutsourceIssueLineMapper extends BaseMapperX<MesWmOutsourceIssueLineDO> {

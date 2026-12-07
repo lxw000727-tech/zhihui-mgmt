@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.get
 /**
  * AI1 首页统计 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * IM 群成员 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ImGroupMemberMapper extends BaseMapperX<ImGroupMemberDO> {

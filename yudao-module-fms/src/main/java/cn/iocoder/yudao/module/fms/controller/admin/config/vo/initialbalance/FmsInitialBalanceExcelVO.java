@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 /**
  * FMS 初始余额 Excel VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @ExcelIgnoreUnannotated

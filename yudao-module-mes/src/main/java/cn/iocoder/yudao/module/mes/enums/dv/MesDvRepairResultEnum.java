@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * MES 维修结果枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

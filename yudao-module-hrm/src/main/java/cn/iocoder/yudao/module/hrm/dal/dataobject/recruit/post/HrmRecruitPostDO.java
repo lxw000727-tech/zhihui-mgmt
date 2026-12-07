@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * HRM 招聘职位 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "hrm_recruit_post", autoResultMap = true)
 @KeySequence("hrm_recruit_post_seq")

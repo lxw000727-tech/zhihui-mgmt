@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * IoT 数据定义的数据类型枚举类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Getter

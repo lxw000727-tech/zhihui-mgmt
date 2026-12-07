@@ -7,7 +7,7 @@ import jakarta.validation.Valid;
 /**
  * 短信发送 API 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface SmsSendApi {
 

@@ -22,7 +22,7 @@ import java.util.concurrent.ThreadPoolExecutor;
  * 关闭方式：{@code yudao.mq.outbox.enabled=false}——此时既不投递也不装配交换机，
  * outbox 行照常落库，恢复开关后补投。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @Configuration

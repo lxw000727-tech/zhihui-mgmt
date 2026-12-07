@@ -47,7 +47,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
 /**
  * ERP 销售退货 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -255,7 +255,7 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         saleReturnMapper.updateById(new ErpSaleReturnDO().setId(id).setRefundPrice(refundPrice));
     }
 
-    // ==================== 拓普定制：售后关闭与环节完成回写 ====================
+    // ==================== 平台定制：售后关闭与环节完成回写 ====================
 
     @Override
     @Transactional(rollbackFor = Exception.class)

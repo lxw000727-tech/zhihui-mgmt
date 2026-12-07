@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotEmpty;
 /**
  * AI 知识库段落搜索 Request BO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class AiKnowledgeSegmentSearchReqBO {

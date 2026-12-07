@@ -17,7 +17,7 @@ import static java.util.Collections.singletonList;
 /**
  * {@link cn.iocoder.yudao.framework.common.pojo.PageParam} 工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class PageUtils {
 

@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeInteractionTargetServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class PmsKnowledgeInteractionTargetServiceImplTest extends BaseMockitoUnitTest {
 

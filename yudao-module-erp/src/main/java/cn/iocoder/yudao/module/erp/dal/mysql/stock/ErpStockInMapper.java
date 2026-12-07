@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * ERP 其它入库单 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpStockInMapper extends BaseMapperX<ErpStockInDO> {

@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 /**
  * Banner 的自动配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AutoConfiguration
 public class YudaoBannerAutoConfiguration {

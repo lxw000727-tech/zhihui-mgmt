@@ -18,7 +18,7 @@ import static cn.iocoder.yudao.module.infra.enums.DictTypeConstants.BOOLEAN_STRI
 /**
  * FMS 科目 Response VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - FMS 科目 Response VO")
 @Data

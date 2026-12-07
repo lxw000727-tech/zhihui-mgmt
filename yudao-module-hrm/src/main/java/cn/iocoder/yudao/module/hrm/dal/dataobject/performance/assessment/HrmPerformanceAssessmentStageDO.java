@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 员工绩效考核阶段 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_performance_assessment_stage")
 @KeySequence("hrm_performance_assessment_stage_seq")

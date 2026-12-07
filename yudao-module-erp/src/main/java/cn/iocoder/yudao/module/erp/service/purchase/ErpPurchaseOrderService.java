@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * ERP 采购订单 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface ErpPurchaseOrderService {
 
@@ -126,12 +126,12 @@ public interface ErpPurchaseOrderService {
      */
     Long getPurchaseOrderItemCountByProductId(Long productId);
 
-    // ==================== 拓普定制：采购在途 ====================
+    // ==================== 平台定制：采购在途 ====================
 
     /**
      * 按产品批量计算"采购在途"未到数量
      *
-     * 口径（拓普，写死）：在途 = Σ 已审核采购订单行的 (count - in_count)，按产品聚合，负数截断 0；
+     * 口径（智慧管理平台，写死）：在途 = Σ 已审核采购订单行的 (count - in_count)，按产品聚合，负数截断 0；
      * 仅统计，不落库、不参与可用量计算
      *
      * @param productIds 产品编号集合，为空时返回全部产品的在途

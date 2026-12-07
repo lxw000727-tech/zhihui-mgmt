@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link AreaUtils} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class AreaUtilsTest {
 

@@ -17,7 +17,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 物料消耗记录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_wm_item_consume")
 @KeySequence("mes_wm_item_consume_seq")

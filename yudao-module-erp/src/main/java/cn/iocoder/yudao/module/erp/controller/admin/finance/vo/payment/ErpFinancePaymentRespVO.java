@@ -54,9 +54,9 @@ public class ErpFinancePaymentRespVO {
     @Schema(description = "备注", example = "你猜")
     private String remark;
 
-    @Schema(description = "创建人", example = "拓普")
+    @Schema(description = "创建人", example = "智慧管理平台")
     private String creator;
-    @Schema(description = "创建人名称", example = "拓普")
+    @Schema(description = "创建人名称", example = "智慧管理平台")
     private String creatorName;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)

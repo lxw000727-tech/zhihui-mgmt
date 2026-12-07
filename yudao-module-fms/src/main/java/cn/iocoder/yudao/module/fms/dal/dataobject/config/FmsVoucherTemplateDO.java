@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * FMS 凭证模板 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "fms_voucher_template", autoResultMap = true)
 @KeySequence("fms_voucher_template_seq")

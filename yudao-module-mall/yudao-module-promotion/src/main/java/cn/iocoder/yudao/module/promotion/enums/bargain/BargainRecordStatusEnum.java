@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * 砍价记录的状态枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Getter

@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * HRM 月度工资表 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "hrm_salary_month_record", autoResultMap = true)
 @KeySequence("hrm_salary_month_record_seq")

@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 流转卡工序记录 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesProCardProcessMapper extends BaseMapperX<MesProCardProcessDO> {

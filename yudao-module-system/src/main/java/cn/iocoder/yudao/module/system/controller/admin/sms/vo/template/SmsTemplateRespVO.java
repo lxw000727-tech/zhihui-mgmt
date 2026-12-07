@@ -34,7 +34,7 @@ public class SmsTemplateRespVO {
     @ExcelProperty("模板编码")
     private String code;
 
-    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "tuopu")
+    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "demo")
     @ExcelProperty("模板名称")
     private String name;
 

@@ -12,7 +12,7 @@ import reactor.core.publisher.Flux;
 /**
  * 智谱 {@link ChatModel} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @RequiredArgsConstructor

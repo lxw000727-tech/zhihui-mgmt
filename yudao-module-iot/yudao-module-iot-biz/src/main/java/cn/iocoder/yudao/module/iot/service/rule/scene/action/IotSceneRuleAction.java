@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 /**
  * IoT 场景联动的执行器接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface IotSceneRuleAction {
 

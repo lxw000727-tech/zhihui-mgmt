@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * OA 公文收文 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_official_doc_receive", autoResultMap = true)
 @KeySequence("oa_official_doc_receive_seq")

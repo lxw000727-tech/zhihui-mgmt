@@ -42,7 +42,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link Ai1ModelServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(Ai1ModelServiceImpl.class)
 public class Ai1ModelServiceImplTest extends BaseDbUnitTest {

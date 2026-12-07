@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * IoT Modbus 原始数据类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @RequiredArgsConstructor

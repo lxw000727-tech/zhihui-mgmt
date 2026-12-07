@@ -9,7 +9,7 @@ import java.util.concurrent.Callable;
 /**
  * 数据权限 Util
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class DataPermissionUtils {
 

@@ -37,7 +37,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 /**
  * {@link HrmRecruitChannelServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(HrmRecruitChannelServiceImpl.class)
 public class HrmRecruitChannelServiceImplTest extends BaseDbUnitTest {

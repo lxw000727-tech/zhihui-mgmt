@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
 /**
  * ERP 采购订单 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -177,7 +177,7 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     }
 
     private List<ErpPurchaseOrderItemDO> validatePurchaseOrderItems(List<ErpPurchaseOrderSaveReqVO.Item> list) {
-        // 拓普加固：数量必须为正数（负数会绕过额度/预占造成库存方向反转，资金级漏洞）
+        // 平台加固：数量必须为正数（负数会绕过额度/预占造成库存方向反转，资金级漏洞）
         for (ErpPurchaseOrderSaveReqVO.Item item : list) {
             if (item.getCount() == null || item.getCount().compareTo(BigDecimal.ZERO) <= 0) {
                 throw exception(PURCHASE_ORDER_COUNT_POSITIVE, item.getProductId());
@@ -375,7 +375,7 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         return purchaseOrderItemMapper.selectCount(ErpPurchaseOrderItemDO::getProductId, productId);
     }
 
-    // ==================== 拓普定制：采购在途 ====================
+    // ==================== 平台定制：采购在途 ====================
 
     @Override
     public Map<Long, BigDecimal> getPurchaseTransitCountMap(Collection<Long> productIds) {

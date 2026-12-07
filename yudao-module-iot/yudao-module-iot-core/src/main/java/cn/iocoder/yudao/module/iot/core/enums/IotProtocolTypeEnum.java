@@ -12,7 +12,7 @@ import java.util.Arrays;
  *
  * 用于定义传输层协议类型
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Getter

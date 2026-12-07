@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Data
 public class BpmTaskPageReqVO extends PageParam {
 
-    @Schema(description = "流程任务名", example = "拓普")
+    @Schema(description = "流程任务名", example = "智慧管理平台")
     private String name;
 
     @Schema(description = "流程分类", example = "1")

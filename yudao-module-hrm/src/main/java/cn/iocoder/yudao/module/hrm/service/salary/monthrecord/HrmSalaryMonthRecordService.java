@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * HRM 月度工资 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface HrmSalaryMonthRecordService {
 

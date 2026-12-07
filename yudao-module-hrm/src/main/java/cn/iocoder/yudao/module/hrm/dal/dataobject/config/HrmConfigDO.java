@@ -15,7 +15,7 @@ import lombok.ToString;
 /**
  * HRM 通用业务配置 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_config")
 @KeySequence("hrm_config_seq")

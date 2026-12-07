@@ -37,7 +37,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaSealApplyServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import({OaSealApplyServiceImpl.class, OaSealApplyStatusListener.class})
 public class OaSealApplyServiceImplTest extends BaseDbUnitTest {

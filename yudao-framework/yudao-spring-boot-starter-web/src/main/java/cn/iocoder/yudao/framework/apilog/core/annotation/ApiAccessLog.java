@@ -10,7 +10,7 @@ import java.lang.annotation.Target;
 /**
  * 访问日志注解
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)

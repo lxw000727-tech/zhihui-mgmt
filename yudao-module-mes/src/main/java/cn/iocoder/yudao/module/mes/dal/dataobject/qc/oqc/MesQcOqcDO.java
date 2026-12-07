@@ -16,7 +16,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 出货检验单（OQC, Outgoing Quality Control） DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_qc_oqc")
 @KeySequence("mes_qc_oqc_seq")

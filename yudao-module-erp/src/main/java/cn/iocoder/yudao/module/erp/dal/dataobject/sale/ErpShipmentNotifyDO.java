@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  *
  * <p>幂等由唯一键 {@code (event_key, receiver_id)} 保证：同一事件重复投递不会重复通知。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_shipment_notify")
 @KeySequence("erp_shipment_notify_seq")

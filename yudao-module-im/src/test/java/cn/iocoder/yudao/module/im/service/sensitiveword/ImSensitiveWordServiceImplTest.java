@@ -30,7 +30,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link ImSensitiveWordServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class ImSensitiveWordServiceImplTest extends BaseMockitoUnitTest {
 

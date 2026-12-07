@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 /**
  * FMS 科目 Excel 导入 VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @Builder

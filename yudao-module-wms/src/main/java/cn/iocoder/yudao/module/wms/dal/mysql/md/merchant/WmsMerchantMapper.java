@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * WMS 往来企业 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface WmsMerchantMapper extends BaseMapperX<WmsMerchantDO> {

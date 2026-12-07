@@ -9,12 +9,12 @@ import cn.iocoder.yudao.module.erp.dal.dataobject.finance.ErpFinanceInvoiceDO;
 /**
  * ERP 财务发票 Service 接口
  *
- * 口径（拓普）：
+ * 口径（平台）：
  * 1. 销项票关联销售出库、进项票关联采购入库；累计开票额（含本张）不得超过单据金额
  * 2. 红字票必须关联原蓝字票 + 一张退款成功的退款单，红冲额不得超过原票可红冲余额
  * 3. 回写：业务单据 invoice_price = 该单据全部正常状态发票价税合计之和（红字按负计入）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpFinanceInvoiceService {
 

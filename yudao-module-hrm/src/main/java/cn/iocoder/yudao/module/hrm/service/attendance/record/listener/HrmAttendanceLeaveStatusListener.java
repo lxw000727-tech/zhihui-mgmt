@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * HRM 请假审批状态监听器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class HrmAttendanceLeaveStatusListener extends BpmProcessInstanceStatusEventListener {

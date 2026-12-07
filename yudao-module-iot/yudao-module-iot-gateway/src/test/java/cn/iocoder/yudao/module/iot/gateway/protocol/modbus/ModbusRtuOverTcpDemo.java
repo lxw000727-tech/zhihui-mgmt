@@ -30,7 +30,7 @@ import java.net.Socket;
  *
  * 依赖：j2mod 3.2.1（pom.xml 中已声明）
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Deprecated // 仅技术演示，非是必须的
 public class ModbusRtuOverTcpDemo {

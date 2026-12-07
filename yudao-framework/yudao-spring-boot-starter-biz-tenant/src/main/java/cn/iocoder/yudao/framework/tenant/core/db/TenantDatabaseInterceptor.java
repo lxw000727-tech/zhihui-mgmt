@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * 基于 MyBatis Plus 多租户的功能，实现 DB 层面的多租户的功能
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class TenantDatabaseInterceptor implements TenantLineHandler {
 

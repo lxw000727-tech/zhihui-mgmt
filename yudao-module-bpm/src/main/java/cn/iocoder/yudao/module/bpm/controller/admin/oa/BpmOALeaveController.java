@@ -24,7 +24,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
  * OA 请假申请 Controller，用于演示自己存储数据，接入工作流的例子
  *
  * @author jason
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - OA 请假申请")
 @RestController

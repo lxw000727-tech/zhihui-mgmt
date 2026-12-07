@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * FMS 账套用户 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("fms_account_user")
 @KeySequence("fms_account_user_seq")

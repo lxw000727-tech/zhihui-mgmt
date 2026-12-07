@@ -10,7 +10,7 @@ import lombok.*;
 /**
  * IM 敏感词 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("im_sensitive_word")
 @KeySequence("im_sensitive_word_seq")

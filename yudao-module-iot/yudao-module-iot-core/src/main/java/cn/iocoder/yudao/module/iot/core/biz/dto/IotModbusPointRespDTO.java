@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 /**
  * IoT Modbus 点位配置 Response DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class IotModbusPointRespDTO {

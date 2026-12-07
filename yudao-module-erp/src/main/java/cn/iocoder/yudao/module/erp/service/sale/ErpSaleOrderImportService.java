@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * 销售订单批量导入（阶段二第 4 部分）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpSaleOrderImportService {
 

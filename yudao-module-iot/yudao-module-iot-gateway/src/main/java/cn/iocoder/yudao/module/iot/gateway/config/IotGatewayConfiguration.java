@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * IoT 网关配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Configuration
 @EnableConfigurationProperties(IotGatewayProperties.class)

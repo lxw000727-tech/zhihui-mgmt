@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * 交易订单项 - 售后状态
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Getter

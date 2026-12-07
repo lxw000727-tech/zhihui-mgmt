@@ -31,7 +31,7 @@ import java.util.Set;
  *
  * 只读查询，不改写 mes_wm_return_sales 及其打通字段（erpReturnNo/erpOutNo）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Component
 @Validated

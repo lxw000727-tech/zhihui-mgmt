@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * HRM 标准参保数据 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface HrmInsuranceStandardService {
 

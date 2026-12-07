@@ -19,7 +19,7 @@ import java.util.Collections;
 /**
  * 安全服务工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class SecurityFrameworkUtils {
 

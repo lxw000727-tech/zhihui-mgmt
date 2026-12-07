@@ -7,7 +7,7 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - 内部邮件发送/存草稿 Request VO（拓普定制）")
+@Schema(description = "管理后台 - 内部邮件发送/存草稿 Request VO（平台定制）")
 @Data
 public class MailSendReqVO {
 

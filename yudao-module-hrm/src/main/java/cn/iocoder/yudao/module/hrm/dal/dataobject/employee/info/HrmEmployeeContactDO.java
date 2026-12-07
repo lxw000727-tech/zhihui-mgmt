@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * HRM 员工联系人 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_employee_contact")
 @KeySequence("hrm_employee_contact_seq")

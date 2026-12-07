@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * FMS 预置结转科目编码枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

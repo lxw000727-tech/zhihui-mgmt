@@ -14,7 +14,7 @@ import java.util.List;
  *
  * 从功能上，和 JdbcClientDetailsService 的功能，提供客户端的操作
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface OAuth2ClientService {
 

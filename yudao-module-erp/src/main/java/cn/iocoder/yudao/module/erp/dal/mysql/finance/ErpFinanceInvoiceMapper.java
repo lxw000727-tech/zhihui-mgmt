@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * ERP 财务发票 Mapper
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpFinanceInvoiceMapper extends BaseMapperX<ErpFinanceInvoiceDO> {

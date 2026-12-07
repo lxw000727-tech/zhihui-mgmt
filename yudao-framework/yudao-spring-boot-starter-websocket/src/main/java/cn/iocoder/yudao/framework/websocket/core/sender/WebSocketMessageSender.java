@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 /**
  * WebSocket 消息的发送器接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface WebSocketMessageSender {
 

@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
 * {@link DiscountActivityServiceImpl} 的单元测试类
 *
-* @author 拓普 ERP
+* @author 智慧管理平台
 */
 @Disabled // TODO 芋艿：后续 fix 补充的单测
 @Import(DiscountActivityServiceImpl.class)

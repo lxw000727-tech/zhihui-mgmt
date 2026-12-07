@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
  *
  * 申请人使用 {@link BaseDO#getCreator()}，申请时间使用 {@link BaseDO#getCreateTime()}
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("oa_overtime_apply")
 @KeySequence("oa_overtime_apply_seq")

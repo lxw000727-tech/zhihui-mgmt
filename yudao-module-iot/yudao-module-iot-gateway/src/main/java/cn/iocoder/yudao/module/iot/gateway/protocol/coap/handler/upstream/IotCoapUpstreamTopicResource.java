@@ -12,7 +12,7 @@ import org.eclipse.californium.core.server.resources.Resource;
  * - /topic/sys/{productKey}/{deviceName}/thing/property/post
  * - /topic/sys/{productKey}/{deviceName}/thing/event/{eventId}/post
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotCoapUpstreamTopicResource extends CoapResource {

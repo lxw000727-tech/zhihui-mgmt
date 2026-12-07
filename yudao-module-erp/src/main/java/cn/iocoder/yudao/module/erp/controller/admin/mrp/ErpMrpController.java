@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * 说明：MRP 建议转正式单（请购 → 采购订单草稿、工单建议 → MES 工单）在下一阶段提供。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - ERP MRP 运算")
 @RestController

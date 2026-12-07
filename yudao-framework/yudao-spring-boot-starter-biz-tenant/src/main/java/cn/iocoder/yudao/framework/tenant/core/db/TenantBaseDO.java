@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
 /**
  * 拓展多租户的 BaseDO 基类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

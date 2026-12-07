@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * 支付单信息 Response DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class PayOrderRespDTO {

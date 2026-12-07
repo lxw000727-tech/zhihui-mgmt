@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeDocumentLikeServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(PmsKnowledgeDocumentLikeServiceImpl.class)
 public class PmsKnowledgeDocumentLikeServiceImplTest extends BaseDbUnitTest {

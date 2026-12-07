@@ -9,7 +9,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 /**
  * BPM 流程监听器 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface BpmProcessListenerService {
 

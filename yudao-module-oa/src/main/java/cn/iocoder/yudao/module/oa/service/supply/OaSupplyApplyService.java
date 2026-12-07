@@ -13,7 +13,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * 用品领用申请 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface OaSupplyApplyService {
 

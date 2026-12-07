@@ -11,7 +11,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 工艺路线工序 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_pro_route_process")
 @KeySequence("mes_pro_route_process_seq")

@@ -21,7 +21,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 来料检验单（IQC, Incoming Quality Control） DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_qc_iqc")
 @KeySequence("mes_qc_iqc_seq")

@@ -7,7 +7,7 @@ import lombok.Getter;
 /**
  * 流程实例/任务的的处理原因枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

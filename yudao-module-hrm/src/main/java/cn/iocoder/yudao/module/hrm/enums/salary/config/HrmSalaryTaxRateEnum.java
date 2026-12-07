@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 /**
  * HRM 薪资个人所得税税率档位枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

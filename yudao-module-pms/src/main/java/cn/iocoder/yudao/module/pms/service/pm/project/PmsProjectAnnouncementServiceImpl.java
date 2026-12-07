@@ -17,7 +17,7 @@ import static cn.iocoder.yudao.module.pms.enums.ErrorCodeConstants.PROJECT_ANNOU
 /**
  * PMS 项目公告 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

@@ -24,7 +24,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
  * 和 {@link #pollTask(Long, String)}。
  * <p>
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public abstract class AbstractIotModbusPollScheduler {

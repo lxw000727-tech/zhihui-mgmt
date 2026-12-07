@@ -68,7 +68,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
  * 5. BOM 图先做环检测与深度校验（报错指明物料），再逐层展开，避免运行中出现死循环
  * 6. 只读外部数据，只写 erp_mrp_run / erp_mrp_suggestion 两张表
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Service
 @Validated

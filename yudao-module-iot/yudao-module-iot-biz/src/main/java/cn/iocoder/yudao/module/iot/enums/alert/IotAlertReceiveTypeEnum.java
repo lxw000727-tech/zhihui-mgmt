@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * IoT 告警的接收方式枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Getter

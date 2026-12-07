@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 公众号素材 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MpMaterialService {
 

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * OA 笔记目录 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaNoteCategoryMapper extends BaseMapperX<OaNoteCategoryDO> {

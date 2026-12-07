@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * AI1 SKILL 内容节点类型的枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

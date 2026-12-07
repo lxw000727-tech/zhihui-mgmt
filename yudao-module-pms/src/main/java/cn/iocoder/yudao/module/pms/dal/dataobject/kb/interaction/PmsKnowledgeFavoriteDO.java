@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * PMS 知识收藏（关注）DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_knowledge_favorite")
 @KeySequence("pms_knowledge_favorite_seq")

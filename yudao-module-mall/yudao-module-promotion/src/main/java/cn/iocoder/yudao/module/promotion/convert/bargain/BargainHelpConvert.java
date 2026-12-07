@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * 砍价助力 Convert
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface BargainHelpConvert {

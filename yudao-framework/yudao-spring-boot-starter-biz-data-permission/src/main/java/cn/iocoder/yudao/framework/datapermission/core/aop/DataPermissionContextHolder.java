@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * {@link DataPermission} 注解的 Context 上下文
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class DataPermissionContextHolder {
 

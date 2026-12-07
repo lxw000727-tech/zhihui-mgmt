@@ -10,7 +10,7 @@ import lombok.*;
 /**
  * WMS 商品分类 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("wms_item_category")
 @KeySequence("wms_item_category_seq")

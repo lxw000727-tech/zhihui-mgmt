@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * OA 出差申请 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_travel_apply", autoResultMap = true)
 @KeySequence("oa_travel_apply_seq")

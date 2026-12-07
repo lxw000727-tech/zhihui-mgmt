@@ -20,7 +20,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 /**
  * ERP 客户物料对照（C2 独立多对多主数据）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - ERP 客户物料对照")
 @RestController

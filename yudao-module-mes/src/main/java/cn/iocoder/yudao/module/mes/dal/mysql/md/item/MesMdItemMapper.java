@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * MES 物料产品 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesMdItemMapper extends BaseMapperX<MesMdItemDO> {

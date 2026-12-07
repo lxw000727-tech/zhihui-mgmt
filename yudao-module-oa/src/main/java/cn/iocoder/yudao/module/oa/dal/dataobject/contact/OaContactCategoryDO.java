@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * OA 联系人分类 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("oa_contact_category")
 @KeySequence("oa_contact_category_seq")

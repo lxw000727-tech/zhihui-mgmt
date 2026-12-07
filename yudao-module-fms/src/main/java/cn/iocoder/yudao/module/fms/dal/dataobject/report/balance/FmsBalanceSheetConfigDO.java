@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * FMS 资产负债表配置 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("fms_balance_sheet_config")
 @KeySequence("fms_balance_sheet_config_seq")

@@ -60,7 +60,7 @@ import static org.mockito.Mockito.*;
  * 默认禁用，使用 -Dai1.integration.redis=true 启用；ai1.integration.redis.address 可指定独立 Redis
  * LLM 与数据库使用 mock
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @EnabledIfSystemProperty(named = "ai1.integration.redis", matches = "true")
 @Timeout(30)

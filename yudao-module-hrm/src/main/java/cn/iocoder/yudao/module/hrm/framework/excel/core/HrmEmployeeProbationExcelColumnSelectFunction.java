@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 员工试用期月份下拉框数据源的 {@link ExcelColumnSelectFunction} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class HrmEmployeeProbationExcelColumnSelectFunction implements ExcelColumnSelectFunction {

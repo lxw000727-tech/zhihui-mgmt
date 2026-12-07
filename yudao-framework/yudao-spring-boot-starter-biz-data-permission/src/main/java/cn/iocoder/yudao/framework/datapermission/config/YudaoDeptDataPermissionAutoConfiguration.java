@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 基于部门的数据权限 AutoConfiguration
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AutoConfiguration
 @ConditionalOnClass(LoginUser.class)

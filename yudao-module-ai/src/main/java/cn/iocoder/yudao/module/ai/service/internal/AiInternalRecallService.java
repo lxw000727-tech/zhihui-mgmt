@@ -35,7 +35,7 @@ import java.util.*;
  * <p>{@code includeStages=true} 时额外返回 Java 侧的 RRF 顺序与 rerank 前 5，
  * 仅用于「三层对齐」对账；生产编排不使用它。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service

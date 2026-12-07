@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 /**
  * WebSocket 发送器的 API 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class WebSocketSenderApiImpl implements WebSocketSenderApi {

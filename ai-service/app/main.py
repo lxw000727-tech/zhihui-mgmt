@@ -45,7 +45,7 @@ async def lifespan(instance: FastAPI):
     yield
 
 
-app = FastAPI(title="tuopu-ai-service", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="智慧管理平台 AI 服务", version="0.1.0", lifespan=lifespan)
 
 
 @app.get("/health")

@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * MES 编码规则循环方式枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

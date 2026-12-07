@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * IoT 网关 Modbus TCP Client 协议：主动轮询 Modbus 从站设备数据
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotModbusTcpClientProtocol implements IotProtocol {

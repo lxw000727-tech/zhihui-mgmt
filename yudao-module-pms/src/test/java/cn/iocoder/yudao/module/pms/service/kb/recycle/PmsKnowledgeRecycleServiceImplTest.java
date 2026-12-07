@@ -57,7 +57,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeRecycleServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import({PmsKnowledgeRecycleServiceImpl.class, PmsKnowledgeLibraryServiceImpl.class,
         PmsKnowledgeFolderServiceImpl.class, PmsKnowledgeDocumentServiceImpl.class})

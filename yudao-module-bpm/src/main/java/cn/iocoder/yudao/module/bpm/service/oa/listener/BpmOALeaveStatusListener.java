@@ -11,7 +11,7 @@ import jakarta.annotation.Resource;
 /**
  * OA 请假单的结果的监听器实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class BpmOALeaveStatusListener extends BpmProcessInstanceStatusEventListener {

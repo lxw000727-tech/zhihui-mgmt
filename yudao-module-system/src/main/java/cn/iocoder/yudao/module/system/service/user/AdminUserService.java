@@ -22,7 +22,7 @@ import java.util.Map;
 /**
  * 后台用户 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface AdminUserService {
 

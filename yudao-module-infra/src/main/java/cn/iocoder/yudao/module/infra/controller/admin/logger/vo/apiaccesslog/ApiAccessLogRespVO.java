@@ -89,7 +89,7 @@ public class ApiAccessLogRespVO {
     @ExcelProperty("结果码")
     private Integer resultCode;
 
-    @Schema(description = "结果提示", example = "拓普 ERP，牛逼！")
+    @Schema(description = "结果提示", example = "智慧管理平台，牛逼！")
     @ExcelProperty("结果提示")
     private String resultMsg;
 

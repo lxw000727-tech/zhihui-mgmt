@@ -9,7 +9,7 @@ import lombok.*;
 /**
  * ERP 产品分类 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("erp_product_category")
 @KeySequence("erp_product_category_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

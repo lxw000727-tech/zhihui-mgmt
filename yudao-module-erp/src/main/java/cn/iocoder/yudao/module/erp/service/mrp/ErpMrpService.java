@@ -15,7 +15,7 @@ import cn.iocoder.yudao.module.erp.dal.dataobject.mrp.ErpMrpSuggestionDO;
  * 第一步：归集已审核未关闭销售订单的未交付量，作为毛需求
  * 第二步：BOM 递归展开 + 净需求计算，落建议表（保留毛需求/可用/在途/净需求四个快照）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpMrpService {
 

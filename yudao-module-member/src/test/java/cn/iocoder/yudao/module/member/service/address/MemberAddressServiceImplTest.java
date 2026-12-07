@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /**
  * {@link AddressServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(AddressServiceImpl.class)
 public class MemberAddressServiceImplTest extends BaseDbUnitTest {

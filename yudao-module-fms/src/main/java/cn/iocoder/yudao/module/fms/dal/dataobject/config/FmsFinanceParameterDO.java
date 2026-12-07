@@ -15,7 +15,7 @@ import lombok.ToString;
 /**
  * FMS 财务参数 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("fms_finance_parameter")
 @KeySequence("fms_finance_parameter_seq")

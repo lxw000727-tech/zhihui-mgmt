@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 限时折扣活动 Convert
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface DiscountActivityConvert {

@@ -15,7 +15,7 @@ import lombok.ToString;
 /**
  * OA 云盘文件节点 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_file_node", autoResultMap = true)
 @KeySequence("oa_file_node_seq")

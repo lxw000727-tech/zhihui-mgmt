@@ -20,7 +20,7 @@ public class OaOfficialDocTemplateSaveReqVO {
     @Size(max = 128, message = "模板名称长度不能超过 {max} 个字符")
     private String name;
 
-    @Schema(description = "红头名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普科技有限公司文件")
+    @Schema(description = "红头名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "智慧管理平台科技有限公司文件")
     @NotBlank(message = "红头名称不能为空")
     @Size(max = 255, message = "红头名称长度不能超过 {max} 个字符")
     private String authorityName;

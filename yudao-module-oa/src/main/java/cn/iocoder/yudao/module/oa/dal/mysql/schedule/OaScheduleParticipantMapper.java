@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * OA 日程参与人 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaScheduleParticipantMapper extends BaseMapperX<OaScheduleParticipantDO> {

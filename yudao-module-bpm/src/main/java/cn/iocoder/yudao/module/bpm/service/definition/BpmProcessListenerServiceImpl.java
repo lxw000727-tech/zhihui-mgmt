@@ -21,7 +21,7 @@ import static cn.iocoder.yudao.module.bpm.enums.ErrorCodeConstants.*;
 /**
  * BPM 流程监听器 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

@@ -13,7 +13,7 @@ import java.time.LocalTime;
 /**
  * OA 模块配置
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @ConfigurationProperties(prefix = "yudao.oa")

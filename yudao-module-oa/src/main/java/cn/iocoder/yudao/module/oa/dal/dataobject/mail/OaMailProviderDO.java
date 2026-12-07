@@ -14,7 +14,7 @@ import lombok.ToString;
 /**
  * OA 企业邮箱服务配置 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_mail_provider", autoResultMap = true)
 @KeySequence("oa_mail_provider_seq")

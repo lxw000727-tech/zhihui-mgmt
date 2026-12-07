@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * FMS 凭证字 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface FmsVoucherWordMapper extends BaseMapperX<FmsVoucherWordDO> {

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * IM 私聊消息 WebSocket 统一推送通知
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @Accessors(chain = true)
