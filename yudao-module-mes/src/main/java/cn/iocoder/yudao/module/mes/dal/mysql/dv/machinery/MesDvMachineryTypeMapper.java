@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * MES 设备类型 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesDvMachineryTypeMapper extends BaseMapperX<MesDvMachineryTypeDO> {

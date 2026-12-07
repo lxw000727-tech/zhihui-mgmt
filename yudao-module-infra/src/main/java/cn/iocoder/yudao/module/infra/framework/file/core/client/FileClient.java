@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.infra.framework.file.core.client;
 /**
  * 文件客户端
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface FileClient {
 

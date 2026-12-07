@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * BPM 用户任务的审批人与发起人相同时，处理类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Getter

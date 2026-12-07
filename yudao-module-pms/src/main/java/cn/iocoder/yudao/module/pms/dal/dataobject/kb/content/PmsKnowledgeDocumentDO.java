@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * PMS 知识库文档 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "pms_knowledge_document", autoResultMap = true)
 @KeySequence("pms_knowledge_document_seq")

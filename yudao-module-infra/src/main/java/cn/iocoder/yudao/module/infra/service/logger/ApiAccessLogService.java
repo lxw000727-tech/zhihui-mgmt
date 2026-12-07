@@ -8,7 +8,7 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.logger.ApiAccessLogDO;
 /**
  * API 访问日志 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface ApiAccessLogService {
 

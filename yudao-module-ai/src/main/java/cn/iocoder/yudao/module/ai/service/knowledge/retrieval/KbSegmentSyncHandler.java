@@ -27,7 +27,7 @@ import java.util.Map;
  *   <li><b>水位条件推进</b>：旧事件被 gate 判为 STALE 直接跳过，水位不会回退。</li>
  * </ol>
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Component

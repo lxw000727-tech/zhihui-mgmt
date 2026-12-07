@@ -23,7 +23,7 @@ import static org.mockito.Mockito.mockStatic;
 /**
  * {@link Ai1ProviderTool} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class Ai1ProviderToolTest {
 

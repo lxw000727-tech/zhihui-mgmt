@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 产品SIP Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesMdProductSipMapper extends BaseMapperX<MesMdProductSipDO> {

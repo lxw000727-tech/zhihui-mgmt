@@ -19,7 +19,7 @@ import java.util.Objects;
 /**
  * ERP 销售订单 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpSaleOrderMapper extends BaseMapperX<ErpSaleOrderDO> {

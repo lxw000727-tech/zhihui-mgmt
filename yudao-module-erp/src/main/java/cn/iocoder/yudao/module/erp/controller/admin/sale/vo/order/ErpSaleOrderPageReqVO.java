@@ -47,7 +47,7 @@ public class ErpSaleOrderPageReqVO extends PageParam {
     private String no;
 
     @Schema(description = "单关键字：订单号 no、客户名称（多字段 OR，%/_/! 按字面匹配；空白视为不传；超 100 字符截断）",
-            example = "拓普")
+            example = "智慧管理平台")
     private String keyword;
 
     @Schema(description = "客户编号", example = "1724")

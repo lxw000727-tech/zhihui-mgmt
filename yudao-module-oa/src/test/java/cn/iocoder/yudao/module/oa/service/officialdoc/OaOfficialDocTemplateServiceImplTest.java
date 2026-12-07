@@ -21,7 +21,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaOfficialDocTemplateServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(OaOfficialDocTemplateServiceImpl.class)
 public class OaOfficialDocTemplateServiceImplTest extends BaseDbUnitTest {

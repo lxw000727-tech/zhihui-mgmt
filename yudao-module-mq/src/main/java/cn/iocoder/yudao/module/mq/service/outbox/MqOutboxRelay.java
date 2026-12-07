@@ -33,7 +33,7 @@ import java.util.concurrent.Executor;
  * <p>审计：DEAD 走独立 logger {@value #AUDIT_LOGGER}（结构化字段，不记 payload），
  * 与检索侧的 {@code KB_SECURITY_AUDIT} 同一套纪律。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @Component

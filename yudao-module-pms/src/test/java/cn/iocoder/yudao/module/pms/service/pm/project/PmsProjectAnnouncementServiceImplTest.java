@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsProjectAnnouncementServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(PmsProjectAnnouncementServiceImpl.class)
 public class PmsProjectAnnouncementServiceImplTest extends BaseDbUnitTest {

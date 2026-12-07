@@ -12,7 +12,7 @@ import java.util.List;
  * <p>退避策略刻意做成配置项而不是硬编码：不同业务的失败代价不同，
  * 发运通知可以激进重试，知识库同步要更保守。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @ConfigurationProperties(prefix = "yudao.mq.outbox")
 @Data

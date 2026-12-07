@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * {@link PmsWorkItemUserSortServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import({PmsWorkItemUserSortServiceImpl.class, PmsProjectServiceImpl.class})
 public class PmsWorkItemUserSortServiceImplTest extends BaseDbUnitTest {

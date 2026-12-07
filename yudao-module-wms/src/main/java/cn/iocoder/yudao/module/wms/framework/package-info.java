@@ -1,6 +1,6 @@
 /**
  * 属于 WMS 模块的 framework 封装
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 package cn.iocoder.yudao.module.wms.framework;

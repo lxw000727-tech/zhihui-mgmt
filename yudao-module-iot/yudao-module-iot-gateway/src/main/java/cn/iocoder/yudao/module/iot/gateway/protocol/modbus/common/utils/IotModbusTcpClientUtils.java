@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.module.iot.gateway.protocol.modbus.common.utils.I
  * 2. 通过 {@link IotModbusTcpClientConnectionManager.ModbusConnection} 执行事务
  * 3. 从响应中提取原始值
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @UtilityClass
 @Slf4j

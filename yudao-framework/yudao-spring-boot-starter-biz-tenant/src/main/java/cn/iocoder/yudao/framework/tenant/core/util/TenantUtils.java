@@ -10,7 +10,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.HEADER_
 /**
  * 多租户 Util
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class TenantUtils {
 

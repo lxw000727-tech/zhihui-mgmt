@@ -12,7 +12,7 @@ import java.util.Arrays;
  *
  * 例如说：分配给指定人审批
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Xss 配置属性
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @ConfigurationProperties(prefix = "yudao.xss")
 @Validated

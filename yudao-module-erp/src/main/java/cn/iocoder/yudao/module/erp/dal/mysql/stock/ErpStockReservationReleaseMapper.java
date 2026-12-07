@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 预占释放审计 Mapper。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpStockReservationReleaseMapper extends BaseMapperX<ErpStockReservationReleaseDO> {

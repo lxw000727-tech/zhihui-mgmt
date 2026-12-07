@@ -70,7 +70,7 @@ import static cn.iocoder.yudao.module.fms.enums.ErrorCodeConstants.VOUCHER_AUXIL
 /**
  * FMS 账簿 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

@@ -78,7 +78,7 @@ import static java.util.Collections.singletonList;
 /**
  * 社交应用 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Slf4j

@@ -53,7 +53,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeFolderServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import({PmsKnowledgeFolderServiceImpl.class, PmsKnowledgeRecycleServiceImpl.class})
 public class PmsKnowledgeFolderServiceImplTest extends BaseDbUnitTest {

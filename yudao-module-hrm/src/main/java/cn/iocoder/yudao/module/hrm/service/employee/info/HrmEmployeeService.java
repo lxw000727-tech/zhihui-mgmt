@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * HRM 员工档案 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface HrmEmployeeService {
 

@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * OAuth2.0 访问令牌创建 Request DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class OAuth2AccessTokenCreateReqDTO implements Serializable {

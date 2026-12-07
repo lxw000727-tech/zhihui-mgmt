@@ -16,7 +16,7 @@ import java.math.BigDecimal;
  * grossCount / stockAvailable / transitCount / netCount 为计算快照，
  * suggestCount 默认等于净需求、允许人工调整。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_mrp_suggestion")
 @KeySequence("erp_mrp_suggestion_seq")

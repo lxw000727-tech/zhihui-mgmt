@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.mq.dal.dataobject.outbox.MqOutboxDO;
  * <p>抽成接口是为了让状态机（{@link MqOutboxRelay}）与传输解耦：
  * 单测可以精确注入「第 n 次失败」「broker nack」这类异常，不必起真 broker。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MqPublisher {
 

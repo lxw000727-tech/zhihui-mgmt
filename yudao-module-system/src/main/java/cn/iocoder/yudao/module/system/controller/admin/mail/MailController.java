@@ -19,7 +19,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 /**
- * 内部邮件中心（拓普定制）
+ * 内部邮件中心（平台定制）
  * 一对一 / 一对多 / 按部门 / 全员发送，支持公告、文档、报表转发与已读回执
  */
 @Tag(name = "管理后台 - 邮件中心")

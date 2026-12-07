@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * ERP MRP 运算批次状态枚举
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

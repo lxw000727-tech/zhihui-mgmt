@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * Redis 消息抽象基类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public abstract class AbstractRedisMessage {

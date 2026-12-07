@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * WMS 出库单 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface WmsShipmentOrderMapper extends BaseMapperX<WmsShipmentOrderDO> {

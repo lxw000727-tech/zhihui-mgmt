@@ -12,7 +12,7 @@ import jakarta.annotation.Resource;
 /**
  * 支付单 API 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class PayOrderApiImpl implements PayOrderApi {

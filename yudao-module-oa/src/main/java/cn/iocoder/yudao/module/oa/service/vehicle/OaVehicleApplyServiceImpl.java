@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.module.oa.enums.ErrorCodeConstants.*;
 /**
  * 用车申请 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

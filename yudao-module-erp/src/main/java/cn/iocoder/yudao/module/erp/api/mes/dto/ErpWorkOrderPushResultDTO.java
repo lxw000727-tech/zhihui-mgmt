@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * ERP → MES 工单下推结果 DTO
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Data
 public class ErpWorkOrderPushResultDTO {

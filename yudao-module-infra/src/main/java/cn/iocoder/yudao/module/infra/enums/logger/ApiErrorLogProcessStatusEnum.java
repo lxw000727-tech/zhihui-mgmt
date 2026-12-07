@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * API 异常数据的处理状态
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Getter

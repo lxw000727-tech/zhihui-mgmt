@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * AI 聊天对话 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface AiChatConversationMapper extends BaseMapperX<AiChatConversationDO> {

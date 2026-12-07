@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * 促销活动的状态枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Getter

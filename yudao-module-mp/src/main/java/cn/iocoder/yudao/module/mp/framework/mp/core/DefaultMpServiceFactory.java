@@ -29,7 +29,7 @@ import java.util.Map;
 /**
  * 默认的 {@link MpServiceFactory} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @RequiredArgsConstructor

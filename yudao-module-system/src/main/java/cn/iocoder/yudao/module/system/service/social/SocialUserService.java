@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 社交用户 Service 接口，例如说社交平台的授权登录
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface SocialUserService {
 

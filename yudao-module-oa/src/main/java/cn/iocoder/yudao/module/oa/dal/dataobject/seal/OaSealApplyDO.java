@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * OA 用印申请 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_seal_apply", autoResultMap = true)
 @KeySequence("oa_seal_apply_seq")

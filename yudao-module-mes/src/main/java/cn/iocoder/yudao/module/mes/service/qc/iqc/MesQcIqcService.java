@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * MES 来料检验单（IQC） Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MesQcIqcService {
 

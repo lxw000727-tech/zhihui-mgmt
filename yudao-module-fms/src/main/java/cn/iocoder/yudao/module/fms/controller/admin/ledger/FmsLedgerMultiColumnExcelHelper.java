@@ -14,7 +14,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * FMS 多栏账 Excel 构建工具
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class FmsLedgerMultiColumnExcelHelper {
 

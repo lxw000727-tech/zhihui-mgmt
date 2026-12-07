@@ -11,7 +11,7 @@ import lombok.ToString;
 /**
  * FMS 常用摘要 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("fms_digest")
 @KeySequence("fms_digest_seq")

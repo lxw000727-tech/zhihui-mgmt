@@ -16,7 +16,7 @@ import lombok.ToString;
 /**
  * FMS 科目模板 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("fms_subject_template")
 @KeySequence("fms_subject_template_seq")

@@ -9,7 +9,7 @@ import java.util.List;
  *
  * 从功能上，和 Spring Security OAuth 的 JdbcAuthorizationCodeServices 的功能，提供授权码的操作
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface OAuth2CodeService {
 

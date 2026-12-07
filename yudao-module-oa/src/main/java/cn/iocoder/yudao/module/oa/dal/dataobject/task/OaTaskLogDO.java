@@ -13,7 +13,7 @@ import lombok.ToString;
 /**
  * OA 任务反馈日志 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("oa_task_log")
 @KeySequence("oa_task_log_seq")

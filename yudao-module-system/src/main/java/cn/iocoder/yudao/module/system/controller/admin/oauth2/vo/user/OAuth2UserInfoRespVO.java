@@ -19,10 +19,10 @@ public class OAuth2UserInfoRespVO {
     @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
     private String username;
 
-    @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普")
+    @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "智慧管理平台")
     private String nickname;
 
-    @Schema(description = "用户邮箱", example = "tuopu@iocoder.cn")
+    @Schema(description = "用户邮箱", example = "demo@example.com")
     private String email;
     @Schema(description = "手机号码", example = "15601691300")
     private String mobile;

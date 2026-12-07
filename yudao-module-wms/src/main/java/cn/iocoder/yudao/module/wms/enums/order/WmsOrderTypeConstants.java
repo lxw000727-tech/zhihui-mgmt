@@ -6,7 +6,7 @@ package cn.iocoder.yudao.module.wms.enums.order;
  * 集中管理业务类型枚举的编号，按业务域分段。
  * 各枚举类引用此处常量，避免硬编码数字。（也避免冲突！！！）
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public final class WmsOrderTypeConstants {
 

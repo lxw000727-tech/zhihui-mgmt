@@ -22,7 +22,7 @@ import jakarta.annotation.Resource;
  *   <li>若当前在事务里，注册 afterCommit 回调触发即时投递（回滚则不触发）。</li>
  * </ol>
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service

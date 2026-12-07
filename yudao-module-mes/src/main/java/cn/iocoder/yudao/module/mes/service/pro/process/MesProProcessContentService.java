@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * MES 生产工序内容 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MesProProcessContentService {
 

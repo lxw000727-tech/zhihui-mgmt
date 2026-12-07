@@ -8,9 +8,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * ERP 发运运输节点 Mapper（拓普定制）
+ * ERP 发运运输节点 Mapper（平台定制）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpSaleShipmentNodeMapper extends BaseMapperX<ErpSaleShipmentNodeDO> {

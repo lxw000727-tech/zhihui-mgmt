@@ -16,7 +16,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 检验结果记录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_qc_indicator_result")
 @KeySequence("mes_qc_indicator_result_seq")

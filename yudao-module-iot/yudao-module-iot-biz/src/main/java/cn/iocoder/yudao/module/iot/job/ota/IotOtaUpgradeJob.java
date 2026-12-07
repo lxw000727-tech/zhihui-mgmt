@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * IoT OTA 升级推送 Job：查询待推送的 OTA 升级记录，并推送给设备
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

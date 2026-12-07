@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * ERP 产品库存 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpStockMapper extends BaseMapperX<ErpStockDO> {

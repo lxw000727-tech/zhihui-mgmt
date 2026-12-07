@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * Kafka 广播 WebSocket 的消息
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class KafkaWebSocketMessage {

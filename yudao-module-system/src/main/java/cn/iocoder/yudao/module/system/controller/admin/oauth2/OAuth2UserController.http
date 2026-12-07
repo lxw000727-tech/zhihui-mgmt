@@ -10,5 +10,5 @@ Authorization: Bearer 47f9c74ec11041f193b777ebb95c3b0d
 tenant-id: {{adminTenantId}}
 
 {
-  "nickname": "拓普 ERP"
+  "nickname": "智慧管理平台"
 }

@@ -12,7 +12,7 @@ import java.util.List;
  * <p>
  * 额外包含了网关设备的标识信息
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class IotSubDeviceRegisterFullReqDTO {

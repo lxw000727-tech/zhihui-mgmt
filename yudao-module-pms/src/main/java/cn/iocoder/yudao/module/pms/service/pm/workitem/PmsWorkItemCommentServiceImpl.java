@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.module.pms.enums.pm.workitem.PmsWorkItemActivityC
 /**
  * PMS 工作项评论 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

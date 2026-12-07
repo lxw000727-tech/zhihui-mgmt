@@ -53,7 +53,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * HRM 员工绩效考核查询 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class HrmPerformanceAssessmentQueryServiceImpl

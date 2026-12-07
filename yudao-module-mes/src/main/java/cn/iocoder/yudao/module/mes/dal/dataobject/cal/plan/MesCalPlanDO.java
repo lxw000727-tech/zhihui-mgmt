@@ -15,7 +15,7 @@ import cn.iocoder.yudao.module.mes.enums.DictTypeConstants;
 /**
  * MES 排班计划 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_cal_plan")
 @KeySequence("mes_cal_plan_seq")

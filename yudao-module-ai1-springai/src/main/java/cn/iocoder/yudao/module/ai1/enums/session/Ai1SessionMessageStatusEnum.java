@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * AI1 会话消息生成状态的枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

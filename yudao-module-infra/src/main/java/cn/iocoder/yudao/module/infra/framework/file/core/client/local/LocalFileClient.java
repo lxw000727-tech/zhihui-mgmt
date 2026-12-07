@@ -14,7 +14,7 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.FILE_PATH_I
 /**
  * 本地文件客户端
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
 

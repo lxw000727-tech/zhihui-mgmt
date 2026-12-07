@@ -17,7 +17,7 @@ import lombok.ToString;
  * 使用 {@link #getCreator()} 作为账号归属人，关联 {@link AdminUserRespDTO#getId()}。
  * 仅保存账号配置，不保存远端邮件、附件及同步状态。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("oa_mail_account")
 @KeySequence("oa_mail_account_seq")

@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 用户收件地址 Convert
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface AddressConvert {

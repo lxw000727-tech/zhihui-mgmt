@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * FMS 账套 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("fms_account_set")
 @KeySequence("fms_account_set_seq")

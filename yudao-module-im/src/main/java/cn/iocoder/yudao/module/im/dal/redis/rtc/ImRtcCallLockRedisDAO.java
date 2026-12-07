@@ -19,7 +19,7 @@ import static cn.iocoder.yudao.module.im.enums.ErrorCodeConstants.RTC_INVITE_BUS
  * <p>
  * invite 入口包一层；锁内做「SELECT 已有活跃通话 → 命中即加入分支；否则 INSERT 新通话」
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Repository
 @Slf4j

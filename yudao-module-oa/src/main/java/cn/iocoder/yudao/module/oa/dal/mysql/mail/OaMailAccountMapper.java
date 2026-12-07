@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * OA 企业邮箱账号 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaMailAccountMapper extends BaseMapperX<OaMailAccountDO> {

@@ -41,7 +41,7 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 /**
  * 会员的认证 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Slf4j

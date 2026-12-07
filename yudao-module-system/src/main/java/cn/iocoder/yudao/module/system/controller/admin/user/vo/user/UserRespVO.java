@@ -20,7 +20,7 @@ public class UserRespVO{
     @ExcelProperty("用户编号")
     private Long id;
 
-    @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "tuopu")
+    @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "demo")
     @ExcelProperty("用户名称")
     private String username;
 
@@ -40,7 +40,7 @@ public class UserRespVO{
     @Schema(description = "岗位编号数组", example = "1")
     private Set<Long> postIds;
 
-    @Schema(description = "用户邮箱", example = "tuopu@iocoder.cn")
+    @Schema(description = "用户邮箱", example = "demo@example.com")
     @ExcelProperty("用户邮箱")
     private String email;
 

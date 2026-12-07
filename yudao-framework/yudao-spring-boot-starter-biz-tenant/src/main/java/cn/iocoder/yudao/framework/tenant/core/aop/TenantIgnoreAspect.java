@@ -15,7 +15,7 @@ import org.aspectj.lang.annotation.Aspect;
  *
  * 整体逻辑的实现，和 {@link TenantUtils#executeIgnore(Runnable)} 需要保持一致
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Aspect
 @Slf4j

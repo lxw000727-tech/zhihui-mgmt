@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * FMS 辅助核算类别 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface FmsAuxiliaryTypeMapper extends BaseMapperX<FmsAuxiliaryTypeDO> {

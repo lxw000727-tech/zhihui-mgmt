@@ -10,7 +10,7 @@ import java.util.concurrent.Executors;
 /**
  * Cache 工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class CacheUtils {
 

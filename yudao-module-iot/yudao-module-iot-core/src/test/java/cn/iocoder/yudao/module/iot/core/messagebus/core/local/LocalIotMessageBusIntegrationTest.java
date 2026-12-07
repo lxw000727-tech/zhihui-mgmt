@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link IotLocalMessageBus} 集成测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @SpringBootTest(classes = LocalIotMessageBusIntegrationTest.class)
 @Import(IotMessageBusAutoConfiguration.class)

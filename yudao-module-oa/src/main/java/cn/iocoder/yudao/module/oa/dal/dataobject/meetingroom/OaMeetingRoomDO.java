@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * OA 会议室 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_meeting_room", autoResultMap = true)
 @KeySequence("oa_meeting_room_seq")

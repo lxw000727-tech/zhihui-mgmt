@@ -58,7 +58,7 @@ import static cn.iocoder.yudao.module.fms.enums.ErrorCodeConstants.REPORT_CONFIG
 /**
  * FMS 资产负债表 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

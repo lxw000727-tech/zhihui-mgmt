@@ -55,7 +55,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
 /**
  * ERP 售后退款单 Service 实现类
  *
- * 关键设计（拓普）：
+ * 关键设计（智慧管理平台）：
  * 1. 防并发重复退款：执行退款先做状态条件更新抢占（0待退款/2失败可重试 → 1成功），
  *    依赖数据库行锁串行化，抢占 0 行即视为已被其它事务处理，绝不重复生成冲抵收款单
  * 2. 额度串行化：创建/执行退款均对退货单行加 FOR UPDATE 行锁，与关闭售后互斥
@@ -64,7 +64,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
  * 4. 冲抵收款单：复用 {@link ErpFinanceReceiptService#createFinanceReceipt} 的 SALE_RETURN 负数链路
  *    （创建即回写退货单 refundPrice），创建后立即审核生效
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -426,7 +426,7 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         return saleRefundMapper.selectPage(pageReqVO);
     }
 
-    // ==================== 拓普定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
+    // ==================== 平台定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
 
     @Override
     public ErpSaleReturnRefundFinishPreviewRespVO getSaleRefundFinishPreview(Long id) {
@@ -596,7 +596,7 @@ public class ErpSaleRefundServiceImpl implements ErpSaleRefundService {
         return cashCap.compareTo(BigDecimal.ZERO) > 0 ? capAmount.min(cashCap) : capAmount;
     }
 
-    // ==================== 拓普定制 L119：列表页 cap 口径（批量，与预览同一公式） ====================
+    // ==================== 平台定制 L119：列表页 cap 口径（批量，与预览同一公式） ====================
 
     @Override
     public Map<Long, ErpSaleRefundCapSummaryBO> getSaleRefundCapSummaryMap(Collection<Long> ids) {

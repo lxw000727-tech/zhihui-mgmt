@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Configuration;
  * 配合单消费者（concurrency=1）天然实现同键串行；多实例扩展时每实例一个队列，
  * 同一键仍然只落一个队列、被一个消费者处理，<b>不依赖 JVM 锁</b>。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Configuration
 public class KbSyncMqConfiguration {

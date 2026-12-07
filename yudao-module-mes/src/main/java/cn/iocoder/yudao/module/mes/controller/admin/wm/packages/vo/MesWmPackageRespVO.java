@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * MES 装箱单 Response VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - MES 装箱单 Response VO")
 @Data

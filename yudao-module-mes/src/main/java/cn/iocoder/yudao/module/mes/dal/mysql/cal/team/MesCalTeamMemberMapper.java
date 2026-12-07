@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * MES 班组成员 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesCalTeamMemberMapper extends BaseMapperX<MesCalTeamMemberDO> {

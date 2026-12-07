@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * system 模块的数据权限 Configuration
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Configuration(proxyBeanMethods = false)
 public class DataPermissionConfiguration {

@@ -16,7 +16,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * HRM 绩效计划 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface HrmPerformancePlanService {
 

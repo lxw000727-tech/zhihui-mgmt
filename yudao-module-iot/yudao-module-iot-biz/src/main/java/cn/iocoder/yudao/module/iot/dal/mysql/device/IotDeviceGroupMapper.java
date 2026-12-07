@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * IoT 设备分组 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface IotDeviceGroupMapper extends BaseMapperX<IotDeviceGroupDO> {

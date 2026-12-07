@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  *
  * 由 MES 模块按物料编码返回 BOM 子件与单件用量，供 ERP MRP 递归展开使用。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Data
 @NoArgsConstructor

@@ -14,7 +14,7 @@ import java.util.Map;
  * <p>消费端用它拿到租户、幂等键与链路，再读 {@link #payload} 做业务处理。
  * 信封字段刻意与 outbox 表列一一对应，方便排障时「表里一行 = 线上一条消息」。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @NoArgsConstructor

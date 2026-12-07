@@ -16,7 +16,7 @@ import java.util.Locale;
 /**
  * OA 外部联系人 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaContactMapper extends BaseMapperX<OaContactDO> {

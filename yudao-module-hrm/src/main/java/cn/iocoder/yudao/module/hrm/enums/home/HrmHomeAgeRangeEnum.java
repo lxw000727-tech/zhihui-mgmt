@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * HRM 团队工作台年龄区间枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

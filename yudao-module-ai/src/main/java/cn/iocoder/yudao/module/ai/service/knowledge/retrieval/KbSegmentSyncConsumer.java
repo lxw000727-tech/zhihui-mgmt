@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
  * {@code tenantId:knowledgeId} 固定到本队列，配合单消费者即同键串行；
  * 多实例部署时每个实例一个队列（同一个一致性哈希交换机），同键仍只被一个消费者处理。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Component

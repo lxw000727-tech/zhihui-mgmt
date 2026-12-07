@@ -9,7 +9,7 @@ import lombok.*;
 /**
  * WMS 仓库 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("wms_warehouse")
 @KeySequence("wms_warehouse_seq")

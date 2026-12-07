@@ -9,12 +9,12 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * ERP 销售发运单 DO（拓普定制，规格书第⑨项）
+ * ERP 销售发运单 DO（平台定制，规格书第⑨项）
  *
  * 三单分工：发货通知单管仓内指令、销售出库单管库存与应收、发运单管运输与签收；
  * 发运单不记库存账、不记应收账
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName(value = "erp_sale_shipment")
 @KeySequence("erp_sale_shipment_seq")

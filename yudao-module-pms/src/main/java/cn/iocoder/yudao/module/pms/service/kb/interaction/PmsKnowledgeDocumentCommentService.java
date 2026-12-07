@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * PMS 知识库文档评论 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface PmsKnowledgeDocumentCommentService {
 

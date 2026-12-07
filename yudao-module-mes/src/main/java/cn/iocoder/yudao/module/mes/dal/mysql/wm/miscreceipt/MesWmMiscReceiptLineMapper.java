@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 杂项入库单行 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesWmMiscReceiptLineMapper extends BaseMapperX<MesWmMiscReceiptLineDO> {

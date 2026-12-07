@@ -28,7 +28,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>
  * 基于 Vert.x 实现 WebSocket 服务器，接收设备上行消息
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotWebSocketProtocol implements IotProtocol {

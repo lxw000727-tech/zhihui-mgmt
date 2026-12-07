@@ -15,7 +15,7 @@ import java.io.IOException;
 /**
  * Xss 过滤器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 public class XssFilter extends OncePerRequestFilter {

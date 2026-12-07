@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * 管理后台 - MES 销售退货相关
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - MES 销售退货单 Response VO")
 @Data

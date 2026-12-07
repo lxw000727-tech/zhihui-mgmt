@@ -57,7 +57,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OaScheduleServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import({OaScheduleServiceImpl.class, OaProperties.class})
 public class OaScheduleServiceImplTest extends BaseDbUnitTest {

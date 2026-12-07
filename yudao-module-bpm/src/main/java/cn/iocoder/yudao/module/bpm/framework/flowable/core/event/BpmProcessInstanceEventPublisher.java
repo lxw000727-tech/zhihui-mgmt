@@ -10,7 +10,7 @@ import jakarta.validation.Valid;
 /**
  * {@link BpmProcessInstanceStatusEvent} 的生产者
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Validated

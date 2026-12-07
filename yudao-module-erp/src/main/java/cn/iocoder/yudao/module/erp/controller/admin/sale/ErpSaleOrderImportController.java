@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * <p>作用域由服务端按登录用户判定（任务列表/结果下载只能看自己的）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - ERP 销售订单批量导入")
 @RestController

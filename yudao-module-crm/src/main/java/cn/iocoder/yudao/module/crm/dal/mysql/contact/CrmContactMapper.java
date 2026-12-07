@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * CRM 联系人 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface CrmContactMapper extends BaseMapperX<CrmContactDO> {

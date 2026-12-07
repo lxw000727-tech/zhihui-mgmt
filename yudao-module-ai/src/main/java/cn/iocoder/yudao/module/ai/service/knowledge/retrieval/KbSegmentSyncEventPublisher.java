@@ -20,7 +20,7 @@ import java.util.Map;
  * <p>事件只作「触发信号」：消费端以 <b>MySQL 当前状态为真相源</b> 重建这一条，
  * 因此乱序/重复投递都不会把旧内容写回去。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service

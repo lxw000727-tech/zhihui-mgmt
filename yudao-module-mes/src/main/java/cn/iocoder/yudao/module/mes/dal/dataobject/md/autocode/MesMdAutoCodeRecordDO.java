@@ -10,7 +10,7 @@ import lombok.*;
 /**
  * MES 编码生成记录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_md_auto_code_record")
 @KeySequence("mes_md_auto_code_record_seq")

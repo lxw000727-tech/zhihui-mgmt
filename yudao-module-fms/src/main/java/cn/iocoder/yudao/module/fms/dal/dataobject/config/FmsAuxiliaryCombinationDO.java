@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * FMS 辅助核算组合 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "fms_assist_combination", autoResultMap = true)
 @KeySequence("fms_assist_combination_seq")

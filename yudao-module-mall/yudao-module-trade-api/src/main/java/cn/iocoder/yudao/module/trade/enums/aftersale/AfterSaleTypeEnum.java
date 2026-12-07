@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * 交易售后 - 类型
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Getter

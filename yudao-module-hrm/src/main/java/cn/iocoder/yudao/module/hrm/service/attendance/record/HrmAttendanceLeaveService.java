@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * HRM 考勤请假 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface HrmAttendanceLeaveService {
 

@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * MES 条码业务类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

@@ -35,7 +35,7 @@ import java.util.List;
  * <p>这层是**强制校验**，不是放行：Security 链对该路径要求 {@code AI_INTERNAL} 权限，
  * 未通过本过滤器就没有该权限，请求到不了 Controller。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 public class AiInternalAuthFilter extends OncePerRequestFilter {

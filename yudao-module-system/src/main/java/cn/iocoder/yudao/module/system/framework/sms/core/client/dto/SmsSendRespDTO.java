@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 短信发送 Response DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class SmsSendRespDTO {

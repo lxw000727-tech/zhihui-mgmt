@@ -17,7 +17,7 @@ import java.util.Set;
 /**
  * IoT 设备【消息】的工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class IotDeviceMessageUtils {
 

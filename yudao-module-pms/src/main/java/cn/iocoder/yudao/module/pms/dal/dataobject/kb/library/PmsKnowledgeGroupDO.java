@@ -13,7 +13,7 @@ import lombok.ToString;
 /**
  * PMS 个人知识库分组 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_knowledge_group")
 @KeySequence("pms_knowledge_group_seq")

@@ -15,7 +15,7 @@ import java.util.Set;
 /**
  * 签到记录 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MemberSignInRecordMapper extends BaseMapperX<MemberSignInRecordDO> {

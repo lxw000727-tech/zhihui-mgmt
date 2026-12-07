@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
 /**
- * 拓普定制：账号登录锁定服务
+ * 平台定制：账号登录锁定服务
  *
  * 规则（L127 修定稿）：
  * 1. 计数键为 (tenant_id, username)，跨租户同名账号互不影响

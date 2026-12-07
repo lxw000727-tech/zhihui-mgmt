@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 /**
  * WMS 商品 SKU DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("wms_item_sku")
 @KeySequence("wms_item_sku_seq")

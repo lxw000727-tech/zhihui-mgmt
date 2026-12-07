@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.ai.framework.ai.core.webserch;
 /**
  * 网络搜索客户端接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface AiWebSearchClient {
 

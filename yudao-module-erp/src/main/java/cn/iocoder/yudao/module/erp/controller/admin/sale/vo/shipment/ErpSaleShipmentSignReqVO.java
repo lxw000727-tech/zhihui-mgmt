@@ -7,7 +7,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.util.List;
 
-@Schema(description = "管理后台 - ERP 发运单签收登记 Request VO（拓普定制）")
+@Schema(description = "管理后台 - ERP 发运单签收登记 Request VO（平台定制）")
 @Data
 public class ErpSaleShipmentSignReqVO {
 

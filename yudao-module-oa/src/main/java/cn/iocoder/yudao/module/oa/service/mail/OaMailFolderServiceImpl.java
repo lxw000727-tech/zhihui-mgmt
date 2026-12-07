@@ -14,7 +14,7 @@ import static cn.iocoder.yudao.module.oa.enums.ErrorCodeConstants.MAIL_FOLDER_NO
 /**
  * 企业邮箱文件夹 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class OaMailFolderServiceImpl implements OaMailFolderService {

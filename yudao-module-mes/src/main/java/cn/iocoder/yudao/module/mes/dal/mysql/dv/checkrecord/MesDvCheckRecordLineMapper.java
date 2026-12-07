@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 设备点检记录明细 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesDvCheckRecordLineMapper extends BaseMapperX<MesDvCheckRecordLineDO> {

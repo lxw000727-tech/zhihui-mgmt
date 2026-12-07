@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * HRM 招聘候选人 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "hrm_recruit_candidate", autoResultMap = true)
 @KeySequence("hrm_recruit_candidate_seq")

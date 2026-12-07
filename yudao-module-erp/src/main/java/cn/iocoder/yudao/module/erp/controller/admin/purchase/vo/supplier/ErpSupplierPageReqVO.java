@@ -12,7 +12,7 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class ErpSupplierPageReqVO extends PageParam {
 
-    @Schema(description = "供应商名称", example = "拓普 ERP")
+    @Schema(description = "供应商名称", example = "智慧管理平台")
     private String name;
 
     @Schema(description = "手机号码", example = "15601691300")

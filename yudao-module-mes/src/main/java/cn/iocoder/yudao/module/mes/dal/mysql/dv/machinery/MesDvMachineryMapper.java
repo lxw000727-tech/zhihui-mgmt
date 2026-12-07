@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * MES 设备台账 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesDvMachineryMapper extends BaseMapperX<MesDvMachineryDO> {

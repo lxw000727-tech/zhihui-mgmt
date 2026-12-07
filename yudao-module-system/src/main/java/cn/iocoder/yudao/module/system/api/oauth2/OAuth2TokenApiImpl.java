@@ -14,7 +14,7 @@ import jakarta.annotation.Resource;
 /**
  * OAuth2.0 Token API 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class OAuth2TokenApiImpl implements OAuth2TokenCommonApi {

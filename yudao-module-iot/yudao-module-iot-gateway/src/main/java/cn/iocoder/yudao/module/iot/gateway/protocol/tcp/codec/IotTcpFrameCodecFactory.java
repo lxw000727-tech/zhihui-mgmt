@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.iot.gateway.protocol.tcp.IotTcpConfig;
 /**
  * IoT TCP 帧编解码器工厂
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class IotTcpFrameCodecFactory {
 

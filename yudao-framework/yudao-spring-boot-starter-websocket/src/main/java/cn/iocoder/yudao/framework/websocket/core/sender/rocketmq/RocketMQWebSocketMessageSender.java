@@ -9,7 +9,7 @@ import org.apache.rocketmq.spring.core.RocketMQTemplate;
 /**
  * 基于 RocketMQ 的 {@link WebSocketMessageSender} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class RocketMQWebSocketMessageSender extends AbstractWebSocketMessageSender {

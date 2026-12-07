@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 /**
  * 部门 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -87,7 +87,7 @@ public class DeptServiceImpl implements DeptService {
         if (deptMapper.selectCountByParentId(id) > 0) {
             throw exception(DEPT_EXITS_CHILDREN);
         }
-        // 校验部门下是否有用户（拓普加固：避免删除后用户 deptId 悬空）
+        // 校验部门下是否有用户（平台加固：避免删除后用户 deptId 悬空）
         if (userMapper.selectCountByDeptId(id) > 0) {
             throw exception(DEPT_HAS_USER);
         }

@@ -35,7 +35,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link MesWmProductProduceServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(MesWmProductProduceServiceImpl.class)
 public class MesWmProductProduceServiceImplTest extends BaseDbUnitTest {

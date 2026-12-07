@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * {@link CodegenEngine} 的 Vue3 + Vben5 + AntD + General 单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class CodegenEngineVben5AntdGeneralTest extends CodegenEngineAbstractTest {
 

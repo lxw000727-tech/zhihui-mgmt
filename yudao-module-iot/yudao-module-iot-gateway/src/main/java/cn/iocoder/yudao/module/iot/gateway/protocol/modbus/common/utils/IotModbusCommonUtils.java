@@ -31,7 +31,7 @@ import java.nio.ByteOrder;
  *   <li>点位查找（{@link #findPoint}）</li>
  * </ul>
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @UtilityClass
 @Slf4j

@@ -51,7 +51,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OAuth2OpenController} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
 

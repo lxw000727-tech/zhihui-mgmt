@@ -13,7 +13,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OA 公告 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaAnnouncementMapper extends BaseMapperX<OaAnnouncementDO> {

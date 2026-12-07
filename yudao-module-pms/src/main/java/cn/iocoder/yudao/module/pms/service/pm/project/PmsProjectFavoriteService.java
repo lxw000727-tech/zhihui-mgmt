@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * PMS 项目收藏 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface PmsProjectFavoriteService {
 

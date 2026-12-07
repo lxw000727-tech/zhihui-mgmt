@@ -13,7 +13,7 @@ import lombok.ToString;
 /**
  * PMS 知识库文档评论 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_knowledge_document_comment")
 @KeySequence("pms_knowledge_document_comment_seq")

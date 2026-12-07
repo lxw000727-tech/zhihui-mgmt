@@ -10,7 +10,7 @@ import lombok.ToString;
 /**
  * MES 装箱明细分页 Request VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - MES 装箱明细分页 Request VO")
 @Data

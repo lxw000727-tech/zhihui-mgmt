@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * FMS 结账方案 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "fms_closing", autoResultMap = true)
 @KeySequence("fms_closing_seq")

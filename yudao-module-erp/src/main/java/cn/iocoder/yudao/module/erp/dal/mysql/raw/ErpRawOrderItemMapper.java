@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * ERP 原始订单子单 Mapper
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpRawOrderItemMapper extends BaseMapperX<ErpRawOrderItemDO> {

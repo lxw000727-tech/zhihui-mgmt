@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 /**
  * OA 办公用品 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_supply_item", autoResultMap = true)
 @KeySequence("oa_supply_item_seq")

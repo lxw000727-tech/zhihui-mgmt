@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * API 异常数据
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("infra_api_error_log")
 @Data

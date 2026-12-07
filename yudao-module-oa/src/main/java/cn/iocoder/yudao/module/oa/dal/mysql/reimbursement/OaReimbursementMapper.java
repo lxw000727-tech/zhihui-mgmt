@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OA 费用报销 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaReimbursementMapper extends BaseMapperX<OaReimbursementDO> {

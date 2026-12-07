@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 /**
  * MES 调拨明细 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_wm_transfer_detail")
 @KeySequence("mes_wm_transfer_detail_seq")

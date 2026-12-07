@@ -9,7 +9,7 @@ import java.util.Date;
 /**
  * 时间工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class DateUtils {
 

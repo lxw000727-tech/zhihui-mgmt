@@ -10,7 +10,7 @@ import javax.sql.DataSource;
 /**
  * IoT 模块的 Job 自动配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Configuration
 public class IotJobConfiguration {

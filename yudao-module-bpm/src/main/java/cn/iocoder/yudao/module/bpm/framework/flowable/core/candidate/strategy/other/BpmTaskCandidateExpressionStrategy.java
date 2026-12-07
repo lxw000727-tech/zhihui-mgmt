@@ -19,7 +19,7 @@ import java.util.Set;
 /**
  * 流程表达式 {@link BpmTaskCandidateStrategy} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

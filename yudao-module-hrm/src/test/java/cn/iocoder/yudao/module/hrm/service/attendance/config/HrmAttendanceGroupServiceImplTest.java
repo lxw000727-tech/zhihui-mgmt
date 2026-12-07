@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmAttendanceGroupServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class HrmAttendanceGroupServiceImplTest extends BaseMockitoUnitTest {
 

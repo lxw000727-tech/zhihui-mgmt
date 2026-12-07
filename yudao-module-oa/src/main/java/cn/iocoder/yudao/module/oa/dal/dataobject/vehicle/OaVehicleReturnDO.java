@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * OA 还车申请 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_vehicle_return", autoResultMap = true)
 @KeySequence("oa_vehicle_return_seq")

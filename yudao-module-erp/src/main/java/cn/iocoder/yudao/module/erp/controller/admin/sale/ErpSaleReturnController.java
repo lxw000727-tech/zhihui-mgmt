@@ -90,7 +90,7 @@ public class ErpSaleReturnController {
         return success(true);
     }
 
-    // ==================== 拓普定制：售后关闭/开启 ====================
+    // ==================== 平台定制：售后关闭/开启 ====================
 
     @PutMapping("/close")
     @Operation(summary = "关闭售后（货物环节与退款环节均完成才允许）")
@@ -110,7 +110,7 @@ public class ErpSaleReturnController {
         return success(true);
     }
 
-    // ==================== 拓普定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
+    // ==================== 平台定制 L75：退款收口（保留累计口径 + 人工确认完成） ====================
 
     @GetMapping("/refund-finish-preview")
     @Operation(summary = "退款收口预览（已退款 / 应退上限 / 剩余应退 / 能否人工确认）")

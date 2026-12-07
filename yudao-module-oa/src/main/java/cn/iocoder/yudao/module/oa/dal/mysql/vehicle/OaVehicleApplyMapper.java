@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 /**
  * OA 用车申请 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaVehicleApplyMapper extends BaseMapperX<OaVehicleApplyDO> {

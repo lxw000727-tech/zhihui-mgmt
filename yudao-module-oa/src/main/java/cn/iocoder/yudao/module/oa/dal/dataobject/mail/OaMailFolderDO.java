@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 企业邮箱文件夹 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("oa_mail_folder")
 @KeySequence("oa_mail_folder_seq")

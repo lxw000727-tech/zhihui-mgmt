@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * 销售订单导入的 MQ 拓扑（阶段二第 4 部分）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Configuration
 public class ErpSaleOrderImportMqConfiguration {

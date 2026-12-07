@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
  * 业务成功则占位落 DONE，重投被唯一键挡住。<b>不要</b>把 tryAcquire 放在事务外，
  * 否则业务失败后占位残留，事件会被永久跳过。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service

@@ -47,7 +47,7 @@ public class ImGroupMemberRespVO {
 
     // ========== 关联 AdminUser 的字段 ==========
 
-    @Schema(description = "用户昵称", example = "拓普")
+    @Schema(description = "用户昵称", example = "智慧管理平台")
     private String nickname;
 
     @Schema(description = "用户头像")

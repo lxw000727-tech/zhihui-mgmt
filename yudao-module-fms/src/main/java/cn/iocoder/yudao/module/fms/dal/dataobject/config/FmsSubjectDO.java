@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * FMS 会计科目 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "fms_subject", autoResultMap = true)
 @KeySequence("fms_subject_seq")

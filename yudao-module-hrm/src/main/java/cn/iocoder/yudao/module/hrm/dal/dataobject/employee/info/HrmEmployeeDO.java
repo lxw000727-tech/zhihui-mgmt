@@ -27,7 +27,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 员工档案 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_employee")
 @KeySequence("hrm_employee_seq")

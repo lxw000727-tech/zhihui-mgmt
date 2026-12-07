@@ -17,7 +17,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * IoT 告警恢复的 {@link IotSceneRuleAction} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class IotAlertRecoverSceneRuleAction implements IotSceneRuleAction {

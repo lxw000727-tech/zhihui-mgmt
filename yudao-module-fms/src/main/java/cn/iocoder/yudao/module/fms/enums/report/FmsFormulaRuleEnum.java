@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * FMS 报表取数规则枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

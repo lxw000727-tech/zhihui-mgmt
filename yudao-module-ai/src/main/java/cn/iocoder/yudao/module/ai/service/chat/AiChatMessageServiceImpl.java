@@ -564,7 +564,7 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         // 1. 通过 toolIds
         if (CollUtil.isNotEmpty(chatRole.getToolIds())) {
             Set<String> toolNames = convertSet(toolService.getToolList(chatRole.getToolIds()), AiToolDO::getName);
-            // 拓普定制：按登录用户的部门上下游矩阵过滤业务查询工具，防止模型工具调用绕过矩阵
+            // 平台定制：按登录用户的部门上下游矩阵过滤业务查询工具，防止模型工具调用绕过矩阵
             cn.iocoder.yudao.framework.security.core.LoginUser loginUser =
                     cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
             if (loginUser != null) {
@@ -866,7 +866,7 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
     private AiChatMessageSendRespVO buildSensitiveRefusal(AiChatMessageSendReqVO sendReqVO,
             AiChatConversationDO conversation, AiModelDO model, Long userId,
             AiSensitiveGuard.SensitiveNotice notice) {
-        // 拓普定制：敏感/越权查询后台留痕
+        // 平台定制：敏感/越权查询后台留痕
         bizDataQueryService.insertAudit(userId, sendReqVO.getContent(), "AI_SENSITIVE_REFUSAL", notice.category());
         AiChatMessageDO userMessage = createChatMessage(conversation.getId(), null, model,
                 userId, conversation.getRoleId(), MessageType.USER, sendReqVO.getContent(), sendReqVO.getUseContext(),

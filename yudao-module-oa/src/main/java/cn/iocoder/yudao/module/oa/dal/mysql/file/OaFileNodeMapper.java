@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * OA 云盘文件节点 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaFileNodeMapper extends BaseMapperX<OaFileNodeDO> {

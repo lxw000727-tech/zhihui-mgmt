@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 /**
  * FMS 币别 Response VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - FMS 币别 Response VO")
 @Data

@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 流程评论 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class BpmCommentServiceImpl implements BpmCommentService {

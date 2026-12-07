@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * 幂等注解
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)

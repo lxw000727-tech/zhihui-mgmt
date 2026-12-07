@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 示例分类 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface Demo02CategoryMapper extends BaseMapperX<Demo02CategoryDO> {

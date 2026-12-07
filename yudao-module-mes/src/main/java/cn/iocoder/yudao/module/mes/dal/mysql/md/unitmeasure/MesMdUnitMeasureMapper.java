@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 计量单位 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesMdUnitMeasureMapper extends BaseMapperX<MesMdUnitMeasureDO> {

@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * HRM 绩效申诉记录处理状态枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

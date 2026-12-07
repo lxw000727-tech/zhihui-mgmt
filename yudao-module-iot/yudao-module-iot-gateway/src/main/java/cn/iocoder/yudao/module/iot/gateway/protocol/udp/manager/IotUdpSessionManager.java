@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
  * 2. 自动清理超时会话（expireAfterAccess）
  * 3. 限制最大会话数（maximumSize）
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotUdpSessionManager {

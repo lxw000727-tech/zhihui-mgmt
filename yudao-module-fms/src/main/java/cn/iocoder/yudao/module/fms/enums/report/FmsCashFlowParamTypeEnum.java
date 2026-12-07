@@ -7,7 +7,7 @@ import lombok.Getter;
 /**
  * FMS 现金流量表跨报表取数参数类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

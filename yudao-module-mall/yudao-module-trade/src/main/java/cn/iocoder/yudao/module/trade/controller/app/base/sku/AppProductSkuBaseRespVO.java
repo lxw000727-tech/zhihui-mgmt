@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 商品 SKU 基础 Response VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class AppProductSkuBaseRespVO {

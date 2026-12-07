@@ -21,7 +21,7 @@ import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.SALARY_CHANGE
 /**
  * HRM 定薪/调薪记录 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

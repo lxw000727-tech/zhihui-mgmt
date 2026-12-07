@@ -12,7 +12,7 @@ import java.time.LocalDate;
 /**
  * ERP 原始订单子单 DO（行级追溯 + 转换守恒）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_raw_order_item")
 @KeySequence("erp_raw_order_item_seq")

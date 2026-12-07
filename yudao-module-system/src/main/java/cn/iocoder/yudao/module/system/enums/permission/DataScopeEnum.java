@@ -11,7 +11,7 @@ import java.util.Arrays;
  *
  * 用于实现数据级别的权限
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

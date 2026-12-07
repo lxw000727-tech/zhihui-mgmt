@@ -12,7 +12,7 @@ import java.util.Arrays;
  *
  * 对应字典 mes_wm_misc_issue_status
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

@@ -6,7 +6,7 @@ import cn.iocoder.yudao.module.iot.core.mq.message.IotDeviceMessage;
 /**
  * IoT 设备消息 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface IotDeviceMessageService {
 

@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.oa.dal.dataobject.officialdoc.OaOfficialDocSendDO
 /**
  * 公文收文 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface OaOfficialDocReceiveService {
 

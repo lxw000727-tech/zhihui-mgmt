@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * 商品 SPU 状态
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

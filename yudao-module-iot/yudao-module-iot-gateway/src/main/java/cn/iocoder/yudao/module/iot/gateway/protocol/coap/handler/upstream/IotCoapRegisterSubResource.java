@@ -12,7 +12,7 @@ import org.eclipse.californium.core.server.resources.Resource;
  * <p>
  * 支持动态路径匹配：productKey 和 deviceName 是网关设备的标识
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotCoapRegisterSubResource extends CoapResource {

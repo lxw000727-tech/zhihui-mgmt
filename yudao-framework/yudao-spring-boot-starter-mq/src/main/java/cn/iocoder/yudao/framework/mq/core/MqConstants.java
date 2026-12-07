@@ -7,7 +7,7 @@ package cn.iocoder.yudao.framework.mq.core;
  * 需要按业务主键保序的场景（如知识库分段同步）走 consistent-hash 交换机，
  * 由调用方在 outbox 行里显式指定 exchange，不在此硬编码。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public final class MqConstants {
 

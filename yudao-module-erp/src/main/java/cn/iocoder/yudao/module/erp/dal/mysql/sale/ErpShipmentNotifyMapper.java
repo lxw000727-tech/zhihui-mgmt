@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  * <p>查询一律显式带 {@code receiverId}（我的通知），租户条件由租户拦截器按上下文补，
  * 消费端通过 {@code TenantUtils.execute(tenantId)} 保证上下文正确。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpShipmentNotifyMapper extends BaseMapperX<ErpShipmentNotifyDO> {

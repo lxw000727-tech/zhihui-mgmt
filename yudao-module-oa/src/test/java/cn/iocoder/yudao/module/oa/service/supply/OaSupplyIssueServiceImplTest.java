@@ -29,7 +29,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaSupplyIssueServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(OaSupplyIssueServiceImpl.class)
 public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
@@ -168,7 +168,7 @@ public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
         supplyApplyMapper.insert(otherApply);
         supplyApplyItemMapper.insert(randomSupplyApplyItemDO().setApplyId(otherApply.getId()));
         // 准备参数
-        OaSupplyIssuePageReqVO reqVO = new OaSupplyIssuePageReqVO().setCreatorName("拓普");
+        OaSupplyIssuePageReqVO reqVO = new OaSupplyIssuePageReqVO().setCreatorName("智慧管理平台");
         // mock 方法
         when(adminUserApi.getUserListByNickname(reqVO.getCreatorName()))
                 .thenReturn(Collections.singletonList(new AdminUserRespDTO().setId(1L)));

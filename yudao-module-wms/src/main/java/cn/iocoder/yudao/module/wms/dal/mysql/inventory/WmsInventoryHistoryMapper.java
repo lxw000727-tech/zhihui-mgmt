@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * WMS 库存流水 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface WmsInventoryHistoryMapper extends BaseMapperX<WmsInventoryHistoryDO> {

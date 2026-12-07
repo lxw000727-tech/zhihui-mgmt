@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * IM 好友申请 Response VO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - IM 好友申请 Response VO")
 @Data
@@ -46,7 +46,7 @@ public class ImFriendRequestRespVO {
 
     // ========== 下面是聚合字段，方便前端显示 ==========
 
-    @Schema(description = "发起方昵称（实时聚合自 AdminUser）", example = "拓普")
+    @Schema(description = "发起方昵称（实时聚合自 AdminUser）", example = "智慧管理平台")
     private String fromNickname;
 
     @Schema(description = "发起方头像（实时聚合自 AdminUser）")

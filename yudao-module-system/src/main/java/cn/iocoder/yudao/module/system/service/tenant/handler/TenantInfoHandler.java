@@ -6,7 +6,7 @@ import cn.iocoder.yudao.module.system.dal.dataobject.tenant.TenantDO;
  * 租户信息处理
  * 目的：尽量减少租户逻辑耦合到系统中
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface TenantInfoHandler {
 

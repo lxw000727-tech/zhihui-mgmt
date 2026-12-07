@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link HrmSalaryChangeRecordServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(HrmSalaryChangeRecordServiceImpl.class)
 public class HrmSalaryChangeRecordServiceImplTest extends BaseDbUnitTest {

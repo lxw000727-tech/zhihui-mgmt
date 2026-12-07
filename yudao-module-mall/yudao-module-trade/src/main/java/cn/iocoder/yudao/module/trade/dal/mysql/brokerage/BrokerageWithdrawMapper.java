@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * 佣金提现 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface BrokerageWithdrawMapper extends BaseMapperX<BrokerageWithdrawDO> {

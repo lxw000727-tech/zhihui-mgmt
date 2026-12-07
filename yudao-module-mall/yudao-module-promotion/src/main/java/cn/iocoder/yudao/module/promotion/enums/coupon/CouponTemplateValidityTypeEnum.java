@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * 优惠劵模板的有限期类型的枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Getter

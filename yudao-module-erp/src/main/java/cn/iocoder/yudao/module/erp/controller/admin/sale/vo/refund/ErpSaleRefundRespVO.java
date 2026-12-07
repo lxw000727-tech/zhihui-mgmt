@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  *
  * 继承 DO 全部字段，另拼客户名称
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Schema(description = "管理后台 - ERP 售后退款单 Response VO")
 @Data
@@ -39,7 +39,7 @@ public class ErpSaleRefundRespVO {
     @Schema(description = "客户编号", example = "1")
     private Long customerId;
 
-    @Schema(description = "客户名称", example = "拓普客户")
+    @Schema(description = "客户名称", example = "智慧管理平台客户")
     private String customerName;
 
     @Schema(description = "结算账户编号", example = "1")

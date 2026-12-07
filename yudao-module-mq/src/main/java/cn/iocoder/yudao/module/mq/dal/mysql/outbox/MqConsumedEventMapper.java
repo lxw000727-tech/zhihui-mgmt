@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 消费幂等台账 Mapper。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MqConsumedEventMapper extends BaseMapperX<MqConsumedEventDO> {

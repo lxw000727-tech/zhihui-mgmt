@@ -14,7 +14,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * 招聘渠道下拉框数据源的 {@link ExcelColumnSelectFunction} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class HrmRecruitChannelExcelColumnSelectFunction implements ExcelColumnSelectFunction {

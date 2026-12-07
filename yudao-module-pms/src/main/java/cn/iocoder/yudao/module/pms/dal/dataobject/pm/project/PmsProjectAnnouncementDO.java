@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * PMS 项目公告 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "pms_project_announcement", autoResultMap = true)
 @KeySequence("pms_project_announcement_seq")

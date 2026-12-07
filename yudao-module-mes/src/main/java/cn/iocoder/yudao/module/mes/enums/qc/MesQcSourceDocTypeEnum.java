@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * MES 质检来源单据类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

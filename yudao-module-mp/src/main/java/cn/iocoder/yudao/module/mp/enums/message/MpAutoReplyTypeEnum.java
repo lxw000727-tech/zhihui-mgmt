@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * 公众号消息自动回复的类型
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

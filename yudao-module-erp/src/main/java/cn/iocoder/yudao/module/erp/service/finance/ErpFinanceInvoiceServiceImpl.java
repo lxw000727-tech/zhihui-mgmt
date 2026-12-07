@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
  * 并发：登记事务内**重新汇总**该单据的正常状态发票金额后再落库，配合「同租户发票号唯一索引」，
  * 双重保证不超开、不重号；超开抛业务异常整体回滚，不落脏数据。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Service
 @Validated

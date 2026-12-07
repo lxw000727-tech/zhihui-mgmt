@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * ERP MRP 运算批次 Mapper
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpMrpRunMapper extends BaseMapperX<ErpMrpRunDO> {

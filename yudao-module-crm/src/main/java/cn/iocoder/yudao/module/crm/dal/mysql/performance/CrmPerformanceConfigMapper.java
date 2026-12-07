@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * CRM 业绩目标配置 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface CrmPerformanceConfigMapper extends BaseMapperX<CrmPerformanceConfigDO> {

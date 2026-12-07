@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  *
  * 一次 MRP 运算生成一个批次（单号 MRP 前缀），批次下挂建议行 {@link ErpMrpSuggestionDO}
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_mrp_run")
 @KeySequence("erp_mrp_run_seq")

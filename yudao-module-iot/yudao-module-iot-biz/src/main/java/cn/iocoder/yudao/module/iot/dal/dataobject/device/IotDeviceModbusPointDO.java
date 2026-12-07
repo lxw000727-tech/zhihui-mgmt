@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 /**
  * IoT 设备 Modbus 点位配置 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("iot_device_modbus_point")
 @KeySequence("iot_device_modbus_point_seq")

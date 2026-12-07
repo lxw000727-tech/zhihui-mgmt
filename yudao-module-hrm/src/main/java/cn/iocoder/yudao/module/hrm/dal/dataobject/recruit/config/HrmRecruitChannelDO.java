@@ -15,7 +15,7 @@ import lombok.ToString;
 /**
  * HRM 招聘渠道 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_recruit_channel")
 @KeySequence("hrm_recruit_channel_seq")

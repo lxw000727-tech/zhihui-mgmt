@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 优惠劵使用 Request DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class CouponUseReqDTO {

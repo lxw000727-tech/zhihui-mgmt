@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * OA 笔记 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_note", autoResultMap = true)
 @KeySequence("oa_note_seq")

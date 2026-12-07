@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
 /**
  * IM 加群申请 Controller
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - IM 加群申请")
 @RestController

@@ -19,7 +19,7 @@ import static cn.iocoder.yudao.module.system.dal.redis.RedisKeyConstants.OAUTH2_
 /**
  * {@link OAuth2AccessTokenDO} 的 RedisDAO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Repository
 public class OAuth2AccessTokenRedisDAO {

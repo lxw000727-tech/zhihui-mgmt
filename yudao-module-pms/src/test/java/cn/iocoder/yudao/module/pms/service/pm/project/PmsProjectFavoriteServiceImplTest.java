@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsProjectFavoriteServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(PmsProjectFavoriteServiceImpl.class)
 public class PmsProjectFavoriteServiceImplTest extends BaseDbUnitTest {

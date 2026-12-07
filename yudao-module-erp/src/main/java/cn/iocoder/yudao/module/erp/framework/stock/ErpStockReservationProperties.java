@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * 库存预占相关配置（阶段二第 5 部分，ISSUE-111）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @ConfigurationProperties(prefix = "yudao.erp.stock")
 @Data

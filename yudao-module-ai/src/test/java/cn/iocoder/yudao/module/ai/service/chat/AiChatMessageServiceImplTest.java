@@ -68,7 +68,7 @@ import static org.mockito.Mockito.*;
  *
  * 使用真实的 {@link DeepSeekChatModel} 和工具调用，仅 mock 底层的 {@link DeepSeekApi}
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class AiChatMessageServiceImplTest extends BaseMockitoUnitTest {
 
@@ -129,7 +129,7 @@ public class AiChatMessageServiceImplTest extends BaseMockitoUnitTest {
         // 护栏：默认放行配额，工具包装原样返回
         lenient().when(toolCallGuard.wrapAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
         lenient().when(toolCallGuard.begin(any(), any(), any(), any())).thenReturn(null);
-        // 拓普定制新增依赖：默认无敏感命中、无业务数据域命中，保持既有用例语义
+        // 平台定制新增依赖：默认无敏感命中、无业务数据域命中，保持既有用例语义
         lenient().when(bizDataQueryService.query(any(), any())).thenReturn(
                 new AiBizDataQueryService.BizQueryResult(AiBizDataQueryService.Type.NONE, null, null));
         // 工具矩阵过滤：默认放行本用例的天气工具（否则 retainAll 会清空工具列表）

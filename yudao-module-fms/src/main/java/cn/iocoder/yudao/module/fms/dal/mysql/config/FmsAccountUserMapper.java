@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * FMS 账套用户 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface FmsAccountUserMapper extends BaseMapperX<FmsAccountUserDO> {

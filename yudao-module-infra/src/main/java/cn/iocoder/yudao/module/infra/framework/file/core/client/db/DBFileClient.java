@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 基于 DB 存储的文件客户端的配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
 

@@ -10,7 +10,7 @@ import jakarta.validation.Valid;
  *
  * 提供用户的登录、登出的能力
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface AdminAuthService {
 
@@ -24,7 +24,7 @@ public interface AdminAuthService {
     AdminUserDO authenticate(String username, String password);
 
     /**
-     * 拓普定制：解锁登录锁定的账号（仅总经理/IT 主管）
+     * 平台定制：解锁登录锁定的账号（仅总经理/IT 主管）
      *
      * @return 是否执行了解锁（本就未锁定时返回 false）
      */

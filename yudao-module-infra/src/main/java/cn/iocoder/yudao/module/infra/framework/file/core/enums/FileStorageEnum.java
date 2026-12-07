@@ -19,7 +19,7 @@ import lombok.Getter;
 /**
  * 文件存储器枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AllArgsConstructor
 @Getter

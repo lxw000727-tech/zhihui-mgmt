@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * WMS 盘库单明细 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface WmsCheckOrderDetailMapper extends BaseMapperX<WmsCheckOrderDetailDO> {

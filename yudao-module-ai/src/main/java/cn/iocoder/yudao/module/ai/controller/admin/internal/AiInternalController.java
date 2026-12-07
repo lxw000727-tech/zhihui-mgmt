@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * <p><b>复用</b>：四个端点全部调用 Java 现有服务实现，不在 Python 侧复制任何规则/词表/计数。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - AI 内部编排端点（服务间）")
 @RestController

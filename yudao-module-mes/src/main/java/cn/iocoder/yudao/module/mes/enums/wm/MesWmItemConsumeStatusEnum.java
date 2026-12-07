@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * MES 物料消耗记录状态枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

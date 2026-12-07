@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * 会议室可预定范围枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

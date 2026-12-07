@@ -13,7 +13,7 @@ import lombok.*;
  *
  * 助手消息的编号同时作为 Redis 结果流标识，用于断线续传
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("ai1_session_message")
 @KeySequence("ai1_session_message_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

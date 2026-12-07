@@ -9,7 +9,7 @@ import lombok.*;
 /**
  * MES 班组 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_cal_team")
 @KeySequence("mes_cal_team_seq")

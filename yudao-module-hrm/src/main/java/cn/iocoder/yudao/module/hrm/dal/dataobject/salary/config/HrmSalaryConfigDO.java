@@ -15,7 +15,7 @@ import lombok.ToString;
 /**
  * HRM 计薪配置 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_salary_config")
 @KeySequence("hrm_salary_config_seq")

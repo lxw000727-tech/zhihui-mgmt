@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * MES 工装夹具资源 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesMdWorkstationToolMapper extends BaseMapperX<MesMdWorkstationToolDO> {

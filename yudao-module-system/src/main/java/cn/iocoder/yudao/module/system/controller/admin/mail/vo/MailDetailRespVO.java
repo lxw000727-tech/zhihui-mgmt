@@ -6,7 +6,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理后台 - 内部邮件详情 Response VO（拓普定制）")
+@Schema(description = "管理后台 - 内部邮件详情 Response VO（平台定制）")
 @Data
 public class MailDetailRespVO {
 

@@ -16,7 +16,7 @@ import lombok.ToString;
 /**
  * HRM 标准薪资项目录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_salary_option_template")
 @KeySequence("hrm_salary_option_template_seq")

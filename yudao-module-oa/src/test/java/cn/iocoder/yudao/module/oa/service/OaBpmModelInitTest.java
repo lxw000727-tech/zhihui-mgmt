@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 读取 main/resources/bpm 中的流程文件，通过 HTTP 接口导入并发布。
  * 已存在的模型不覆盖，未发布时补充发布，已发布时不重复创建流程版本。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Disabled("手动初始化流程模型时临时移除，需启动本地后端并开启 mock 登录")
 @Slf4j

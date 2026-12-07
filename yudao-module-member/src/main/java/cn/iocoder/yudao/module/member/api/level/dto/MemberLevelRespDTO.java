@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * 会员等级 Resp DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class MemberLevelRespDTO {

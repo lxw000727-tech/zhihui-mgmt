@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 云盘收藏 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 public class OaFileFavoriteServiceImpl implements OaFileFavoriteService {

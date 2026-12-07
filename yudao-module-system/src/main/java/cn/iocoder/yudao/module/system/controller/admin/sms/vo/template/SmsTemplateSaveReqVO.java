@@ -24,7 +24,7 @@ public class SmsTemplateSaveReqVO {
     @NotNull(message = "模板编码不能为空")
     private String code;
 
-    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "tuopu")
+    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "demo")
     @NotNull(message = "模板名称不能为空")
     private String name;
 

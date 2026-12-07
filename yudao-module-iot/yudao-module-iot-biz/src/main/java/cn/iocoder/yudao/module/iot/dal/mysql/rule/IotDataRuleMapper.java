@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * IoT 数据流转规则 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface IotDataRuleMapper extends BaseMapperX<IotDataRuleDO> {

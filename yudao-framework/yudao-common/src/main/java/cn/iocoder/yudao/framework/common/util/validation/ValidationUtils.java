@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 /**
  * 校验工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class ValidationUtils {
 

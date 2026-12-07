@@ -119,7 +119,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * AI Model 模型工厂的实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class AiModelFactoryImpl implements AiModelFactory {
 

@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * OA 笔记 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaNoteMapper extends BaseMapperX<OaNoteDO> {

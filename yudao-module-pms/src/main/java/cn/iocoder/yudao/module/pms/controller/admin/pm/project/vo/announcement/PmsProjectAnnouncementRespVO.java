@@ -25,7 +25,7 @@ public class PmsProjectAnnouncementRespVO {
     @Schema(description = "创建者用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long creatorUserId;
 
-    @Schema(description = "创建者用户昵称", example = "拓普")
+    @Schema(description = "创建者用户昵称", example = "智慧管理平台")
     private String creatorUserName;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)

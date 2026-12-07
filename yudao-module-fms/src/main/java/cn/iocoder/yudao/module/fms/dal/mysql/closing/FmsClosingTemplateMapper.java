@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * FMS 结账模板 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface FmsClosingTemplateMapper extends BaseMapperX<FmsClosingTemplateDO> {

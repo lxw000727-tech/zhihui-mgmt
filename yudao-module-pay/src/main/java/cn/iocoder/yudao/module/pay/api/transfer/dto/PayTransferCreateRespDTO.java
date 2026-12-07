@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 转账单创建 Response DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class PayTransferCreateRespDTO {

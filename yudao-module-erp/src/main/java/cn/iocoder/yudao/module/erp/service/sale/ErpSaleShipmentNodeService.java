@@ -6,9 +6,9 @@ import cn.iocoder.yudao.module.erp.dal.dataobject.sale.ErpSaleShipmentNodeDO;
 import java.util.List;
 
 /**
- * ERP 发运运输节点 Service 接口（拓普定制，9.9 运输节点跟踪）
+ * ERP 发运运输节点 Service 接口（平台定制，9.9 运输节点跟踪）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpSaleShipmentNodeService {
 

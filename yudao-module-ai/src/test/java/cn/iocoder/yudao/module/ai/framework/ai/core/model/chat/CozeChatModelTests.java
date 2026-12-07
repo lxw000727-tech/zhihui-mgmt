@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 基于 {@link OpenAiChatModel} 集成 Coze 测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class CozeChatModelTests {
 

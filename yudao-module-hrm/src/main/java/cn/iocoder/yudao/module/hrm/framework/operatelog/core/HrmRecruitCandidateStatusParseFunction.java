@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * HRM 招聘候选人状态的 {@link IParseFunction} 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

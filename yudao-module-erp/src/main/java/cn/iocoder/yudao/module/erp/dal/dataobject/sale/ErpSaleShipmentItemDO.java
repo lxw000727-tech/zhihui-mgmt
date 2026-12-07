@@ -9,12 +9,12 @@ import lombok.*;
 import java.math.BigDecimal;
 
 /**
- * ERP 销售发运单明细 DO（拓普定制）
+ * ERP 销售发运单明细 DO（平台定制）
  *
  * 一行对应一条出库单行（out_item_id）；同一 out_item_id 在全部未取消发运单中的
  * count 合计不得超过出库单行数量（数量守恒，建单事务内复查，超量整单拒绝）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName(value = "erp_sale_shipment_items")
 @KeySequence("erp_sale_shipment_items_seq")

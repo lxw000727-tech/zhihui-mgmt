@@ -11,7 +11,7 @@ import org.springframework.context.ApplicationEvent;
  * 发布时机：订单关闭、反审核落库前（同步事件、同事务）
  * 用途：下游模块（如 MES）校验是否存在未完结的下推单据，存在则抛异常投否决票，阻断本次流转
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Data
 @Accessors(chain = true)

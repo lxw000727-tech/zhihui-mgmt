@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /**
  * {@link SftpFileClient} 集成测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class SftpFileClientTest {
 

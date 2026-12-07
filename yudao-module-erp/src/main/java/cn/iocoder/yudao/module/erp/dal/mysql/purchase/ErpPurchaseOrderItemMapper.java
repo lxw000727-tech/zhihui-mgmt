@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 /**
  * ERP 采购订单明项目 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpPurchaseOrderItemMapper extends BaseMapperX<ErpPurchaseOrderItemDO> {
@@ -75,7 +75,7 @@ public interface ErpPurchaseOrderItemMapper extends BaseMapperX<ErpPurchaseOrder
     /**
      * 按产品聚合"采购在途"未到数量：SUM(count - IFNULL(in_count, 0))
      *
-     * 拓普定制：采购在途统计口径 = 已审核采购订单行的 (count - in_count) 按产品聚合；
+     * 平台定制：采购在途统计口径 = 已审核采购订单行的 (count - in_count) 按产品聚合；
      * IFNULL 兜底新建订单行 in_count 为 NULL 的场景（与 MesProWorkOrderMapper 的 IFNULL 先例一致）；
      * 负数（超收异常）不在此处截断，由上层 Service 统一截断 0
      *

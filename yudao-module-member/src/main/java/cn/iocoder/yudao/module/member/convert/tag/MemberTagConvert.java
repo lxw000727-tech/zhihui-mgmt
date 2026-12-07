@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * 会员标签 Convert
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MemberTagConvert {

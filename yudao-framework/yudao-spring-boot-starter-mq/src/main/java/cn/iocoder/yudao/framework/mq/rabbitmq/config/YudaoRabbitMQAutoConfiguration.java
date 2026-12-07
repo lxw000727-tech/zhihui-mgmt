@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Bean;
  * （{@code cn.iocoder.yudao.*}）会被拒绝反序列化——这是防 gadget 的反序列化白名单，
  * 因此<b>只放开自家包前缀</b>，不用 {@code *}。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @AutoConfiguration
 @Slf4j

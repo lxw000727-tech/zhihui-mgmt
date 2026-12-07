@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
  *
  * 用于标识一个设备的基本信息（productKey + deviceName）
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @NoArgsConstructor

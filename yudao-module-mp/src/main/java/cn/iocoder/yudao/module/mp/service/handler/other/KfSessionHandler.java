@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * 接收客服会话管理的事件处理器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 public class KfSessionHandler implements WxMpMessageHandler {

@@ -9,7 +9,7 @@ import jakarta.validation.Valid;
  *
  * 提供用户的账号密码登录、token 的校验等认证相关的功能
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MemberAuthService {
 

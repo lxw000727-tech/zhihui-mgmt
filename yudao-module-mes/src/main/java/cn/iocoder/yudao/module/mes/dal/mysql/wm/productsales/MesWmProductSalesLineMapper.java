@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * MES 销售出库单行 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesWmProductSalesLineMapper extends BaseMapperX<MesWmProductSalesLineDO> {

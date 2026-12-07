@@ -13,7 +13,7 @@ import lombok.ToString;
 /**
  * OA 任务接收人 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("oa_task_receiver")
 @KeySequence("oa_task_receiver_seq")

@@ -11,7 +11,7 @@ import jakarta.validation.Valid;
 /**
  * HRM 工资条发放记录 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface HrmSalarySlipSendRecordService {
 

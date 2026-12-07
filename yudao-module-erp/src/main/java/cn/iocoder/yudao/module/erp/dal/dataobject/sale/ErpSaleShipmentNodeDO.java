@@ -9,9 +9,9 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * ERP 发运运输节点 DO（拓普定制，运输节点跟踪）
+ * ERP 发运运输节点 DO（平台定制，运输节点跟踪）
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName(value = "erp_sale_shipment_node")
 @KeySequence("erp_sale_shipment_node_seq")

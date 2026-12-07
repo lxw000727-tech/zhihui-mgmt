@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import java.time.LocalDateTime;
 
 /**
- * 内部邮件收件表 DO：一人一行，已读互不影响（拓普定制）
+ * 内部邮件收件表 DO：一人一行，已读互不影响（平台定制）
  */
 @TableName("system_mail_recipient")
 @KeySequence("system_mail_recipient_seq")

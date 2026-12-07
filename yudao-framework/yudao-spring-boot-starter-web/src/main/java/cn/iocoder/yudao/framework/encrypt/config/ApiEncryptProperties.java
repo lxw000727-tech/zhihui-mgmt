@@ -9,7 +9,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * HTTP API 加解密配置
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @ConfigurationProperties(prefix = "yudao.api-encrypt")
 @Validated

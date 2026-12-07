@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.module.fms.enums.ErrorCodeConstants.HOME_METRIC_I
  *
  * 指标公式复用报表已有表达式：行次公式使用 L1+L2，科目公式使用报表公式 JSON。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

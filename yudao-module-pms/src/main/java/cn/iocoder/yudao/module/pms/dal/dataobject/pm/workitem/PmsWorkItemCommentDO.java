@@ -12,7 +12,7 @@ import lombok.ToString;
 /**
  * PMS 工作项评论 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_work_item_comment")
 @KeySequence("pms_work_item_comment_seq")

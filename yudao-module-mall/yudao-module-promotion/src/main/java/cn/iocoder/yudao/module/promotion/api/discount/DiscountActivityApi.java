@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 限时折扣 API 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface DiscountActivityApi {
 

@@ -29,7 +29,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link MesWmOutsourceReceiptServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(MesWmOutsourceReceiptServiceImpl.class)
 public class MesWmOutsourceReceiptServiceImplTest extends BaseDbUnitTest {

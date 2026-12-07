@@ -9,7 +9,7 @@ import java.util.Set;
 /**
  * 发运通知 Service。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpShipmentNotifyService {
 

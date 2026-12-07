@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  *
  * 每次接收同一客户单号生成新版本快照；原始文件不可变；状态由行汇总。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_raw_order")
 @KeySequence("erp_raw_order_seq")

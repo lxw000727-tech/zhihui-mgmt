@@ -23,7 +23,7 @@ import java.util.Set;
 /**
  * HRM 员工异动生效 Job
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

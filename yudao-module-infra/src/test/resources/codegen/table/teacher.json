@@ -7,7 +7,7 @@
     "businessName" : "demo",
     "className" : "InfraStudentTeacher",
     "classComment" : "学生班主任",
-    "author" : "拓普 ERP"
+    "author" : "智慧管理平台"
   },
   "columns": [ {
     "columnName" : "id",

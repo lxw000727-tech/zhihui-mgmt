@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * OA 套红模板 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaOfficialDocTemplateMapper extends BaseMapperX<OaOfficialDocTemplateDO> {

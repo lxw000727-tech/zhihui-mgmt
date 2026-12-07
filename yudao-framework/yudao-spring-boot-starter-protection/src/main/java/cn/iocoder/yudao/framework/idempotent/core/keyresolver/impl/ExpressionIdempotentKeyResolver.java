@@ -17,7 +17,7 @@ import java.lang.reflect.Method;
 /**
  * 基于 Spring EL 表达式，
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class ExpressionIdempotentKeyResolver implements IdempotentKeyResolver {
 

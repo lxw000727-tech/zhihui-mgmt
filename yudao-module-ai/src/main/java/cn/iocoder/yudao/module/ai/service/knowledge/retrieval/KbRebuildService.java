@@ -16,7 +16,7 @@ import java.util.Map;
  * <p><b>唯一入口约定</b>：运维脚本、未来的管理端点、补偿任务一律走本类；
  * 直接调用 {@link MilvusRebuildService} 只允许用于 fixture 演练（测试集合 + fixture 别名）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service

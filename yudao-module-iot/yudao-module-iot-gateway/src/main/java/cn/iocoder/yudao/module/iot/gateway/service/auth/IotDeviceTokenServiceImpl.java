@@ -24,7 +24,7 @@ import static cn.iocoder.yudao.module.iot.gateway.enums.ErrorCodeConstants.DEVIC
  *
  * 注意：目前仅 HTTP 协议使用
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Slf4j

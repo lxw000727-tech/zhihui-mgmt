@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 来料检验单行 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesQcIqcLineMapper extends BaseMapperX<MesQcIqcLineDO> {

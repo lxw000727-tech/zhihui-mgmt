@@ -9,7 +9,7 @@ import java.io.StringWriter;
 /**
  * 链路追踪 Util
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class TracerFrameworkUtils {
 

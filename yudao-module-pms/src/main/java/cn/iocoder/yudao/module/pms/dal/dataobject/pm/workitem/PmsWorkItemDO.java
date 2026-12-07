@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * PMS 工作项 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "pms_work_item", autoResultMap = true)
 @KeySequence("pms_work_item_seq")

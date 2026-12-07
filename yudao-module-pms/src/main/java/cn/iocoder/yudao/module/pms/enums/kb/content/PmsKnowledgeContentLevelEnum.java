@@ -11,7 +11,7 @@ import java.util.Arrays;
 /**
  * PMS 知识内容协作等级枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

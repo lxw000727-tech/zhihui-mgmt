@@ -10,7 +10,7 @@ import cn.idev.excel.metadata.property.ExcelContentProperty;
 /**
  * Excel Json 转换器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class JsonConvert implements Converter<Object> {
 

@@ -23,12 +23,12 @@ import java.util.List;
  * {@link cn.iocoder.yudao.module.bpm.dal.dataobject.definition.BpmProcessDefinitionInfoDO}
  * 是一致的
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class BpmModelMetaInfoVO {
 
-    @Schema(description = "流程图标", example = "https://www.iocoder.cn/tuopu.jpg")
+    @Schema(description = "流程图标", example = "https://example.com/logo.png")
     @URL(message = "流程图标格式不正确")
     private String icon;
 

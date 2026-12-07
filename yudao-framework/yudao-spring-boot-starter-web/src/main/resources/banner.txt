@@ -1,4 +1,4 @@
-拓普 ERP http://www.iocoder.cn
+智慧管理平台 http://www.iocoder.cn
 Application Version: ${yudao.info.version}
 Spring Boot Version: ${spring-boot.version}
 

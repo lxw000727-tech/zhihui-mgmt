@@ -54,7 +54,7 @@ public class CrmFollowUpRecordRespVO {
     @Schema(description = "创建人", example = "1024")
     @ExcelProperty("创建人")
     private String creator;
-    @Schema(description = "创建人名字", example = "拓普 ERP")
+    @Schema(description = "创建人名字", example = "智慧管理平台")
     @ExcelProperty("创建人名字")
     private String creatorName;
 

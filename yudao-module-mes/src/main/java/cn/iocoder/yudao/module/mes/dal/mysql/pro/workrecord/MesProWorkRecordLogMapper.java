@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * MES 上下工记录流水 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesProWorkRecordLogMapper extends BaseMapperX<MesProWorkRecordLogDO> {

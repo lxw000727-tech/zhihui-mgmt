@@ -14,11 +14,11 @@ import jakarta.validation.constraints.NotEmpty;
 @Data
 public class MpAccountBaseVO {
 
-    @Schema(description = "公众号名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普 ERP")
+    @Schema(description = "公众号名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "智慧管理平台")
     @NotEmpty(message = "公众号名称不能为空")
     private String name;
 
-    @Schema(description = "公众号微信号", requiredMode = Schema.RequiredMode.REQUIRED, example = "tuopuyuanma")
+    @Schema(description = "公众号微信号", requiredMode = Schema.RequiredMode.REQUIRED, example = "demo")
     @NotEmpty(message = "公众号微信号不能为空")
     private String account;
 
@@ -37,7 +37,7 @@ public class MpAccountBaseVO {
     @Schema(description = "加密密钥", example = "gjN+Ksei")
     private String aesKey;
 
-    @Schema(description = "备注", example = "请关注拓普 ERP，学习技术")
+    @Schema(description = "备注", example = "请关注智慧管理平台，学习技术")
     private String remark;
 
 }

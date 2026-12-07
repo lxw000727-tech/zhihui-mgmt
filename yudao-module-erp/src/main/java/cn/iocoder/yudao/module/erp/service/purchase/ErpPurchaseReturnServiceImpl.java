@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
 /**
  * ERP 采购退货 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -219,7 +219,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
     }
 
     private List<ErpPurchaseReturnItemDO> validatePurchaseReturnItems(List<ErpPurchaseReturnSaveReqVO.Item> list) {
-        // 拓普加固：数量必须为正数（负数会绕过额度/预占造成库存方向反转，资金级漏洞）
+        // 平台加固：数量必须为正数（负数会绕过额度/预占造成库存方向反转，资金级漏洞）
         for (ErpPurchaseReturnSaveReqVO.Item item : list) {
             if (item.getCount() == null || item.getCount().compareTo(BigDecimal.ZERO) <= 0) {
                 throw exception(PURCHASE_RETURN_COUNT_POSITIVE, item.getProductId());

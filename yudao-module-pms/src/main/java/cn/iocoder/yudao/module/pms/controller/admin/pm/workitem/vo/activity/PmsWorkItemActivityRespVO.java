@@ -20,7 +20,7 @@ public class PmsWorkItemActivityRespVO {
     @Schema(description = "操作人用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long operatorUserId;
 
-    @Schema(description = "操作人姓名", example = "拓普")
+    @Schema(description = "操作人姓名", example = "智慧管理平台")
     private String operatorUserName;
 
     @Schema(description = "操作人头像")

@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * PMS 知识库文档类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

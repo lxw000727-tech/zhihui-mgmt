@@ -10,7 +10,7 @@ import jakarta.validation.constraints.NotNull;
 /**
  * IoT 消息总线配置属性
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @ConfigurationProperties("yudao.iot.message-bus")
 @Data

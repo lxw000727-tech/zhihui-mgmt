@@ -19,7 +19,7 @@ public class OaDiscussionReplyRespVO {
     @Schema(description = "回复人用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long userId;
 
-    @Schema(description = "回复人用户昵称", example = "拓普 ERP")
+    @Schema(description = "回复人用户昵称", example = "智慧管理平台")
     private String userName;
 
     @Schema(description = "父回复编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "0")

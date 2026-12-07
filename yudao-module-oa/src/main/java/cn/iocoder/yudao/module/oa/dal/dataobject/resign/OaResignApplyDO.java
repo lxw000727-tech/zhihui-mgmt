@@ -17,7 +17,7 @@ import org.flowable.engine.history.HistoricProcessInstance;
  *
  * 申请人使用 {@link BaseDO#getCreator()}，申请时间使用 {@link BaseDO#getCreateTime()}
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("oa_resign_apply")
 @KeySequence("oa_resign_apply_seq")

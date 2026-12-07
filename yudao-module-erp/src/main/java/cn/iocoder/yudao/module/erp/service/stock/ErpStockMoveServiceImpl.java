@@ -37,7 +37,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
 /**
  * ERP 库存调拨单 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -138,7 +138,7 @@ public class ErpStockMoveServiceImpl implements ErpStockMoveService {
     }
 
     private List<ErpStockMoveItemDO> validateStockMoveItems(List<ErpStockMoveSaveReqVO.Item> list) {
-        // 拓普加固：数量必须为正数（负数会绕过额度/预占造成库存方向反转，资金级漏洞）
+        // 平台加固：数量必须为正数（负数会绕过额度/预占造成库存方向反转，资金级漏洞）
         for (ErpStockMoveSaveReqVO.Item item : list) {
             if (item.getCount() == null || item.getCount().compareTo(BigDecimal.ZERO) <= 0) {
                 throw exception(STOCK_MOVE_COUNT_POSITIVE, item.getProductId());

@@ -15,7 +15,7 @@ import java.util.Set;
  * 口径：BOM 表 mes_md_product_bom（itemId=父件、bomItemId=子件、quantity=单件用量），
  * 父件与子件均以物料编码（mes_md_item.code）标识，编码与 erp_product.bar_code 对齐。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpProductBomProvider {
 

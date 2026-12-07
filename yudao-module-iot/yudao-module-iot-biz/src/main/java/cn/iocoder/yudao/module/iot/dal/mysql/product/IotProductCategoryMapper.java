@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * IoT 产品分类 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface IotProductCategoryMapper extends BaseMapperX<IotProductCategoryDO> {

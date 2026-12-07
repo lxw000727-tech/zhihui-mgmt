@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 /**
  * HRM 考勤节假日 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_attendance_holiday")
 @KeySequence("hrm_attendance_holiday_seq")

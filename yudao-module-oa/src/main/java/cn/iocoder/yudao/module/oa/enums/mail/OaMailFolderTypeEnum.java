@@ -11,7 +11,7 @@ import java.util.Arrays;
  *
  * 将服务商的远端目录映射为本地业务类型，未读邮件不属于实际文件夹。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

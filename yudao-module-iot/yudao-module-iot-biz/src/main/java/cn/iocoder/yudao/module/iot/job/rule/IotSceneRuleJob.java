@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * IoT 规则场景 Job，用于执行 {@link IotSceneRuleTriggerTypeEnum#TIMER} 类型的规则场景
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotSceneRuleJob extends QuartzJobBean {

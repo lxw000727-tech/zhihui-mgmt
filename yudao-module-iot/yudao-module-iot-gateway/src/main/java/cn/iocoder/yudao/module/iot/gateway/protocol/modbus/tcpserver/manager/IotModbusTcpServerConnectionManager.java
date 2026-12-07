@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * 管理设备 TCP 连接：socket ↔ 设备双向映射
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotModbusTcpServerConnectionManager {

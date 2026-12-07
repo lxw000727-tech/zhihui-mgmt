@@ -14,7 +14,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 /**
  * 专属于 web 包的工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class WebFrameworkUtils {
 

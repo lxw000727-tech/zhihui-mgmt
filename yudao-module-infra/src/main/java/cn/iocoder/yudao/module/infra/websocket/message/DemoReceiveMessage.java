@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 示例：server -> client 同步消息
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class DemoReceiveMessage {

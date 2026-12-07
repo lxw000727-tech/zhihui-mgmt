@@ -11,7 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * IoT 网关 UDP 下行消息处理器
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @RequiredArgsConstructor

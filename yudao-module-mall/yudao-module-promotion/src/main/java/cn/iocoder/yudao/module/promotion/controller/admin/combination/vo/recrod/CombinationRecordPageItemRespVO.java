@@ -12,7 +12,7 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class CombinationRecordPageItemRespVO extends CombinationRecordBaseVO {
 
-    @Schema(description = "团长昵称", example = "拓普 ERP")
+    @Schema(description = "团长昵称", example = "智慧管理平台")
     private String headNickname;
 
     // ========== 活动相关 ==========

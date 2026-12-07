@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * {@link CodegenEngine} 的 Vue2 + Element UI 单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class CodegenEngineVue2Test extends CodegenEngineAbstractTest {
 

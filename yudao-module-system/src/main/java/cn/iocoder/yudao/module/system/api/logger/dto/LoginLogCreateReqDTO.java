@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 /**
  * 登录日志创建 Request DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class LoginLogCreateReqDTO {

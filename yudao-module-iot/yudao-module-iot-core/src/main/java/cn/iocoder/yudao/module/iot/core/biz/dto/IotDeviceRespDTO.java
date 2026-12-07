@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * IoT 设备信息 Response DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class IotDeviceRespDTO {

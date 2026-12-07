@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * MES 销售退货单 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesWmReturnSalesMapper extends BaseMapperX<MesWmReturnSalesDO> {
@@ -34,7 +34,7 @@ public interface MesWmReturnSalesMapper extends BaseMapperX<MesWmReturnSalesDO> 
     }
 
     /**
-     * 按 ERP 销售退货单号查询关联的 MES 退货单（拓普自研打通字段，查询不改写）
+     * 按 ERP 销售退货单号查询关联的 MES 退货单（智慧管理平台自研打通字段，查询不改写）
      */
     default List<MesWmReturnSalesDO> selectListByErpReturnNo(String erpReturnNo) {
         return selectList(new LambdaQueryWrapperX<MesWmReturnSalesDO>()

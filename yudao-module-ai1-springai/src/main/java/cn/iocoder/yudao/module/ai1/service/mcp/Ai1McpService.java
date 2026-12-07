@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * AI1 MCP 服务 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface Ai1McpService {
 

@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.system.enums.oauth2;
 /**
  * OAuth2.0 客户端的通用枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface OAuth2ClientConstants {
 

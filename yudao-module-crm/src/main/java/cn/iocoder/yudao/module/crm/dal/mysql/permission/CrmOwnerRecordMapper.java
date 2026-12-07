@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * CRM 负责人变更记录 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface CrmOwnerRecordMapper extends BaseMapperX<CrmOwnerRecordDO> {

@@ -13,7 +13,7 @@ import org.springframework.validation.annotation.Validated;
  * 直接委托 {@link MesProWorkOrderErpBridge#createWorkOrdersFromSaleOrder(Long)}：
  * 与人工下推走同一入口、同一行锁与剩余量口径，MRP 转单不会绕过防超推。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Service
 @Validated

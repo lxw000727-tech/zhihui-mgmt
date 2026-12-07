@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.module.hrm.dal.redis.RedisKeyConstants.INSURANCE_
 /**
  * HRM 标准参保数据 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Slf4j

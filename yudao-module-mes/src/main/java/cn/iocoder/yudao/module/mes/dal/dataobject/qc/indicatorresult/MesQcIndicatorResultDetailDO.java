@@ -10,7 +10,7 @@ import lombok.*;
 /**
  * MES 检验结果明细记录 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_qc_indicator_result_detail")
 @KeySequence("mes_qc_indicator_result_detail_seq")

@@ -44,7 +44,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link PmsKnowledgeContentPermissionServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(PmsKnowledgeContentPermissionServiceImpl.class)
 public class PmsKnowledgeContentPermissionServiceImplTest extends BaseDbUnitTest {

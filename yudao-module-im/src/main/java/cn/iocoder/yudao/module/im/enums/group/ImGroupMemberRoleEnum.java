@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * IM 群成员角色枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Getter

@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * FMS 财务报表类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

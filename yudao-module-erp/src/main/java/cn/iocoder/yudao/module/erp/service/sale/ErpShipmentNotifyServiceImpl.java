@@ -19,7 +19,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SHIPMENT_NOTI
 /**
  * 发运通知 Service 实现。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Service
 @Slf4j

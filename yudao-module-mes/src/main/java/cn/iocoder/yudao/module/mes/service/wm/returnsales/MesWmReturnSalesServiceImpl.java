@@ -41,7 +41,7 @@ import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.*;
 /**
  * MES 销售退货单 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated
@@ -195,7 +195,7 @@ public class MesWmReturnSalesServiceImpl implements MesWmReturnSalesService {
         // 3. 遍历所有明细，创建库存事务（增加库存 + 记录流水）
         createTransactionList(returnSales);
 
-        // 4. 拓普定制：收货上架完成 → 按 ERP 退货单号回写售后 goods_finished 标记（只读打通字段，不改既有状态流）
+        // 4. 平台定制：收货上架完成 → 按 ERP 退货单号回写售后 goods_finished 标记（只读打通字段，不改既有状态流）
         if (StrUtil.isNotBlank(returnSales.getErpReturnNo())) {
             saleReturnService.updateSaleReturnGoodsFinished(returnSales.getErpReturnNo());
         }

@@ -50,7 +50,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link SocialClientServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(SocialClientServiceImpl.class)
 public class SocialClientServiceImplTest extends BaseDbUnitTest {

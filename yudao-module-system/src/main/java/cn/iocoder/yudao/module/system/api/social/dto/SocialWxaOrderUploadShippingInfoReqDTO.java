@@ -8,7 +8,7 @@ import lombok.Data;
  * 小程序订单上传购物详情
  *
  * @see <a href="https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/shopping-order/normal-shopping-detail/uploadShoppingInfo.html">上传购物详情</a>
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class SocialWxaOrderUploadShippingInfoReqDTO {

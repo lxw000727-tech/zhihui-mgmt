@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.trade.dal.redis;
 /**
  * 交易 Redis Key 枚举类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface RedisKeyConstants {
 

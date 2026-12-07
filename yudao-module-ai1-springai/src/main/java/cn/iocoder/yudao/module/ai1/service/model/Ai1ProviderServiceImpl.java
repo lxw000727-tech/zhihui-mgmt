@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.module.ai1.util.Ai1Utils.resolveSpringPlaceholder
 /**
  * AI1 供应商 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

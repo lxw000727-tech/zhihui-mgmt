@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 /**
  * WMS 移库单明细 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("wms_movement_order_detail")
 @KeySequence("wms_movement_order_detail_seq")

@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
  * 1. 自定义 FC 认证
  * 2. 轮询响应 → 点位翻译 → thing.property.post
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotModbusTcpServerUpstreamHandler {

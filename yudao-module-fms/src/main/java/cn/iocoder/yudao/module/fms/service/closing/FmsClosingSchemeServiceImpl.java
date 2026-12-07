@@ -75,7 +75,7 @@ import static cn.iocoder.yudao.module.fms.enums.LogRecordConstants.*;
 /**
  * FMS 结账方案 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

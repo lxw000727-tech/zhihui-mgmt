@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link OaVehicleServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(OaVehicleServiceImpl.class)
 public class OaVehicleServiceImplTest extends BaseDbUnitTest {

@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * MES 领料出库单状态枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

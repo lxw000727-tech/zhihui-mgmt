@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * HRM 考勤打卡来源
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

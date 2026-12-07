@@ -16,7 +16,7 @@ public class OaScheduleRespVO {
     @Schema(description = "创建人用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private String creator;
 
-    @Schema(description = "创建人用户昵称", example = "拓普 ERP")
+    @Schema(description = "创建人用户昵称", example = "智慧管理平台")
     private String creatorName;
 
     @Schema(description = "发布人部门名称", example = "研发部门")
@@ -62,7 +62,7 @@ public class OaScheduleRespVO {
         @Schema(description = "参与人用户编号", example = "1")
         private Long userId;
 
-        @Schema(description = "参与人用户昵称", example = "拓普 ERP")
+        @Schema(description = "参与人用户昵称", example = "智慧管理平台")
         private String userName;
 
         @Schema(description = "是否已读", example = "false")

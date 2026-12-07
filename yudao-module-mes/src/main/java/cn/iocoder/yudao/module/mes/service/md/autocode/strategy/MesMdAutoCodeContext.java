@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * MES 编码生成上下文
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class MesMdAutoCodeContext {

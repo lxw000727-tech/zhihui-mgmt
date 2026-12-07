@@ -56,7 +56,7 @@ public class AttendanceMyQueryToolFunction
     public Response apply(Request request, ToolContext toolContext) {
         long tenantId = ToolTenantUtils.requireTenantId(toolContext);
         return TenantUtils.execute(tenantId, () -> {
-            // 拓普定制：强制仅查询本人考勤，忽略模型传入的 userId，防止越权查询他人考勤
+            // 平台定制：强制仅查询本人考勤，忽略模型传入的 userId，防止越权查询他人考勤
             Long uid = new LoginUserExtractor().getLoginUserId(toolContext);
             if (uid == null) {
                 return new Response(null, "无法识别当前登录用户，无法查询考勤", null, null);

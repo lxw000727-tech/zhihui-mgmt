@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 销售订单导入任务 Mapper。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpSaleOrderImportTaskMapper extends BaseMapperX<ErpSaleOrderImportTaskDO> {

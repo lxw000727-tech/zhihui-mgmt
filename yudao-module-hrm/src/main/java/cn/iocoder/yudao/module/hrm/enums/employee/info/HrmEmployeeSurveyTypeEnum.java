@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * HRM 首页人事概况筛选类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

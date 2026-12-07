@@ -12,10 +12,10 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class MailAccountPageReqVO extends PageParam {
 
-    @Schema(description = "邮箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "tuopuyuanma@123.com")
+    @Schema(description = "邮箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "demo@example.com")
     private String mail;
 
-    @Schema(description = "用户名" , requiredMode = Schema.RequiredMode.REQUIRED , example = "tuopu")
+    @Schema(description = "用户名" , requiredMode = Schema.RequiredMode.REQUIRED , example = "demo")
     private String username;
 
 }

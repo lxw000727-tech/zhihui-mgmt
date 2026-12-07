@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 /**
  * 预占释放审计 DO（阶段二第 5 部分）：每次释放都留一行，便于对账与追责。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName("erp_stock_reservation_release")
 @KeySequence("erp_stock_reservation_release_seq")

@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * 邮件写信方式枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

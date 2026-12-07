@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /**
  * {@link SeckillConfigServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(SeckillConfigServiceImpl.class)
 @Disabled // TODO 芋艿：未来开启；后续要 review 下

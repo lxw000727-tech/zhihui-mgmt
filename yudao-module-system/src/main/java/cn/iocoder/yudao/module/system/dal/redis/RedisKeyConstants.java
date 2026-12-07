@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 /**
  * System Redis Key 枚举类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface RedisKeyConstants {
 

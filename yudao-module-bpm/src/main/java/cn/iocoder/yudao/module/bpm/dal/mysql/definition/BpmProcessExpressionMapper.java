@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * BPM 流程表达式 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface BpmProcessExpressionMapper extends BaseMapperX<BpmProcessExpressionDO> {

@@ -6,7 +6,7 @@ package cn.iocoder.yudao.module.mq.service.outbox;
  * <p><b>必须在业务数据库事务内调用</b>：它与业务数据同库同事务，
  * 业务回滚则这行一起回滚，天然满足「不投递未提交的业务」。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MqOutboxService {
 

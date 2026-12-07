@@ -10,7 +10,7 @@ import java.util.Arrays;
 /**
  * PMS 项目优先级枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

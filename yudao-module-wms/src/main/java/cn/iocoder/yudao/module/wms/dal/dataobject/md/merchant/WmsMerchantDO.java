@@ -10,7 +10,7 @@ import lombok.*;
 /**
  * WMS 往来企业 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("wms_merchant")
 @KeySequence("wms_merchant_seq")

@@ -8,7 +8,7 @@ import io.opentelemetry.api.trace.SpanContext;
  *
  * 考虑到每个 starter 都需要用到该工具类，所以放到 common 模块下的 util 包下
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class TracerUtils {
 

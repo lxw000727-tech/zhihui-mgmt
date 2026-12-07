@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 /**
  * HRM 计税规则 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("hrm_salary_tax_rule")
 @KeySequence("hrm_salary_tax_rule_seq")

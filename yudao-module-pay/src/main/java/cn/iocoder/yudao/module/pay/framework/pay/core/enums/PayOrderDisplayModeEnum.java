@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * 支付 UI 展示模式
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

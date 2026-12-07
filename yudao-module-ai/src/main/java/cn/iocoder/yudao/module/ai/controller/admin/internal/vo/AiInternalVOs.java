@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * 内部端点 DTO 集合（阶段三第 9 部分）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public class AiInternalVOs {
 

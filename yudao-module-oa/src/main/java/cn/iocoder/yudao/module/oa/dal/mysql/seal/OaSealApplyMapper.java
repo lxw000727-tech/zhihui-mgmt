@@ -16,7 +16,7 @@ import cn.iocoder.yudao.module.oa.enums.seal.OaSealUseModeEnum;
 /**
  * OA 用印申请 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface OaSealApplyMapper extends BaseMapperX<OaSealApplyDO> {

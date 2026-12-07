@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 /**
  * FMS 错误码常量
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface ErrorCodeConstants {
 

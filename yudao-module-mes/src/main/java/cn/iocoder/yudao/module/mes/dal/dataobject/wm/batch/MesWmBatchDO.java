@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 /**
  * 批次管理 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_wm_batch")
 @KeySequence("mes_wm_batch_seq")

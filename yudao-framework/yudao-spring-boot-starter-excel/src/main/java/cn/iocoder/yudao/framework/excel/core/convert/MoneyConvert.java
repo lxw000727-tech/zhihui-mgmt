@@ -14,7 +14,7 @@ import java.math.RoundingMode;
  *
  * 金额单位：分
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class MoneyConvert implements Converter<Integer> {
 

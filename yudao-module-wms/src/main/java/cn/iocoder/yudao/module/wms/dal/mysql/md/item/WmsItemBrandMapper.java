@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * WMS 商品品牌 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface WmsItemBrandMapper extends BaseMapperX<WmsItemBrandDO> {

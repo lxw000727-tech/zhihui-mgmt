@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
  * <p>主队列绑定业务 topic 交换机；消费失败达重试上限后由 broker 按
  * {@code x-dead-letter-*} 参数转投死信交换机，便于人工补偿（不静默丢）。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Configuration
 public class ErpShipmentNotifyMqConfiguration {

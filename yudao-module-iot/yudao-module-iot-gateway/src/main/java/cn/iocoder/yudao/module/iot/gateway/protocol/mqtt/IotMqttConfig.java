@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * IoT 网关 MQTT 协议配置
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 public class IotMqttConfig {

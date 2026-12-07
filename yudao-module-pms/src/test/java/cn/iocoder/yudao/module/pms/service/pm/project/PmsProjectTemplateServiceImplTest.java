@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /**
  * {@link PmsProjectTemplateServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(PmsProjectTemplateServiceImpl.class)
 public class PmsProjectTemplateServiceImplTest extends BaseDbUnitTest {

@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 /**
  * IoT 设备认证 Request DTO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @NoArgsConstructor

@@ -12,7 +12,7 @@ import java.util.Collection;
 /**
  * MES 条码清单 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesWmBarcodeMapper extends BaseMapperX<MesWmBarcodeDO> {

@@ -15,7 +15,7 @@ public class AppProductSpuDetailRespVO {
 
     // ========== 基本信息 =========
 
-    @Schema(description = "商品名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "拓普")
+    @Schema(description = "商品名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "智慧管理平台")
     private String name;
 
     @Schema(description = "商品简介", requiredMode = Schema.RequiredMode.REQUIRED, example = "我是一个快乐简介")

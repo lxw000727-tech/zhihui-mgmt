@@ -12,7 +12,7 @@ import static java.util.Collections.singleton;
  * <p>
  * 提供用户-角色、角色-菜单、角色-部门的关联权限处理
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface PermissionService {
 

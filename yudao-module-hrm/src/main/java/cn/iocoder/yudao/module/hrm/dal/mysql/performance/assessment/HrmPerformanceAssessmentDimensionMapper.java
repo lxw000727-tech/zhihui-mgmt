@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * HRM 绩效员工维度 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface HrmPerformanceAssessmentDimensionMapper

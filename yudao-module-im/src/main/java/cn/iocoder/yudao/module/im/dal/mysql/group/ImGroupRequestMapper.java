@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * IM 加群申请记录 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ImGroupRequestMapper extends BaseMapperX<ImGroupRequestDO> {

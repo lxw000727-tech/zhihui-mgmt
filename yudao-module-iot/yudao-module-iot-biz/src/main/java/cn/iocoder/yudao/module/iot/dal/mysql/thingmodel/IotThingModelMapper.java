@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * IoT 产品物模型 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface IotThingModelMapper extends BaseMapperX<IotThingModelDO> {

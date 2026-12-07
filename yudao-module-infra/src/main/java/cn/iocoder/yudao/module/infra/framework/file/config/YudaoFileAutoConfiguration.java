@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * 文件配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Configuration(proxyBeanMethods = false)
 public class YudaoFileAutoConfiguration {

@@ -9,7 +9,7 @@ import java.util.Arrays;
 /**
  * FMS 结账模板分类枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

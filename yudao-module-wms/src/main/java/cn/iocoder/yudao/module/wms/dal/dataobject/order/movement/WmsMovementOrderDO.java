@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * WMS 移库单 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("wms_movement_order")
 @KeySequence("wms_movement_order_seq")

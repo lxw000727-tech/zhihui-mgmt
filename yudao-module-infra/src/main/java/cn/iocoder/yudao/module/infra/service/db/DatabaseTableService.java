@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 数据库表 Service
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface DatabaseTableService {
 

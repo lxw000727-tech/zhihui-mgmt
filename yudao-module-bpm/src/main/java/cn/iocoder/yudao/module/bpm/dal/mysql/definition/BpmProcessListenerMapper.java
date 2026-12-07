@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * BPM 流程监听器 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface BpmProcessListenerMapper extends BaseMapperX<BpmProcessListenerDO> {

@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 /**
  * FMS 常用摘要 Controller
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - FMS 常用摘要")
 @RestController

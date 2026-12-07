@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * HRM 薪资组 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface HrmSalaryGroupService {
 

@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * OA 印章 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_seal", autoResultMap = true)
 @KeySequence("oa_seal_seq")

@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * OA 讨论 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_discussion", autoResultMap = true)
 @KeySequence("oa_discussion_seq")

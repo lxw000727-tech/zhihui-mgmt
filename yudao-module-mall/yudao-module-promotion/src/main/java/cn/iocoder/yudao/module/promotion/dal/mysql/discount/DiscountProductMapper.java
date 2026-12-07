@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * 限时折扣商城 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface DiscountProductMapper extends BaseMapperX<DiscountProductDO> {

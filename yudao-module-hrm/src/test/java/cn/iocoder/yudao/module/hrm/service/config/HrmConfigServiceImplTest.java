@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link HrmConfigServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(HrmConfigServiceImpl.class)
 public class HrmConfigServiceImplTest extends BaseDbUnitTest {

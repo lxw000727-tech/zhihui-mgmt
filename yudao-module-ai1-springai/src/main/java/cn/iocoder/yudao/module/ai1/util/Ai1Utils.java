@@ -15,7 +15,7 @@ import static cn.iocoder.yudao.module.ai1.enums.Ai1ErrorCodeConstants.PROVIDER_H
 /**
  * AI1 工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class Ai1Utils {
 

@@ -21,7 +21,7 @@ import java.util.List;
  *
  * 申请人使用 {@link BaseDO#getCreator()}，申请时间使用 {@link BaseDO#getCreateTime()}
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_leave_apply", autoResultMap = true)
 @KeySequence("oa_leave_apply_seq")

@@ -11,7 +11,7 @@ import java.util.Arrays;
  * <p>
  * 由发起方调用 apply 接口时传入；同意后同步写入 im_friend.add_source（双向）
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @RequiredArgsConstructor
 @Getter

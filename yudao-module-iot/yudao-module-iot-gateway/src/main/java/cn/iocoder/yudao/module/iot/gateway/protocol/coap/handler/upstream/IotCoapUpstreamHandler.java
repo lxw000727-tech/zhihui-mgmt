@@ -22,7 +22,7 @@ import java.util.List;
  *
  * Token 通过自定义 CoAP Option 2088 携带
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotCoapUpstreamHandler extends IotCoapAbstractHandler {

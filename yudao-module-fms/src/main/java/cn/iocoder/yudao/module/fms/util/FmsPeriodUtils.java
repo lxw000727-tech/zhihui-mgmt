@@ -8,7 +8,7 @@ import java.time.YearMonth;
 /**
  * FMS 会计期间工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @UtilityClass
 public final class FmsPeriodUtils {

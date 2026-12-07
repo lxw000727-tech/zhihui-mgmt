@@ -11,7 +11,7 @@ import lombok.ToString;
 /**
  * PMS 工作项标签 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("pms_work_item_label")
 @KeySequence("pms_work_item_label_seq")

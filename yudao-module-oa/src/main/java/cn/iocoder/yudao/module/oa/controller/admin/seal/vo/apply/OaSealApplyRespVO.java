@@ -80,7 +80,7 @@ public class OaSealApplyRespVO {
     @Schema(description = "申请部门编号", example = "1024")
     private Long deptId;
 
-    @Schema(description = "申请人", example = "拓普")
+    @Schema(description = "申请人", example = "智慧管理平台")
     private String userName;
 
     @Schema(description = "申请部门", example = "研发部门")
@@ -89,7 +89,7 @@ public class OaSealApplyRespVO {
     @Schema(description = "保管人编号", example = "1024", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long keeperUserId;
 
-    @Schema(description = "保管人", example = "拓普")
+    @Schema(description = "保管人", example = "智慧管理平台")
     private String keeperName;
 
     @Schema(description = "审批状态", example = "-1", requiredMode = Schema.RequiredMode.REQUIRED)

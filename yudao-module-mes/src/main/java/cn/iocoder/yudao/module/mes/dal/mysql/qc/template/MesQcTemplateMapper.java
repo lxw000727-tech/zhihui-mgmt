@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * MES 质检方案 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesQcTemplateMapper extends BaseMapperX<MesQcTemplateDO> {

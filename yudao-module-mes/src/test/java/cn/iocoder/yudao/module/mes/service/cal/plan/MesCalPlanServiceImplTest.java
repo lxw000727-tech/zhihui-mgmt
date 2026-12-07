@@ -23,7 +23,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link MesCalPlanServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(MesCalPlanServiceImpl.class)
 public class MesCalPlanServiceImplTest extends BaseDbUnitTest {

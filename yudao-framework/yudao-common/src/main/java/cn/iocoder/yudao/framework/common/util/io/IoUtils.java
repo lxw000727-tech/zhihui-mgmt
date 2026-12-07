@@ -9,7 +9,7 @@ import java.io.InputStream;
 /**
  * IO 工具类，用于 {@link cn.hutool.core.io.IoUtil} 缺失的方法
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class IoUtils {
 

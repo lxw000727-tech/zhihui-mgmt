@@ -8,7 +8,7 @@ import lombok.Getter;
 /**
  * HRM 新建员工字段枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

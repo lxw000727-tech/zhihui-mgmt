@@ -12,7 +12,7 @@ import cn.iocoder.yudao.module.oa.enums.mail.OaMailComposeModeEnum;
 /**
  * 企业邮箱邮件 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface OaMailMessageService {
 

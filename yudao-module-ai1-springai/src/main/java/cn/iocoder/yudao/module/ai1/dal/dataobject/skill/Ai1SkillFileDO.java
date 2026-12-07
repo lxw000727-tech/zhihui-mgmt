@@ -12,7 +12,7 @@ import lombok.*;
  *
  * 以 parentId 组织为文件树，物化时按树结构写入本地技能目录
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("ai1_skill_file")
 @KeySequence("ai1_skill_file_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

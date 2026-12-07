@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * IM 频道素材 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ImChannelMaterialMapper extends BaseMapperX<ImChannelMaterialDO> {

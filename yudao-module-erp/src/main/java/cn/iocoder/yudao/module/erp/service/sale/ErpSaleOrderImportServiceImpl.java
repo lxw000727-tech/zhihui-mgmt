@@ -57,7 +57,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.SALE_ORDER_IM
  *       失败的 {@code errorCode} 原样透传——导入失败原因与手工建单**同码同文**。</li>
  * </ul>
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Service
@@ -322,7 +322,7 @@ public class ErpSaleOrderImportServiceImpl implements ErpSaleOrderImportService 
         List<List<String>> head = List.of(List.of("客户名称"), List.of("产品名称"),
                 List.of("数量"), List.of("单价"), List.of("备注"));
         List<List<Object>> sample = new ArrayList<>();
-        sample.add(List.of("（示例）平湖拓普", "（示例）汽车内饰隔音垫", "10", "8.5", "示例行，导入前请删除"));
+        sample.add(List.of("（示例）示例客户", "（示例）示例产品", "10", "8.5", "示例行，导入前请删除"));
 
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setCharacterEncoding("utf-8");

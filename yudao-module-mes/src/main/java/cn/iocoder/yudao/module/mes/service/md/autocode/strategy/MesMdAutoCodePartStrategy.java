@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.mes.dal.dataobject.md.autocode.MesMdAutoCodePartD
 /**
  * MES 编码规则分段策略接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface MesMdAutoCodePartStrategy {
 

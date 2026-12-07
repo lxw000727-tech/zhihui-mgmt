@@ -19,7 +19,7 @@ import java.util.Objects;
 /**
  * 回款计划 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface CrmReceivablePlanMapper extends BaseMapperX<CrmReceivablePlanDO> {

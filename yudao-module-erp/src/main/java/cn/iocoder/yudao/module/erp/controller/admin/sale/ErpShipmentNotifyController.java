@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * <p>作用域由**服务端**按当前登录用户判定，不接受前端传 userId。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Tag(name = "管理后台 - ERP 发运通知")
 @RestController

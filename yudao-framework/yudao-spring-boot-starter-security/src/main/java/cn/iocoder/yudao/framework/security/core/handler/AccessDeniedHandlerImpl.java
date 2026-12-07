@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
  *
  * 补充：Spring Security 通过 {@link ExceptionTranslationFilter#handleAccessDeniedException(HttpServletRequest, HttpServletResponse, FilterChain, AccessDeniedException)} 方法，调用当前类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 @SuppressWarnings("JavadocReference")

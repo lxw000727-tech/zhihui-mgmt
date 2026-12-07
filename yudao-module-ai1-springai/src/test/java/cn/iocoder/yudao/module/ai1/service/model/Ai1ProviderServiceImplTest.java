@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 /**
  * {@link Ai1ProviderServiceImpl} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Import(Ai1ProviderServiceImpl.class)
 public class Ai1ProviderServiceImplTest extends BaseDbUnitTest {

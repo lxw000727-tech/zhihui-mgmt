@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * IoT 网关 UDP 下游订阅者：接收下行给设备的消息
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class IotUdpDownstreamSubscriber extends AbstractIotProtocolDownstreamSubscriber {

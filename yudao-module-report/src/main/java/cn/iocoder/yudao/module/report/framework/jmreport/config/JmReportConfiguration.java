@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Primary;
 /**
  * 积木报表的配置类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Configuration(proxyBeanMethods = false)
 @ComponentScan(basePackages = "org.jeecg.modules.jmreport") // 扫描积木报表的包

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * FMS 资产负债表配置 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface FmsBalanceSheetConfigMapper extends BaseMapperX<FmsBalanceSheetConfigDO> {

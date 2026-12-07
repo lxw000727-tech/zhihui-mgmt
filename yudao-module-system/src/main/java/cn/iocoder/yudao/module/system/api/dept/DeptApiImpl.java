@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 部门 API 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @DataPermission(enable = false) // 跨模块按 id 获取部门用于数据拼接，忽略数据权限；避免非管理员上下文下部门查询被拦截

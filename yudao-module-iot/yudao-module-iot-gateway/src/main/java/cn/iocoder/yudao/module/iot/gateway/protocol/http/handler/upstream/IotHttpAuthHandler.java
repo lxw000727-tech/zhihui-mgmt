@@ -23,7 +23,7 @@ import static cn.iocoder.yudao.module.iot.gateway.enums.ErrorCodeConstants.DEVIC
  *
  * 参考 <a href="阿里云 IoT —— HTTPS 连接通信">https://help.aliyun.com/zh/iot/user-guide/establish-connections-over-https</a>
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class IotHttpAuthHandler extends IotHttpAbstractHandler {
 

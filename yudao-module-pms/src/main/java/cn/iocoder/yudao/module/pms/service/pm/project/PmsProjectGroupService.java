@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * PMS 项目分组 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface PmsProjectGroupService {
 

@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * 支付订单的状态枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

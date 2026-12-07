@@ -11,7 +11,7 @@ import java.util.Arrays;
 /**
  * MES 库存事务类型枚举
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

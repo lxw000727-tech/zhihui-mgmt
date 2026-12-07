@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 /**
  * 类型为 delegateExpression 的 TaskListener 监听器示例
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Component
 @Slf4j

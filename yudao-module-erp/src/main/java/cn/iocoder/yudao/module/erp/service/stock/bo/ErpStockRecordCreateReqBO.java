@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 /**
  * 库存明细的创建 Request BO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Data
 @NoArgsConstructor

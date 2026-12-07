@@ -43,7 +43,7 @@ import static cn.iocoder.yudao.module.fms.enums.LogRecordConstants.FMS_ACCOUNT_S
 /**
  * FMS 账套 Service 实现类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

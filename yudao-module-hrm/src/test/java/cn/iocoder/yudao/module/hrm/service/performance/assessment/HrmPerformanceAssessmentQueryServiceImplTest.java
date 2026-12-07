@@ -44,7 +44,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link HrmPerformanceAssessmentQueryServiceImpl} 的单元测试类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @ExtendWith(MockitoExtension.class)
 public class HrmPerformanceAssessmentQueryServiceImplTest {

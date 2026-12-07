@@ -16,7 +16,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * AI1 供应商 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface Ai1ProviderService {
 

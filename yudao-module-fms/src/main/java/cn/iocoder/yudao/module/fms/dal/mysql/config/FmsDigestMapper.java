@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * FMS 常用摘要 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface FmsDigestMapper extends BaseMapperX<FmsDigestDO> {

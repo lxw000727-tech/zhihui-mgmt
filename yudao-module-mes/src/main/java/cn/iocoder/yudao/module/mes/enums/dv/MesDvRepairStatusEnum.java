@@ -12,7 +12,7 @@ import java.util.Arrays;
  *
  * 状态流转：草稿 → 维修中 → 待验收 → 已确认
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Getter
 @AllArgsConstructor

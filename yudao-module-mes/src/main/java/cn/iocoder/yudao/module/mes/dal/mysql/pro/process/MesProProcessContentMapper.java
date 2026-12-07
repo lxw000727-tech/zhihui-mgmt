@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * MES 生产工序内容 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesProProcessContentMapper extends BaseMapperX<MesProProcessContentDO> {

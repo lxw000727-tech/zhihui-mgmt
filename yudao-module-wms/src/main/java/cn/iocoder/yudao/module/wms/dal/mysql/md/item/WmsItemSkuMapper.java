@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * WMS 商品 SKU Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface WmsItemSkuMapper extends BaseMapperX<WmsItemSkuDO> {

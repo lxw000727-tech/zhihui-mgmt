@@ -15,7 +15,7 @@ import java.io.File;
 /**
  * Sftp 文件客户端
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
 

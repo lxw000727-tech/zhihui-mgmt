@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * OA 用品领用申请 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "oa_supply_apply", autoResultMap = true)
 @KeySequence("oa_supply_apply_seq")

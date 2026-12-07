@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * AI1 Agent Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface Ai1AgentMapper extends BaseMapperX<Ai1AgentDO> {

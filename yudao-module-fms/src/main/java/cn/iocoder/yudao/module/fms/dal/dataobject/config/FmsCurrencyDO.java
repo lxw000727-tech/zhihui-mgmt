@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 /**
  * FMS 币别 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("fms_currency")
 @KeySequence("fms_currency_seq")

@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * MES 工艺路线工序 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface MesProRouteProcessMapper extends BaseMapperX<MesProRouteProcessDO> {

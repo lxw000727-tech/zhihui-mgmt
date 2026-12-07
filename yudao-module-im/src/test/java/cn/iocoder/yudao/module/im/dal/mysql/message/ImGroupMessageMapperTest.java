@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link ImGroupMessageMapper} 的单元测试
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public class ImGroupMessageMapperTest extends BaseDbUnitTest {
 

@@ -54,14 +54,14 @@ import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.PRO_WORK_ORDE
 /**
  * ERP 销售订单 → MES 生产工单桥接
  *
- * 业务流转（拓普）：
+ * 业务流转（智慧管理平台）：
  * ERP 销售订单审核通过 → 人工确认下推 → 按订单行生成 MES 生产工单
  * （工单 orderSourceType = ERP_SALE_ORDER，orderSourceCode = ERP 订单号，可追溯）
  *
  * 物料匹配规则：erp_product.bar_code = mes_md_item.code（两套主数据通过编码对齐）
  * 防重复：同订单行已存在未取消工单时，按已生成工单数量扣减，生成剩余数量；已足额则跳过
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Service
 @Validated

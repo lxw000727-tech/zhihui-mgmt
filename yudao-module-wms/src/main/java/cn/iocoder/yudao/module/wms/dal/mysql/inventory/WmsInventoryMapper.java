@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * WMS 库存 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface WmsInventoryMapper extends BaseMapperX<WmsInventoryDO> {

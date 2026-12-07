@@ -9,7 +9,7 @@ import jakarta.validation.Valid;
 /**
  * ERP 产品库存明细 Service 接口
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 public interface ErpStockRecordService {
 

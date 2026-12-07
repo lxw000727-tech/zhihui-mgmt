@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 商品分类 Mapper
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {

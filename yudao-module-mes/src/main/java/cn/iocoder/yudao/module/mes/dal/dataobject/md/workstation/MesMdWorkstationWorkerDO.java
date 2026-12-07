@@ -9,7 +9,7 @@ import lombok.*;
 /**
  * MES 人力资源 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName("mes_md_workstation_worker")
 @KeySequence("mes_md_workstation_worker_seq")

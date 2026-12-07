@@ -10,14 +10,14 @@ import java.util.Map;
  * 模块依赖方向为 mes → erp：接口定义在 ERP，由 MES 模块实现（Spring Bean 注入）
  * 用途：退货退款（afterSaleType=1）的应退上限按 MES 实收 + 质检汇总计算
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 public interface ErpSaleReturnReceivedCapProvider {
 
     /**
      * 按物料编码汇总指定 ERP 退货单号下 MES 退货的"实收合格数量"
      *
-     * 口径（拓普）：
+     * 口径（平台）：
      * 1. 数量取 mes_wm_return_sales_detail 实收明细合计（按批次入库的数量）
      * 2. 行上 rqc_check_flag = true（需要质检）时，质检未合格（quality_status != 1 合格）的行不计入
      * 3. 已取消（CANCELED）的 MES 退货单不计入

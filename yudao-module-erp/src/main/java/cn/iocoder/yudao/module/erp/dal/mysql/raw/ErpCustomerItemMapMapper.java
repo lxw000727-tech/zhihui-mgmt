@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * ERP 客户物料对照表 Mapper
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Mapper
 public interface ErpCustomerItemMapMapper extends BaseMapperX<ErpCustomerItemMapDO> {

@@ -25,7 +25,7 @@ import static cn.iocoder.yudao.module.bpm.enums.ErrorCodeConstants.OA_LEAVE_NOT_
  * OA 请假申请 Service 实现类
  *
  * @author jason
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Service
 @Validated

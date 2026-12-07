@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * 退款执行成功后生成负数冲抵收款单（{@link ErpFinanceReceiptDO}），并回填 receipt_id；
  * 状态推进全部走状态条件更新，防并发重复退款
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @TableName(value = "erp_sale_refund")
 @KeySequence("erp_sale_refund_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

@@ -10,7 +10,7 @@ import java.time.Duration;
 /**
  * MES 编码规则的 Redis DAO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Repository
 public class MesMdAutoCodeRedisDAO {

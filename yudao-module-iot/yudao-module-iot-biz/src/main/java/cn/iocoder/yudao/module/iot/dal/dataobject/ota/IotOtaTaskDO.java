@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 /**
  * IoT OTA 升级任务 DO
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "iot_ota_task", autoResultMap = true)
 @KeySequence("iot_ota_task_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。

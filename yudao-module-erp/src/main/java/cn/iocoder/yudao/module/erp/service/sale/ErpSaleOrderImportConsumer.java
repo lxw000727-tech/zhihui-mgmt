@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * 销售订单导入消费端：收到任务事件后逐行建单。
  *
- * @author 拓普定制
+ * @author 智慧管理平台
  */
 @Slf4j
 @Component

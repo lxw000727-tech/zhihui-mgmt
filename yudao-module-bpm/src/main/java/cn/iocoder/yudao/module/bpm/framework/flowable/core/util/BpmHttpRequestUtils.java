@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.module.bpm.enums.ErrorCodeConstants.PROCESS_INSTA
 /**
  * 工作流发起 HTTP 请求工具类
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @Slf4j
 public class BpmHttpRequestUtils {

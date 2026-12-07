@@ -23,7 +23,7 @@ import java.util.Map;
  * <p>继承 {@link TenantBaseDO} 是刻意的：写入时由租户拦截器自动补 tenant_id，
  * 投递器用 {@code TenantUtils.executeIgnore} 跨租户扫描，消费端再按行内 tenant_id 还原上下文。
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @TableName(value = "mq_outbox", autoResultMap = true)
 @KeySequence("mq_outbox_seq")

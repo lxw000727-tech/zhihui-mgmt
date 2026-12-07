@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotEmpty;
 /**
  * Swagger 配置属性
  *
- * @author 拓普 ERP
+ * @author 智慧管理平台
  */
 @ConfigurationProperties("yudao.swagger")
 @Data
